@@ -115,7 +115,7 @@ function TemplateDetail({ t, onOpen, onUse }) {
           <button type="button" className="tm-btn tm-btn-primary tm-tpl-cta" onClick={() => onUse(t)}>
             ✏️ Use this template
           </button>
-          <p className="tm-tpl-cta-note">Free, no sign-up. Type your own text or let 🤖 AI write the joke.</p>
+          <p className="tm-tpl-cta-note">Free, no sign-up to make one. Type your own text or try 🤖 AI captions.</p>
           <a className="tm-tpl-download" href={t.image} download={`${t.slug}-meme-template.webp`}>
             ⬇️ Download the blank template
           </a>

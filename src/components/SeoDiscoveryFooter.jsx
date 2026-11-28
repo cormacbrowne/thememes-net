@@ -407,7 +407,7 @@ export default function SeoDiscoveryFooter({
               <summary>How do I make a meme for free on THE MEMES.net?</summary>
               <p>
                 Open the <a href="/meme-generator" onClick={(e) => handleSpaLinkClick(e, onOpenBlankStudio)} style={{ color: 'var(--tm-cyan)' }}>Meme Generator</a> to launch
-                the HTML5 Meme Forge 3.0 studio. Pick from 20 blank meme templates, paste from clipboard (Ctrl+V),
+                the HTML5 Meme Forge 3.0 studio. Pick a meme template, paste from clipboard (Ctrl+V),
                 add bold custom captions, custom stickers, and animated GIF exports, and download or publish your meme (downloads carry a small thememes.net logo).
               </p>
             </details>

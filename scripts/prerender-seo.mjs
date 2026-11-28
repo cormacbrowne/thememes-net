@@ -597,7 +597,7 @@ function renderTemplateHtml(baseHtml, t) {
             <p>${escapeHtml(t.summary)}</p>
             ${t.aka?.length ? `<p style="font-size:13px;color:#94a3b8">Also known as: ${escapeHtml(t.aka.join(', '))}</p>` : ''}
             <a class="cta" href="${escapeHtml(t.path)}">✏️ Use this template</a>
-            <p style="font-size:13px;color:#94a3b8">Free, no sign-up. Type your own text or let AI write the joke.</p>
+            <p style="font-size:13px;color:#94a3b8">Free, no sign-up to make one. Type your own text or try AI captions.</p>
           </div>
         </div>
         <h2>What the ${escapeHtml(t.name)} meme means</h2>

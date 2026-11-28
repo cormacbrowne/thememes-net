@@ -86,5 +86,13 @@ Keep it short and plain. Always this shape:
 ## 7. Self-improvement
 Lessons go in `ops/lessons.md` after every task. Weekly `/retro` turns them into a scorecard (`ops/scorecard.md`), evidence-based edits to agent playbooks and `ops/routing-guide.md`, each logged in `ops/playbook-changelog.md` with a way to revert. Edits that would loosen a gate or rule go to `ops/decisions.md` for Cormac instead.
 
+## 7a. Token economy (Cormac, 28 Nov 2026)
+Keep token use low; it is a standing request.
+- **Suggest `/compact` to Cormac** after each finished task, once its outcome is logged in `ops/` (Max can't run it himself).
+- **At most 2 subagents at once**, and only when the work really splits. Small edits, checks and copy fixes are done directly, not delegated.
+- **Short briefs, short hand-backs:** ask agents for verdict + exact changes, not long reports.
+- **Don't re-read what is already known**; read only the lines needed; keep tool output small (`tail`, `grep -c`, `head`).
+- **One QA pass per release where possible:** finish legal conditions before QA starts, and don't edit files while QA is running.
+
 ## 8. Top priority right now
 Replace the graphic-style feed images with real, original AI meme images and pictures. Today the starter feed (`src/data/starterMemes.js`) shows 64 seed memes, `public/seed/seed-{dank,gaming,relatable,tech}-01…16.webp`, built on 20 graphic templates `public/seed/tpl-*.webp` (also used as bare house-meme backgrounds, see `src/components/forge/forgeEngine.js`). Run it with `/images`. See `assets/README.md` and the first batch in `assets/prompts/`.

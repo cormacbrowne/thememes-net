@@ -95,7 +95,7 @@ export default function HomeDailyHub({ onOpenBattle, onOpenGuess, onAcceptBounty
           <span className="tm-daily-guess-sub">
             {guessInfo.streak > 0
               ? `🔥 Your streak: ${guessInfo.streak} day${guessInfo.streak === 1 ? '' : 's'}`
-              : 'Build a daily streak & share your Wordle grid'}
+              : 'Build a daily streak & share your score grid'}
           </span>
         </div>
         <span className="tm-btn tm-btn-primary tm-daily-guess-cta">

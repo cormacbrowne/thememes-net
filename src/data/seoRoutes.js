@@ -126,7 +126,7 @@ const ALL_SEO_ROUTES = [
     path: '/meme-generator',
     title: 'Meme Generator — Free, AI Captions & GIFs | THE MEMES.net',
     description:
-      `Make a meme in seconds: pick one of ${MEME_TEMPLATES.length} AI-made templates or upload a pic or GIF, tap AI to write the joke, then download or share. Free and no sign-up.`,
+      `Make a meme in seconds: pick one of ${MEME_TEMPLATES.length} AI-made templates or upload a pic or GIF, try AI captions, then download or share. Free, no sign-up to make one.`,
     h1: 'Free Meme Generator & GIF Maker',
     kicker: 'THE MEMES.net // Simple Image & GIF Meme Maker',
     changefreq: 'daily',
@@ -265,9 +265,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/slots',
-    title: "Neon Slots '86 — Free Retro Slot Machine, Just for Fun (No Real Money) | THE MEMES.net",
+    title: "Neon Slots '86 — Play-Money Slot Machine | THE MEMES.net",
     description:
-      'Spin a retro neon one-arm bandit just for fun, with no real money. Use Reel HOLD & NUDGE buttons, trigger jackpot drumrolls, and win play-money MemeDollarz that can never be bought or cashed out.',
+      'Spin a retro neon one-arm bandit just for fun: HOLD and NUDGE the reels, chase jackpot drumrolls. Play-money MemeDollarz only, never bought or cashed.',
     h1: "Neon Slots '86 — Free Retro Slot Machine (Just for Fun)",
     kicker: '3-Reel Mechanical Drums // Free Pretend MemeDollarz — Just for Fun',
     changefreq: 'daily',
@@ -291,7 +291,7 @@ const ALL_SEO_ROUTES = [
     path: '/games/horse-racing',
     title: "NEON DERBY '86 — Free Online Meme Horse Racing Game | THE MEMES.net",
     description:
-      'Bet Win, Place, Show, or Exacta on 8 meme horses in Neon Derby 86 free online. Live odds board, Acid Rain & Glitch Track conditions, photo finishes, and 8pm 3x Derby Cup.',
+      "Pick Win, Place, Show or Exacta on 8 meme horses in Neon Derby '86: live odds, glitch tracks, photo finishes. Free, play money only.",
     h1: "NEON DERBY '86 — Free Retro Meme Horse Racing",
     kicker: '8 Meme Runners // Win, Place, Show & Exacta Odds',
     changefreq: 'daily',
@@ -305,7 +305,7 @@ const ALL_SEO_ROUTES = [
     description:
       '5 pixelated memes a day: name each one before it comes into focus. Keep your daily streak alive and share your score grid with friends. Free, no app.',
     h1: 'Guess The Meme: Daily — Free Pixelated Format Trivia',
-    kicker: 'Daily Wordle-Style Puzzle // 100% Free to Play',
+    kicker: 'Daily Pixel Puzzle // 100% Free to Play',
     changefreq: 'daily',
     priority: '0.9',
     viewMode: 'guess',
@@ -401,7 +401,7 @@ const ALL_SEO_ROUTES = [
     path: '/prank-screens',
     title: 'Prank Screens: Fake Update, Blue Screen & Cracked Phone',
     description:
-      'Prank a friend in one tap: fake system update, blue screen crash, cracked phone glass or hacker terminal. Full screen, harmless, free.',
+      'Prank a friend in one tap: fake system update, blue screen crash, cracked phone glass or hacker terminal. Full screen, nothing installed, free.',
     h1: 'Fake Prank Screens — Fullscreen Pranks for Any Device',
     kicker: 'Prank Screens // Tap, Go Fullscreen, Hand It Over',
     changefreq: 'weekly',
@@ -428,7 +428,7 @@ const ALL_SEO_ROUTES = [
     path: '/fake-blue-screen-prank',
     title: 'Fake Blue Screen of Death Prank — Free Fullscreen BSOD',
     description:
-      'A fake blue screen crash with the sad :( face and a recovery counter. Go fullscreen and watch your friend panic. Free, harmless. Press Esc to exit.',
+      'A fake blue screen crash with the sad :( face and a recovery counter. Go fullscreen, watch them panic. Free, nothing installed. Esc exits.',
     h1: 'Fake Blue Screen Prank (BSOD) — Fullscreen Simulator',
     kicker: 'Prank & Boss Screen Suite // Press F11 For Fullscreen',
     changefreq: 'weekly',

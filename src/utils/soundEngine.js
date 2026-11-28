@@ -25,7 +25,7 @@ export const SOUNDBOARD_PADS = [
   { id: 'violin', emoji: '🎻', label: 'Tiny Violin', color: '#f43f5e' },
   { id: 'gong', emoji: '💥', label: 'Damage Gong', color: '#d946ef' },
   { id: 'metalpipe', emoji: '🔔', label: 'Metal Pipe', color: '#38bdf8' },
-  { id: 'cartoonrun', emoji: '🏃', label: 'Scooby Run', color: '#fb923c' },
+  { id: 'cartoonrun', emoji: '🏃', label: 'Cartoon Run', color: '#fb923c' },
   { id: 'alienbeam', emoji: '👽', label: 'UFO Brainray', color: '#4ade80' },
   { id: 'xpcrash', emoji: '💻', label: 'Brain Crash', color: '#60a5fa' },
   { id: 'jinglebells', emoji: '🔔', label: 'Jingle Bells', color: '#f87171', seasonal: 'christmas' },
@@ -854,7 +854,7 @@ export class SoundEngine {
   }
 
   /**
-   * 🏃 CARTOON SCOOBY SLIP-AND-RUN BONGOS + ZOOM WHISTLE
+   * 🏃 CARTOON SLIP-AND-RUN BONGOS + ZOOM WHISTLE
    */
   playCartoonRun() {
     if (!this.enabled) return;

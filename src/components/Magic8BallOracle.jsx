@@ -36,7 +36,7 @@ const FORTUNE_BANK = [
 const PRESET_QUESTIONS = [
   'Will my meme hit #1 today?',
   'Should I go all-in on MEMEDAQ?',
-  'Will the house beat me on Pinball?',
+  'Will I beat my Pinball high score?',
   'Am I destined for Neon Wealth?',
   'Is today a Pizza & Synthwave night?',
   'Will I score a Royal Flush next?'
@@ -131,7 +131,7 @@ export default function Magic8BallOracle({
         outcomeTag = `${formatMoney(-numericStake, { sign: true })} (Haze)`;
         setStatusMsg('🌫️ Cosmic Static! Fate Stake claimed by the neon void.');
       } else {
-        outcomeTag = `${formatMoney(-numericStake, { sign: true })} (House)`;
+        outcomeTag = `${formatMoney(-numericStake, { sign: true })} (Oracle)`;
         setStatusMsg(`💀 Cyber Doom! The Oracle keeps ${formatMoney(numericStake)} MemeDollarz.`);
       }
 

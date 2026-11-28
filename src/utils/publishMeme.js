@@ -7,7 +7,8 @@
 import { guessContentType } from './mediaPipeline.js';
 import { sanitizeUserText, sanitizeOverlayPayload } from './securityGuard.js';
 import { PUBLIC_UPLOADS_ENABLED, UPLOADS_PAUSED_ERROR } from '../config/featureFlags.js';
-import { ensureWriteSession, precheckTexts, TEXT_REJECTION_MESSAGES } from './serverWrites.js';
+import { precheckTexts, TEXT_REJECTION_MESSAGES } from './serverWrites.js';
+import { checkUploadGate } from './ageGate.js';
 import { getTurnstileToken } from './turnstile.js';
 import { BOT_ERROR_MESSAGES, formatRateLimitMessage } from '../../supabase/functions/_shared/rateLimitAndBot.js';
 
@@ -32,6 +33,9 @@ export const VIDEO_PREPARING_MESSAGE = '🎬 Getting your video ready… it play
 /** Friendly copy for every error code publishMeme can throw (err.message is the code). */
 export const PUBLISH_ERROR_MESSAGES = {
   sign_in_required: '🔑 Sign in to post memes to the live feed (you can still download yours).',
+  account_required: '🔑 Make a free account (or sign in) to post pictures and videos. You can still vote and comment.',
+  age_required: '🎂 Please confirm your age before your first post.',
+  age_locked: '🎂 Posting is not available on this device right now.',
   suspended: '🚫 Your account is currently suspended from posting memes.',
   rate_limited: '⏳ Cool your jets, speed racer. Try again in a moment.',
   ...BOT_ERROR_MESSAGES,
@@ -68,6 +72,27 @@ function publishError(code, friendlyMessage = null) {
   err.code = code;
   if (friendlyMessage) err.friendlyMessage = friendlyMessage;
   return err;
+}
+
+/**
+ * T-030 (D-010 D1(a) + D2): uploads need a signed-in (non-anonymous) account and a 16+ age
+ * answer on this device. Never creates an anonymous session. The server checks both again.
+ */
+export async function uploadGateReason(client) {
+  if (!client?.auth) return null; // offline drafts never leave this tab
+  const { data } = (await client.auth.getSession()) || {};
+  const gate = checkUploadGate(data?.session || null);
+  return gate.ok ? null : gate.reason;
+}
+
+/** Where people appeal a removal or suspension (takedown form, option "appeal"). */
+export const APPEAL_PATH = '/takedown';
+
+export async function assertUploadAllowed(client) {
+  const { data } = (await client?.auth?.getSession?.()) || {};
+  const gate = checkUploadGate(data?.session || null);
+  if (!gate.ok) throw publishError(gate.reason);
+  return data.session;
 }
 
 function blobToDataUrl(blob) {
@@ -135,7 +160,7 @@ async function publishVideo({ media, overlay, meta, client }) {
   const category = sanitizeUserText(meta.category || 'dank', 32);
   const textProblem = precheckTexts([title, ...(safeOverlay?.layers || []).map((l) => l?.text || '')]);
   if (textProblem) throw publishError(rejectionCode(textProblem));
-  if (!(await ensureWriteSession(client))) throw publishError('sign_in_required');
+  await assertUploadAllowed(client);
 
   const source = media.file || media.url;
   if (!source) throw publishError('bad_request');
@@ -157,6 +182,7 @@ async function publishVideo({ media, overlay, meta, client }) {
   const turnstileToken = await getTurnstileToken('upload');
   const signed = await invokePublishFunction(client, {
     action: 'sign-upload',
+    ageConfirmed16: true,
     kind: 'video',
     frames: prepared.frames.length,
     mimeType: prepared.mime,
@@ -239,8 +265,8 @@ export async function publishMeme({ media, overlay = null, meta = {}, client = n
   const textProblem = precheckTexts([title, ...(safeOverlay?.layers || []).map((l) => l?.text || '')]);
   if (textProblem) throw publishError(rejectionCode(textProblem));
 
-  // Visitors who have not signed in get an anonymous session for their first write.
-  if (!(await ensureWriteSession(client))) throw publishError('sign_in_required');
+  // D1(a): picture and video uploads need a real account (anonymous sessions can vote/comment).
+  await assertUploadAllowed(client);
 
   // Main file: the composed still, or the GIF (fetched from its URL when remixing).
   let mainBlob = isGif ? media.file || null : media.blob || null;
@@ -252,6 +278,7 @@ export async function publishMeme({ media, overlay = null, meta = {}, client = n
   const turnstileToken = await getTurnstileToken('upload');
   const signed = await invokePublishFunction(client, {
     action: 'sign-upload',
+    ageConfirmed16: true,
     count: baseBlob ? 2 : 1,
     mimeType: mainBlob.type || (isGif ? 'image/gif' : 'image/webp'),
     ...(turnstileToken ? { turnstileToken } : {})

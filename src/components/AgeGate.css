@@ -1,0 +1,54 @@
+/* T-030 age gates (16+ account/upload/comment, 18+ Vegas Room). Calm, one neon accent. */
+.tm-age-gate-modal {
+  max-width: 420px;
+}
+.tm-age-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: left;
+}
+.tm-age-gate-title {
+  margin: 0;
+  font-size: 20px;
+  color: var(--tm-cyan);
+}
+.tm-age-gate-body {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tm-text-dim);
+}
+.tm-age-gate-label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.tm-age-gate-input {
+  max-width: 120px;
+  font-size: 18px;
+}
+.tm-age-gate-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tm-danger);
+}
+.tm-age-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.tm-age-gate-actions .tm-btn {
+  min-height: 44px;
+  justify-content: center;
+}
+@media (max-width: 860px) {
+  .tm-age-gate-actions .tm-btn {
+    flex: 1 1 140px;
+  }
+}
+.tm-vegas-gate-shell {
+  padding: 24px 16px;
+}

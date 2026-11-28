@@ -1,5 +1,6 @@
 import CategorySelect from './CategorySelect';
-import { useState, useRef } from 'react';
+import { useState, useRef, lazy, Suspense } from 'react';
+import { getSupabaseClient } from '../supabaseClient';
 import { Camera, ClipboardPaste, ImagePlus, Upload } from 'lucide-react';
 import { sfx } from '../utils/soundEngine';
 import { VIRAL_CAPTIONS } from '../data/starterMemes';
@@ -11,8 +12,12 @@ import {
   PENDING_REVIEW_MESSAGE,
   VIDEO_PENDING_MESSAGE,
   VIDEO_PREPARING_MESSAGE,
-  RULES_PATH
+  RULES_PATH,
+  APPEAL_PATH,
+  uploadGateReason
 } from '../utils/publishMeme';
+
+const AgeGate = lazy(() => import('./AgeGate'));
 import {
   PUBLIC_UPLOADS_ENABLED,
   UPLOADS_PAUSED_MESSAGE,
@@ -30,8 +35,11 @@ import { SITE_URL } from '../utils/shareText.js';
 
 export default function QuickUploadBar({
   onQuickPublishFile,
-  onOpenStudioWithFile
+  onOpenStudioWithFile,
+  onRequireAuth
 }) {
+  const formRef = useRef(null);
+  const [showAgeGate, setShowAgeGate] = useState(false);
   const [previewUrl, setPreviewUrl] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [selectedKind, setSelectedKind] = useState('image');
@@ -212,6 +220,14 @@ export default function QuickUploadBar({
       setStatusMsg(UPLOADS_PAUSED_MESSAGE);
       return;
     }
+    // T-030 (D-010 D1(a)/D2): a real account and a 16+ answer come before any upload work.
+    const gate = await uploadGateReason(getSupabaseClient());
+    if (gate) {
+      setStatusMsg(publishErrorMessage({ message: gate }));
+      if (gate === 'account_required') onRequireAuth?.();
+      if (gate === 'age_required') setShowAgeGate(true);
+      return;
+    }
     setIsSubmitting(true);
     const isVideo = selectedKind === 'video';
     setStatusMsg(isVideo ? VIDEO_PREPARING_MESSAGE : CHECKING_MESSAGE);
@@ -239,6 +255,8 @@ export default function QuickUploadBar({
       setStatusMsg(pending ? (isVideo ? VIDEO_PENDING_MESSAGE : PENDING_REVIEW_MESSAGE) : LIVE_MESSAGE);
       setTimeout(() => setStatusMsg(''), pending ? 9000 : 3500);
     } catch (err) {
+      if (err?.message === 'account_required') onRequireAuth?.();
+      if (err?.message === 'age_required') setShowAgeGate(true);
       setStatusMsg(
         err?.message === UPLOADS_PAUSED_ERROR
           ? UPLOADS_PAUSED_MESSAGE
@@ -341,7 +359,7 @@ export default function QuickUploadBar({
           </div>
         </div>
       ) : (
-        <form className="tm-quick-upload-bar tm-quick-upload-composer" onSubmit={handleQuickSubmit}>
+        <form ref={formRef} className="tm-quick-upload-bar tm-quick-upload-composer" onSubmit={handleQuickSubmit}>
           <div className="tm-quick-preview-box">
             {selectedKind === 'video' ? (
               <video
@@ -500,10 +518,31 @@ export default function QuickUploadBar({
           {statusMsg === publishErrorMessage({ message: 'rejected' }) && (
             <>
               {' '}
-              <a href={RULES_PATH}>Read the House Rules</a>
+              <a href={RULES_PATH}>Read the House Rules</a> · <a href={APPEAL_PATH}>Appeal</a>
+            </>
+          )}
+          {statusMsg === publishErrorMessage({ message: 'suspended' }) && (
+            <>
+              {' '}
+              <a href={APPEAL_PATH}>Appeal</a>
             </>
           )}
         </div>
+      )}
+
+      {showAgeGate && (
+        <Suspense fallback={null}>
+          <AgeGate
+            modal
+            variant="account"
+            onPass={() => {
+              setShowAgeGate(false);
+              setStatusMsg('');
+              formRef.current?.requestSubmit?.();
+            }}
+            onCancel={() => setShowAgeGate(false)}
+          />
+        </Suspense>
       )}
     </section>
   );

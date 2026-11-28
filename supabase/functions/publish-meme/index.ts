@@ -46,6 +46,7 @@ import { IMAGE_MODERATION } from '../_shared/moderationConfig.js';
 import { authorNameFor, isProfileSuspended } from '../_shared/identity.js';
 import { verifyTurnstile, extractClientIp, ipHashFor, BOT_ERROR_MESSAGES } from '../_shared/rateLimitAndBot.js';
 import { inspectAndCleanVideo, VIDEO_LIMITS, VIDEO_ERRORS } from '../_shared/videoInspect.js';
+import { heldVideoPaths } from '../_shared/moderationQueue.js';
 
 // The package's main entry is dist/index.js; the 32-bit WASM build sits at dist/x86/magick.wasm.
 const wasmBytes = await Deno.readFile(
@@ -134,6 +135,13 @@ async function putPublic(path: string, data: Uint8Array, contentType: string) {
   return publicUrl(path);
 }
 
+async function putHeld(path: string, data: Uint8Array, contentType: string) {
+  const { error } = await admin.storage
+    .from(QUARANTINE_BUCKET)
+    .upload(path, data, { contentType, upsert: false });
+  if (error) throw new Error(PUBLISH_ERRORS.SERVER);
+}
+
 // 33.5: count refused uploads for the moderators' daily digest (never blocks the reply).
 async function logRejection(userId: string, kind: string, detail: string | null) {
   try {
@@ -147,7 +155,7 @@ async function ensureCallerProfile(userId: string) {
   await admin.from('profiles').upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true });
   const { data } = await admin
     .from('profiles')
-    .select('id, username, role, strikes, suspended_until')
+    .select('id, username, role, strikes, suspended_until, age_16_plus')
     .eq('id', userId)
     .maybeSingle();
   return data ?? null;
@@ -236,7 +244,7 @@ async function handlePublishVideo(
   user: { id: string; is_anonymous?: boolean; email?: string; user_metadata?: Record<string, unknown> },
   // deno-lint-ignore no-explicit-any
   input: any,
-  profile: { id?: string; username?: string | null; role?: string; suspended_until?: string | null } | null
+  profile: { id?: string; username?: string | null; role?: string; suspended_until?: string | null; age_16_plus?: boolean | null } | null
 ) {
   const toDelete = [input.path, ...input.framePaths];
   try {
@@ -342,8 +350,15 @@ async function handlePublishVideo(
 
     const id = crypto.randomUUID();
     const ext = clip.res.container === 'webm' ? 'webm' : 'mp4';
-    const videoUrl = await putPublic(`videos/${id}.${ext}`, clip.res.cleaned, ext === 'webm' ? 'video/webm' : 'video/mp4');
-    const posterUrl = await putPublic(`posters/${id}.webp`, poster.data, 'image/webp');
+    // T-030 G7: a held video is NOT public before review. The clip and poster wait in the private
+    // quarantine bucket (held/…); the `moderate` function moves them to the public URLs below
+    // only when a moderator approves. The row already carries those final public URLs.
+    const held = heldVideoPaths(id, ext);
+    const videoType = ext === 'webm' ? 'video/webm' : 'video/mp4';
+    await putHeld(held.heldVideo, clip.res.cleaned, videoType);
+    await putHeld(held.heldPoster, poster.data, 'image/webp');
+    const videoUrl = publicUrl(held.publicVideo);
+    const posterUrl = publicUrl(held.publicPoster);
     const w = Math.round(input.width || poster.width || 0) || null;
     const h = Math.round(input.height || poster.height || 0) || null;
 
@@ -370,10 +385,16 @@ async function handlePublishVideo(
     };
     const { data: inserted, error } = await admin.from('memes').insert(row).select().single();
     if (error || !inserted) {
-      await admin.storage.from(PUBLIC_BUCKET).remove([`videos/${id}.${ext}`, `posters/${id}.webp`]);
+      await admin.storage.from(QUARANTINE_BUCKET).remove([held.heldVideo, held.heldPoster]);
       return fail(req, 500, PUBLISH_ERRORS.SERVER);
     }
-    return json(req, 200, { ok: true, status, meme: inserted });
+    // Only the uploader gets short-lived links so they can see their own held video.
+    const [{ data: sv }, { data: sp }] = await Promise.all([
+      admin.storage.from(QUARANTINE_BUCKET).createSignedUrl(held.heldVideo, 3600),
+      admin.storage.from(QUARANTINE_BUCKET).createSignedUrl(held.heldPoster, 3600)
+    ]);
+    const ownView = { ...inserted, image_url: sv?.signedUrl ?? inserted.image_url, poster_url: sp?.signedUrl ?? inserted.poster_url };
+    return json(req, 200, { ok: true, status, meme: ownView });
   } catch {
     return fail(req, 500, PUBLISH_ERRORS.SERVER);
   } finally {
@@ -385,7 +406,7 @@ async function handlePublish(
   req: Request,
   user: { id: string; is_anonymous?: boolean; email?: string; user_metadata?: Record<string, unknown> },
   body: Record<string, unknown>,
-  profile: { id?: string; username?: string | null; role?: string; suspended_until?: string | null } | null
+  profile: { id?: string; username?: string | null; role?: string; suspended_until?: string | null; age_16_plus?: boolean | null } | null
 ) {
   const parsed = parsePublishRequest(body, user.id);
   if (!parsed.ok) return fail(req, 400, parsed.error);
@@ -616,6 +637,23 @@ Deno.serve(async (req: Request) => {
     body = await req.json();
   } catch {
     return fail(req, 400, PUBLISH_ERRORS.BAD_REQUEST);
+  }
+
+  // T-030 (D-010 D1(a)): picture and video uploads need a real account. Anonymous sessions can
+  // still vote and comment (other functions/RPCs), but never upload.
+  if (user.is_anonymous) return fail(req, 403, PUBLISH_ERRORS.ACCOUNT_REQUIRED);
+
+  // D-010 D2: self-declared 16+ before the first upload. Only a yes/no flag and its time are
+  // stored (profiles.age_16_plus / age_16_declared_at), never a date of birth.
+  if (profile?.age_16_plus !== true) {
+    if (body?.action !== 'sign-upload' || body?.ageConfirmed16 !== true) {
+      return fail(req, 403, PUBLISH_ERRORS.AGE_REQUIRED);
+    }
+    const { error: ageErr } = await admin
+      .from('profiles')
+      .update({ age_16_plus: true, age_16_declared_at: new Date().toISOString() })
+      .eq('id', user.id);
+    if (ageErr) return fail(req, 500, PUBLISH_ERRORS.SERVER);
   }
 
   if (body?.action === 'sign-upload') return handleSignUpload(req, user.id, body);

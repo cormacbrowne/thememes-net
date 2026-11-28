@@ -7,19 +7,30 @@
 /** Report reasons, in the order the report sheet shows them. `weight` = queue severity
  *  (must match public.report_reason_weight() in migration 20261115000005). */
 export const REPORT_REASONS = [
-  { id: 'sexual', label: 'Nudity or sexual content', emoji: '🔞', weight: 80 },
-  { id: 'violence', label: 'Violence or gore', emoji: '🩸', weight: 70 },
-  { id: 'hate', label: 'Hate or harassment', emoji: '🤬', weight: 60 },
+  { id: 'sexual', label: 'Sexual content', emoji: '🔞', weight: 80 },
+  { id: 'violence', label: 'Violence', emoji: '🩸', weight: 70 },
+  { id: 'hate', label: 'Hate', emoji: '🤬', weight: 60 },
+  { id: 'bullying', label: 'Bullying', emoji: '😢', weight: 65 },
+  { id: 'self_harm', label: 'Self-harm or suicide', emoji: '🆘', weight: 90 },
+  { id: 'terrorism', label: 'Terrorism', emoji: '💣', weight: 95 },
+  { id: 'scam', label: 'Scam', emoji: '🎣', weight: 40 },
   { id: 'child', label: 'Involves a child', emoji: '🧒', weight: 100 },
-  { id: 'spam', label: 'Spam or scam', emoji: '🎣', weight: 30 },
-  { id: 'copyright', label: "It's my content (copyright)", emoji: '©️', weight: 25 },
-  { id: 'other', label: 'Something else', emoji: '❓', weight: 10 }
+  { id: 'me', label: 'This is me / someone I know', emoji: '🙋', weight: 85 },
+  { id: 'spam', label: 'Spam', emoji: '📨', weight: 30 },
+  { id: 'copyright', label: 'Copyright', emoji: '©️', weight: 25 },
+  { id: 'other', label: 'Other', emoji: '❓', weight: 10 }
 ];
 
 export const REPORT_REASON_IDS = REPORT_REASONS.map((r) => r.id);
 export const REPORT_NOTE_MAX = 300;
-/** Distinct reporters needed to hide an item for everyone (1 for reason 'child'). */
+/** Distinct reporters needed to hide an item for everyone (1 for the reasons below). */
 export const AUTO_HIDE_REPORTERS = 3;
+/** T-030 G4: these reasons hide the item after a single report (must match SQL). */
+export const ONE_REPORT_HIDE_REASONS = ['child', 'me'];
+/** T-030 (legal condition 5): show support lines after reports with these reasons. */
+export const SUPPORT_REASONS = ['self_harm', 'bullying', 'child'];
+/** T-030 G1: these reasons send moderators an instant alert (must match SQL). */
+export const INSTANT_ALERT_REASONS = ['child', 'terrorism', 'self_harm'];
 
 export function reasonWeight(reason) {
   return REPORT_REASONS.find((r) => r.id === reason)?.weight ?? 10;
@@ -33,7 +44,7 @@ export function reasonLabel(reason) {
 /** Mirror of the server's auto-hide rule (the database decides; this is for tests/UI copy). */
 export function shouldAutoHide(distinctReporters, reason, threshold = AUTO_HIDE_REPORTERS) {
   const limit = Math.max(1, Number(threshold) || AUTO_HIDE_REPORTERS);
-  return reason === 'child' || Number(distinctReporters) >= limit;
+  return ONE_REPORT_HIDE_REASONS.includes(reason) || Number(distinctReporters) >= limit;
 }
 
 export const MOD_DECISIONS = ['approve', 'remove', 'remove_ban_hash', 'remove_suspend'];
@@ -112,6 +123,28 @@ export function publicObjectFromUrl(url, supabaseUrl) {
   if (!PUBLIC_BUCKETS.includes(bucket)) return null;
   if (path.includes('..') || path.startsWith('/')) return null;
   return { bucket, path };
+}
+
+/**
+ * T-030 G7: where a held (pending) video waits in the private quarantine bucket, and the public
+ * paths it moves to when a moderator approves it.
+ */
+export function heldVideoPaths(memeId, ext = 'mp4') {
+  const id = String(memeId || '');
+  const e = ext === 'webm' ? 'webm' : 'mp4';
+  return {
+    heldVideo: `held/${id}.${e}`,
+    heldPoster: `held/${id}-poster.webp`,
+    publicVideo: `videos/${id}.${e}`,
+    publicPoster: `posters/${id}.webp`
+  };
+}
+
+/** Held-video paths for a meme row (null unless it is one of our video uploads). */
+export function heldPathsForMeme(meme) {
+  if (!meme || meme.media_type !== 'video' || !isUuid(String(meme.id || ''))) return null;
+  const ext = /\.webm(?:$|\?)/i.test(String(meme.image_url || '')) ? 'webm' : 'mp4';
+  return heldVideoPaths(meme.id, ext);
 }
 
 /** Where a removed meme's file is kept (private quarantine bucket) for appeals. */

@@ -1,7 +1,7 @@
 // Phase 33 task 33.11: legal, safety, takedown, and contact pages.
 // Owner signed these off for publication on 16 Nov 2026 (draft labels removed).
 
-export const LEGAL_LAST_UPDATED = 'Last updated 22 November 2026';
+export const LEGAL_LAST_UPDATED = 'Last updated 28 November 2026';
 
 export const LEGAL_PAGES = {
   '/rules': {
@@ -18,7 +18,7 @@ export const LEGAL_PAGES = {
           'Original jokes, wholesome roasts, coding & gaming memes, GIFs, and sharp Daily Caption Battle entries.',
           'Public-domain reaction formats and commentary that punch up or poke fun at everyday life.',
           'Friendly banter in comments that stays playful instead of personal.',
-          'THE MEMES.net is for people aged 13 and over, and everything posted is kept teen-safe.'
+          'Anyone can browse. You must be 16 or over to make an account or post, and 18 or over for the Vegas Room. Everything posted is kept teen-safe.'
         ]
       },
       {
@@ -51,7 +51,7 @@ export const LEGAL_PAGES = {
       {
         heading: '1. Using THE MEMES.net',
         bullets: [
-          'By creating memes, commenting, or playing here, you confirm you are at least 13 years old (or older if the law where you live requires it) and will follow the House Rules.',
+          'By using THE MEMES.net you agree to these terms and the House Rules. You must be 16 or over to make an account or post (see section 5).',
           'All arcade cabinets run on pretend currency (MemeDollarz M$ and MemeCentz ¢) that is 100% free, just for fun, and cannot be bought, sold, or cashed out.'
         ]
       },

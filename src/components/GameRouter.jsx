@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from 'rea
 import { sfx } from '../utils/soundEngine';
 import { formatMoney } from '../utils/tokenEconomy';
 import { GAME_VIEW_MODE_TO_PATH, SITE_ORIGIN } from '../data/seoRoutes';
-import { getArcadeGameById } from '../data/arcadeGamesCatalog';
+import { getArcadeGameById, isCasinoGame } from '../data/arcadeGamesCatalog';
 import { pulse, pulseTimer } from '../utils/analytics';
 import {
   fetchGameLeaderboard,
@@ -14,6 +14,7 @@ import {
   startGameSession
 } from '../utils/arcadeLeaderboards';
 import lazyWithRetry from '../utils/lazyWithRetry';
+import { getVegasStatus } from '../utils/ageGate';
 import MemeSkeletonGrid from './MemeSkeletonGrid';
 import VerticalReelsView from './VerticalReelsView';
 import { RadioToggleButton } from './MemesRadio';
@@ -60,6 +61,7 @@ const BrickBlasterGame = lazyWithRetry(() => import('./BrickBlasterGame'));
 const SunsetSprintGame = lazyWithRetry(() => import('./SunsetSprintGame'));
 const VectorVoidGame = lazyWithRetry(() => import('./VectorVoidGame'));
 const GridRidersGame = lazyWithRetry(() => import('./GridRidersGame'));
+const AgeGate = lazyWithRetry(() => import('./AgeGate'));
 const VegasPinballGame = lazyWithRetry(() => import('./VegasPinballGame'));
 const VegasSlotMachine = lazyWithRetry(() => import('./VegasSlotMachine'));
 const VegasBlackjackGame = lazyWithRetry(() => import('./VegasBlackjackGame'));
@@ -493,6 +495,23 @@ export default function GameRouter({
     },
     [openInitialsForScore]
   );
+
+  // T-030 (D-010 D3): the Vegas Room (casino-style games) is behind an 18+ self-declaration,
+  // remembered on this device only. Covers every entry path (lobby, deep links, pills).
+  const [vegasOk, setVegasOk] = useState(() => getVegasStatus().status === 'ok');
+  if (isCasinoGame(viewMode) && !vegasOk) {
+    return (
+      <div className="tm-vegas-gate-shell">
+        <Suspense fallback={null}>
+          <AgeGate
+            variant="vegas"
+            onPass={() => setVegasOk(true)}
+            onCancel={() => setViewMode?.('lobby')}
+          />
+        </Suspense>
+      </div>
+    );
+  }
 
   return (
     <>

@@ -11,6 +11,8 @@
  *   because a host-run game cannot be trusted with real wallet payouts.
  */
 
+import { checkText } from '../../../supabase/functions/_shared/textFilter.js';
+
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ROOM_CODE_LENGTH = 5;
 const ROOM_CODE_RE = /^[A-Z2-9]{4,8}$/;
@@ -34,7 +36,7 @@ export function normalizeRoomCode(raw) {
   return ROOM_CODE_RE.test(code) ? code : null;
 }
 
-/** Player nicknames: printable, 2–16 chars, no angle brackets. Falls back to `fallback`. */
+/** Player nicknames: printable, 2–16 chars, no angle brackets, pass the text filter. Falls back to `fallback`. */
 export function sanitizePlayerName(raw, fallback = 'Player') {
   const cleaned = String(raw || '')
     // eslint-disable-next-line no-control-regex
@@ -42,7 +44,10 @@ export function sanitizePlayerName(raw, fallback = 'Player') {
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 16);
-  return cleaned.length >= 2 ? cleaned : fallback;
+  if (cleaned.length < 2) return fallback;
+  // T-030 G12: nicknames go through the same local text filter as comments and usernames
+  // (slurs, links, personal info, impersonation). Every browser applies it to every player.
+  return checkText(cleaned).decision === 'approve' ? cleaned : fallback;
 }
 
 export function sanitizeAvatar(raw) {

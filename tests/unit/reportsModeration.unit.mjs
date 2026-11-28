@@ -18,13 +18,16 @@ const SB = 'https://otvvphmjojqyjaznjzyo.supabase.co';
 const MEME = '6f1c2a34-1b2c-4d5e-8f90-123456789abc';
 const COMMENT = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 
-test('report sheet offers the seven required reasons', () => {
-  assert.deepEqual(REPORT_REASON_IDS, ['sexual', 'violence', 'hate', 'child', 'spam', 'copyright', 'other']);
+test('report sheet offers the required reasons (T-030 adds bullying, self-harm, terrorism, scam, me)', () => {
+  assert.deepEqual(REPORT_REASON_IDS, [
+    'sexual', 'violence', 'hate', 'bullying', 'self_harm', 'terrorism', 'scam', 'child', 'me', 'spam', 'copyright', 'other'
+  ]);
   assert.ok(REPORT_REASONS.every((r) => r.label && r.emoji));
 });
 
 test('reason weights match the SQL report_reason_weight() and put child first', () => {
-  const sql = fs.readFileSync(new URL('../../supabase/migrations/20261115000005_33_5_reports_and_moderation.sql', import.meta.url), 'utf8');
+  // T-030: report_reason_weight() was redefined with the new reasons.
+  const sql = fs.readFileSync(new URL('../../supabase/migrations/20261128120000_t030_online_safety.sql', import.meta.url), 'utf8');
   for (const r of REPORT_REASONS) {
     if (r.id === 'other') continue;
     assert.match(sql, new RegExp(`when '${r.id}' then ${r.weight}\\b`), `weight for ${r.id}`);

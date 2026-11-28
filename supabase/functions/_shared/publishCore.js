@@ -341,6 +341,8 @@ export function decideStatus(imageVerdict, textVerdict) {
 /** Error codes the function returns (and the browser maps to friendly copy). */
 export const PUBLISH_ERRORS = {
   SIGN_IN_REQUIRED: 'sign_in_required',
+  ACCOUNT_REQUIRED: 'account_required',
+  AGE_REQUIRED: 'age_required',
   BAD_REQUEST: 'bad_request',
   BAD_PATH: 'bad_path',
   NOT_FOUND: 'upload_not_found',

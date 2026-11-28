@@ -1,6 +1,6 @@
 import ModerationCategories from './ModerationCategories';
 import ModerationCurate from './ModerationCurate';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSupabaseClient } from '../supabaseClient';
 import { FEATURE_IMAGE_MODERATION } from '../config/featureFlags';
 import { reasonLabel } from '../../supabase/functions/_shared/moderationQueue.js';
@@ -41,6 +41,9 @@ export default function ModerationPage() {
   const [tab, setTab] = useState('queue');
   const [cursor, setCursor] = useState(0);
   const [revealed, setRevealed] = useState({});
+  // T-030 G7: held videos are private; fetch short-lived preview links for moderators.
+  const [heldUrls, setHeldUrls] = useState({});
+  const heldAskedRef = useRef(new Set());
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState('');
@@ -137,6 +140,20 @@ export default function ModerationPage() {
   }, [client, load]);
 
   const current = items[cursor] || null;
+
+  useEffect(() => {
+    if (!client) return undefined;
+    const todo = items.filter(
+      (it) =>
+        it.kind === 'meme' && it.media_type === 'video' && it.status === 'pending' && !heldAskedRef.current.has(it.id)
+    );
+    todo.slice(0, 10).forEach(async (it) => {
+      heldAskedRef.current.add(it.id);
+      const { data } = await client.functions.invoke('moderate', { body: { action: 'held-preview', memeId: it.id } });
+      if (data?.ok) setHeldUrls((m) => ({ ...m, [it.id]: { video: data.video, poster: data.poster } }));
+    });
+    return undefined;
+  }, [client, items]);
 
   const decide = useCallback(
     async (decision, item = current) => {
@@ -378,7 +395,8 @@ export default function ModerationPage() {
             {items.map((item, idx) => {
               const isOn = idx === cursor;
               const show = revealed[item.id] && !item.child_flag;
-              const img = item.media_type === 'video' ? item.poster_url : item.image_url;
+              const held = heldUrls[item.id];
+              const img = item.media_type === 'video' ? held?.poster || item.poster_url : item.image_url;
               return (
                 <li
                   key={`${item.kind}-${item.id}`}
@@ -403,8 +421,8 @@ export default function ModerationPage() {
                         <div className="tm-mod-video">
                           {/* 36.V: videos are always held for a person; watch it (muted first, sound on demand). */}
                           <video
-                            src={item.image_url}
-                            poster={item.poster_url || undefined}
+                            src={held?.video || item.image_url}
+                            poster={held?.poster || item.poster_url || undefined}
                             controls
                             muted
                             playsInline

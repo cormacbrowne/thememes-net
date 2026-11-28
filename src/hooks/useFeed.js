@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { checkCommentGate, AGE_GATE_COPY } from '../utils/ageGate';
 import { getSupabaseClient } from '../supabaseClient';
 import { readCachedHiddenSeeds, fetchHiddenSeeds } from '../utils/hiddenSeeds';
 import { sfx } from '../utils/soundEngine';
@@ -1079,6 +1080,8 @@ export function useFeed({
     [openComments, loadCommentsForMeme]
   );
 
+  const [commentAgeGate, setCommentAgeGate] = useState(null);
+
   const handleCommentInputChange = useCallback((memeId, val) => {
     setCommentInputs((prev) => ({ ...prev, [memeId]: val }));
   }, []);
@@ -1088,6 +1091,18 @@ export function useFeed({
       e.preventDefault();
       const text = String(overrideText ?? commentInputs[memeId] ?? '').trim();
       if (!text) return;
+
+      // T-030 (legal condition 4): one-time 16+ confirmation per device before the first comment.
+      const ageGate = checkCommentGate();
+      if (!ageGate.ok) {
+        if (ageGate.reason === 'age_locked') {
+          setGoblinFortuneToast(AGE_GATE_COPY.lockedAccount);
+          setTimeout(() => setGoblinFortuneToast(''), 5000);
+        } else {
+          setCommentAgeGate({ memeId, text });
+        }
+        return;
+      }
 
       const client = getSupabaseClient();
       const isServerMeme =
@@ -1917,6 +1932,8 @@ export function useFeed({
   };
 
   return {
+    commentAgeGate,
+    setCommentAgeGate,
     memes: feedMemes,
     isLoadingFeed,
     visibleCount,

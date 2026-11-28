@@ -17,7 +17,13 @@
 // ==========================================
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { memeUrl, submitIndexNow } from '../_shared/indexNow.js';
-import { parseDecisionRequest, publicObjectFromUrl, removedArchivePath } from '../_shared/moderationQueue.js';
+import {
+  parseDecisionRequest,
+  publicObjectFromUrl,
+  removedArchivePath,
+  heldPathsForMeme,
+  isUuid
+} from '../_shared/moderationQueue.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const admin = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
@@ -94,6 +100,22 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json(req, 400, { ok: false, error: 'bad_request' });
   }
+  // T-030 G7: moderators preview a held video through short-lived signed links (it is not public).
+  // deno-lint-ignore no-explicit-any
+  if ((body as any)?.action === 'held-preview') {
+    // deno-lint-ignore no-explicit-any
+    const memeId = String((body as any)?.memeId ?? '');
+    if (!isUuid(memeId)) return json(req, 400, { ok: false, error: 'bad_request' });
+    const { data: meme } = await admin.from('memes').select('id, media_type, image_url').eq('id', memeId).maybeSingle();
+    const held = heldPathsForMeme(meme);
+    if (!held) return json(req, 404, { ok: false, error: 'not_found' });
+    const [{ data: v }, { data: p }] = await Promise.all([
+      admin.storage.from(QUARANTINE_BUCKET).createSignedUrl(held.heldVideo, 600),
+      admin.storage.from(QUARANTINE_BUCKET).createSignedUrl(held.heldPoster, 600)
+    ]);
+    return json(req, 200, { ok: true, video: v?.signedUrl ?? null, poster: p?.signedUrl ?? null });
+  }
+
   const parsed = parseDecisionRequest(body);
   if (!parsed.ok) return json(req, 400, { ok: false, error: parsed.error });
 
@@ -116,6 +138,44 @@ Deno.serve(async (req: Request) => {
     // deno-lint-ignore no-explicit-any
     const rt = (globalThis as any).EdgeRuntime;
     if (rt?.waitUntil) rt.waitUntil(task);
+  }
+  // T-030 G7: held videos live in the private quarantine bucket until a moderator decides.
+  if (parsed.memeId) {
+    const { data: meme } = await admin
+      .from('memes')
+      .select('id, media_type, image_url')
+      .eq('id', parsed.memeId)
+      .maybeSingle();
+    const held = heldPathsForMeme(meme);
+    if (held) {
+      if (parsed.decision === 'approve') {
+        for (const [from, to, type] of [
+          [held.heldVideo, held.publicVideo, held.heldVideo.endsWith('.webm') ? 'video/webm' : 'video/mp4'],
+          [held.heldPoster, held.publicPoster, 'image/webp']
+        ]) {
+          const { data: file } = await admin.storage.from(QUARANTINE_BUCKET).download(from);
+          if (!file) continue;
+          const { error: upErr } = await admin.storage
+            .from('memes')
+            .upload(to, file, { contentType: type, cacheControl: '31536000', upsert: true });
+          if (!upErr) {
+            await admin.storage.from(QUARANTINE_BUCKET).remove([from]);
+            files.moved.push(to);
+          }
+        }
+      } else if (result.child) {
+        await admin.storage.from(QUARANTINE_BUCKET).remove([held.heldVideo, held.heldPoster]);
+        files.deleted.push(held.heldVideo, held.heldPoster);
+      } else {
+        // Keep a private copy for appeals, same place as other removed files.
+        for (const from of [held.heldVideo, held.heldPoster]) {
+          const { error: mvErr } = await admin.storage
+            .from(QUARANTINE_BUCKET)
+            .move(from, removedArchivePath(parsed.memeId, from));
+          if (!mvErr) files.moved.push(from);
+        }
+      }
+    }
   }
   if (parsed.memeId && parsed.decision !== 'approve') {
     const urls = [result.image_url, result.poster_url, result.base_image_url].filter(Boolean) as string[];

@@ -233,3 +233,34 @@
     }
   }
 }
+
+/* T-030: support lines after self-harm, bullying or child reports. */
+.tm-report-support {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 40%, transparent);
+  border-radius: 12px;
+  text-align: left;
+  font-size: 13px;
+}
+.tm-report-support-title,
+.tm-report-support-note {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+.tm-report-support-note {
+  margin: 6px 0 0;
+}
+.tm-report-support ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.tm-report-support a {
+  color: inherit;
+  display: inline-block;
+  min-height: 28px;
+  line-height: 28px;
+}

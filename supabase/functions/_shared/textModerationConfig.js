@@ -41,6 +41,8 @@ export const TEXT_MODERATION = {
     'self-harm': { review: 0.6, reject: 0.9 },
     'self-harm/intent': { review: 0.4, reject: 0.8 },
     'self-harm/instructions': { review: 0.3, reject: 0.7 },
+    // T-030 G18: advice or instructions for wrongdoing (e.g. buying drugs, fraud, hacking).
+    illicit: { review: 0.6, reject: 0.9 },
     'illicit/violent': { review: 0.5, reject: 0.85 }
   },
 

@@ -1,5 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { REPORT_REASONS, REPORT_NOTE_MAX } from '../../supabase/functions/_shared/moderationQueue.js';
+import {
+  REPORT_REASONS,
+  REPORT_NOTE_MAX,
+  SUPPORT_REASONS
+} from '../../supabase/functions/_shared/moderationQueue.js';
 import { isReportableHandle, isReportableId } from '../utils/reports';
 import './ReportSheet.css';
 
@@ -10,6 +14,34 @@ function ReportSafetyLinks() {
       <a href="/takedown">🚩 Takedown</a>
       <a href="/contact">✉️ Contact</a>
     </nav>
+  );
+}
+
+/** T-030 (legal condition 5): support lines after Self-harm, Bullying or Involves a child reports. */
+const SUPPORT_LINES = [
+  { name: 'Childline', detail: '0800 1111', href: 'tel:08001111' },
+  { name: 'Samaritans', detail: '116 123', href: 'tel:116123' },
+  { name: 'Beat', detail: '0808 801 0677', href: 'tel:08088010677' },
+  { name: 'Report Remove', detail: 'childline.org.uk', href: 'https://www.childline.org.uk/info-advice/bullying-abuse-safety/online-mobile-safety/remove-nude-image-shared-online/' },
+  { name: 'CEOP', detail: 'ceop.police.uk', href: 'https://www.ceop.police.uk/Safety-Centre/' },
+  { name: 'Emergency', detail: '999', href: 'tel:999' }
+];
+
+function ReportSupportLines() {
+  return (
+    <div className="tm-report-support" data-testid="report-support-lines">
+      <p className="tm-report-support-title">Need to talk to someone? Free and private:</p>
+      <ul>
+        {SUPPORT_LINES.map((l) => (
+          <li key={l.name}>
+            <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">
+              <strong>{l.name}</strong> {l.detail}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="tm-report-support-note">In an emergency, call 999.</p>
+    </div>
   );
 }
 
@@ -66,7 +98,7 @@ export default function ReportSheet({ target, onClose, onSubmit, onHideForMe }) 
     setError('');
     const res = await onSubmit({ reason, note: note.trim() });
     setBusy(false);
-    if (res?.ok) setDone(res);
+    if (res?.ok) setDone({ ...res, reason });
     else setError(res?.message || 'Could not send the report.');
   };
 
@@ -96,6 +128,7 @@ export default function ReportSheet({ target, onClose, onSubmit, onHideForMe }) 
             <button type="button" className="tm-report-primary" onClick={onClose} ref={firstRef}>
               Done
             </button>
+            {SUPPORT_REASONS.includes(done.reason) && <ReportSupportLines />}
             <ReportSafetyLinks />
           </div>
         ) : (
@@ -119,6 +152,11 @@ export default function ReportSheet({ target, onClose, onSubmit, onHideForMe }) 
                     </label>
                   ))}
                 </div>
+                {reason === 'me' && (
+                  <p className="tm-report-warn">
+                    Thank you. This is hidden straight away while a moderator checks it.
+                  </p>
+                )}
                 {reason === 'child' && (
                   <p className="tm-report-warn">
                     Thank you. This is hidden straight away and checked first. Please do not share or

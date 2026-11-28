@@ -31,7 +31,15 @@ import {
 } from '../../utils/mediaPipeline';
 import { VIRAL_CAPTIONS } from '../../data/starterMemes';
 import { getTemplateById, getTemplateBySlug, templateTextLayers } from '../../data/memeTemplates';
-import { publishErrorMessage, CHECKING_MESSAGE, RULES_PATH } from '../../utils/publishMeme';
+import {
+  publishErrorMessage,
+  CHECKING_MESSAGE,
+  RULES_PATH,
+  APPEAL_PATH,
+  uploadGateReason
+} from '../../utils/publishMeme';
+import { getSupabaseClient } from '../../supabaseClient';
+import AgeGate from '../AgeGate';
 import { sfx } from '../../utils/soundEngine';
 import { AI_BATTLE_IMAGE_LABEL, isAiTemplateImage } from '../../utils/battleImages';
 import {
@@ -209,6 +217,7 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [showAgeGate, setShowAgeGate] = useState(false);
   const [draft, setDraft] = useState(null);
   const [activePanel, setActivePanel] = useState(0);
   const [imageVersion, setImageVersion] = useState(0);
@@ -613,6 +622,15 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
       setStatus(UPLOADS_PAUSED_MESSAGE);
       return;
     }
+    // T-030 (D-010 D1(a)/D2): a real account and a 16+ answer come before any upload work.
+    const gate = await uploadGateReason(getSupabaseClient());
+    if (gate) {
+      setStatus('');
+      setError(publishErrorMessage({ message: gate }));
+      if (gate === 'account_required') onRequireAuth?.();
+      if (gate === 'age_required') setShowAgeGate(true);
+      return;
+    }
     setBusy(true);
     setError('');
     setStatus(CHECKING_MESSAGE);
@@ -872,10 +890,28 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
                 {error && error === publishErrorMessage({ message: 'rejected' }) && (
                   <>
                     {' '}
-                    <a href={RULES_PATH}>Read the House Rules</a>
+                    <a href={RULES_PATH}>Read the House Rules</a> · <a href={APPEAL_PATH}>Appeal</a>
+                  </>
+                )}
+                {error && error === publishErrorMessage({ message: 'suspended' }) && (
+                  <>
+                    {' '}
+                    <a href={APPEAL_PATH}>Appeal</a>
                   </>
                 )}
               </div>
+            )}
+            {showAgeGate && (
+              <AgeGate
+                modal
+                variant="account"
+                onPass={() => {
+                  setShowAgeGate(false);
+                  setError('');
+                  handlePublish();
+                }}
+                onCancel={() => setShowAgeGate(false)}
+              />
             )}
           </div>
 

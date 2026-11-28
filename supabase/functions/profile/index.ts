@@ -98,6 +98,16 @@ Deno.serve(async (req: Request) => {
     }
     nextUsername = v.username;
     textsToCheck.push(v.username);
+    // T-030 G11: a handle a moderator removed cannot be claimed again (by anyone).
+    const { data: retired } = await admin
+      .from('moderation_actions')
+      .select('id')
+      .ilike('reported_handle', v.username.replace(/[\\%_]/g, (c) => `\\${c}`))
+      .in('action', ['remove', 'remove_suspend'])
+      .limit(1);
+    if (retired && retired.length > 0) {
+      return json(req, 422, { ok: false, error: 'reserved_name' });
+    }
   }
 
   let nextBio: string | undefined;

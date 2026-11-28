@@ -1,4 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
+import AgeGate from './AgeGate';
+import { getAgeStatus } from '../utils/ageGate';
 import { fetchSupabaseAuthSettings } from '../supabaseClient';
 import './AuthModal.css';
 
@@ -96,6 +98,8 @@ export default function AuthModal({
   const [showPassword, setShowPassword] = useState(false);
   const [oauthLoadingProvider, setOauthLoadingProvider] = useState(null);
   const [providerSettings, setProviderSettings] = useState(null);
+  // T-030 (D-010 D2): self-declared 16+ before sign-up or sign-in on this device.
+  const [ageOk, setAgeOk] = useState(() => getAgeStatus().status === 'ok');
 
   const pwStrength = useMemo(() => evaluatePasswordStrength(authPassword), [authPassword]);
 
@@ -118,6 +122,10 @@ export default function AuthModal({
     }
     setOauthLoadingProvider(null);
   };
+
+  if (!ageOk) {
+    return <AgeGate modal variant="account" onPass={() => setAgeOk(true)} onCancel={onClose} />;
+  }
 
   return (
     <div className="tm-modal-backdrop" onClick={onClose}>

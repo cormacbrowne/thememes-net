@@ -63,6 +63,7 @@ const FixedArcadeTopBar = lazyWithRetry(
   (m) => ({ default: m.FixedArcadeTopBar })
 );
 const MemeForge = lazyWithRetry(() => import('./components/forge/MemeForge'));
+const AgeGate = lazyWithRetry(() => import('./components/AgeGate'));
 const MemeEvolutionModal = lazyWithRetry(() => import('./components/MemeEvolutionModal'));
 const AuthModal = lazyWithRetry(() => import('./components/AuthModal'));
 const MemeTheaterModal = lazyWithRetry(() => import('./components/MemeTheaterModal'));
@@ -488,6 +489,8 @@ export default function App() {
     handleToggleComments,
     handleCommentInputChange,
     handleAddComment,
+    commentAgeGate,
+    setCommentAgeGate,
     handleDeleteComment,
     handlePostRoastComment,
     currentUserId: feedUserId,
@@ -1440,6 +1443,7 @@ export default function App() {
 
           <QuickUploadBar
             onQuickPublishFile={handleQuickPublishFile}
+            onRequireAuth={() => setShowAuthModal(true)}
             onOpenStudioWithFile={(file) => {
               closeAllModals();
               loadFileIntoStudio(file);
@@ -1981,6 +1985,22 @@ export default function App() {
             loadingEvolution={loadingEvolution}
             onClose={() => setEvolutionModalMeme(null)}
             onTriggerStudioMutate={handleTriggerStudioMutate}
+          />
+        </Suspense>
+      )}
+
+      {/* T-030: one-time 16+ confirmation before the first comment on this device. */}
+      {commentAgeGate && (
+        <Suspense fallback={null}>
+          <AgeGate
+            modal
+            variant="comment"
+            onPass={() => {
+              const pending = commentAgeGate;
+              setCommentAgeGate(null);
+              handleAddComment(pending.memeId, { preventDefault() {} }, pending.text);
+            }}
+            onCancel={() => setCommentAgeGate(null)}
           />
         </Suspense>
       )}

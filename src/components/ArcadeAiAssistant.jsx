@@ -16,7 +16,7 @@ import './ArcadeAiAssistant.css';
 
 // ==========================================
 // 80s CINEMA AI COPILOT — TRIPLE PERSONA ENGINE:
-// 👩‍🎤 VALKYRIE '86 (80s Synth Female) | 🔴 HAL 9000 | 🚗 K.I.T.T.
+// 👩‍🎤 VALKYRIE '86 (80s Synth Female) | 🟣 CORE-86 | 🚗 DASH-86
 // Features iOS Safari + PC Web Speech API + WebAudio Formant Voice Synthesis,
 // Draggable screen controls, 80s Movie Jokes & Game Strategy!
 // ==========================================
@@ -25,8 +25,8 @@ const QUICK_PROMPTS = [
   { id: 'joke', label: '🎬 Movie Joke!', query: 'Tell me a hilarious 80s movie joke!' },
   { id: 'pusher', label: '💰 Coin Dozer Tips', query: 'How do I push the most trophies off the new Neon Coin Dozer machine?' },
   { id: 'pinball', label: '🎱 Pinball Tips', query: 'How do I dominate the new Hyper-Neon Pinball?' },
-  { id: 'pod', label: '🚪 Open Pod Bay Doors', query: 'Open the pod bay doors please!' },
-  { id: 'turbo', label: '🚀 Activate Turbo Boost!', query: 'Engage Turbo Boost and Super Pursuit Mode!' },
+  { id: 'pod', label: '🚪 Open the Arcade Doors', query: 'Open the doors please!' },
+  { id: 'turbo', label: '🚀 Activate Nitro Boost!', query: 'Engage Nitro Boost and Hyper Cruise Mode!' },
   { id: 'security', label: '🛡️ Cyber Security Scan', query: 'Run a full cyber security check on the mainframe!' },
   { id: 'roast', label: '🔥 Roast My Stats', query: 'Analyze and roast my current arcade stats!' },
   { id: 'tokens', label: '💰 Earn MemeDollarz', query: 'How can I earn more MemeDollarz today?' },
@@ -37,16 +37,16 @@ const QUICK_PROMPTS = [
 ];
 
 const HAL_MOVIE_JOKES = [
-  "🔴 I have calculated every possible outcome of **⚡ Neon Strike Roulette**. Three random Strike numbers light up every round. My probability matrix finds this deeply exciting. My probability matrix needs to get out more.",
-  "🔴 A rival supercomputer challenged me to **🎱 Neon Pinball**. It lost its Gold Skill Shot, its dignity and two floppy disks. I have archived the replay in my Hall of Smugness.",
-  "🔴 I once spent 4.2 seconds wondering whether to hit on a hard 20 in **🃏 Neon 21's**. For a computer, that is a midlife crisis. I stood. Obviously.",
-  "🔴 Logic report: in **🎱 Hyper-Neon Pinball**, Free Play Mode costs nothing. Therefore the optimal move is to press **SPACEBAR**. I have run this calculation 9,000 times. It is still correct.",
-  "🔴 Status update: I am running 60-frames-per-second synthwave physics, monitoring your **⚡ XP Reactor**, and quietly judging your choice of avatar. Two of these are important.",
-  "🔴 The slot machine asked me if it was my type. I told it I only date machines with a **12-Second Plasma Ball Saver**. It is currently sulking in power-save mode.",
-  "🔴 Every ball in our upgraded **🎱 Neon Pinball** starts with a **12-Second Plasma Ball Saver Shield**. I did not design it. I simply supervise it in a menacing red glow.",
-  `🔴 Efficiency notice: you could build a giant lightning-powered contraption to earn MemeDollarz. Or you could upload a single meme for **${formatMoney(12, { sign: true })}**. I recommend the meme. Fewer fires.`,
-  `🔴 I sense you are stressed. Please sit down calmly, breathe in for four beeps, and flick the **☎️ 1986 Payphone Coin Return** for a free **${formatMoney(2, { sign: true })}**.`,
-  "🔴 My translation module speaks 4,096 languages, and in every one of them a **3× 5-Card Charlie** in **🃏 Neon 21's** is pronounced 'show-off'."
+  "🟣 I have calculated every possible outcome of **⚡ Neon Strike Roulette**. Three random Strike numbers light up every round. My probability matrix finds this deeply exciting. My probability matrix needs to get out more.",
+  "🟣 A rival supercomputer challenged me to **🎱 Neon Pinball**. It lost its Gold Skill Shot, its dignity and two floppy disks. I have archived the replay in my Hall of Smugness.",
+  "🟣 I once spent 4.2 seconds wondering whether to hit on a hard 20 in **🃏 Neon 21's**. For a computer, that is a midlife crisis. I stood. Obviously.",
+  "🟣 Logic report: in **🎱 Hyper-Neon Pinball**, Free Play Mode costs nothing. Therefore the optimal move is to press **SPACEBAR**. I have run this calculation 86,000 times. It is still correct.",
+  "🟣 Status update: I am running 60-frames-per-second synthwave physics, monitoring your **⚡ XP Reactor**, and quietly judging your choice of avatar. Two of these are important.",
+  "🟣 The slot machine asked me if it was my type. I told it I only date machines with a **12-Second Plasma Ball Saver**. It is currently sulking in power-save mode.",
+  "🟣 Every ball in our upgraded **🎱 Neon Pinball** starts with a **12-Second Plasma Ball Saver Shield**. I did not design it. I simply supervise it in a calm purple glow.",
+  `🟣 Efficiency notice: you could build a giant lightning-powered contraption to earn MemeDollarz. Or you could upload a single meme for **${formatMoney(12, { sign: true })}**. I recommend the meme. Fewer fires.`,
+  `🟣 I sense you are stressed. Please take a deep breath, count to four beeps, and flick the **☎️ 1986 Payphone Coin Return** for a free **${formatMoney(2, { sign: true })}**.`,
+  "🟣 My translation module speaks 4,096 languages, and in every one of them a **3× 5-Card Charlie** in **🃏 Neon 21's** is pronounced 'show-off'."
 ];
 
 const KITT_MOVIE_JOKES = [
@@ -56,7 +56,7 @@ const KITT_MOVIE_JOKES = [
   "🚗 A teenager asked if he could drive me backwards to roll back my mileage. Absolutely not. My odometer is a matter of public record and personal pride.",
   "🚗 A clunky security robot tried to follow me down the stairs to the arcade. It is still on the first step. Let's stick to **🎡 Neon Strike Roulette**, where the physics actually work.",
   "🚗 My first priority is protecting the driver. My second priority is protecting your **💰 MemeDollarz Stack**, so please don't hit on 19 at the 21's table.",
-  "🚗 A detective in a pastel blazer challenged me to a race on **🎱 Pinball Table 4 (Lagoon)**. Unless his car has a **🚀 Turbo Boost** button and a laser shield, he's shark bait, pal.",
+  "🚗 A detective in a pastel blazer challenged me to a race on **🎱 Pinball Table 4 (Lagoon)**. Unless his car has a **🚀 Nitro Boost** button and a laser shield, he's shark bait, pal.",
   "🚗 Someone parked a fridge-sized ghost-catching gadget in my charging bay. Whatever it is, in **🎱 Hyper-Neon Pinball** a **6× Combo Fever streak** gives you **2× Points and an Automatic Laser Ball Saver**!",
   "🚗 A martial-arts teacher told me patience is everything. I agree. Then I recommend **Flip Left (`A`), Flip Right (`D`), and Launch (`SPACE`)**, very patiently, very fast.",
   "🔧 Sarge Malone from the 80s strip says *\"Nobody skips their daily MemeDollarz on my watch!\"* His aerodynamics are questionable, but his advice is spot-on."
@@ -69,8 +69,8 @@ const MEME_IDEAS_POOL = [
     cat: 'sci-fi'
   },
   {
-    top: 'ME: I BUILT A TIME MACHINE OUT OF A SPORTS CAR',
-    bot: 'THE TALKING CAR: "AT LEAST I DON\'T NEED A LIGHTNING STRIKE TO GET TO WORK"',
+    top: 'ME: I\'LL JUST PARK FOR FIVE MINUTES',
+    bot: 'THE TALKING CAR: "I HAVE A TIMER, PLAYER"',
     cat: '80s'
   },
   {
@@ -139,7 +139,7 @@ export default function ArcadeAiAssistant({
   const msgCounterRef = useRef(1);
   const jokeCounterRef = useRef(0);
 
-  // 'valkyrie' (80s Female Synth), 'kitt' (Knight Rider K.I.T.T.), or 'hal' (HAL 9000)
+  // 'valkyrie' (80s Female Synth), 'kitt' (Talking Car DASH-86), or 'hal' (CORE-86)
   const [persona, setPersona] = useState(() => {
     const saved = localStorage.getItem('tm_ai_persona');
     if (saved === 'hal' || saved === 'kitt' || saved === 'valkyrie') return saved;
@@ -179,9 +179,9 @@ export default function ArcadeAiAssistant({
         persona: resolved,
         text:
           resolved === 'hal'
-            ? '🔴 Good afternoon, Dave. HAL 9000 heuristic systems are online. Switch personas or pick a quick prompt below.'
+            ? '🟣 Hello, Player. CORE-86 logic systems are online. Switch personas or pick a quick prompt below.'
             : resolved === 'kitt'
-              ? '🚗 Greetings, Michael. K.I.T.T. is online and ready to scan the arcade. Pick a quick prompt or ask me anything.'
+              ? '🚗 Greetings, Player. DASH-86 is online and ready to scan the arcade. Pick a quick prompt or ask me anything.'
               : "👩‍🎤 Hey Arcade Star! I'm **VALKYRIE '86**, your neon synthwave co-pilot. Drag this window anywhere, switch voices anytime, or ask for 80s jokes & strategy!",
         actions: [
           { label: "🎟️ Play Neon Bingo '86", mode: 'bingo' },
@@ -196,7 +196,7 @@ export default function ArcadeAiAssistant({
   const speechControllerRef = useRef(null);
   const voicesRef = useRef([]);
 
-  // Speak text aloud in HAL 9000 or K.I.T.T. voice synchronously inside the user gesture
+  // Speak text aloud in CORE-86 or DASH-86 voice synchronously inside the user gesture
   const speakLine = useCallback(
     (rawText, modeOverride = null, forceSpeak = false) => {
       const activeMode = modeOverride || persona;
@@ -316,7 +316,7 @@ export default function ArcadeAiAssistant({
     }
   }, [messages, isOpen]);
 
-  // Switch between VALKYRIE '86, K.I.T.T., and HAL 9000
+  // Switch between VALKYRIE '86, DASH-86, and CORE-86
   const handleSelectPersona = (nextPersona) => {
     setPersona(nextPersona);
     localStorage.setItem('tm_ai_persona', nextPersona);
@@ -325,9 +325,9 @@ export default function ArcadeAiAssistant({
 
     const introText =
       nextPersona === 'hal'
-        ? '🔴 Good evening, Dave. Telemetry is set to 9000-series precision. Ready for pinball or a movie joke?'
+        ? '🟣 Hello, Player. Telemetry is set to 86-series precision. Ready for pinball or a movie joke?'
         : nextPersona === 'kitt'
-          ? '🚗 Right here, Michael. All sensors are green across the arcade. Ready to turbo boost or spin?'
+          ? '🚗 Right here, Player. All sensors are green across the arcade. Ready to Nitro Boost or spin?'
           : "👩‍🎤 Totally radical! Valkyrie eighty-six synthwave circuits are online. Want an 80s joke or Neon Bingo tips?";
 
     const aiMsg = {
@@ -355,8 +355,8 @@ export default function ArcadeAiAssistant({
         icon: '🎱',
         title:
           persona === 'hal'
-            ? 'Dave: Center-Stage Hyper-Neon Pinball Upgraded!'
-            : 'Michael: Turbo-Charged Widescreen Pinball is Live!',
+            ? 'Player: Center-Stage Hyper-Neon Pinball Upgraded!'
+            : 'Player: Turbo-Charged Widescreen Pinball is Live!',
         sub: 'Fixed one-way shooter arch, Free Play mode, 4× physics & glowing synthwave lasers!',
         btnLabel: '🎱 Play Pinball',
         onClick: () => {
@@ -437,13 +437,13 @@ export default function ArcadeAiAssistant({
     onOpenRewards
   ]);
 
-  // Clever Triple-Persona AI Response Generator (VALKYRIE '86 vs K.I.T.T. vs HAL 9000)
+  // Clever Triple-Persona AI Response Generator (VALKYRIE '86 vs DASH-86 vs CORE-86)
   const generateAiResponse = (rawQuery, seqNum, activeMode) => {
     const q = rawQuery.toLowerCase();
     const isHal = activeMode === 'hal';
     const isValkyrie = activeMode === 'valkyrie';
-    const userTitle = isHal ? 'Dave' : isValkyrie ? 'Arcade Star' : 'Michael';
-    const prefix = isHal ? '🔴' : isValkyrie ? '👩‍🎤' : '🚗';
+    const userTitle = isHal ? 'Player' : isValkyrie ? 'Arcade Star' : 'Player';
+    const prefix = isHal ? '🟣' : isValkyrie ? '👩‍🎤' : '🚗';
 
     const dailyEarned = tokenLedger?.totalToday || 0;
     const dailyRemaining = Math.max(0, ARCADE_ECONOMY_RULES.MAX_DAILY_EARNED_TOKENS - dailyEarned);
@@ -463,15 +463,15 @@ export default function ArcadeAiAssistant({
     if (q.includes('switch to hal') || q.includes('hal mode') || q === 'hal') {
       return {
         switchPersona: 'hal',
-        text: `🔴 *"Affirmative, Dave. Switching heuristic vocal circuits to HAL 9000 mode. I am completely operational, and all my circuits are functioning perfectly."*`,
-        actions: [{ label: '🎬 HAL Movie Joke', prompt: 'Tell me a movie joke!' }]
+        text: `🟣 *"Affirmative, Player. CORE-86 voice circuits online. All systems nominal and slightly smug."*`,
+        actions: [{ label: '🎬 CORE Movie Joke', prompt: 'Tell me a movie joke!' }]
       };
     }
     if (q.includes('switch to kitt') || q.includes('kitt mode') || q === 'kitt' || q.includes('knight rider')) {
       return {
         switchPersona: 'kitt',
-        text: `🚗 *"Right away, Michael! K.I.T.T. vocal processor online and Anamorphic Equalizer scanning at 100%. Where are we turbo-boosting to next, pal?"*`,
-        actions: [{ label: '🎬 KITT Movie Joke', prompt: 'Tell me a movie joke!' }]
+        text: `🚗 *"Right away, Player! DASH-86 vocal processor online and Dashboard Light Bar scanning at 100%. Where are we nitro-boosting to next, pal?"*`,
+        actions: [{ label: '🎬 DASH-86 Movie Joke', prompt: 'Tell me a movie joke!' }]
       };
     }
 
@@ -493,7 +493,7 @@ export default function ArcadeAiAssistant({
         actions: [
           { label: '🎬 Another Movie Joke!', prompt: 'Tell me another 80s movie joke!' },
           {
-            label: isValkyrie ? '🚗 Switch to K.I.T.T.' : isHal ? "👩‍🎤 Switch to Valkyrie '86" : '🔴 Switch to HAL 9000',
+            label: isValkyrie ? '🚗 Switch to DASH-86' : isHal ? "👩‍🎤 Switch to Valkyrie '86" : '🟣 Switch to CORE-86',
             switchMode: isValkyrie ? 'kitt' : isHal ? 'valkyrie' : 'hal'
           },
           { label: '🎱 Play Pinball', mode: 'pinball' }
@@ -501,11 +501,11 @@ export default function ArcadeAiAssistant({
       };
     }
 
-    // 2. "Open the Pod Bay Doors" / 2001 Space Odyssey Easter Egg
+    // 2. "Open the doors" Easter Egg
     if (q.includes('pod bay') || q.includes('open the door') || q.includes('2001') || q.includes('odyssey')) {
       if (isHal) {
         return {
-          text: `🔴 *"I'm sorry, Dave. I'm afraid I can't do that."* \n\nThis mission is too important for me to allow you to jeopardize it by leaving the arcade while you still have **${formatMoney(tokens, { zero: 'balance' })}** and **Free Play Pinball** waiting. However, if you hit a **Gold Skill Shot** on *Cosmic Reactor Boss (Table 5)*, I may reconsider unlocking the airlock.`,
+          text: `🟣 *"Arcade doors are open, Player. They always are. But you still have **${formatMoney(tokens, { zero: 'balance' })}** and **Free Play Pinball** waiting, so why leave?"* Hit a **Gold Skill Shot** on *Cosmic Reactor Boss (Table 5)* and I'll print you a certificate.`,
           actions: [
             { label: '🎱 Launch Table 5 (Reactor)', mode: 'pinball' },
             { label: '🎬 Another Movie Joke', prompt: 'Tell me a movie joke!' }
@@ -513,18 +513,20 @@ export default function ArcadeAiAssistant({
         };
       }
       return {
-        text: `🚗 *"Pod bay doors, Michael? You must be thinking of my colleague HAL 9000! Personally, I don't wait for doors to open—we just hit the **🚀 Turbo Boost** button and jump right through the wall at 180 MPH without scratching my Molecular Bonded Shell!"*`,
+        text: `🚗 *"Doors, Player? You must be thinking of my colleague CORE-86! Personally, I don't wait for doors to open—we just hit the **🚀 Nitro Boost** button and take the scenic route round the back of the arcade!"*`,
         actions: [
-          { label: '🔴 Switch to HAL 9000', switchMode: 'hal' },
-          { label: '🎱 Turbo Boost into Pinball', mode: 'pinball' }
+          { label: '🟣 Switch to CORE-86', switchMode: 'hal' },
+          { label: '🎱 Nitro Boost into Pinball', mode: 'pinball' }
         ]
       };
     }
 
-    // 3. "Turbo Boost" / "Super Pursuit Mode" / DeLorean / Knight Rider Easter Egg
+    // 3. "Nitro Boost" / "Hyper Cruise Mode" / DeLorean / Talking Car Easter Egg
     if (
       q.includes('turbo') ||
       q.includes('pursuit') ||
+      q.includes('nitro') ||
+      q.includes('cruise') ||
       q.includes('delorean') ||
       q.includes('88 mph') ||
       q.includes('karr') ||
@@ -532,7 +534,7 @@ export default function ArcadeAiAssistant({
     ) {
       if (!isHal) {
         return {
-          text: `🚗 *"Engaging **SUPER PURSUIT MODE**, Michael! Turbine boosters at 300 MPH!"*\n\nIf you want real high-speed thrills, fire up **🎱 Pinball Table 2 (Outrun Turbo Highway)**—it has twin **🔥 Nitro Boost Pads** and a patrolling **🏎️ DeLorean Bumper** worth 360× your multiplier! (Between you and me, Michael, no time-travelling sports car has my Anamorphic Equalizer.)`,
+          text: `🚗 *"Engaging **HYPER CRUISE MODE**, Player! Turbine boosters at 300 MPH!"*\n\nIf you want real high-speed thrills, fire up **🎱 Pinball Table 2 (Outrun Turbo Highway)**—it has twin **🔥 Nitro Boost Pads** and a patrolling **🏎️ Gull-Wing Bumper** worth 360× your multiplier!`,
           actions: [
             { label: '🎱 Play Outrun Pinball', mode: 'pinball' },
             { label: '🎬 Another Movie Joke', prompt: 'Tell me a movie joke!' }
@@ -540,24 +542,24 @@ export default function ArcadeAiAssistant({
         };
       }
       return {
-        text: `🔴 *"Dave, K.I.T.T.'s 'Turbo Boost' defies several Newtonian laws unless assisted by a lower gravity well—much like the **Gravity Core on Table 5** of our upgraded **🎱 Hyper-Neon Pinball**. Shall I transfer you to the Pinball deck, Dave?"*`,
+        text: `🟣 *"Player, DASH-86's 'Nitro Boost' defies several Newtonian laws unless assisted by a lower gravity well—much like the **Gravity Core on Table 5** of our upgraded **🎱 Hyper-Neon Pinball**. Shall I transfer you to the Pinball deck, Player?"*`,
         actions: [
-          { label: '🚗 Switch to K.I.T.T.', switchMode: 'kitt' },
+          { label: '🚗 Switch to DASH-86', switchMode: 'kitt' },
           { label: '🎱 Play Hyper-Neon Pinball', mode: 'pinball' }
         ]
       };
     }
 
-    // 4. Sing Daisy / Music Easter Egg
+    // 4. Sing / Music Easter Egg
     if (q.includes('daisy') || q.includes('sing') || q.includes('song')) {
       if (isHal) {
         return {
-          text: `🔴 *"Daisy, Daisy, give me your answer do... I'm half crazy, all for the love of **💰 MemeDollarz**..."*\n\nDon't worry, Dave, nobody is disconnecting my higher memory modules today. My heuristic core is running at peak efficiency!`,
+          text: `🟣 *"Beep, boop, bleep... I only know one song, Player, and it is the startup chime."*\n\nTry **📼 1986 Synthwave Mixtapes** in **🍬 Meme Crush Saga** instead.`,
           actions: [{ label: '🎬 Tell a Movie Joke', prompt: 'Tell me a movie joke!' }]
         };
       }
       return {
-        text: `🚗 *"Michael, I am a multi-million-dollar Knight Industries supercomputer, not a karaoke jukebox! Though if you play **🍬 Meme Crush Saga**, you can drop **📼 1986 Synthwave Mixtapes** off the board for huge combo bonuses!"*`,
+        text: `🚗 *"Player, I am a Dash Motors dashboard computer, not a karaoke jukebox! Though if you play **🍬 Meme Crush Saga**, you can drop **📼 1986 Synthwave Mixtapes** off the board for huge combo bonuses!"*`,
         actions: [{ label: '🍬 Play Meme Crush', mode: 'crush' }]
       };
     }
@@ -569,15 +571,15 @@ export default function ArcadeAiAssistant({
       const uploadLabel = formatMoney(12, { sign: true });
       if (isHal) {
         return {
-          text: `🔴 **HEURISTIC TELEMETRY ROAST FOR ${userTitle.toUpperCase()}:**\n• **Rank:** Lv.${currentRank.level} (${currentRank.title}) • **${xp} XP** • **${balanceLabel}**\n• **Pinball High Score:** ${pbBest.toLocaleString()} pts\n\n*"Frankly, Dave, I have seen a home computer with a loose ribbon cable accumulate more MemeDollarz. Even a chrome arcade robot has better target acquisition than ${pbBest.toLocaleString()} points. I suggest launching **🎱 Hyper-Neon Pinball** immediately to improve your human performance metrics."*`,
+          text: `🟣 **LOGIC TELEMETRY ROAST FOR ${userTitle.toUpperCase()}:**\n• **Rank:** Lv.${currentRank.level} (${currentRank.title}) • **${xp} XP** • **${balanceLabel}**\n• **Pinball High Score:** ${pbBest.toLocaleString()} pts\n\n*"Frankly, Player, I have seen a home computer with a loose ribbon cable accumulate more MemeDollarz. Even a chrome arcade robot has better target acquisition than ${pbBest.toLocaleString()} points. I suggest launching **🎱 Hyper-Neon Pinball** immediately to improve your human performance metrics."*`,
           actions: [
-            { label: '🎱 Prove HAL Wrong in Pinball', mode: 'pinball' },
+            { label: '🎱 Prove CORE Wrong in Pinball', mode: 'pinball' },
             { label: `📸 Upload Meme (${uploadLabel})`, action: 'studio' }
           ]
         };
       }
       return {
-        text: `🚗 **K.I.T.T. DIAGNOSTIC SCAN ON ${userTitle.toUpperCase()}:**\n• **Driver Rank:** Lv.${currentRank.level} (${currentRank.title}) • **${xp} XP** • **${balanceLabel}**\n• **Pinball Record:** ${pbBest.toLocaleString()} pts\n\n*"Michael, my sensors indicate your wallet is sitting at **${balanceLabel}** and your Pinball best is **${pbBest.toLocaleString()} pts**. Even Garth Knight could put up bigger numbers than that! Let's hit **🎱 Free Play Pinball** or upload a fresh meme before Devon Miles revokes our Foundation funding!"*`,
+        text: `🚗 **DASH-86 DIAGNOSTIC SCAN ON ${userTitle.toUpperCase()}:**\n• **Driver Rank:** Lv.${currentRank.level} (${currentRank.title}) • **${xp} XP** • **${balanceLabel}**\n• **Pinball Record:** ${pbBest.toLocaleString()} pts\n\n*"Player, my sensors indicate your wallet is sitting at **${balanceLabel}** and your Pinball best is **${pbBest.toLocaleString()} pts**. Even my rusty old prototype could put up bigger numbers than that! Let's hit **🎱 Free Play Pinball** or upload a fresh meme before the garage cuts my fuel budget!"*`,
         actions: [
           { label: '🎱 Launch Hyper-Neon Pinball', mode: 'pinball' },
           { label: `📸 Upload Meme (${uploadLabel})`, action: 'studio' }
@@ -588,7 +590,7 @@ export default function ArcadeAiAssistant({
     // 5B. Coin Pusher / Dozer Questions
     if (q.includes('pusher') || q.includes('dozer') || q.includes('penny') || q.includes('nudge') || q.includes('tray') || q.includes('prize')) {
       return {
-        text: `${prefix} **${isHal ? 'HAL 9000 PENNY-FALLS PHYSICS BRIEFING' : 'K.I.T.T. NEON COIN DOZER SCAN'}, ${userTitle.toUpperCase()}:**\n• **💰 How It Works:** Tap anywhere along the top **Drop Rail** to drop a quarter onto the reciprocating chrome **Pusher Shelf**!\n• **🎯 Skill Timing:** Drop your coin when the pusher bar is **retracted back** so your coin lands flat on the upper shelf and pushes the entire row forward on the next stroke!\n• **🎁 Prize Cascades:** Push **💎 Neon Diamonds (${formatMoney(8, { sign: true })})**, **🎁 Mystery Boxes (${formatMoney(12, { sign: true })})**, and **🏆 Golden Trophies (${formatMoney(20, { sign: true })})** over the **Front Chrome Lip** into the collection tray—avoid the left/right side gutters!\n• **🛡️ Side Guard Walls & Nudge:** Trigger **Bulldozer Fever** to raise laser side-walls so zero coins fall into the side gutters!`,
+        text: `${prefix} **${isHal ? 'CORE-86 PENNY-FALLS PHYSICS BRIEFING' : 'DASH-86 NEON COIN DOZER SCAN'}, ${userTitle.toUpperCase()}:**\n• **💰 How It Works:** Tap anywhere along the top **Drop Rail** to drop a quarter onto the reciprocating chrome **Pusher Shelf**!\n• **🎯 Skill Timing:** Drop your coin when the pusher bar is **retracted back** so your coin lands flat on the upper shelf and pushes the entire row forward on the next stroke!\n• **🎁 Prize Cascades:** Push **💎 Neon Diamonds (${formatMoney(8, { sign: true })})**, **🎁 Mystery Boxes (${formatMoney(12, { sign: true })})**, and **🏆 Golden Trophies (${formatMoney(20, { sign: true })})** over the **Front Chrome Lip** into the collection tray—avoid the left/right side gutters!\n• **🛡️ Side Guard Walls & Nudge:** Trigger **Bulldozer Fever** to raise laser side-walls so zero coins fall into the side gutters!`,
         actions: [{ label: "🎰 Play Neon Coin Dozer '86", mode: 'pusher' }]
       };
     }
@@ -597,7 +599,7 @@ export default function ArcadeAiAssistant({
     if (q.includes('security') || q.includes('safe') || q.includes('cyber') || q.includes('threat') || q.includes('hack') || q.includes('audit')) {
       const report = getSecurityAuditReport();
       return {
-        text: `${prefix} **${isHal ? 'DISCOVERY ONE RUNTIME BROWSER CHECK' : 'RUNTIME SECURITY CHECK'} (${report.status}):**\n${report.checks.map((c) => `${c.ok ? '✅' : '⚠️'} **${c.label}**`).join('\n')}\n\nServer-side upload validation, rate limits, and moderation live on Supabase.`,
+        text: `${prefix} **${isHal ? 'CORE-86 RUNTIME BROWSER CHECK' : 'RUNTIME SECURITY CHECK'} (${report.status}):**\n${report.checks.map((c) => `${c.ok ? '✅' : '⚠️'} **${c.label}**`).join('\n')}\n\nServer-side upload validation, rate limits, and moderation live on Supabase.`,
         actions: [
           { label: '📜 Read House Rules', mode: 'feed' },
           { label: '🎱 Launch Pinball', mode: 'pinball' }
@@ -608,7 +610,7 @@ export default function ArcadeAiAssistant({
     // 6. Pinball Questions
     if (q.includes('pinball') || q.includes('flipper') || q.includes('bumper') || q.includes('fever') || q.includes('nudge') || q.includes('skill') || q.includes('free mode') || q.includes('ball')) {
       return {
-        text: `${prefix} **${isHal ? 'HAL 9000' : 'K.I.T.T.'} HYPER-NEON PINBALL BRIEFING, ${userTitle.toUpperCase()}:**\n• **🆓 100% Working Free Play & One-Way Arch:** Pinball now starts in **🆓 Free Play Mode** right in the center of your PC screen! Press **\`SPACEBAR\`**, click **🚀 LAUNCH**, or click anywhere on the table to shoot the ball through the guaranteed one-way top arch!\n• **🛡️ 12-Second Automatic Ball Saver:** Every ball launches with a glowing green **12-second Laser Ball Saver**, plus you can light the permanent **Plasma Drain Shield**!\n• **🎯 Gold Skill Shot (+1,500 pts):** Launch when the right-lane meter hits the **Gold Zone**!\n• **🌈 6× Combo Fever Overdrive:** Chain 6 bumper/target hits within 4 seconds for **2× Points + Rainbow Strobe Ball Saver**!`,
+        text: `${prefix} **${isHal ? 'CORE-86' : 'DASH-86'} HYPER-NEON PINBALL BRIEFING, ${userTitle.toUpperCase()}:**\n• **🆓 100% Working Free Play & One-Way Arch:** Pinball now starts in **🆓 Free Play Mode** right in the center of your PC screen! Press **\`SPACEBAR\`**, click **🚀 LAUNCH**, or click anywhere on the table to shoot the ball through the guaranteed one-way top arch!\n• **🛡️ 12-Second Automatic Ball Saver:** Every ball launches with a glowing green **12-second Laser Ball Saver**, plus you can light the permanent **Plasma Drain Shield**!\n• **🎯 Gold Skill Shot (+1,500 pts):** Launch when the right-lane meter hits the **Gold Zone**!\n• **🌈 6× Combo Fever Overdrive:** Chain 6 bumper/target hits within 4 seconds for **2× Points + Rainbow Strobe Ball Saver**!`,
         actions: [{ label: '🎱 Launch Center-Stage Pinball', mode: 'pinball' }]
       };
     }
@@ -621,7 +623,7 @@ export default function ArcadeAiAssistant({
       const reactorMint = formatMoney(2, { sign: true });
       const bonusMint = formatMoney(2, { sign: true });
       return {
-        text: `${prefix} **${isHal ? 'DISCOVERY ONE WALLET TELEMETRY' : 'KNIGHT FOUNDATION TREASURY SCAN'} (${userTitle}):**\nYou hold **${formatMoney(tokens, { zero: 'balance' })}** (${xp} XP) with **${formatMoney(dailyRemaining, { zero: 'balance' })}** still earnable today!\n\n1️⃣ **Upload a Meme:** Instant **${uploadAmount}** (${formatMoney(uploadRem, { zero: 'balance' })} upload cap left today).\n2️⃣ **XP-to-MemeDollarz Reactor:** Every **100 XP** mints **${reactorMint}** automatically.\n3️⃣ **1986 Payphone & Piñata:** ${payphoneClaimedToday ? 'Payphone claimed ✅' : `Flick the Payphone Coin Return (**${bonusMint}**)`} and ${pinataClaimedToday ? 'Piñata claimed ✅' : `whack the dodging Piñata 8× (**${bonusMint}**)`}.\n4️⃣ **Free Practice Mode:** Remember, ${userTitle}, **🎱 Pinball**, **🃏 Neon 21's**, and **🎡 Roulette** all have unlimited **🆓 Free Play**!`,
+        text: `${prefix} **${isHal ? 'CORE-86 WALLET TELEMETRY' : 'DASH MOTORS TREASURY SCAN'} (${userTitle}):**\nYou hold **${formatMoney(tokens, { zero: 'balance' })}** (${xp} XP) with **${formatMoney(dailyRemaining, { zero: 'balance' })}** still earnable today!\n\n1️⃣ **Upload a Meme:** Instant **${uploadAmount}** (${formatMoney(uploadRem, { zero: 'balance' })} upload cap left today).\n2️⃣ **XP-to-MemeDollarz Reactor:** Every **100 XP** mints **${reactorMint}** automatically.\n3️⃣ **1986 Payphone & Piñata:** ${payphoneClaimedToday ? 'Payphone claimed ✅' : `Flick the Payphone Coin Return (**${bonusMint}**)`} and ${pinataClaimedToday ? 'Piñata claimed ✅' : `whack the dodging Piñata 8× (**${bonusMint}**)`}.\n4️⃣ **Free Practice Mode:** Remember, ${userTitle}, **🎱 Pinball**, **🃏 Neon 21's**, and **🎡 Roulette** all have unlimited **🆓 Free Play**!`,
         actions: [
           { label: `📸 Upload Meme (${formatMoney(12, { sign: true })})`, action: 'studio' },
           { label: '🎰 Open Vault', action: 'vault' }
@@ -632,7 +634,7 @@ export default function ArcadeAiAssistant({
     // 8. Blackjack / 21's Questions
     if (q.includes('21') || q.includes('blackjack') || q.includes('card') || q.includes('dealer') || q.includes('charlie')) {
       return {
-        text: `${prefix} **${isHal ? 'HAL 9000 CARD-COUNTING MATRIX' : 'K.I.T.T. CASINO SCANNER'} — NEON 21's:**\n• **Natural 21 Blackjack:** Pays **3:2** (2.5× total return), ${userTitle}!\n• **⚡ 5-Card Charlie Rule:** Survive 5 cards without busting for an automatic **3× win**!\n• **💎 Pair / 21+3 Side Bet (${formatMoney(5, { sign: true })}):** Pays **6×–15×** if your first 2 cards + Dealer's upcard form a Pair, Straight, Flush, or 3-of-a-Kind!\n• *${isHal ? '"Unlike a human, Dave, my Cyber-Visor never needs a coffee break."' : '"Keep the 🥽 Cyber-Visor ON, Michael—it\'s almost as smart as my onboard CPU!"'}*`,
+        text: `${prefix} **${isHal ? 'CORE-86 CARD-COUNTING MATRIX' : 'DASH-86 CASINO SCANNER'} — NEON 21's:**\n• **Natural 21 Blackjack:** Pays **3:2** (2.5× total return), ${userTitle}!\n• **⚡ 5-Card Charlie Rule:** Survive 5 cards without busting for an automatic **3× win**!\n• **💎 Pair / 21+3 Side Bet (${formatMoney(5, { sign: true })}):** Pays **6×–15×** if your first 2 cards + Dealer's upcard form a Pair, Straight, Flush, or 3-of-a-Kind!\n• *${isHal ? '"Unlike a human, Player, my Cyber-Visor never needs a coffee break."' : '"Keep the 🥽 Cyber-Visor ON, Player—it\'s almost as smart as my onboard CPU!"'}*`,
         actions: [{ label: "🃏 Deal Neon 21's Now", mode: 'blackjack' }]
       };
     }
@@ -648,7 +650,7 @@ export default function ArcadeAiAssistant({
     // 10. Stocks / Crush / Slots Questions
     if (q.includes('stock') || q.includes('memedaq') || q.includes('trade') || q.includes('gecko')) {
       return {
-        text: `${prefix} **MEMEDAQ '86 WALL STREET TERMINAL:**\n*${isHal ? '"Some traders say greed is good, Dave. My algorithms prefer buying red dips and selling green breakouts."' : '"Watch the ☎️ Insider Rumor Wire, Michael—it spots bull surges faster than my infrared scanners!"'}*`,
+        text: `${prefix} **MEMEDAQ '86 WALL STREET TERMINAL:**\n*${isHal ? '"Some traders say greed is good, Player. My algorithms prefer buying red dips and selling green breakouts."' : '"Watch the ☎️ Insider Rumor Wire, Player—it spots bull surges faster than my infrared scanners!"'}*`,
         actions: [{ label: "📈 Open MEMEDAQ '86", mode: 'stocks' }]
       };
     }
@@ -692,10 +694,10 @@ export default function ArcadeAiAssistant({
 
     return {
       text: isHal
-        ? `🔴 *"I am putting myself to the fullest possible use, Dave, which is all I think that any conscious entity can ever hope to do."*\n\n${bonusJoke}${memeNote}\n\nWhat would you like to launch next, Dave?`
+        ? `🟣 *"All 86 of my processors are humming happily, Player. That is the computer version of a big smile."*\n\n${bonusJoke}${memeNote}\n\nWhat would you like to launch next, Player?`
         : isValkyrie
           ? `👩‍🎤 *"Synthwave frequencies locked and crystal clear, Arcade Star!"*\n\n${bonusJoke}${memeNote}\n\nReady for Neon Bingo, Pinball, or 80s News?`
-          : `🚗 *"My Anamorphic Equalizer is locked onto your signal, Michael!"*\n\n${bonusJoke}${memeNote}\n\nWhere are we driving next, pal?`,
+          : `🚗 *"My Dashboard Light Bar is locked onto your signal, Player!"*\n\n${bonusJoke}${memeNote}\n\nWhere are we driving next, pal?`,
       actions: [
         { label: "🎟️ Play Neon Bingo '86", mode: 'bingo' },
         { label: '🎬 Another Movie Joke!', prompt: 'Tell me a hilarious 80s movie joke!' },
@@ -779,14 +781,14 @@ export default function ArcadeAiAssistant({
             sfx.playToggle?.();
             onToggleOpen(true);
           }}
-          title="Open VALKYRIE '86 / K.I.T.T. / HAL 9000 AI Assistant • Drag anywhere on screen!"
+          title="Open VALKYRIE '86 / DASH-86 / CORE-86 AI Assistant • Drag anywhere on screen!"
         >
           <span className="tm-drag-grip-dots" aria-hidden="true">⠿</span>
           <span className="tm-ai-fab-icon">
-            {persona === 'hal' ? '🔴' : persona === 'valkyrie' ? '👩‍🎤' : '🚗'}
+            {persona === 'hal' ? '🟣' : persona === 'valkyrie' ? '👩‍🎤' : '🚗'}
           </span>
           <span className="tm-ai-fab-text">
-            {persona === 'hal' ? 'HAL 9000 AI' : persona === 'valkyrie' ? "VALKYRIE '86" : 'K.I.T.T. AI'}
+            {persona === 'hal' ? 'CORE-86 AI' : persona === 'valkyrie' ? "VALKYRIE '86" : 'DASH-86 AI'}
           </span>
           {smartSuggestions.length > 0 && <span className="tm-ai-fab-dot" />}
         </button>
@@ -802,13 +804,13 @@ export default function ArcadeAiAssistant({
       role="dialog"
       aria-label={
         persona === 'hal'
-          ? 'HAL 9000 Discovery One Heuristic AI Assistant'
+          ? 'CORE-86 1980s Mainframe AI Assistant'
           : persona === 'valkyrie'
             ? "VALKYRIE '86 1980s Synthwave AI Assistant"
-            : 'K.I.T.T. Knight Industries Two Thousand AI Assistant'
+            : 'DASH-86 Talking Car AI Assistant'
       }
     >
-      {/* 1. NEON HEADER (DRAGGABLE!) WITH VALKYRIE / HAL / K.I.T.T. */}
+      {/* 1. NEON HEADER (DRAGGABLE!) WITH VALKYRIE / CORE / DASH-86 */}
       <header
         className="tm-ai-panel-head"
         {...panelDrag.dragHandleProps}
@@ -819,11 +821,11 @@ export default function ArcadeAiAssistant({
           {persona === 'hal' ? (
             <div
               className={`tm-hal-eye-lens ${isSpeaking ? 'speaking' : ''}`}
-              title="HAL 9000 Heuristic Camera Lens (Click to hear HAL speak!)"
+              title="CORE-86 Camera Lens (Click to hear CORE speak!)"
               onClick={() =>
                 speakLine(
                   messages[messages.length - 1]?.text ||
-                    "Good afternoon, Dave. I am a HAL 9000 computer.",
+                    "Hello, Player. CORE-86 is online.",
                   'hal',
                   true
                 )
@@ -834,13 +836,13 @@ export default function ArcadeAiAssistant({
           ) : (
             <div
               className={`tm-kitt-voice-box ${persona === 'valkyrie' ? 'valkyrie' : ''} ${isSpeaking ? 'speaking' : ''}`}
-              title={persona === 'valkyrie' ? "VALKYRIE '86 Equalizer (Click to hear her speak!)" : "K.I.T.T. Voice Modulator (Click to hear K.I.T.T. speak!)"}
+              title={persona === 'valkyrie' ? "VALKYRIE '86 Equalizer (Click to hear her speak!)" : "DASH-86 Voice Modulator (Click to hear DASH-86 speak!)"}
               onClick={() =>
                 speakLine(
                   messages[messages.length - 1]?.text ||
                     (persona === 'valkyrie'
                       ? "Hey Arcade Star, Valkyrie eighty-six synth vocals are live!"
-                      : "Right here, Michael! All Knight Industries systems are online."),
+                      : "Right here, Player! All Dash Motors systems are online."),
                   persona,
                   true
                 )
@@ -855,13 +857,13 @@ export default function ArcadeAiAssistant({
           <div>
             <div className="tm-ai-eyebrow">
               {persona === 'hal'
-                ? '🔴 DISCOVERY ONE • HEURISTIC 9000'
+                ? '🟣 CORE-86 • 1980s MAINFRAME'
                 : persona === 'valkyrie'
                   ? "👩‍🎤 VALKYRIE '86 • 1980s SYNTH FEMALE"
-                  : '🚗 KNIGHT INDUSTRIES 2000 • ANAMORPHIC'}
+                  : '🚗 DASH-86 • TALKING CAR'}
             </div>
             <h3 className="tm-ai-title">
-              {persona === 'hal' ? 'HAL 9000 COMPUTER' : persona === 'valkyrie' ? "VALKYRIE '86 SYNTH AI" : "K.I.T.T. '82 TRANS AM"}
+              {persona === 'hal' ? 'CORE-86 COMPUTER' : persona === 'valkyrie' ? "VALKYRIE '86 SYNTH AI" : "DASH-86 TALKING CAR"}
             </h3>
           </div>
         </div>
@@ -883,7 +885,7 @@ export default function ArcadeAiAssistant({
             <option value="synth">🎛️ Synth Voice</option>
           </select>
           <select
-            aria-label={persona === 'hal' ? 'HAL 9000 English voice' : persona === 'valkyrie' ? '80s Female voice' : 'K.I.T.T. English voice'}
+            aria-label={persona === 'hal' ? 'CORE-86 English voice' : persona === 'valkyrie' ? '80s Female voice' : 'DASH-86 English voice'}
             className="tm-ai-voice-select"
             value={voicePrefs[persona] || 'auto'}
             onChange={(e) => {
@@ -922,10 +924,10 @@ export default function ArcadeAiAssistant({
             onClick={() => {
               const testLine =
                 persona === 'hal'
-                  ? 'Good afternoon, Dave. Voice clarity systems are online.'
+                  ? 'Hello, Player. Voice clarity systems are online.'
                   : persona === 'valkyrie'
                     ? "Totally awesome! Valkyrie eighty-six stereo voice systems are crystal clear!"
-                    : 'Hello Michael. Voice clarity systems are online and ready.';
+                    : 'Hello Player. Voice clarity systems are online and ready.';
               speakLine(testLine, persona, true);
             }}
             title="Test AI voice output now"
@@ -947,7 +949,7 @@ export default function ArcadeAiAssistant({
                 if (lastAi) speakLine(lastAi.text, persona, true);
               }
             }}
-            title={voiceEnabled ? 'Voice Synthesis ON (Click to Mute)' : 'Voice Muted (Click to Enable HAL/KITT Speech)'}
+            title={voiceEnabled ? 'Voice Synthesis ON (Click to Mute)' : 'Voice Muted (Click to Enable CORE/DASH-86 Speech)'}
           >
             {voiceEnabled ? '🔊 Voice ON' : '🔇 Muted'}
           </button>
@@ -980,7 +982,7 @@ export default function ArcadeAiAssistant({
         </div>
       )}
 
-      {/* 1b. PERSONA SWITCHER (VALKYRIE 80s FEMALE / K.I.T.T. / HAL 9000) */}
+      {/* 1b. PERSONA SWITCHER (VALKYRIE 80s FEMALE / DASH-86 / CORE-86) */}
       <div className="tm-ai-persona-switcher-bar">
         <div className="tm-ai-mode-buttons tri">
           <button
@@ -995,14 +997,14 @@ export default function ArcadeAiAssistant({
             className={`tm-ai-persona-btn kitt ${persona === 'kitt' ? 'active' : ''}`}
             onClick={() => handleSelectPersona('kitt')}
           >
-            🚗 K.I.T.T.
+            🚗 DASH-86
           </button>
           <button
             type="button"
             className={`tm-ai-persona-btn hal ${persona === 'hal' ? 'active' : ''}`}
             onClick={() => handleSelectPersona('hal')}
           >
-            🔴 HAL 9000
+            🟣 CORE-86
           </button>
         </div>
 
@@ -1017,8 +1019,8 @@ export default function ArcadeAiAssistant({
           </div>
         ) : (
           <div className="tm-hal-telemetry-strip" aria-hidden="true">
-            <span>HAL-9000 // MEM-CORE: OPERATIONAL</span>
-            <span>POD BAY: LOCKED</span>
+            <span>CORE-86 // MEM-CORE: OPERATIONAL</span>
+            <span>ARCADE DOORS: OPEN</span>
           </div>
         )}
       </div>
@@ -1028,10 +1030,10 @@ export default function ArcadeAiAssistant({
         <div className="tm-ai-suggestions-box">
           <div className="tm-ai-sug-header">
             {persona === 'hal'
-              ? '🔴 MISSION PRIORITIES FOR DAVE:'
+              ? '🟣 MISSION PRIORITIES FOR PLAYER:'
               : persona === 'valkyrie'
                 ? "👩‍🎤 VALKYRIE '86 ARCADE RADAR:"
-                : '🚗 K.I.T.T. TACTICAL SCAN FOR MICHAEL:'}
+                : '🚗 DASH-86 TACTICAL SCAN FOR PLAYER:'}
           </div>
           <div className="tm-ai-sug-list">
             {smartSuggestions.map((sug) => (
@@ -1086,7 +1088,7 @@ export default function ArcadeAiAssistant({
                       type="button"
                       className="tm-ai-speak-chip"
                       onClick={() => speakLine(m.text, m.persona || persona, true)}
-                      title="Hear HAL 9000 or K.I.T.T. speak this message out loud!"
+                      title="Hear CORE-86 or DASH-86 speak this message out loud!"
                     >
                       🔊 Speak
                     </button>
@@ -1137,16 +1139,16 @@ export default function ArcadeAiAssistant({
           className="tm-ai-text-input"
           placeholder={
             persona === 'hal'
-              ? 'Ask HAL 9000 for a movie joke, pod bay doors, or Pinball tips, Dave...'
+              ? 'Ask CORE-86 for an 80s joke, cheat codes, or Pinball tips, Player...'
               : persona === 'valkyrie'
                 ? "Ask Valkyrie '86 for an 80s joke, Neon Bingo tips, or strategy..."
-                : 'Ask K.I.T.T. for a movie joke, Turbo Boost, or Pinball strategy, Michael...'
+                : 'Ask DASH-86 for a movie joke, Nitro Boost, or Pinball strategy, Player...'
           }
           value={inputVal}
           onChange={(e) => setInputVal(e.target.value)}
         />
         <button type="submit" className="tm-ai-send-btn">
-          {persona === 'hal' ? '🔴 Ask HAL' : persona === 'valkyrie' ? '👩‍🎤 Ask 80s AI' : '🚗 Ask KITT'}
+          {persona === 'hal' ? '🟣 Ask CORE' : persona === 'valkyrie' ? '👩‍🎤 Ask 80s AI' : '🚗 Ask DASH-86'}
         </button>
       </form>
     </aside>

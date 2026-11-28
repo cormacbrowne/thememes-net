@@ -94,7 +94,7 @@ const QUANTUM_READINGS = [
     posture: '84° " Tactical Gamer Lean " (1 elbow doing 90% of the structural work)',
     tabs: '12 open tabs + 1 spreadsheet you are actively pretending doesn’t exist',
     craving: 'Cold pizza or an unreasonably large mug of tea',
-    aura: 'Knight Industries Turbo-Charged Mainframe',
+    aura: 'Turbo-Charged Arcade Mainframe',
     verdict: '100% Immune to Boring Websites'
   },
   {
@@ -528,7 +528,7 @@ export default function UnhandledGooseSurprise({ isOpen, onClose, onOpenMode }) 
           {activeTab === 'mindreader' && (
             <div className="tm-mindreader-card">
               <div className="tm-mindreader-head">
-                📡 1986 CASIO CALCULATOR BIO-TELEMETRY &amp; AURA SCANNER (100% SCIENTIFIC*)
+                📡 1986 POCKET CALCULATOR BIO-TELEMETRY &amp; AURA SCANNER (100% SCIENTIFIC*)
               </div>
               <div className="tm-mindreader-grid">
                 <div className="tm-mindreader-row">

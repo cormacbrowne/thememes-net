@@ -933,9 +933,9 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
     await expect(page.locator('.tm-bingo-crowd-banner.is-boo')).toContainText(/BOOOOOO!! FALSE BINGO CALL/i);
     await expect(page.locator('.tm-bingo-tomato-layer')).toBeVisible();
 
-    // Toggle BBC Ceefax P.888 mode & open All 90 Comedy Calls drawer
-    await page.getByTitle(/Ceefax Page 888/).click();
-    await expect(page.locator('.tm-bingo-blower-head')).toContainText(/CEEFAX 888/i);
+    // Toggle teletext P.888 mode & open All 90 Comedy Calls drawer
+    await page.getByTitle(/Page 888 Teletext/).click();
+    await expect(page.locator('.tm-bingo-blower-head')).toContainText(/TELETEXT 888/i);
     await page.getByTitle(/Browse all 90 classic 1986 Bingo callouts/).click();
     await expect(page.locator('.tm-bingo-dict-drawer')).toContainText(/Two Little Ducks/i);
     await page.locator('.tm-bingo-dict-drawer').getByRole('button', { name: /Close/i }).click();

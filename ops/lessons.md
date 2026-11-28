@@ -109,3 +109,9 @@ Format:
 - Didn't: a third of the work went into the Arcade AI, which QA found is not mounted anywhere since 19 Nov. A single-quote apostrophe in a JS string broke the build once.
 - Routing note: before rewriting a component's copy, check it is actually rendered (grep the imports).
 - Suggest: brand sweeps should grep the whole `src/` for the brand, not only the files in the brief.
+
+## 2026-11-28: T-023 HAL / KITT persona rename
+- Worked: running legal before QA paid off, because legal's second list (word-for-word quotes, Trans Am, lyric chants) would have made the first QA run stale. Stopping the stale QA run saved a full cycle.
+- Didn't: a global find-and-replace caught names but not paraphrased signature lines ("Good afternoon… I am a … computer", "heuristic"), and not signature visuals (red eye, sweeping scanner).
+- Routing note: renames of famous characters need three passes: names, lines, and looks.
+- Suggest: when renaming a character, grep for its best-known quotes and props, not just its name; after any late text edit, rerun the full smoke suite before pushing.

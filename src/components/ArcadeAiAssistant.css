@@ -665,40 +665,40 @@
    ========================================================================== */
 
 .tm-ai-copilot-fab.hal-mode {
-  border-color: var(--tm-danger);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9), 0 0 24px rgba(239, 68, 68, 0.55);
+  border-color: #a855f7;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9), 0 0 24px rgba(168, 85, 247, 0.55);
 }
 
 .tm-ai-copilot-fab.kitt-mode {
-  border-color: var(--tm-danger);
+  border-color: var(--tm-cyan);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9), 0 0 24px rgba(255, 184, 0, 0.45);
 }
 
 .tm-ai-copilot-panel.hal-theme {
-  border-color: var(--tm-danger);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 42px rgba(239, 68, 68, 0.35);
+  border-color: #a855f7;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 42px rgba(168, 85, 247, 0.35);
 }
 
 .tm-ai-copilot-panel.kitt-theme {
-  border-color: var(--tm-danger);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 42px rgba(239, 68, 68, 0.32);
+  border-color: var(--tm-cyan);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 42px rgba(25, 240, 255, 0.32);
 }
 
-/* 🔴 HAL 9000 Camera Eye Lens */
+/* 🟣 CORE-86 lens (internal class names keep the old hal key) */
 .tm-hal-eye-lens {
   width: 40px;
   height: 40px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    var(--tm-amber-hot) 0%,
-    var(--tm-danger) 32%,
-    #991b1b 62%,
+    var(--tm-cyan-hot) 0%,
+    #a855f7 32%,
+    #581c87 62%,
     var(--tm-night-0) 100%
   );
-  border: 2.5px solid var(--tm-text-soft);
+  border: 2.5px solid #a855f7;
   box-shadow:
-    0 0 16px rgba(239, 68, 68, 0.8),
+    0 0 16px rgba(168, 85, 247, 0.8),
     inset 0 0 8px rgba(0, 0, 0, 0.9);
   display: flex;
   align-items: center;
@@ -712,8 +712,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #fef9c3;
-  box-shadow: 0 0 10px #ffffff, 0 0 18px var(--tm-danger);
+  background: var(--tm-cyan-hot);
+  box-shadow: 0 0 10px #ffffff, 0 0 18px #a855f7;
 }
 
 .tm-hal-eye-lens.speaking {
@@ -723,22 +723,22 @@
 @keyframes tmHalSpeakPulse {
   0% {
     transform: scale(1);
-    box-shadow: 0 0 14px rgba(239, 68, 68, 0.75);
+    box-shadow: 0 0 14px rgba(168, 85, 247, 0.75);
   }
   100% {
     transform: scale(1.12);
-    box-shadow: 0 0 30px rgba(239, 68, 68, 1), 0 0 44px rgba(255, 184, 0, 0.85);
+    box-shadow: 0 0 30px rgba(168, 85, 247, 1), 0 0 44px rgba(25, 240, 255, 0.85);
   }
 }
 
-/* 🚗 K.I.T.T. 3-Bar Red LED Voice Modulator */
+/* 🚗 DASH-86 3-bar voice meter */
 .tm-kitt-voice-box {
   width: 40px;
   height: 40px;
   border-radius: 10px;
   background: #050508;
-  border: 2px solid var(--tm-danger);
-  box-shadow: 0 0 16px rgba(239, 68, 68, 0.55), inset 0 0 10px rgba(239, 68, 68, 0.28);
+  border: 2px solid var(--tm-cyan);
+  box-shadow: 0 0 16px rgba(25, 240, 255, 0.55), inset 0 0 10px rgba(25, 240, 255, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -752,8 +752,8 @@
   width: 5px;
   height: 12px;
   border-radius: 2px;
-  background: linear-gradient(180deg, var(--tm-amber) 0%, var(--tm-danger) 35%, var(--tm-danger) 65%, var(--tm-amber) 100%);
-  box-shadow: 0 0 8px var(--tm-danger);
+  background: linear-gradient(180deg, var(--tm-amber) 0%, var(--tm-cyan) 35%, var(--tm-cyan) 65%, var(--tm-amber) 100%);
+  box-shadow: 0 0 8px var(--tm-cyan);
   transition: height 0.12s ease;
 }
 
@@ -785,7 +785,7 @@
 /* Persona Switcher & Larson Scanner Bar */
 .tm-ai-persona-switcher-bar {
   background: rgba(5, 7, 16, 0.96);
-  border-bottom: 1px solid rgba(239, 68, 68, 0.35);
+  border-bottom: 1px solid rgba(25, 240, 255, 0.3);
   padding: 6px 12px 8px;
   display: flex;
   flex-direction: column;
@@ -846,26 +846,26 @@
 }
 
 .tm-ai-persona-btn.kitt.active {
-  background: linear-gradient(135deg, rgba(220, 38, 38, 0.35), rgba(255, 184, 0, 0.22));
-  border-color: var(--tm-danger);
+  background: linear-gradient(135deg, rgba(25, 240, 255, 0.35), rgba(255, 184, 0, 0.22));
+  border-color: var(--tm-cyan);
   color: var(--tm-amber);
-  box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+  box-shadow: 0 0 14px rgba(25, 240, 255, 0.45);
 }
 
 .tm-ai-persona-btn.hal.active {
-  background: linear-gradient(135deg, rgba(185, 28, 28, 0.42), rgba(17, 13, 34, 0.95));
-  border-color: var(--tm-danger);
-  color: #fecaca;
-  box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.42), rgba(17, 13, 34, 0.95));
+  border-color: #a855f7;
+  color: #e9d5ff;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.55);
 }
 
-/* 🚗 Knight Rider Red Anamorphic Larson Scanner */
+/* 🚗 DASH-86 dashboard scanner */
 .tm-kitt-scanner-track {
   width: 100%;
   height: 7px;
   border-radius: 999px;
   background: #050508;
-  border: 1px solid rgba(239, 68, 68, 0.4);
+  border: 1px solid rgba(25, 240, 255, 0.4);
   overflow: hidden;
   position: relative;
 }
@@ -874,17 +874,19 @@
   width: 32%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, transparent, var(--tm-danger), var(--tm-amber-hot), var(--tm-danger), transparent);
-  box-shadow: 0 0 14px var(--tm-danger);
-  animation: tmKittLarsonSweep 1.35s ease-in-out infinite alternate;
+  background: linear-gradient(90deg, transparent, var(--tm-cyan), var(--tm-cyan-hot), var(--tm-cyan), transparent);
+  box-shadow: 0 0 14px var(--tm-cyan);
+  animation: tmKittLarsonSweep 1.6s ease-in infinite;
 }
 
 @keyframes tmKittLarsonSweep {
   0% {
-    transform: translateX(0%);
+    transform: translateX(-100%);
+    opacity: 0.4;
   }
   100% {
-    transform: translateX(212%);
+    transform: translateX(312%);
+    opacity: 1;
   }
 }
 
@@ -894,7 +896,7 @@
   font-family: var(--tm-font-display);
   font-size: 9.5px;
   font-weight: 900;
-  color: #f87171;
+  color: #c084fc;
   letter-spacing: 0.6px;
 }
 

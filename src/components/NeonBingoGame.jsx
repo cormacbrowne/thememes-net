@@ -29,8 +29,8 @@ export function shouldAutoCallBingo({ roundActive, isAutoCalling, speedMs, docum
 
 const VOICE_PERSONAS = [
   { id: 'valkyrie', label: '👩‍🎤 80s Female', title: "VALKYRIE '86 — 1980s Female Synth Caller" },
-  { id: 'kitt', label: '🚗 K.I.T.T.', title: 'K.I.T.T. (Knight Rider Caller)' },
-  { id: 'hal', label: '🔴 HAL 9000', title: 'HAL 9000 Caller' }
+  { id: 'kitt', label: '🚗 DASH-86', title: 'DASH-86 (Talking Car Caller)' },
+  { id: 'hal', label: '🟣 CORE-86', title: 'CORE-86 Caller' }
 ];
 
 const PRIZE_META = {
@@ -998,7 +998,7 @@ export default function NeonBingoGame({
       statusBanner={callerBanner}
       howToPlay={[
         'Start with 1 Scorecard (ideal on iPhone!) or tap ➕ Buy Card to play 2, 3, or 4 cards at once (great on PC or with iPhone card tabs!).',
-        'Choose your 1980s Caller Voice: 👩‍🎤 80s Female Synth (Valkyrie ’86), 🚗 K.I.T.T., or 🔴 HAL 9000.',
+        'Choose your 1980s Caller Voice: 👩‍🎤 80s Female Synth (Valkyrie ’86), 🚗 DASH-86, or 🟣 CORE-86.',
         'Watch the LIVE HALL scoreboard at the top! Four rivals have real tickets — if they beat you to 4 Corners, 1 Line, or 2 Lines, that prize is locked!',
         'First player (you OR a rival!) to hit FULL HOUSE ends the game! Beat the hall to Full House and hit SHOUT BINGO for massive fanfares!'
       ]}
@@ -1098,8 +1098,8 @@ export default function NeonBingoGame({
                           vp.id === 'valkyrie'
                             ? 'Eyes down players! Your eighty-six neon hall caller is ready!'
                             : vp.id === 'hal'
-                              ? 'Good evening players. HAL 9000 bingo protocols initialized.'
-                              : 'All Knight Industries systems ready for Neon Bingo!';
+                              ? 'Good evening players. CORE-86 bingo protocols initialized.'
+                              : 'All Dash Motors systems ready for Neon Bingo!';
                         speakBingoAnnouncement(sample, true, vp.id);
                       }
                     }}
@@ -1161,7 +1161,7 @@ export default function NeonBingoGame({
                   sfx.playToggle?.();
                   setCeefaxMode((v) => !v);
                 }}
-                title="Switch to 1986 BBC Ceefax Page 888 Teletext Display"
+                title="Switch to 1986 Page 888 Teletext Display"
               >
                 📺 {ceefaxMode ? '888 ON' : '888'}
               </button>
@@ -1341,7 +1341,7 @@ export default function NeonBingoGame({
           <aside className="tm-bingo-caller-col">
             <div className="tm-bingo-blower-card">
               <div className="tm-bingo-blower-head">
-                <span>{ceefaxMode ? 'CEEFAX 888 · BINGO' : '🪩 ’86 AIR-BLOWER'}</span>
+                <span>{ceefaxMode ? 'TELETEXT 888 · BINGO' : '🪩 ’86 AIR-BLOWER'}</span>
                 <span className="tm-bingo-ball-counter">
                   {calledNumbers.length}/{maxBalls} DRAWN
                 </span>

@@ -182,7 +182,7 @@ export default function SettingsSheet({ compact = false, onResetHints }) {
           </select>
         </div>
 
-        {/* 3. AI Voice (on/off + KITT & HAL picker) */}
+        {/* 3. AI Voice (on/off + DASH-86 & CORE-86 picker) */}
         <div className="tm-settings-card">
           <div className="tm-settings-row">
             <span className="tm-settings-lbl">🗣️ AI Copilot Voice</span>
@@ -209,12 +209,12 @@ export default function SettingsSheet({ compact = false, onResetHints }) {
             ))}
           </select>
           <select
-            aria-label="K.I.T.T. Voice"
+            aria-label="DASH-86 Voice"
             className="tm-settings-select"
             value={settings.aiVoiceKitt || 'auto'}
             onChange={(e) => updateSettings({ aiVoiceKitt: e.target.value })}
           >
-            <option value="auto">🚗 K.I.T.T. Voice: Auto Best</option>
+            <option value="auto">🚗 DASH-86 Voice: Auto Best</option>
             {voices.map((v) => (
               <option key={`k-${v.voiceURI}`} value={v.voiceURI}>
                 🚗 {v.name} ({v.lang})
@@ -222,15 +222,15 @@ export default function SettingsSheet({ compact = false, onResetHints }) {
             ))}
           </select>
           <select
-            aria-label="HAL 9000 Voice"
+            aria-label="CORE-86 Voice"
             className="tm-settings-select"
             value={settings.aiVoiceHal || 'auto'}
             onChange={(e) => updateSettings({ aiVoiceHal: e.target.value })}
           >
-            <option value="auto">🔴 HAL Voice: Auto Best</option>
+            <option value="auto">🟣 CORE-86 Voice: Auto Best</option>
             {voices.map((v) => (
               <option key={`h-${v.voiceURI}`} value={v.voiceURI}>
-                🔴 {v.name} ({v.lang})
+                🟣 {v.name} ({v.lang})
               </option>
             ))}
           </select>

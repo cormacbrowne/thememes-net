@@ -83,7 +83,7 @@ const PINBALL_TABLES = [
     id: 2,
     short: 'T2: Outrun',
     name: 'Outrun Turbo Highway',
-    badge: '🏎️ NITRO BOOSTERS & DELOREAN',
+    badge: '🏎️ NITRO BOOSTERS & GULL-WING',
     accent: '#ff6b00',
     secondary: '#00f3ff',
     tertiary: '#ff0055',

@@ -1143,12 +1143,20 @@ export function buildTemplateTitle(name) {
   return options.find((o) => o.length <= TEMPLATE_TITLE_MAX) || `${n} Meme Generator`;
 }
 
+// Google shows about 160 characters, so use the longest version that fits (QA, T-027).
+const TEMPLATE_DESCRIPTION_MAX = 160;
+
 export function buildTemplateDescription(t) {
   const n = templateSearchName(t.name);
-  return `Free ${n} meme generator. ${t.summary} Add your own text or try AI captions, then download or share. No sign-up to make one.`.slice(
-    0,
-    300
-  );
+  const head = `Free ${n} meme generator.`;
+  const candidates = [
+    `${head} ${t.summary} Add your text, try AI captions, then download or share. No sign-up to make one.`,
+    `${head} ${t.summary} Add your text, then download or share. No sign-up to make one.`,
+    `${head} ${t.summary} Add your text, then download or share.`,
+    `${head} Add your own text, try AI captions, then download or share. No sign-up to make one.`
+  ];
+  const fit = candidates.find((c) => c.length <= TEMPLATE_DESCRIPTION_MAX);
+  return fit || candidates[candidates.length - 1].slice(0, TEMPLATE_DESCRIPTION_MAX);
 }
 
 export const MEME_TEMPLATES = RAW_TEMPLATES.filter((t) => !t.hidden).map((t) => ({

@@ -49,6 +49,7 @@ test('template titles lead with "<Name> Meme Generator" and keep the old URLs (T
     const name = templateSearchName(t.name);
     assert.ok(t.title.startsWith(`${name} Meme Generator`), `${t.slug}: ${t.title}`);
     assert.ok(t.title.length <= 60, `${t.slug} title is ${t.title.length} chars: ${t.title}`);
+    assert.ok(t.description.length <= 160, `${t.slug} description is ${t.description.length} chars`);
     assert.ok(t.title.endsWith('| THE MEMES.net'), t.slug);
     assert.equal(t.path, `/templates/${t.slug}-meme-template`);
     assert.ok(t.description.startsWith(`Free ${name} meme generator.`), `${t.slug}: ${t.description}`);

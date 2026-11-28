@@ -107,3 +107,12 @@ The team brief said "Next.js/Vercel/Supabase". The code is a Vite 8 + React 19 s
 - **Gemini mark:** the template pictures never had a visible Gemini mark. It was turned off as a Gemini option when they were made, not cropped or painted out, so they are logged as clean (T-029 L1).
 - **Watermark and AI label style:** the THE MEMES.net watermark stays subtle. Where a "made with AI" label is required, it should be subtle too, visible only if you look hard, while still meeting any legal minimum (legal to confirm).
 - **Also in this change:** public aliases that name real people, characters or brands are removed (T-029 L2). Grumpy Kitty is renamed Unimpressed Cat and Yes Chad is renamed Calm Yes. Slugs are unchanged.
+
+## D-010: Online safety, play it safe (Cormac, 28 Nov 2026)
+Cormac: "let's do 1, 2, 3 and 5 ... play it safe and go with all legal's recommendations. I'd rather not consult a lawyer ... future proof against that new law."
+- **D1(a)** An account is required to upload images and video. Anonymous users can still browse, vote and comment. **D1(b)** Tech-lead finds a free known-CSAM hash-matching option. Anything paid comes back to Cormac.
+- **D2** Self-declared age at sign-up and first upload. **Minimum age 16** to have an account or post (not 13), to stay ahead of the planned UK under-16 social media ban. Browsing stays open to everyone. Highly effective age assurance (paid) is not used now. If the 2027 regulations require it, it comes back to Cormac.
+- **D3** Vegas Room behind an 18+ self-declaration. No new escalation features (35.7d, 35.8) for under-18s.
+- **D4** No lawyer. Q1–Q5 are answered by taking the safer option each time.
+- **D5** Cormac is the accountable person and signs the 3 OSA records.
+- **Gate OK:** this covers the migrations and moderation Edge Function changes needed for G1–G18. They still go through tech-lead sign-off and QA before production. Paid items (G9, any paid hash matching) still need a separate OK.

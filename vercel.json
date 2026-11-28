@@ -167,6 +167,26 @@
       "statusCode": 302
     },
     {
+      "source": "/templates/distracted-boyfriend-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/change-my-mind-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/gigachad-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/is-this-a-pigeon-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
       "source": "/templates/drake-meme-generator",
       "destination": "/templates",
       "statusCode": 302
@@ -183,8 +203,8 @@
     },
     {
       "source": "/templates/distracted-boyfriend-meme-generator",
-      "destination": "/templates/distracted-boyfriend-meme-template",
-      "statusCode": 301
+      "destination": "/templates",
+      "statusCode": 302
     },
     {
       "source": "/templates/this-is-fine-meme-generator",
@@ -193,8 +213,8 @@
     },
     {
       "source": "/templates/change-my-mind-meme-generator",
-      "destination": "/templates/change-my-mind-meme-template",
-      "statusCode": 301
+      "destination": "/templates",
+      "statusCode": 302
     },
     {
       "source": "/templates/stonks-meme-generator",
@@ -213,8 +233,8 @@
     },
     {
       "source": "/templates/gigachad-meme-generator",
-      "destination": "/templates/gigachad-meme-template",
-      "statusCode": 301
+      "destination": "/templates",
+      "statusCode": 302
     },
     {
       "source": "/templates/clown-makeup-meme-generator",

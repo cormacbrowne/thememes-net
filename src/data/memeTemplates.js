@@ -78,6 +78,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'distracted-boyfriend',
+    hidden: true, // Legal hold: close copy of the famous photo/character (T-027 review, Cormac OK 28 Nov 2026). Not deleted.
     name: 'Distracted Boyfriend',
     aka: ['Guy Looking At Another Girl', 'Jealous Girlfriend Meme', 'Man Looking Back'],
     category: 'relatable',
@@ -144,6 +145,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'change-my-mind',
+    hidden: true, // Legal hold: close copy of the famous photo/character (T-027 review, Cormac OK 28 Nov 2026). Not deleted.
     name: 'Change My Mind',
     aka: ['Prove Me Wrong', 'Sign On Table Meme', 'Change My Mind Sign'],
     category: 'relatable',
@@ -201,6 +203,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'gigachad',
+    hidden: true, // Legal hold: close copy of the famous photo/character (T-027 review, Cormac OK 28 Nov 2026). Not deleted.
     name: 'Gigachad',
     aka: ['Chad Meme', 'Average Enjoyer', 'Chad Face'],
     category: 'dank',
@@ -496,6 +499,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'is-this-a-pigeon',
+    hidden: true, // Legal hold: close copy of the famous photo/character (T-027 review, Cormac OK 28 Nov 2026). Not deleted.
     name: 'Is This a Pigeon?',
     aka: ['Is This A Butterfly', 'Butterfly Meme', 'Anime Butterfly Guy', 'Is This A Meme'],
     category: 'dank',

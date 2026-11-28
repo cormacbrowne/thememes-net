@@ -82,6 +82,13 @@ Cormac's Pro plan includes Antigravity, so Gemini can do the bulk of code buildi
 
 ## Decided
 
+### D-008: Hide 4 more library templates that copy famous photos (Cormac, 28 Nov 2026)
+Cormac, via the decision prompt on 28 Nov 2026: "Hide now, redo later".
+- **Why:** during the T-027 review, legal found that 4 `public/meme-templates/` pictures closely recreate famous photos or a copyrighted character: Distracted Boyfriend, Change My Mind, Gigachad and Is This a Pigeon. In the UK, recreating a photo's composition can still infringe copyright (Temple Island v New English Teas). This breaks D-003 condition C4.
+- **What:** the 4 templates are set `hidden: true` in `src/data/memeTemplates.js`, the same way as T-004. Their pages and `-meme-generator` aliases 302 to `/templates`, and they are out of the sitemap and the hub. **The image files are kept, not deleted.**
+- **Next:** image-studio makes original replacements (the B002 magpie picture already exists for Distracted Boyfriend). Legal reviews all 48 library images (D-003 Finding 6), and the template-subreddit post stays on hold until that review is done.
+- **Revert:** remove the 4 `hidden: true` lines and the 4 redirects in `vercel.json`.
+
 ### D-007: Max deploys without asking each time (Cormac, 26 Nov 2026)
 Cormac, in chat on 26 Nov 2026: "Skip deploy question - always deploy - until we have 1000s of users."
 - **What changes:** Max pushes reviewed work to `main` (Vercel production deploy) without asking first, and says so in the report.

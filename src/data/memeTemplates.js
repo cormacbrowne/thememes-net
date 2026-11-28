@@ -80,7 +80,7 @@ const RAW_TEMPLATES = [
     slug: 'distracted-boyfriend',
     hidden: true, // Legal hold: close copy of the famous photo/character (T-027 review, Cormac OK 28 Nov 2026). Not deleted.
     name: 'Distracted Boyfriend',
-    aka: ['Guy Looking At Another Girl', 'Jealous Girlfriend Meme', 'Man Looking Back'],
+    aka: ['Man Looking Back'],
     category: 'relatable',
     summary: 'A man holding his girlfriend’s hand turns to stare at a woman in red while his girlfriend glares at him.',
     meaning:
@@ -124,6 +124,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'this-is-fine',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'This Is Fine (Everything Is Fine)',
     aka: ['Everything Is Fine', 'Room On Fire Meme', 'Calm In Chaos'],
     category: 'relatable',
@@ -356,6 +357,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'hide-the-pain',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Hide the Pain',
     aka: ['Hiding The Pain Meme', 'Smiling Through Pain', 'Forced Smile Meme'],
     category: 'relatable',
@@ -480,8 +482,9 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'once-again-asking',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'I Am Once Again Asking',
-    aka: ['Bernie Once Again Asking', 'Once Again Asking Meme', 'Bernie Sanders Meme', 'I Am Once Again Asking For'],
+    aka: ['Once Again Asking Meme', 'I Am Once Again Asking For'],
     category: 'dank',
     summary: 'A weary man at a podium looks into the camera and pleads for the same thing yet again.',
     meaning:
@@ -542,6 +545,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'success-kid',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Success Kid',
     aka: ['Fist Pump Baby', 'Victory Baby', 'I Hate Sandcastles'],
     category: 'relatable',
@@ -600,7 +604,7 @@ const RAW_TEMPLATES = [
   {
     slug: 'mocking-chicken',
     name: 'Mocking Chicken (aLtErNaTiNg CaPs)',
-    aka: ['Mocking Meme', 'Alternating Caps Meme', 'Mocking Text Meme', 'Mocking SpongeBob Style'],
+    aka: ['Mocking Meme', 'Alternating Caps Meme', 'Mocking Text Meme'],
     category: 'dank',
     summary: 'A goofy yellow chicken bends over in a lopsided, mocking pose.',
     meaning:
@@ -618,8 +622,9 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'fancy-hamster',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Fancy Hamster (Tuxedo Meme)',
-    aka: ['Tuxedo Meme', 'Fancy Meme', 'Classy Hamster', 'Tuxedo Winnie The Pooh Style'],
+    aka: ['Tuxedo Meme', 'Fancy Meme', 'Classy Hamster'],
     category: 'dank',
     summary: 'A plain hamster in a T-shirt, then the same hamster in a tuxedo looking very refined.',
     meaning:
@@ -656,8 +661,9 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'cheers-toast',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Cheers Toast',
-    aka: ['Leonardo DiCaprio Cheers', 'Raising Glass Meme', 'Cheers Meme', 'Toast Meme'],
+    aka: ['Raising Glass Meme', 'Cheers Meme', 'Toast Meme'],
     category: 'relatable',
     summary: 'A grinning man in a tuxedo raises his glass to the camera at a lavish party.',
     meaning:
@@ -696,6 +702,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'for-the-better-right',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'For the Better, Right?',
     aka: ['Four Panel Smirk Meme', 'Right? Meme', 'Hopeful Question Meme'],
     category: 'dank',
@@ -720,7 +727,7 @@ const RAW_TEMPLATES = [
   {
     slug: 'epic-handshake',
     name: 'Epic Handshake',
-    aka: ['Arm Wrestling Handshake', 'Predator Handshake', 'Agreement Handshake Meme'],
+    aka: ['Arm Wrestling Handshake', 'Agreement Handshake Meme'],
     category: 'relatable',
     summary: 'Two muscular arms clasp in a powerful handshake against a jungle background.',
     meaning:
@@ -741,8 +748,9 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'buff-doge-vs-cheems',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Buff Doge vs Cheems',
-    aka: ['Swole Doge Vs Cheems', 'Then Vs Now Doge', 'Strong Dog Weak Dog'],
+    aka: ['Then Vs Now Doge', 'Strong Dog Weak Dog'],
     category: 'dank',
     summary: 'A huge muscular Shiba Inu stands beside a small, sad, hunched one.',
     meaning:
@@ -763,7 +771,7 @@ const RAW_TEMPLATES = [
   {
     slug: 'lonely-waiting',
     name: 'Lonely Waiting',
-    aka: ['Sad Pablo Escobar', 'Waiting Alone Meme', 'Lonely Man Meme', 'Sad Waiting Meme'],
+    aka: ['Waiting Alone Meme', 'Lonely Man Meme', 'Sad Waiting Meme'],
     category: 'relatable',
     summary: 'Three frames of a lonely man waiting: on a swing, on a sofa, on a bench.',
     meaning:
@@ -781,7 +789,7 @@ const RAW_TEMPLATES = [
   {
     slug: 'no-question-face',
     name: 'No …? Smug Face',
-    aka: ['No Meme', 'No ...? Meme', 'Megamind No Style', 'Smug No Face'],
+    aka: ['No Meme', 'No ...? Meme', 'Smug No Face'],
     category: 'dank',
     summary: 'A smug big-headed cartoon cat raises an eyebrow with a sly half-smile.',
     meaning:
@@ -797,8 +805,9 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'it-was-aliens',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'It Was Aliens',
-    aka: ['Aliens Guy Meme', 'Aliens Meme', 'History Aliens Guy', 'I’m Not Saying It Was Aliens'],
+    aka: ['Aliens Guy Meme', 'Aliens Meme', 'I’m Not Saying It Was Aliens'],
     category: 'dank',
     summary: 'A man with wild, spiky hair explains something intensely in a documentary interview.',
     meaning:
@@ -815,6 +824,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'bad-luck-brian',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Bad Luck Brian',
     aka: ['Unlucky Kid Meme', 'School Photo Meme', 'Bad Luck Meme'],
     category: 'relatable',
@@ -832,14 +842,14 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'grumpy-kitty',
-    name: 'Grumpy Kitty',
-    aka: ['Grumpy Cat Meme', 'Unimpressed Cat', 'Angry Cat Meme', 'No Cat'],
+    name: 'Unimpressed Cat',
+    aka: ['Unimpressed Cat', 'Angry Cat Meme', 'No Cat'],
     category: 'relatable',
     summary: 'A small tabby cat stares at the camera looking deeply unimpressed.',
     meaning:
-      'Grumpy Kitty says no to everything. Flat, grumpy refusals and complaints are the whole joke.',
+      'Unimpressed Cat says no to everything. Flat, grumpy refusals and complaints are the whole joke.',
     howTo: 'Write a cheerful setup at the top and a flat, grumpy response at the bottom.',
-    aiHint: 'Grumpy cat: top = something fun or a question, bottom = a flat, grumpy refusal.',
+    aiHint: 'Unimpressed cat: top = something fun or a question, bottom = a flat, grumpy refusal.',
     slots: topBottom(),
     examples: [
       ['I had fun once', 'It was awful'],
@@ -849,8 +859,9 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'workshop-argument',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Workshop Argument',
-    aka: ['American Chopper Argument', 'Five Panel Argument', 'Chair Throw Meme', 'Shouting Argument Meme'],
+    aka: ['Five Panel Argument', 'Chair Throw Meme', 'Shouting Argument Meme'],
     category: 'tech',
     summary: 'Two men in a motorbike workshop shout at each other across five panels until a chair goes flying.',
     meaning:
@@ -912,6 +923,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'am-i-out-of-touch',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Am I Out of Touch?',
     aka: ['Am I So Out Of Touch', 'No It’s The Children Who Are Wrong', 'Out Of Touch Meme'],
     category: 'dank',
@@ -933,8 +945,9 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'sleeping-then-awake',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Sleeping Then Awake',
-    aka: ['Sleeping Shaq', 'Wake Up Meme', 'Asleep Then Awake Meme'],
+    aka: ['Wake Up Meme', 'Asleep Then Awake Meme'],
     category: 'relatable',
     summary: 'A huge man in a tracksuit dozes courtside, then sits up wide awake.',
     meaning:
@@ -954,6 +967,7 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'kombucha-girl',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Kombucha Girl',
     aka: ['Disgust To Approval Meme', 'Unsure Reaction Meme', 'Kombucha Meme'],
     category: 'relatable',
@@ -976,14 +990,14 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'yes-chad',
-    name: 'Yes Chad',
+    name: 'Calm Yes',
     aka: ['Nordic Gamer Meme', 'Yes Meme', 'Chad Yes', 'Average Enjoyer Yes'],
     category: 'dank',
     summary: 'A crude frowning cartoon man points accusingly at a calm, bearded blond man.',
     meaning:
-      'Yes Chad owns an accusation with total confidence. The angry character points out something “embarrassing”, and the calm, bearded man simply says “Yes.”',
+      'Calm Yes owns an accusation with total confidence. The angry character points out something “embarrassing”, and the calm, bearded man simply says “Yes.”',
     howTo: 'Write the accusation over the angry cartoon and “Yes.” over the calm man.',
-    aiHint: 'Yes Chad: line 1 = an accusing or mocking question, line 2 = a calm, confident “Yes.”',
+    aiHint: 'Calm Yes: line 1 = an accusing or mocking question, line 2 = a calm, confident “Yes.”',
     slots: [
       { label: 'Accusation', style: 'dark', x: 0.25, y: 0.1, w: 0.46, h: 0.16 },
       { label: 'Calm reply', style: 'impact', x: 0.75, y: 0.1, w: 0.46, h: 0.16 }
@@ -1037,8 +1051,9 @@ const RAW_TEMPLATES = [
   },
   {
     slug: 'evil-inner-voice',
+    hidden: true, // Legal hold: T-029 review (D-009, Cormac OK 28 Nov 2026). Redo as original later. Not deleted.
     name: 'Evil Inner Voice',
-    aka: ['Me Vs Also Me', 'Hooded Puppet Meme', 'Dark Side Meme', 'Evil Kermit Style'],
+    aka: ['Me Vs Also Me', 'Hooded Puppet Meme', 'Dark Side Meme'],
     category: 'relatable',
     summary: 'A knitted lizard puppet faces its twin in a dark hooded cloak, like a sinister inner voice.',
     meaning:
@@ -1059,7 +1074,7 @@ const RAW_TEMPLATES = [
   {
     slug: 'not-sure-if',
     name: 'Not Sure If',
-    aka: ['Not Sure If Meme', 'Squinting Suspicious Meme', 'Futurama Fry Style'],
+    aka: ['Not Sure If Meme', 'Squinting Suspicious Meme'],
     category: 'relatable',
     summary: 'A cartoon man with a messy black quiff squints in deep suspicion.',
     meaning:

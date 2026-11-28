@@ -97,3 +97,13 @@ Cormac, in chat on 26 Nov 2026: "Skip deploy question - always deploy - until we
 
 ### D-001: The stack is Vite + React, not Next.js (21 Nov 2026)
 The team brief said "Next.js/Vercel/Supabase". The code is a Vite 8 + React 19 single-page app with Vercel serverless functions in `api/` and Supabase. The agent files describe the real stack. Moving to Next.js would be a big migration and is **not** planned; it would need its own pitch and Cormac's OK.
+
+## D-009: Hide 15 more template pictures; watermark and AI-label style (Cormac, 28 Nov 2026)
+- **Hide now, redo later.** Hide the 15 templates that T-029 legal marked BLOCKED: this-is-fine, hide-the-pain, once-again-asking, it-was-aliens, workshop-argument, sleeping-then-awake, kombucha-girl, success-kid, bad-luck-brian, cheers-toast, for-the-better-right, fancy-hamster, am-i-out-of-touch, evil-inner-voice, buff-doge-vs-cheems.
+  - Each gets `hidden: true` plus a 302 redirect to /templates. Nothing is deleted.
+  - They get redone as originals in Gemini later, alongside the 12 Days of Christmas images.
+  - 29 templates stay live.
+  - Gigachad is dropped and won't be redone.
+- **Gemini mark:** the template pictures never had a visible Gemini mark. It was turned off as a Gemini option when they were made, not cropped or painted out, so they are logged as clean (T-029 L1).
+- **Watermark and AI label style:** the THE MEMES.net watermark stays subtle. Where a "made with AI" label is required, it should be subtle too, visible only if you look hard, while still meeting any legal minimum (legal to confirm).
+- **Also in this change:** public aliases that name real people, characters or brands are removed (T-029 L2). Grumpy Kitty is renamed Unimpressed Cat and Yes Chad is renamed Calm Yes. Slugs are unchanged.

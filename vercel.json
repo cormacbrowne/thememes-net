@@ -187,6 +187,81 @@
       "statusCode": 302
     },
     {
+      "source": "/templates/this-is-fine-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/hide-the-pain-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/once-again-asking-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/it-was-aliens-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/workshop-argument-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/sleeping-then-awake-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/kombucha-girl-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/success-kid-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/bad-luck-brian-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/cheers-toast-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/for-the-better-right-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/fancy-hamster-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/am-i-out-of-touch-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/evil-inner-voice-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
+      "source": "/templates/buff-doge-vs-cheems-meme-template",
+      "destination": "/templates",
+      "statusCode": 302
+    },
+    {
       "source": "/templates/drake-meme-generator",
       "destination": "/templates",
       "statusCode": 302
@@ -208,7 +283,7 @@
     },
     {
       "source": "/templates/this-is-fine-meme-generator",
-      "destination": "/templates/this-is-fine-meme-template",
+      "destination": "/templates",
       "statusCode": 301
     },
     {

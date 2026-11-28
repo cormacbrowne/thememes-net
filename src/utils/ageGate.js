@@ -195,6 +195,6 @@ export const AGE_GATE_COPY = {
     "Sorry, you need to be 16 or over to sign up, post or comment. You can still browse, vote and play the arcade.",
   refusedVegas:
     'Sorry, the Vegas Room is for over-18s only. There are lots of other games in the arcade for you.',
-  lockedAccount: 'Sign-up, posting and comments are not available on this device right now. You can still browse and play.',
-  lockedVegas: 'The Vegas Room is not available on this device right now.'
+  lockedAccount: 'Sign-up, posting and comments are not available on this device. You can still browse and play. Made a mistake? Use "Other" on the takedown form.',
+  lockedVegas: 'The Vegas Room is not available on this device.'
 };

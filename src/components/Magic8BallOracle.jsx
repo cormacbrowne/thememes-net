@@ -6,7 +6,7 @@ import './Magic8BallOracle.css';
 import { SITE_URL, linkSafeShareText } from '../utils/shareText.js';
 
 const FORTUNE_BANK = [
-  // 9 Auspicious (45% chance -> 2.0x gross payout = 90.0% RTP / 10.0% House Edge)
+  // 9 Auspicious (45% chance -> 2.0x play-money payout)
   { text: 'RADICAL YES! 100% LOCKED', tone: 'positive', code: 'TOTALLY' },
   { text: 'CERTAINLY! SYNTH LEVELS MAXED', tone: 'positive', code: 'SYNTH YES' },
   { text: 'OUTLOOK NEON BRIGHT', tone: 'positive', code: 'BRIGHT' },
@@ -15,7 +15,7 @@ const FORTUNE_BANK = [
   { text: 'ALL SYSTEMS ARE GO!', tone: 'positive', code: 'ENGAGE' },
   { text: 'YES — HIT THE TURBO NOW', tone: 'positive', code: 'TURBO YES' },
   { text: 'DESTINY SAYS CRUSH IT', tone: 'positive', code: 'COSMIC YES' },
-  { text: 'IT IS DECIDEDLY SO', tone: 'positive', code: 'VERIFIED' },
+  { text: 'TOTALLY DECIDED, DUDE', tone: 'positive', code: 'VERIFIED' },
 
   // 5 Cosmic Neutral (25% chance)
   { text: 'VHS TRACKING FUZZY — TRY AGAIN', tone: 'neutral', code: 'TRACKING' },
@@ -26,7 +26,7 @@ const FORTUNE_BANK = [
 
   // 6 Glitch / Doom (30% chance)
   { text: 'BOGUS! DO NOT COUNT ON IT', tone: 'negative', code: 'BOGUS' },
-  { text: 'OUTLOOK NOT SO GOOD', tone: 'negative', code: 'NOPE' },
+  { text: 'OUTLOOK: GRID OFFLINE', tone: 'negative', code: 'NOPE' },
   { text: 'MY SOURCES SAY GAME OVER', tone: 'negative', code: 'GLITCHED' },
   { text: 'VERY DOUBTFUL IN THIS ERA', tone: 'negative', code: 'ABORT' },
   { text: 'LASER SAYS HARD PASS', tone: 'negative', code: 'DENIED' },
@@ -63,7 +63,7 @@ export default function Magic8BallOracle({
     code: 'ORACLE 86'
   });
   const [statusMsg, setStatusMsg] = useState(
-    'Free readings grant +3¢ MemeCentz! Fate Wagers pay 2.0× on Auspicious prophecies (90% RTP / 10% House Edge).'
+    'Free readings grant +3¢ MemeCentz! Fate Stakes pay 2.0× on Auspicious prophecies. Play money only.'
   );
   const [history, setHistory] = useState([]);
   const [shakeCount, setShakeCount] = useState(0);
@@ -90,8 +90,8 @@ export default function Magic8BallOracle({
         sfx.playSadTrombone?.();
         return;
       }
-      if (onSpendTokens && !onSpendTokens(numericStake, '80s Oracle Ball Fate Wager')) {
-        setStatusMsg(`Need ${formatMoney(numericStake)} for a Fate Wager!`);
+      if (onSpendTokens && !onSpendTokens(numericStake, '80s Oracle Ball Fate Stake')) {
+        setStatusMsg(`Need ${formatMoney(numericStake)} for a Fate Stake!`);
         return;
       }
     }
@@ -129,10 +129,10 @@ export default function Magic8BallOracle({
         setStatusMsg(`✨ AUSPICIOUS PROPHECY! Oracle paid ${formatMoney(shown)} MemeDollarz!`);
       } else if (picked.tone === 'neutral') {
         outcomeTag = `${formatMoney(-numericStake, { sign: true })} (Haze)`;
-        setStatusMsg('🌫️ Cosmic Static! Fate Wager claimed by the neon void.');
+        setStatusMsg('🌫️ Cosmic Static! Fate Stake claimed by the neon void.');
       } else {
         outcomeTag = `${formatMoney(-numericStake, { sign: true })} (House)`;
-        setStatusMsg(`💀 Cyber Doom! The House claims ${formatMoney(numericStake)} MemeDollarz.`);
+        setStatusMsg(`💀 Cyber Doom! The Oracle keeps ${formatMoney(numericStake)} MemeDollarz.`);
       }
 
       setHistory((prev) => [
@@ -177,7 +177,7 @@ export default function Magic8BallOracle({
         'Type any question or pick one of the 80s presets.',
         'Tap or click the 3D Oracle Ball (or press SHAKE THE ORACLE) to stir the mystic indigo dye.',
         'Free Oracle mode rewards +3¢ MemeCentz every shake.',
-        `Fate Wager bets ${formatMoney(FATE_STAKES[0])}–${formatMoney(FATE_STAKES[FATE_STAKES.length - 1])} on an Auspicious (Green/Cyan) outcome paying 2.0× (45% odds = strict 10% House Edge).`
+        `Fate Stake puts ${formatMoney(FATE_STAKES[0])}–${formatMoney(FATE_STAKES[FATE_STAKES.length - 1])} of play-money MemeDollarz on an Auspicious (Green/Cyan) outcome paying 2.0×. MemeDollarz can never be bought or cashed out.`
       ]}
     >
       <div className="tm-8ball-layout">
@@ -204,7 +204,7 @@ export default function Magic8BallOracle({
             {phase === 'idle' && shakeCount === 0 ? (
               <div className="tm-8ball-front-badge" aria-hidden="true">
                 <div className="tm-8ball-white-circle">
-                  <span>8</span>
+                  <span>86</span>
                 </div>
                 <span className="tm-8ball-tap-hint">TAP OR SHAKE</span>
               </div>
@@ -288,7 +288,7 @@ export default function Magic8BallOracle({
 
           <div className="tm-8ball-stake-section">
             <div className="tm-8ball-stake-head">
-              <span>FATE WAGER (2.0× ON AUSPICIOUS • 10% HOUSE EDGE)</span>
+              <span>FATE STAKE (2.0× ON AUSPICIOUS • PLAY MONEY ONLY)</span>
             </div>
             <div className="tm-8ball-stake-pills">
               <button
@@ -328,7 +328,7 @@ export default function Magic8BallOracle({
               ? '🌀 CONSULTING SYNTHWAVE ETHER...'
               : isFreeOracle
               ? '🎱 SHAKE THE ORACLE (+3¢ MemeCentz)'
-              : `🎱 SHAKE FOR DESTINY (Wager ${formatMoney(numericStake)} → Win ${formatMoney(numericStake * 2)})`}
+              : `🎱 SHAKE FOR DESTINY (Stake ${formatMoney(numericStake)} → Win ${formatMoney(numericStake * 2)})`}
           </button>
 
           {history.length > 0 && (

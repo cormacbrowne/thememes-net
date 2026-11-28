@@ -377,7 +377,7 @@ const ALL_SEO_ROUTES = [
     path: '/games/meme-crush',
     title: 'Neon Meme Match — Free Online Match-3 Neon Puzzle Game | THE MEMES.net',
     description:
-      'Play Neon Meme Match free online! Swap glossy 3D meme candies across 10 carved neon levels with 2x2 Seeking Rockets, Striped Laser Bombs, Rainbow Color Bombs, and Crystal Jelly.',
+      'Play Neon Meme Match free online! Swap glossy 3D meme candies across 10 carved neon levels with 2x2 Seeking Rockets, Laser Blasters, Rainbow Supernovas and Crystal Jelly.',
     h1: 'Neon Meme Match — Free 10-Level Match-3 Puzzle Game',
     kicker: 'Glossy 3D Jelly Candies // Carved Arcade Levels',
     changefreq: 'daily',

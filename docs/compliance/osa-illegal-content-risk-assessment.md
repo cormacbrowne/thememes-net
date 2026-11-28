@@ -5,9 +5,11 @@
 | **Service** | thememes.net (user-to-user service, UK operator) |
 | **Record made** | 28 November 2026 |
 | **Made by** | legal-compliance (AI agent), from the code on branch `claude/relaxed-darwin-0xfjgh` |
-| **Accountable person** | Cormac (owner). He must read and sign this off (section 8). |
-| **Next review** | 28 November 2027, or sooner before any significant change (see `docs/compliance/README.md`) |
-| **Status** | First version. **Late** (see section 1). Not legal advice. |
+| **Accountable person** | Cormac Browne, owner. Signed off 28 Nov 2026 (section 8). |
+| **Next review** | When the UK under-16 social media ban regulations are published, or by **1 June 2027**, whichever is first. Sooner before any significant change (see `docs/compliance/README.md`) |
+| **Status** | Version 1.1 (28 Nov 2026, D-010). **Late** (see section 1). Not legal advice. |
+
+**D-010 update (28 Nov 2026).** Cormac chose no lawyer and the safer option for every open question (Q1–Q5, see `README.md` "Decisions taken"). Being built under T-030: an account is needed to upload images and video (D1a); free known-CSAM hash matching to be found (D1b); minimum age **16** for accounts and posting, self-declared at sign-up and first upload (D2); Vegas Room 18+ self-declared (D3); new report reasons (Bullying, Self-harm or suicide, Terrorism, Scam, This is me / someone I know); an appeal route; an instant moderator alert. The CSAM procedure is in `csam-procedure.md`. **The NCA reporting duty (s.66, SI 2026/268) has applied to us since 7 April 2026.** Ratings in section 5 stay as they are until these controls pass QA and are live; they are then expected to fall (CSAM Medium to Low once uploads need an account and hash matching runs; harassment stays Medium).
 
 ## 1. Why this exists, and why it is late
 
@@ -90,7 +92,7 @@ The full ranked list, covering all three assessments, is in `docs/compliance/REA
 
 | ID | Gap | Fix | Owner | Priority |
 |---|---|---|---|---|
-| G1 | **No written CSEA procedure.** Nothing says who reports to the IWF / NCA / police, how quickly, or what evidence is kept. `moderation_incidents` reach a human only through the daily digest, and its Discord webhook (owner action 6) is not confirmed set. Without the webhook the digest is stored but nobody is told. | Write the procedure (legal-compliance and community-manager). Send an immediate alert on every new incident or "child" report (tech-lead). Confirm the webhook is set (Cormac). Ask a lawyer about evidence handling (README, Q2). | legal-compliance, tech-lead, Cormac | **P0** |
+| G1 | **Procedure now written: `csam-procedure.md` (28 Nov 2026). Still open: NCA portal registration (Cormac), instant alert (tech-lead), webhook (Cormac).** Before: nothing said who reports to the IWF / NCA / police, how quickly, or what evidence is kept. `moderation_incidents` reach a human only through the daily digest, and its Discord webhook (owner action 6) is not confirmed set. Without the webhook the digest is stored but nobody is told. | Write the procedure (legal-compliance and community-manager). Send an immediate alert on every new incident or "child" report (tech-lead). Confirm the webhook is set (Cormac). Ask a lawyer about evidence handling (README, Q2). | legal-compliance, tech-lead, Cormac | **P0** |
 | G2 | **Image moderation cannot recognise CSAM.** There is no known-CSAM hash matching, and OpenAI's image check does not score minors. Anonymous users can upload. | (a) **Cormac decides:** require a registered (email or OAuth) account for image and video uploads. Free, but adds friction. (b) **Cormac decides:** add known-CSAM hash matching. Tech-lead to price the options (for example Cloudflare's CSAM Scanning Tool, Microsoft PhotoDNA, IWF Hash List membership). Some may be free; availability not yet checked. (c) Keep videos held for review (already done). | tech-lead, Cormac | **P0** |
 | G3 | **Terms and complaints fall short of the Act.** The terms do not explain how users are protected from illegal content, that proactive technology (OpenAI) is used, or how complaints and appeals work. There is **no route to appeal** a removal or suspension. Report reasons lack bullying, self-harm, terrorism and scam. | Update `src/data/legalPages.js` (legal-compliance drafts, Cormac approves). Add an "Appeal a decision" kind to `/takedown` and set target response times (tech-lead, community-manager). Add the missing report reasons (tech-lead; a migration is needed, so Cormac's OK is needed). | legal-compliance, tech-lead, community-manager | **P0** |
 | G4 | **Real-person photo memes** (bullying, intimate images). "Photo of me" is only on `/takedown`. | Add a "This is me / someone I know" reason to the report sheet that hides the item after 1 report, as "child" does. | tech-lead, community-manager | P1 |
@@ -100,7 +102,7 @@ The full ranked list, covering all three assessments, is in `docs/compliance/REA
 | G12 | **Multiplayer nicknames are unmoderated.** | Apply the shared local blocklist to nicknames. | tech-lead | P2 |
 | G13 | **No check for flashing content** in uploaded GIFs and videos. | Community-manager watches for it. Tech-lead looks at a simple flash-rate check. | community-manager, tech-lead | P2 |
 | G14 | **No user block or mute.** | Not a code requirement at our size. Reconsider if harassment reports grow. | community-manager | P2 |
-| G15 | **No named target times for handling reports, and no record of moderator cover.** | Set targets, for example "child" reports within 24 hours and others within 72 hours. Record who moderates. Add the counts from the moderation tables to this record. | community-manager | P1 |
+| G15 | **No named target times for handling reports, and no record of moderator cover.** | **Done on paper 28 Nov 2026:** targets and cover are in `README.md` ("Moderator cover and target times") and in the terms (section 9). "Involves a child": hidden at once, a person checks within 24 hours (1 hour in cover hours), NCA report within 24 hours. This is me / Self-harm / Terrorism: 24 hours. Others and takedowns: 72 hours. Appeals and complaints: 7 days. Cover: Cormac Browne plus moderators, queue checked at least every 24 hours; uploads switched off if there is no cover. **Still open:** counts from the moderation tables (community-manager, next review). | community-manager | P1 |
 | G16 | **We don't know the first date users could post.** | Find it in git history and add it to section 1. | tech-lead | P2 |
 | G18 | **OpenAI's general `illicit` text category is not used** (drugs and weapons sales). | Add `illicit` to `TEXT_MODERATION.thresholds`. | tech-lead | P2 |
 
@@ -108,19 +110,22 @@ The full ranked list, covering all three assessments, is in `docs/compliance/REA
 
 | Measure (summary) | Status |
 |---|---|
-| Name an individual accountable for illegal-content duties | **Partly.** Cormac is the owner, but nothing records this. Sign-off in section 8 fixes it. |
-| Content moderation that reviews suspected illegal content and takes it down swiftly | **Yes** (controls 2–6), but no target times (G15) and no CSEA procedure (G1). |
-| Reporting that is easy to find and use | **Yes** on memes, comments, battle entries and profiles. Reasons incomplete (G3). |
-| Complaints procedure, including appeals against removal | **No appeal route** (G3). |
-| Terms of service that explain illegal-content protections, clearly and accessibly | **No** (G3). |
-| Remove accounts of proscribed organisations | Possible through suspension. No written rule yet (include it in G3's terms update). |
+| Name an individual accountable for illegal-content duties | **Yes.** Cormac Browne, owner (section 8). |
+| Content moderation that reviews suspected illegal content and takes it down swiftly | **Yes** (controls 2–6). Target times and CSEA procedure written 28 Nov 2026 (G15, G1); instant alert being built. |
+| Reporting that is easy to find and use | **Yes** on memes, comments, battle entries and profiles. New reasons being built (T-030). |
+| Complaints procedure, including appeals against removal | **Being built** (T-030): "Appeal a decision" on `/takedown`, explained in terms section 8. |
+| Terms of service that explain illegal-content protections, clearly and accessibly | **Written** 28 Nov 2026 (terms sections 5–9 in `src/components/LegalInfoPage.jsx`), live after QA. |
+| Remove accounts of proscribed organisations | **Yes, in the terms** (section 6). Done through suspension. |
+| Report CSEA content to the NCA (s.66, in force 7 Apr 2026) | **Procedure written** (`csam-procedure.md`). NCA portal registration still to do (Cormac). |
 | Hash matching for CSAM (Ofcom recommends it for services at high risk, and for some others) | **Not in place** (G2). We rate CSAM Medium, not High, but this is the most serious gap. |
 | Keep written records and review them | This document. |
 
 ## 8. Sign-off
 
 - Assessment made by legal-compliance, 28 Nov 2026.
-- **Accountable person (Cormac):** name, signature and date to be added when he confirms he has read this record and approved the fix plan.
+- Updated for D-010 by legal-compliance, 28 Nov 2026.
+- **Accountable person:** Cormac Browne, owner, 28 Nov 2026. Approved the fix plan and the safer option for Q1–Q5 (D-010, `ops/decisions.md`).
+- **Review by:** when the under-16 ban regulations are published, or 1 Jun 2027, whichever is first.
 
 ## Sources (checked 28 Nov 2026)
 
@@ -129,4 +134,6 @@ The full ranked list, covering all three assessments, is in `docs/compliance/REA
 - Ofcom, Quick guide to online safety risk assessments: https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/quick-guide-to-online-safety-risk-assessments/
 - Ofcom, Statement: New priority offences, serious self-harm and cyberflashing (25 June 2026): https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/statement-new-priority-offences-serious-self-harm-and-cyberflashing
 - Ofcom, Online Safety industry bulletin, June 2026: https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/online-safety-industry-bulletins/online-safety-industry-bulletin-june-2026
+- Ofcom, Duty to report CSEA content: https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/duty-to-report-child-sexual-exploitation-and-abuse-csea-content-know-the-rules-and-how-to-comply
+- SI 2026/268, CSEA Content Reporting Regulations 2026: https://www.legislation.gov.uk/uksi/2026/268/regulation/2/made
 - Ofcom, Pressing platforms to prioritise safety by design (year 2 risk assessments): https://www.ofcom.org.uk/online-safety/illegal-and-harmful-content/pressing-platforms-to-prioritise-safety-by-design-scrutinising-year-2-risk-assessments

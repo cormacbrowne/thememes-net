@@ -5,9 +5,18 @@
 | **Service** | thememes.net (user-to-user, likely to be accessed by children: see `osa-childrens-access-assessment.md`) |
 | **Record made** | 28 November 2026 |
 | **Made by** | legal-compliance (AI agent), from the code |
-| **Accountable person** | Cormac (owner): to sign off |
-| **Next review** | 28 November 2027, or before any significant change (ads, payments, DMs or chat, new UGC features, changes to casino games, age assurance) |
-| **Status** | First version. **Late** (see below). Not legal advice. |
+| **Accountable person** | Cormac Browne, owner. Signed off 28 Nov 2026 |
+| **Next review** | When the UK under-16 social media ban regulations are published, or by **1 June 2027**, whichever is first. Sooner before any significant change (ads, payments, DMs or chat, new UGC features, changes to casino games, age assurance) |
+| **Status** | Version 1.1 (28 Nov 2026, D-010). **Late** (see below). Not legal advice. |
+
+**D-010 update (28 Nov 2026).** Safer option taken for Q1–Q5, no lawyer (`README.md` "Decisions taken"). Being built under T-030 and counted only once live after QA:
+- **Minimum age 16** for accounts and posting, self-declared at sign-up and first upload; under-16 answers refused. 13–15s may still browse, and nothing stops a 13–15 year old lying, so the age groups considered below stay the same.
+- **Account needed to upload** images and video (cuts anonymous photo bullying and makes bans stick).
+- **Vegas Room 18+** self-declared; no new escalation features (35.7d, 35.8) for under-18s.
+- **New report reasons:** Bullying, Self-harm or suicide, Terrorism, Scam, This is me / someone I know (hides after 1 report).
+- **Appeals**, published **target times** and **support signposting** (Childline, Samaritans, Beat, Report Remove, CEOP) in the terms (G3, G10, G15).
+
+Expected effect once live: bullying High to Medium; gambling-style design Medium to Low for under-18s who answer honestly. Ratings below are not changed until then.
 
 ## Why it is late
 
@@ -80,11 +89,11 @@ thememes.net is **likely to be accessed by children** and their risk is mostly *
 
 | Measure (summary) | Status |
 |---|---|
-| Named person accountable for children's safety | **Not recorded.** Cormac to sign off. |
-| Content moderation that acts swiftly on content harmful to children | **Yes** (automated checks, queue, auto-hide), but no target times (G15). |
-| Easy-to-use reporting and complaints, suitable for children | Reporting **yes**. Complaints and appeals **no** (G3). Report reasons missing bullying, self-harm and "photo of me" (G3, G4). |
-| Terms that explain how children are protected, including proactive technology, in language children can understand | **No** (G3). |
-| Supportive information for children (for example signposting when they report self-harm or bullying) | **Partly.** The "child" report shows advice (`ReportSheet.jsx:122-126`). Nothing for self-harm or bullying (G3). |
+| Named person accountable for children's safety | **Yes.** Cormac Browne, owner. |
+| Content moderation that acts swiftly on content harmful to children | **Yes** (automated checks, queue, auto-hide). Target times and cover set 28 Nov 2026 (`README.md`, G15). |
+| Easy-to-use reporting and complaints, suitable for children | Reporting **yes**. New reasons and appeals **being built** (T-030); complaints route in terms section 8. |
+| Terms that explain how children are protected, including proactive technology, in language children can understand | **Written** 28 Nov 2026 (terms sections 5–9), live after QA. |
+| Supportive information for children (for example signposting when they report self-harm or bullying) | **Written** in the terms and on `/rules`, `/takedown`, `/contact` (Childline, Samaritans, Beat, Report Remove, CEOP, 999). Report sheet signposting for self-harm and bullying reports being built (tech-lead, G10). |
 | Safer feeds: PPC filtered out of recommender feeds for children; PC given lower priority | **Partly.** Only approved content enters the feed. No extra down-ranking (not required at Low risk). |
 | HEAA where PPC or PC risk is Medium or High | Not triggered for PPC. For bullying (High), Ofcom's codes focus on moderation, reporting and user controls rather than age checks. **Lawyer to confirm** (Q3). |
 
@@ -102,7 +111,10 @@ Ranked across all three assessments in `README.md`. The children's-specific item
 ## Sign-off
 
 - Assessment made by legal-compliance, 28 Nov 2026.
-- **Accountable person (Cormac):** name, signature and date, confirming he has read this and approved the fix plan.
+- Updated for D-010 by legal-compliance, 28 Nov 2026.
+- **Accountable person:** Cormac Browne, owner, 28 Nov 2026. Approved the fix plan and the safer option for Q1–Q5 (D-010, `ops/decisions.md`).
+- **Review by:** when the under-16 ban regulations are published, or 1 Jun 2027, whichever is first.
+- **Moderator cover and target times:** `README.md` ("Moderator cover and target times").
 
 ## Sources (checked 28 Nov 2026)
 

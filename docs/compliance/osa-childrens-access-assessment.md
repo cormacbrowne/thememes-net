@@ -5,9 +5,11 @@
 | **Service** | thememes.net (user-to-user) |
 | **Record made** | 28 November 2026 |
 | **Made by** | legal-compliance (AI agent), from the code |
-| **Accountable person** | Cormac (owner): to sign off |
-| **Next review** | 28 November 2027 at the latest (Ofcom requires at least every 12 months), or sooner if we add age assurance or change who the site is for |
-| **Status** | First version. **Late** (see below). Not legal advice. |
+| **Accountable person** | Cormac Browne, owner. Signed off 28 Nov 2026 |
+| **Next review** | When the UK under-16 social media ban regulations are published, or by **1 June 2027**, whichever is first (Ofcom: at least every 12 months). Sooner if we add highly effective age assurance |
+| **Status** | Version 1.1 (28 Nov 2026, D-010). **Late** (see below). Not legal advice. |
+
+**D-010 update (28 Nov 2026).** The minimum age is now **16** for accounts and posting (self-declared at sign-up and first upload), the Vegas Room is **18+** self-declared, and an account is needed to upload. Browsing stays open to all. **This does not change the result.** Self-declaration is not highly effective age assurance, browsing needs no check, and 16–17 year olds are still allowed, so children can still access the service and the child user condition is still met. Q1 (under-16 ban) was answered by taking the safer option: act as if we are in scope, with 16+ now. The age data at stage 2(a) will now exist as a yes/no answer; it is self-declared and not a measure of how many children browse.
 
 ## Result in one line
 
@@ -73,7 +75,13 @@ Only HEAA across the whole service, so that under-18s cannot get in, would make 
 ### Related laws to keep in view (not part of this assessment)
 
 - **UK under-16 social media ban.** The government announced on 15 June 2026 that it will ban social media services for under-16s, with regulations expected to take effect in early 2027. The planned scope is user-to-user platforms whose primary purpose is social interaction, where users post material, with algorithmic feeds. Games are said to be covered by separate feature restrictions instead. **Whether thememes.net (meme feed, comments, profiles, follows) falls inside that definition is a question for a lawyer once the draft regulations are published.** See `README.md`, lawyer question Q1.
-- **ICO Age Appropriate Design Code (Children's Code)** and the UK GDPR rule that under-13s need parental consent for online services. With no age question at sign-up, we cannot apply either. Gap G5.
+- **ICO Age Appropriate Design Code (Children's Code)** and the UK GDPR rule that under-13s need parental consent for online services. With no age question at sign-up, we cannot apply either. Gap G5. *D-010:* with a 16+ minimum for accounts, the UK GDPR under-13 parental-consent rule should no longer apply to account data, provided under-16 answers are refused. The Children's Code still applies to 16–17s and to anyone browsing.
+
+## Sign-off
+
+- Assessment made by legal-compliance, 28 Nov 2026; updated for D-010 the same day.
+- **Accountable person:** Cormac Browne, owner, 28 Nov 2026 (D-010, `ops/decisions.md`).
+- **Review by:** when the under-16 ban regulations are published, or 1 Jun 2027, whichever is first.
 
 ## Sources (checked 28 Nov 2026)
 

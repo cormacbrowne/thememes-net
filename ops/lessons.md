@@ -138,3 +138,8 @@ Format:
 - Worked: two legal agents in parallel, then one decision question to Cormac, then the hide applied directly by Max (no extra agent), then one QA pass. That was the cheapest route.
 - Didn't: the alias swap pushed the old name into `aka`. When renaming a template for legal reasons, never keep the old name in public aliases.
 - Routing: mechanical data or config holds belong with Max directly; agents are for judgement (legal, QA).
+
+## 2026-11-28 · T-030 online safety (D-010)
+- Worked: legal and tech in parallel with separate file claims; legal's conditions were passed straight to tech-lead while it was still building, so one build met them.
+- Didn't: QA found a casino entry point (the Rewards slot machine) that was missed. Next time, grep the components for game names, not only the router. The migration also wasn't re-runnable; ask for `drop … if exists` in every brief.
+- Routing: design and QA can run together when both are read-only. Small fixes after QA go direct, then a delta re-check (cheap).

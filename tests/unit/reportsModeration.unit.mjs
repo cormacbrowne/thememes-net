@@ -27,7 +27,7 @@ test('report sheet offers the required reasons (T-030 adds bullying, self-harm, 
 
 test('reason weights match the SQL report_reason_weight() and put child first', () => {
   // T-030: report_reason_weight() was redefined with the new reasons.
-  const sql = fs.readFileSync(new URL('../../supabase/migrations/20261128120000_t030_online_safety.sql', import.meta.url), 'utf8');
+  const sql = fs.readFileSync(new URL('../../supabase/migrations/20261128214200_t030_online_safety.sql', import.meta.url), 'utf8');
   for (const r of REPORT_REASONS) {
     if (r.id === 'other') continue;
     assert.match(sql, new RegExp(`when '${r.id}' then ${r.weight}\\b`), `weight for ${r.id}`);

@@ -571,7 +571,7 @@ export default function MemeCrushGame({
       return;
     }
     if (onSpendTokens) {
-      const ok = onSpendTokens(entryCost, `Meme Crush Lv.${levelDef.id} Bonus Run Entry`);
+      const ok = onSpendTokens(entryCost, `Meme Match Lv.${levelDef.id} Bonus Run Entry`);
       if (!ok) return;
     }
     sfx.playCoinInsert();
@@ -663,7 +663,7 @@ export default function MemeCrushGame({
         triggerWinCelebration({
           amount: verifiedPayout > 0 ? verifiedPayout : finalScore,
           unit: verifiedPayout > 0 ? 'M$' : 'PTS',
-          game: 'Meme Crush Saga',
+          game: 'Neon Meme Match',
           headline: `🍬 LEVEL ${levelDef.id} CLEARED! (${'⭐'.repeat(stars)})`,
           detail: `${levelDef.name} • Score: ${finalScore.toLocaleString()}`,
           multiplier: stars + 1,
@@ -1333,7 +1333,7 @@ export default function MemeCrushGame({
       setComboBanner(`Need ${formatMoney(cost)} for +5 extra moves.`);
       return;
     }
-    if (onSpendTokens && onSpendTokens(cost, 'Meme Crush +5 Extra Moves')) {
+    if (onSpendTokens && onSpendTokens(cost, 'Meme Match +5 Extra Moves')) {
       sfx.playPowerUpCollect();
       setMovesLeft(5);
       setRoundResult(null);
@@ -1345,7 +1345,7 @@ export default function MemeCrushGame({
     <section
       className="tm-crush2-stage"
       style={{ '--crush-accent': levelDef.accent }}
-      aria-label="Meme Crush 10-Level 80s Neon Puzzle"
+      aria-label="Meme Match 10-Level 80s Neon Puzzle"
     >
       <div className="tm-crush2-cabinet">
         {/* 1. COMPACT TOP HEADER + STAKE TOGGLE */}
@@ -1386,7 +1386,7 @@ export default function MemeCrushGame({
         </header>
 
         {/* 2. 10-LEVEL SELECTOR STRIP */}
-        <div className="tm-crush2-level-strip" role="tablist" aria-label="Select Meme Crush Level">
+        <div className="tm-crush2-level-strip" role="tablist" aria-label="Select Meme Match Level">
           {CRUSH_LEVELS.map((lv) => {
             const stars = levelStars[lv.id] || 0;
             const active = lv.id === levelDef.id;

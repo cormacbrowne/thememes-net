@@ -529,7 +529,7 @@ export default function RewardsModal({
                   onLaunchSubGame('crush');
                 }}
               >
-                🍬 Meme Crush (10 Lv)
+                🍬 Meme Match (10 Lv)
               </button>
               <button
                 type="button"

@@ -313,10 +313,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/magic-8-ball',
-    title: '80s Magic 8-Ball Oracle — Retro Fortune Predictor Game | THE MEMES.net',
+    title: 'Neon Oracle Ball — 80s Fortune Teller | THE MEMES.net',
     description:
-      'Shake the glowing 1980s neon Magic 8-Ball Oracle free online! Ask any meme, crypto, or life question for glowing synthwave prophecies, liquid die reveals, and MemeDollarz fate wagers.',
-    h1: "80s Neon Magic 8-Ball '86 — Fortune Predictor Oracle",
+      'Ask the Neon Oracle Ball anything, give it a shake and watch a synthwave prophecy float up. Free, just for fun, and it works on your phone.',
+    h1: "Neon Oracle Ball '86 — 80s Fortune Teller",
     kicker: '1986 Synthwave Oracle // Shake Physics & 80s Audio',
     changefreq: 'daily',
     priority: '0.9',
@@ -375,10 +375,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/meme-crush',
-    title: 'Meme Crush Saga — Free Online Match-3 Neon Puzzle Game | THE MEMES.net',
+    title: 'Neon Meme Match — Free Online Match-3 Neon Puzzle Game | THE MEMES.net',
     description:
-      'Play Meme Crush Saga free online! Swap glossy 3D meme candies across 10 carved neon levels with 2x2 Seeking Rockets, Striped Laser Bombs, Rainbow Color Bombs, and Crystal Jelly.',
-    h1: 'Meme Crush Saga — Free 10-Level Match-3 Puzzle Game',
+      'Play Neon Meme Match free online! Swap glossy 3D meme candies across 10 carved neon levels with 2x2 Seeking Rockets, Striped Laser Bombs, Rainbow Color Bombs, and Crystal Jelly.',
+    h1: 'Neon Meme Match — Free 10-Level Match-3 Puzzle Game',
     kicker: 'Glossy 3D Jelly Candies // Carved Arcade Levels',
     changefreq: 'daily',
     priority: '0.9',
@@ -389,7 +389,7 @@ const ALL_SEO_ROUTES = [
     path: '/games/meme-stock-market',
     title: "MEMEDAQ '86 — Free Meme Stock Market Simulator Game | THE MEMES.net",
     description:
-      'Trade 8 fictional meme tickers ($DOGE, $CHAD, $PEPE, $MOON, $AI) in a retro 1986 CRT stock market simulator with live candlestick charts, breaking news shocks, and insider rumors.',
+      'Trade 10 made-up meme tickers ($BORK, $CHAD, $FROG, $MOON, $AI) in a retro 1986 CRT stock market simulator with live candlestick charts, breaking news shocks, and insider rumors.',
     h1: "MEMEDAQ '86 — Free Retro Meme Stock Market Simulator",
     kicker: '1986 Wall Street CRT Desk // Fictional Arcade Tickers',
     changefreq: 'daily',

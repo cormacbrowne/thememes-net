@@ -13,7 +13,7 @@ import './MemeStockMarketGame.css';
 
 const MEME_COMPANIES = [
   {
-    ticker: 'DOGE',
+    ticker: 'BORK',
     name: 'Bork & Woof Aerospace',
     emoji: '🚀',
     sector: 'Space Doggo',
@@ -35,7 +35,7 @@ const MEME_COMPANIES = [
     color: '#00f3ff'
   },
   {
-    ticker: 'PEPE',
+    ticker: 'FROG',
     name: 'Rare Swamp Collectibles',
     emoji: '🐸',
     sector: 'Dank ETF',
@@ -125,12 +125,12 @@ const MEME_COMPANIES = [
 ];
 
 const MARKET_NEWS_EVENTS = [
-  { ticker: 'DOGE', impact: 0.24, headline: '🚀 $DOGE: Shibe astronaut catches frisbee in orbit! Shares surge!' },
-  { ticker: 'DOGE', impact: -0.19, headline: '🐿️ $DOGE: Launch delayed after crew chases space squirrel!' },
+  { ticker: 'BORK', impact: 0.24, headline: '🚀 $BORK: Shibe astronaut catches frisbee in orbit! Shares surge!' },
+  { ticker: 'BORK', impact: -0.19, headline: '🐿️ $BORK: Launch delayed after crew chases space squirrel!' },
   { ticker: 'CHAD', impact: 0.17, headline: '🗿 $CHAD: Quarterly jawline index beats Wall St estimates by 400%!' },
   { ticker: 'CHAD', impact: -0.15, headline: '📉 $CHAD: CEO spotted drinking lukewarm decaf tea!' },
-  { ticker: 'PEPE', impact: 0.27, headline: '🐸 $PEPE: 1996 holo-foil Swamp Frog found on vintage floppy disk!' },
-  { ticker: 'PEPE', impact: -0.21, headline: '📸 $PEPE: Right-click screenshot bandits flood rare frog market!' },
+  { ticker: 'FROG', impact: 0.27, headline: '🐸 $FROG: 1996 holo-foil Swamp Frog found on vintage floppy disk!' },
+  { ticker: 'FROG', impact: -0.21, headline: '📸 $FROG: Right-click screenshot bandits flood rare frog market!' },
   { ticker: 'CATS', impact: 0.22, headline: '🐱 $CATS: 3AM Zoomies Bot breaks Mach 1 down living room hallway!' },
   { ticker: 'CATS', impact: -0.18, headline: '📦 $CATS: Entire robot fleet naps inside empty cardboard box!' },
   { ticker: 'WIFI', impact: 0.14, headline: '📡 $WIFI: Engineers unplug router & plug it back in — record speeds!' },
@@ -160,6 +160,7 @@ const MARKET_REGIMES = [
 ];
 
 const PORTFOLIO_STORAGE_KEY = 'tm_stock_portfolio_v1';
+const RENAMED_TICKERS = { DOGE: 'BORK', PEPE: 'FROG' };
 const MARKET_STATE_KEY = 'tm_stock_prices_v1';
 const HISTORY_LEN = 30;
 const FEE_RATE = ARCADE_ECONOMY_RULES?.ARCADE_STAKES?.STOCK_FEE_RATE || 0.015; // 1.5% brokerage spread
@@ -201,7 +202,14 @@ function buildInitialMarketState() {
 function loadPortfolio() {
   try {
     const raw = JSON.parse(localStorage.getItem(PORTFOLIO_STORAGE_KEY) || 'null');
-    if (raw && typeof raw === 'object') return raw;
+    if (raw && typeof raw === 'object') {
+      // Tickers renamed 28 Nov 2026 (DOGE → BORK, PEPE → FROG): carry saved holdings over.
+      Object.entries(RENAMED_TICKERS).forEach(([oldT, newT]) => {
+        if (raw[oldT] && !raw[newT]) raw[newT] = raw[oldT];
+        delete raw[oldT];
+      });
+      return raw;
+    }
   } catch {
     // Ignore parse error
   }
@@ -220,7 +228,7 @@ export default function MemeStockMarketGame({
 }) {
   const [market, setMarket] = useState(buildInitialMarketState);
   const [portfolio, setPortfolio] = useState(loadPortfolio); // { [ticker]: { shares, totalCostTokens } }
-  const [selectedTicker, setSelectedTicker] = useState('DOGE');
+  const [selectedTicker, setSelectedTicker] = useState('BORK');
   const [chartMode, setChartMode] = useState('candles'); // 'candles' | 'wave'
   const [marketRegime, setMarketRegime] = useState(MARKET_REGIMES[0]);
   const [macroAlert, setMacroAlert] = useState(null); // { kind: 'crash' | 'bull', headline: string }
@@ -301,7 +309,7 @@ export default function MemeStockMarketGame({
           const bullMsg =
             nextRegime.id === 'euphoria'
               ? '🚀 PARABOLIC FOMO SURGE! MEME LIQUIDITY FLOODING IN!'
-              : '🐂 BULL RUN BREAKOUT! INSTITUTIONAL DOGE & STONK BUYING!';
+              : '🐂 BULL RUN BREAKOUT! INSTITUTIONAL BORK & STONK BUYING!';
           setNewsFlash(bullMsg);
           setMacroAlert({ kind: 'bull', headline: bullMsg });
           sfx.playCashRegister?.();
@@ -440,7 +448,7 @@ export default function MemeStockMarketGame({
 
   const activeCompany =
     MEME_COMPANIES.find((c) => c.ticker === selectedTicker) || MEME_COMPANIES[0];
-  const activeQuote = market[activeCompany.ticker] || market.DOGE;
+  const activeQuote = market[activeCompany.ticker] || market.BORK;
   const activeHolding = useMemo(
     () => portfolio[activeCompany.ticker] || { shares: 0, totalCostTokens: 0 },
     [portfolio, activeCompany.ticker]

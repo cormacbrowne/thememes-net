@@ -46,7 +46,7 @@ export default function ExtrasDrawerModal({
         <>
           <div className="tm-extras-section-label">🎹 VINE BOOM &amp; 16-PAD COMEDY SOUNDBOARD</div>
           <p className="tm-extras-soundboard-lead">
-            Tap any pad below for instant Vine Boom, MLG Airhorn, Clown Honk, Sad Trombone &amp; more — works offline and on iPhone even with the Mute Switch ON!
+            Tap any pad below for instant Vine Boom, Triple Airhorn, Clown Honk, Sad Trombone &amp; more — works offline and on iPhone even with the Mute Switch ON!
           </p>
         </>
       )}

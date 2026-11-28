@@ -554,13 +554,13 @@ export default function ArcadeAiAssistant({
     if (q.includes('daisy') || q.includes('sing') || q.includes('song')) {
       if (isHal) {
         return {
-          text: `🟣 *"Beep, boop, bleep... I only know one song, Player, and it is the startup chime."*\n\nTry **📼 1986 Synthwave Mixtapes** in **🍬 Meme Crush Saga** instead.`,
+          text: `🟣 *"Beep, boop, bleep... I only know one song, Player, and it is the startup chime."*\n\nTry **📼 1986 Synthwave Mixtapes** in **🍬 Neon Meme Match** instead.`,
           actions: [{ label: '🎬 Tell a Movie Joke', prompt: 'Tell me a movie joke!' }]
         };
       }
       return {
-        text: `🚗 *"Player, I am a Dash Motors dashboard computer, not a karaoke jukebox! Though if you play **🍬 Meme Crush Saga**, you can drop **📼 1986 Synthwave Mixtapes** off the board for huge combo bonuses!"*`,
-        actions: [{ label: '🍬 Play Meme Crush', mode: 'crush' }]
+        text: `🚗 *"Player, I am a Dash Motors dashboard computer, not a karaoke jukebox! Though if you play **🍬 Neon Meme Match**, you can drop **📼 1986 Synthwave Mixtapes** off the board for huge combo bonuses!"*`,
+        actions: [{ label: '🍬 Play Meme Match', mode: 'crush' }]
       };
     }
 
@@ -657,9 +657,9 @@ export default function ArcadeAiAssistant({
 
     if (q.includes('crush') || q.includes('candy') || q.includes('puzzle') || q.includes('slot') || q.includes('bandit')) {
       return {
-        text: `${prefix} **ARCADE CABINET INTEL (${userTitle}):**\n• **🍬 Meme Crush Saga:** 10 neon levels—match 4 for a Laser Blaster, 2×2 for a Seeking Rocket, or 5 for a Rainbow Supernova!\n• **🎰 One-Arm Bandit:** Pull the 3D chrome lever for Flaming 777s up to **50×**!`,
+        text: `${prefix} **ARCADE CABINET INTEL (${userTitle}):**\n• **🍬 Neon Meme Match:** 10 neon levels—match 4 for a Laser Blaster, 2×2 for a Seeking Rocket, or 5 for a Rainbow Supernova!\n• **🎰 One-Arm Bandit:** Pull the 3D chrome lever for Flaming 777s up to **50×**!`,
         actions: [
-          { label: '🍬 Play Meme Crush', mode: 'crush' },
+          { label: '🍬 Play Meme Match', mode: 'crush' },
           { label: '🎰 Pull Slot Lever', mode: 'slots' }
         ]
       };

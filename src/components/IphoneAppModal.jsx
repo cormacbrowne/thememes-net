@@ -80,7 +80,7 @@ export default function IphoneAppModal({ onClose }) {
             <div className="tm-iphone-badge">★ FULL-SCREEN iOS CYBER-ARCADE EXPERIENCE</div>
             <p>
               Install <strong>THE MEMES.net</strong> right onto your iPhone Home Screen in 10 seconds —
-              zero App Store download, full-screen Pinball &amp; Magic 8-Ball play, haptic touch feel,
+              zero App Store download, full-screen Pinball &amp; Oracle Ball play, haptic touch feel,
               and your glowing <strong>80s Neon App Icon</strong>!
             </p>
           </div>
@@ -115,7 +115,7 @@ export default function IphoneAppModal({ onClose }) {
               <strong>Tap &ldquo;Add&rdquo; &amp; Launch Full-Screen!</strong>
               <p>
                 Open <strong>THE MEMES</strong> straight from your Home Screen icon. Audio Synth,
-                Pinball, Magic 8-Ball, Slots &amp; Meme Reels run full-screen with no Safari bars!
+                Pinball, Oracle Ball, Slots &amp; Meme Reels run full-screen with no Safari bars!
               </p>
             </div>
           </div>

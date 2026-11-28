@@ -51,7 +51,7 @@ const STATIONS = {
     filterBase: 2300,
     tracks: [
       { name: 'Rainy Day Doomscroll', root: 38, prog: [[0, 'min7'], [5, 'min7'], [10, 'maj7'], [3, 'maj7']], seed: 53 },
-      { name: 'Study Pepe', root: 41, prog: [[0, 'maj7'], [9, 'min7'], [2, 'min7'], [7, 'dom7']], seed: 67 },
+      { name: 'Study Frog', root: 41, prog: [[0, 'maj7'], [9, 'min7'], [2, 'min7'], [7, 'dom7']], seed: 67 },
       { name: '3AM Caption Café', root: 36, prog: [[0, 'min7'], [8, 'maj7'], [5, 'min7'], [7, 'dom7']], seed: 71 },
       { name: 'Cozy Cat Vibes', root: 39, prog: [[0, 'maj7'], [5, 'maj7'], [4, 'min7'], [9, 'min7']], seed: 83 },
       { name: 'Late Night Wojak Tea', root: 40, prog: [[0, 'min7'], [7, 'dom7'], [5, 'maj7'], [3, 'maj7']], seed: 89 },
@@ -115,7 +115,7 @@ const STATIONS = {
     swing: 0.05,
     filterBase: 4600,
     tracks: [
-      { name: 'Pepe Cowbell Drift', root: 33, prog: [[0, 'min'], [1, 'maj'], [0, 'min'], [5, 'min']], seed: 307 },
+      { name: 'Frog Cowbell Drift', root: 33, prog: [[0, 'min'], [1, 'maj'], [0, 'min'], [5, 'min']], seed: 307 },
       { name: '808 GigaChad Walk', root: 31, prog: [[0, 'min'], [8, 'maj'], [1, 'maj'], [7, 'maj']], seed: 311 },
       { name: 'Memphis Doge Tape', root: 34, prog: [[0, 'min'], [5, 'min'], [1, 'maj'], [0, 'min']], seed: 313 },
       { name: 'Midnight Slammed Civic', root: 32, prog: [[0, 'min'], [3, 'maj'], [1, 'maj'], [7, 'maj']], seed: 317 },
@@ -133,7 +133,7 @@ const STATIONS = {
       { name: 'Reese Sub Rollers', root: 31, prog: [[0, 'min'], [8, 'maj'], [10, 'maj'], [7, 'maj']], seed: 419 },
       { name: 'Liquid Jungle Nyan', root: 36, prog: [[0, 'min7'], [8, 'maj7'], [5, 'min7'], [10, 'maj7']], seed: 421 },
       { name: 'Hyper Chopped Amen', root: 34, prog: [[0, 'min7'], [7, 'min7'], [8, 'maj7'], [5, 'min7']], seed: 431 },
-      { name: 'Ragga Pepe VIP', root: 32, prog: [[0, 'min'], [1, 'maj'], [5, 'min'], [7, 'maj']], seed: 433 }
+      { name: 'Ragga Frog VIP', root: 32, prog: [[0, 'min'], [1, 'maj'], [5, 'min'], [7, 'maj']], seed: 433 }
     ]
   },
   casinojazz: {

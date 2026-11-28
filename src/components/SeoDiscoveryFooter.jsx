@@ -260,7 +260,7 @@ export default function SeoDiscoveryFooter({
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('crush'))}
               >
-                🍬 Meme Crush Saga (Match-3 Jelly Puzzle)
+                🍬 Neon Meme Match (Match-3 Jelly Puzzle)
               </a>
               <a
                 href="/games/meme-stock-market"
@@ -354,7 +354,7 @@ export default function SeoDiscoveryFooter({
                     className="tm-seo-link"
                     onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('eightball'))}
                   >
-                    🎱 80s Neon Magic 8-Ball Fortune Oracle
+                    🎱 80s Neon Oracle Ball Fortune Teller
                   </a>
                   <a
                     href="/games/horse-racing"
@@ -400,7 +400,7 @@ export default function SeoDiscoveryFooter({
         {/* Crawlable FAQ Accordion for Google Rich Snippets */}
         <div className="tm-seo-faq">
           <h3 className="tm-seo-heading" style={{ marginBottom: '10px' }}>
-            ❓ Frequently Asked Questions (Memes, Slots, Meme Crush &amp; Soundboard Guide)
+            ❓ Frequently Asked Questions (Memes, Slots, Meme Match &amp; Soundboard Guide)
           </h3>
           <div className="tm-seo-faq-grid">
             <details className="tm-faq-item">
@@ -418,7 +418,7 @@ export default function SeoDiscoveryFooter({
                 Meme Tokens—zero real-money deposits, betting, or cashouts. Play{' '}
                 <a href="/games/coin-pusher" onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pusher'))} style={{ color: 'var(--tm-cyan)' }}>Coin Dozer</a>,{' '}
                 <a href="/games/pinball" onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pinball'))} style={{ color: 'var(--tm-cyan)' }}>Pinball</a>, or{' '}
-                <a href="/games/meme-crush" onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('crush'))} style={{ color: 'var(--tm-cyan)' }}>Meme Crush Saga</a> right in your browser.
+                <a href="/games/meme-crush" onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('crush'))} style={{ color: 'var(--tm-cyan)' }}>Neon Meme Match</a> right in your browser.
               </p>
             </details>
           </div>

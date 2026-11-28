@@ -128,7 +128,7 @@ function renderGameGlyph(id, p) {
       );
 
     case 'eightball':
-      // Cyber 8-Ball orb with oracle triangle window
+      // Cyber Oracle Ball orb with oracle triangle window
       return (
         <>
           <TubePath d="M24 6 A18 18 0 1 1 23.9 6 Z" color={p.main} hot={p.hot} />

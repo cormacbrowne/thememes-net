@@ -20,7 +20,7 @@ const PAYPHONE_DIRECTORY = [
   {
     code: '555-GECKO',
     label: '📈 555-GECKO (Wall St Tip)',
-    msg: '☎️ GECKO-FROG: "Greed is good, kid! Load up on $STONK & $DOGE before the short squeeze hits MEMEDAQ \'86!" (+25 XP)'
+    msg: '☎️ GECKO-FROG: "Greed is good, kid! Load up on $STONK & $BORK before the short squeeze hits MEMEDAQ \'86!" (+25 XP)'
   },
   {
     code: '555-PIZZA',

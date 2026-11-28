@@ -1,4 +1,4 @@
-/* Phase 3: Meme Crush Saga (Candy-Crush Style Match-3 Puzzle) */
+/* Phase 3: Neon Meme Match (Candy-Crush Style Match-3 Puzzle) */
 .tm-crush-cabinet {
   background: linear-gradient(160deg, rgba(14, 18, 38, 0.96), rgba(32, 11, 48, 0.96));
   border: 2px solid rgba(255, 46, 136, 0.55);
@@ -191,7 +191,7 @@
 }
 
 
-/* Meme Crush Saga Turbo-Charged Effects */
+/* Neon Meme Match Turbo-Charged Effects */
 @keyframes tmFeverCabinetGlow {
   0%, 100% {
     border-color: var(--tm-amber);
@@ -559,7 +559,7 @@
 }
 
 /* ==========================================================================
-   5. MEME CRUSH SAGA — 10 DISTINCT 80s NEON LEVELS (.tm-crush2-*)
+   5. MEME MATCH SAGA — 10 DISTINCT 80s NEON LEVELS (.tm-crush2-*)
    ========================================================================== */
 .tm-crush2-stage {
   flex: 1;
@@ -998,7 +998,7 @@
 }
 
 /* ==========================================
-   MEME CRUSH LIVE BOARD ANIMATIONS & DISCO FEVER
+   MEME MATCH LIVE BOARD ANIMATIONS & DISCO FEVER
    ========================================== */
 .tm-crush2-fever-pill {
   display: flex;

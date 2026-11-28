@@ -42,7 +42,7 @@ const QUICK_ARCADE_PILLS = [
   { id: 'stocks', label: 'Stocks' },
   { id: 'derby', label: 'Derby' },
   { id: 'guess', label: 'Guess' },
-  { id: 'eightball', label: '8-Ball' },
+  { id: 'eightball', label: 'Oracle Ball' },
   { id: 'hilow', label: 'Hi/Lo' }
 ];
 

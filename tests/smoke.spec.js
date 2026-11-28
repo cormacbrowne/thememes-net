@@ -56,7 +56,7 @@ const GAME_ROUTES = [
     }
   },
   {
-    name: '80s Magic 8-Ball',
+    name: '80s Oracle Ball',
     path: '/games/magic-8-ball',
     verify: async (page) => {
       await expect(page.locator('.tm-8ball-stage').first()).toBeVisible();
@@ -101,10 +101,10 @@ const GAME_ROUTES = [
     }
   },
   {
-    name: 'Meme Crush',
+    name: 'Meme Match',
     path: '/games/meme-crush',
     verify: async (page) => {
-      await expect(page.getByRole('tablist', { name: /Select Meme Crush Level/i })).toBeVisible();
+      await expect(page.getByRole('tablist', { name: /Select Meme Match Level/i })).toBeVisible();
     }
   },
   {
@@ -844,7 +844,7 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
 
   // The dual-direction hero was removed in the 20 Nov home redesign (7a6accf); the iPhone App
   // modal now opens from the desktop/tablet navbar "App" button (checked at 1280 below).
-  test('80s Cars, Magic 8-Ball, iPhone App Modal & Upgraded Pinball work cleanly', async ({
+  test('80s Cars, Oracle Ball, iPhone App Modal & Upgraded Pinball work cleanly', async ({
     page
   }) => {
     const pageErrors = [];
@@ -876,7 +876,7 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
       await expect(page.locator('.tm-delorean-flyby-layer')).toBeVisible();
     }
 
-    // Visit /games/magic-8-ball and shake the 80s Magic 8-Ball Oracle
+    // Visit /games/magic-8-ball and shake the 80s Oracle Ball
     await page.goto('/games/magic-8-ball', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.tm-8ball-sphere')).toBeVisible();
     await page.locator('.tm-8ball-shake-cta').click();

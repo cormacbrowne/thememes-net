@@ -1,6 +1,6 @@
 // ==========================================
 // PHASE 26: MEME FEED BRIDGE (Extras x Memes)
-// Powers Slots, MEMEDAQ, Meme Crush, Dank Pet, Boss Key, Arena & Pinball
+// Powers Slots, MEMEDAQ, Meme Match, Dank Pet, Boss Key, Arena & Pinball
 // with real user memes from the community feed.
 // ==========================================
 
@@ -60,7 +60,7 @@ export function getRecentMemeHeadlines(memes = [], limit = 5) {
 }
 
 /**
- * Maps levels 1-10 in Meme Crush to community meme backdrops.
+ * Maps levels 1-10 in Meme Match to community meme backdrops.
  */
 export function getLevelBackdropMeme(memes = [], levelNumber = 1) {
   if (!Array.isArray(memes) || memes.length === 0) return null;

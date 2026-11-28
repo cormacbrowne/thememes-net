@@ -7,13 +7,13 @@ import { speakWithWebAudioFormants } from './phonemeSpeech';
 export const SOUND_PACKS = [
   { id: 'goofy', label: '🤡 Goofy Cartoon', short: '🤡 Goofy' },
   { id: 'brainrot', label: '💀 Vine & Brainrot', short: '💀 Brainrot' },
-  { id: 'mlg', label: '📯 MLG Airhorn', short: '📯 MLG' },
+  { id: 'mlg', label: '📯 Triple Airhorn', short: '📯 Horn' },
   { id: 'arcade', label: '🕹️ Cyber-Arcade', short: '🕹️ Arcade' }
 ];
 
 export const SOUNDBOARD_PADS = [
   { id: 'vineboom', emoji: '💀', label: 'Vine Boom', color: '#ef4444' },
-  { id: 'airhorn', emoji: '📯', label: 'MLG Horn', color: '#f97316' },
+  { id: 'airhorn', emoji: '📯', label: 'Triple Horn', color: '#f97316' },
   { id: 'clown', emoji: '🤡', label: 'Clown Honk', color: '#ec4899' },
   { id: 'boing', emoji: '🌀', label: 'Cartoon Boing', color: '#00f3ff' },
   { id: 'whoopee', emoji: '💨', label: 'Reverb Fart', color: '#a3e635' },
@@ -344,7 +344,7 @@ export class SoundEngine {
   }
 
   /**
-   * 📯 MLG TRIPLE AIRHORN ("BWAH-BWAH-BWAAAAAH!")
+   * 📯 TRIPLE AIRHORN ("BWAH-BWAH-BWAAAAAH!")
    */
   playAirhorn() {
     if (!this.enabled) return;
@@ -3377,7 +3377,7 @@ export class SoundEngine {
   }
 
   /**
-   * 🎱 80s MAGIC 8-BALL — MYSTIC LIQUID SLOSH & CRYSTAL SHIMMER
+   * 🎱 80s ORACLE BALL — MYSTIC LIQUID SLOSH & CRYSTAL SHIMMER
    */
   playMagic8BallShake() {
     if (!this.enabled) return;
@@ -3433,7 +3433,7 @@ export class SoundEngine {
   }
 
   /**
-   * 🎱 80s MAGIC 8-BALL — SYNTHWAVE DESTINY REVEAL CHORD
+   * 🎱 80s ORACLE BALL — SYNTHWAVE DESTINY REVEAL CHORD
    */
   playMagic8BallReveal(tone = 'positive') {
     if (!this.enabled) return;

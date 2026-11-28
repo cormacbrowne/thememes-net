@@ -495,9 +495,9 @@ export const DAILY_QUESTS = [
 
 export const MEME_STOCK_TICKER = [
   { symbol: '$MEMEDAQ', delta: 'LIVE!', up: true, category: 'all', label: 'Trade Meme Stocks in Arcade!' },
-  { symbol: '$DOGE', delta: '+18.4%', up: true, category: 'dank', label: 'Bork & Woof Aerospace' },
+  { symbol: '$BORK', delta: '+18.4%', up: true, category: 'dank', label: 'Bork & Woof Aerospace' },
   { symbol: '$CHAD', delta: '+12.0%', up: true, category: 'relatable', label: 'GigaChin Supplements Inc.' },
-  { symbol: '$PEPE', delta: '+34.2%', up: true, category: 'dank', label: 'Rare Swamp Collectibles ETF' },
+  { symbol: '$FROG', delta: '+34.2%', up: true, category: 'dank', label: 'Rare Swamp Collectibles ETF' },
   { symbol: '$CATS', delta: '+21.6%', up: true, category: 'relatable', label: '3AM Zoomies Robotics' },
   { symbol: '$AI', delta: '+47.9%', up: true, category: 'tech', label: 'Hallucination Labs Corp.' },
   { symbol: '$MOON', delta: '+420%', up: true, category: 'gaming', label: 'TrustMeBro Holdings LP' }

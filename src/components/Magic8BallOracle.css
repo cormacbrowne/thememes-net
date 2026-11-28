@@ -1,5 +1,5 @@
 /* =====================================================================
-   80s NEON MAGIC 8-BALL ORACLE — SYNTHWAVE FORTUNE PREDICTOR
+   80s NEON ORACLE BALL — SYNTHWAVE FORTUNE PREDICTOR
    ===================================================================== */
 
 .tm-8ball-layout {
@@ -73,7 +73,7 @@
   50% { transform: translateY(-14px) scale(1.25); opacity: 1; }
 }
 
-/* ---------- 3D GLOSSY 80s MAGIC 8-BALL SPHERE ---------- */
+/* ---------- 3D GLOSSY 80s ORACLE BALL SPHERE ---------- */
 .tm-8ball-sphere {
   position: relative;
   width: 248px;

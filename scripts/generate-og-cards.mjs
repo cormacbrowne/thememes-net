@@ -50,7 +50,7 @@ const CARD_THEMES = {
     gold: '#00f5ff',
     badge: '16-PAD SYNTHESIZER // iOS SILENT-MODE SAFE',
     headline: 'MEME SFX\nSOUNDBOARD',
-    sub: 'Vine Boom, MLG Triple Airhorn, Metal Pipe Clang, Sad Trombone & 16 instant comedy sound pads.',
+    sub: 'Vine Boom, Triple Airhorn, Metal Pipe Clang, Sad Trombone & 16 instant comedy sound pads.',
     pills: ['16 DRUM PADS', 'ZERO LAG AUDIO', 'IPHONE COMPATIBLE'],
     scene: 'soundboard'
   },
@@ -60,7 +60,7 @@ const CARD_THEMES = {
     gold: '#facc15',
     badge: `${ARCADE_GAME_COUNT} FREE GAMES // NO APP DOWNLOAD`,
     headline: "THE ‘86\nCYBER ARCADE",
-    sub: 'Meme Invaders, Neon Serpent, 5-Table Pinball, Meme Crush, Guess The Meme, MEMEDAQ Stocks & more.',
+    sub: 'Meme Invaders, Neon Serpent, 5-Table Pinball, Meme Match, Guess The Meme, MEMEDAQ Stocks & more.',
     pills: [`${ARCADE_GAME_COUNT} CABINET GAMES`, 'DAILY MEME GAMES', 'INSTANT PLAY'],
     scene: 'arcade-hub'
   },
@@ -139,7 +139,7 @@ const CARD_THEMES = {
     accent2: '#00f5ff',
     gold: '#facc15',
     badge: 'MATCH-3 ARCADE GRID // CHAIN COMBOS',
-    headline: 'MEME CRUSH\nSAGA ‘86',
+    headline: 'NEON MEME\nMATCH ‘86',
     sub: 'Swap viral icons, detonate hyper-tile cascades & chain glowing neon combos for mega coins.',
     pills: ['CHAIN CASCADES', 'COMBO BOMBS', 'SYNTH SFX'],
     scene: 'crush'
@@ -150,17 +150,17 @@ const CARD_THEMES = {
     gold: '#facc15',
     badge: 'MEMEDAQ ‘86 EXCHANGE // LONG OR SHORT',
     headline: 'MEME STOCK\nSIMULATOR',
-    sub: 'Trade fake viral tickers with 10x leverage, dodge rug pulls & ride green candles to the moon.',
-    pills: ['LIVE TICKERS', '10X LEVERAGE', 'WALL ST. ‘86'],
+    sub: 'Trade made-up meme tickers, dodge breaking-news shocks & ride green candles. Play money only.',
+    pills: ['LIVE TICKERS', 'NEWS SHOCKS', 'TRADING FLOOR ‘86'],
     scene: 'stocks'
   },
   '/games/horse-racing': {
     accent: '#f97316',
     accent2: '#00f5ff',
     gold: '#facc15',
-    badge: 'PHOTO-FINISH TURBO DERBY // OTB LASER',
+    badge: 'PHOTO-FINISH TURBO DERBY // NEON TRACK',
     headline: 'CYBER HORSE\nDERBY ‘86',
-    sub: 'Back the underdog meme steed, watch pixel thoroughbreds sprint the neon track & cash huge odds.',
+    sub: 'Back the underdog meme steed and watch pixel thoroughbreds sprint the neon track. Play money only.',
     pills: ['4 TURBO LANES', 'PHOTO FINISH', 'LIVE ODDS'],
     scene: 'derby'
   },
@@ -179,7 +179,7 @@ const CARD_THEMES = {
     accent2: '#00f5ff',
     gold: '#facc15',
     badge: 'SYNTHWAVE ORACLE // SARCASTIC PROPHECY',
-    headline: 'SNARKY\nMAGIC 8-BALL',
+    headline: 'SNARKY\nORACLE BALL',
     sub: 'Shake the neon cosmos for brutally honest 80s answers to your questionable life decisions.',
     pills: ['INSTANT ORACLE', 'DARK HUMOR', 'SHARE FORTUNES'],
     scene: 'eightball'
@@ -503,12 +503,12 @@ function renderScene(scene, cfg) {
       return `
         <div class="stage game-stage">
           <div class="bezel neon-green">
-            <div class="bezel-hdr">$DOGE +420% ▲ · $STONK 1,986.00 ▲</div>
+            <div class="bezel-hdr">$BORK +420% ▲ · $STONK 1,986.00 ▲</div>
             <svg viewBox="0 0 420 180" class="stock-svg">
               <polyline points="14,154 78,136 124,148 186,92 232,110 302,44 352,60 404,18" fill="none" stroke="#22c55e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
               <circle cx="404" cy="18" r="9" fill="#00f5ff" />
             </svg>
-            <div class="payline-bar green">MEMEDAQ ‘86 · 10X LEVERAGE LONG</div>
+            <div class="payline-bar green">MEMEDAQ ‘86 · PLAY MONEY ONLY</div>
           </div>
         </div>
       `;
@@ -711,7 +711,7 @@ function renderScene(scene, cfg) {
           <div class="hub-grid">
             <div class="hub-cab"><span>👾</span><strong>MEME INVADERS</strong></div>
             <div class="hub-cab"><span>🛸</span><strong>PINBALL</strong></div>
-            <div class="hub-cab"><span>🍬</span><strong>MEME CRUSH</strong></div>
+            <div class="hub-cab"><span>🍬</span><strong>MEME MATCH</strong></div>
             <div class="hub-cab"><span>📈</span><strong>MEMEDAQ</strong></div>
           </div>
         </div>

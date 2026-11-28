@@ -42,7 +42,7 @@ export const LEADERBOARD_GAMES = [
   { id: 'void', label: 'Vector Void', icon: '🛸', unit: 'pts', accent: '#38bdf8' },
   { id: 'riders', label: 'Grid Riders', icon: '🏍️', unit: 'pts', accent: '#00f3ff' },
   { id: 'pinball', label: "Vegas Neon Pinball '86", icon: '🎱', unit: 'pts', accent: '#c084fc' },
-  { id: 'crush', label: "Meme Crush '86", icon: '🍬', unit: 'pts', accent: '#f472b6' },
+  { id: 'crush', label: "Neon Meme Match", icon: '🍬', unit: 'pts', accent: '#f472b6' },
   { id: 'pusher', label: "Neon Coin Dozer '86", icon: '🎰', unit: 'pts', accent: '#facc15' },
   { id: 'hilow', label: 'Higher or Lower', icon: '⬆️', unit: 'streak', accent: '#38bdf8' },
   { id: 'stocks', label: "Meme Stonks '86", icon: '📈', unit: 'M$', accent: '#a3e635' },

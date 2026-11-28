@@ -12,7 +12,7 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
   ['/']: [
     'THE MEMES.net is a fast, simple meme maker, GIF caption tool, and community feed built for instant laughs on desktop, tablet, and phone. Start scrolling right away through curated dank memes, software engineering jokes, gaming moments, and relatable 3AM thoughts—or switch to fullscreen vertical Reels on mobile to double-tap, upvote, and share any post in seconds.',
     'Want to make your own meme without downloading an app or creating an account? Upload, drop, or paste any photo or animated GIF right on the homepage or inside the Meme & GIF Maker, type classic white Impact Top Text and Bottom Text, and hit Download or Share to get a crisp PNG or animated GIF stamped cleanly with the www.thememes.net watermark.',
-    'Between uploads, explore the 16-pad meme soundboard (featuring Vine Boom, MLG Airhorn, Clown Honk, and iOS silent-switch audio unlock), tune into live procedural synthwave radio, or unwind in free retro arcade games like Meme Invaders, Neon Serpent, 5-table Pinball, Meme Crush Saga, Guess The Meme, and the MEMEDAQ 86 Stock Market Simulator.',
+    'Between uploads, explore the 16-pad meme soundboard (featuring Vine Boom, Triple Airhorn, Clown Honk, and iOS silent-switch audio unlock), tune into live procedural synthwave radio, or unwind in free retro arcade games like Meme Invaders, Neon Serpent, 5-table Pinball, Neon Meme Match, Guess The Meme, and the MEMEDAQ 86 Stock Market Simulator.',
   ],
   ['/meme-generator']: [
     `Make a meme in seconds with the free Meme & GIF Generator on THE MEMES.net. Start from one of our ${MEME_TEMPLATES.length} high-quality AI-generated meme templates, like Two Buttons, Expanding Brain, IQ Bell Curve or Trade Offer, or drop in your own image, animated GIF or short video, paste from your clipboard with Ctrl+V, and start captioning straight away with no account needed.`,
@@ -20,13 +20,13 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
     'Animated GIFs stay animated: your captions and a small www.thememes.net watermark are burned into every frame right in your browser, and still images download as crisp PNGs. Share straight to WhatsApp, iMessage, Discord or Reddit, or post to the community feed with its own shareable link. Works on iPhone, Android, iPad and desktop.'
   ],
   ['/meme-soundboard']: [
-    'Mash the 16-pad meme soundboard right in your browser with instant zero-latency Web Audio synthesis. Trigger classics like the Vine Boom 808 Drop, MLG Triple Airhorn, Clown Honk, Cartoon Spring Boing, Whoopee Cushion, Sad Trombone, Anime Impact, Coin Jackpot, Dank Police Siren, Rubber Duck Army, World’s Smallest Violin, Emotional Damage Gong, Falling Metal Pipe Clang, Cartoon Run Bongos, UFO Brain-Ray, and Retro OS Crash.',
-    'Unlike heavy MP3 soundboards that stall on slow connections, every sound on THE MEMES.net is procedurally synthesized live on your device—meaning instant response, zero broken audio links, and four switchable comedy sound packs (Goofy Cartoon, Vine & Brainrot, MLG Airhorn, and Cyber-Arcade) that restyle sound effects across the entire site.',
+    'Mash the 16-pad meme soundboard right in your browser with instant zero-latency Web Audio synthesis. Trigger classics like the Vine Boom 808 Drop, Triple Airhorn, Clown Honk, Cartoon Spring Boing, Whoopee Cushion, Sad Trombone, Anime Impact, Coin Jackpot, Dank Police Siren, Rubber Duck Army, World’s Smallest Violin, Emotional Damage Gong, Falling Metal Pipe Clang, Cartoon Run Bongos, UFO Brain-Ray, and Retro OS Crash.',
+    'Unlike heavy MP3 soundboards that stall on slow connections, every sound on THE MEMES.net is procedurally synthesized live on your device—meaning instant response, zero broken audio links, and four switchable comedy sound packs (Goofy Cartoon, Vine & Brainrot, Triple Airhorn, and Cyber-Arcade) that restyle sound effects across the entire site.',
     'Designed specifically for mobile as well as desktop, our custom iOS Safari playback unlocker routes sound cleanly even when an iPhone physical mute switch is enabled. Pair the soundboard with screen reality filters, silly stampedes, or THE MEMES FM procedural synthwave radio for maximum Discord calls and IRL comedy timing.'
   ],
   ['/games']: [
     `Step inside the Cyber-Arcade Lobby on THE MEMES.net—home to ${ARCADE_GAME_COUNT} free browser games: retro skill cabinets, daily meme games and a market sim, with zero downloads, accounts or real money. Filter across Skill, Meme Games and Market Sim, pin your favourite cabinets, and pick up where you left off from your Continue Playing shelf.`,
-    "Jump into skill hits like Meme Invaders, Neon Serpent, Brick Blaster, Sunset Sprint, Vector Void, Grid Riders, 5-table Neon Pinball and Meme Crush Saga, or play the classic 1000 card game against the computer or friends. Want quick daily rounds? Try pixelated Guess The Meme, endless Higher or Lower upvote streaks, Hyper Swipe, or the 1v1 Meme Arena.",
+    "Jump into skill hits like Meme Invaders, Neon Serpent, Brick Blaster, Sunset Sprint, Vector Void, Grid Riders, 5-table Neon Pinball and Neon Meme Match, or play the classic 1000 card game against the computer or friends. Want quick daily rounds? Try pixelated Guess The Meme, endless Higher or Lower upvote streaks, Hyper Swipe, or the 1v1 Meme Arena.",
     'Everything is free. Games that use MemeDollarz (M$) run on free play-money earned by making and voting on memes; it can never be bought, transferred or cashed out. A separate Retro Casino section (just for fun, no real money) sits at the very end of the lobby. Every cabinet works on desktop, iPad and phones, with procedural synthwave radio.',
   ],
   ['/games/coin-pusher']: [
@@ -90,8 +90,8 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
     'Finish all five memes to unlock your emoji score grid, keep your daily solve streak alive in local storage across devices and visits, and copy your shareable results card with a direct link to challenge friends, plus unlock unlimited endless practice sets anytime you want extra rounds.'
   ],
   ['/games/magic-8-ball']: [
-    'Consult the glowing 1980s Neon Magic 8-Ball Oracle on THE MEMES.net—a hyper-stylized retro fortune predictor built with deep obsidian liquid shading, synthwave laser reflections, CRT scanlines, and custom Web Audio FM synthesizer pads right in your browser on desktop, iPad, and iPhone.',
-    'Type any burning life, work, dating, or meme-coin question—or tap one-click 80s preset prompts like Will my meme go viral or Should I YOLO on MEMEDAQ—then grab, tap, or hit Shake the 8-Ball to watch the mystic liquid churn before a glowing equilateral icosahedron die floats up through the indigo depths to unveil your destiny.',
+    'Consult the glowing 1980s Neon Oracle Ball on THE MEMES.net—a hyper-stylized retro fortune predictor built with deep obsidian liquid shading, synthwave laser reflections, CRT scanlines, and custom Web Audio FM synthesizer pads right in your browser on desktop, iPad, and iPhone.',
+    'Type any burning life, work, dating, or meme question—or tap one-click 80s preset prompts like Will my meme go viral or Will my code compile today—then grab, tap, or hit Shake the Oracle Ball to watch the mystic liquid churn before a glowing equilateral icosahedron die floats up through the indigo depths to unveil your destiny.',
     'Enjoy unlimited free Oracle readings that sprinkle bonus MemeCentz into your MemeDollarz wallet on every single shake, track your recent prophecy history across rounds, copy formatted fortunes directly to friends in one tap, or turn on the optional play-money Fate Wager, with zero downloads, accounts, or real-money deposits required. Every answer is pure comedy, so please never use it for real decisions.'
   ],
   ['/games/higher-or-lower']: [
@@ -115,12 +115,12 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
     'Watch the ivory ball orbit and drop smoothly into the winning pocket with crisp synthesized wheel clicks, live glowing winning sector highlights, recent spin history beads, and instant Practice vs MemeDollarz mode switching so you can test strategies and enjoy retro Vegas excitement completely risk-free.'
   ],
   ['/games/meme-crush']: [
-    'Swap, cascade, and detonate glossy 3D meme candies across 10 handcrafted neon puzzle levels in Meme Crush Saga—playable free right in your browser with zero installs. Match Pepe, Spicy Fire, Diamond, Rubber Duck, Skull, and Pizza jellies to shatter Frosted Crystal Jelly, crack Double Frost tiles, unlock Cyber-Ice Laser Locks, and drop 80s Mixtape Cassettes to the exit row.',
+    'Swap, cascade, and detonate glossy 3D meme candies across 10 handcrafted neon puzzle levels in Neon Meme Match—playable free right in your browser with zero installs. Match Neon Frog, Spicy Fire, Diamond, Rubber Duck, Skull, and Pizza jellies to shatter Frosted Crystal Jelly, crack Double Frost tiles, unlock Cyber-Ice Laser Locks, and drop 80s Mixtape Cassettes to the exit row.',
     'Every smart match spawns explosive special candies: line up 4 for a Striped Row/Column Laser Bomb, match 2x2 squares to launch a Seeking Meme Rocket that hunts remaining Crystal Jelly, form L or T shapes for a 3x3 Wrapped Packet Bomb, or connect 5 in a row to forge a Rainbow Supernova Color Bomb capable of screen-clearing combo storms.',
-    'Fill the Meme Fever meter for bonus UFO drops, use Hammer or Shuffle boosters out of tight spots, and celebrate level clears with the Meme Crush Finale move-conversion fireworks in either Free Practice or Bonus Run mode.'
+    'Fill the Meme Fever meter for bonus UFO drops, use Hammer or Shuffle boosters out of tight spots, and celebrate level clears with the Meme Match Finale move-conversion fireworks in either Free Practice or Bonus Run mode.'
   ],
   ['/games/meme-stock-market']: [
-    "Step onto the glowing 1986 trading floor in MEMEDAQ '86, a fast-paced fictional meme stock market simulator powered by live price ticks and real-time breaking meme news. Buy and sell shares across eight satirical meme corporations—$DOGE, $CHAD, $PEPE, $CATS, $WIFI, $PIZA, $AI, and $MOON—with crisp CRT candlestick and trend charts showing your exact average cost basis and live spread.",
+    "Step onto the glowing 1986 trading floor in MEMEDAQ '86, a fast-paced fictional meme stock market simulator powered by live price ticks and real-time breaking meme news. Buy and sell shares across eight satirical meme corporations—$BORK, $CHAD, $FROG, $CATS, $WIFI, $PIZA, $AI, and $MOON—with crisp CRT candlestick and trend charts showing your exact average cost basis and live spread.",
     'Prices update every 1.85 seconds based on momentum waves, sector volatility, and sudden breaking news ticker alerts—including live headlines wired directly to top community memes in the feed. Dial up the Gordon Gecko-Frog Insider Rumor Hotline for cheeky trading hints before deciding whether to take profits, rebalance, or buy the dip.',
     'Your virtual portfolio saves automatically in local browser storage, tracking unrealized profit and loss, open holdings, and all-time Peak Net Worth against other traders without risking a single penny of real money. Switch effortlessly between the full desktop trading desk and compact mobile candlestick views anytime.'
   ],
@@ -174,7 +174,7 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
   ['/memes/gaming']: [
     'Level up your scroll break with the #GAMING meme feed on THE MEMES.net. Celebrate every universal gamer habit—ignoring the main quest for 80 hours of side quests, immediately testing fall damage in every new RPG, reloading after firing a single bullet, leaning 45 degrees closer during a clutch round, and hearing boss-fight Latin choir music right after an autosave icon appears.',
     'Vote head-to-head in the 1v1 King of the Hill Meme Battle Arena, double-tap meme cards to stack 5x overdrive combos on your favorite squad jokes, or open the free meme generator to caption a classic template for your clan Discord server in under 20 seconds.',
-    'Check out the top gaming and esports memes below, share direct permalinks with your friends and party teammates, and jump straight into 5-table Retro Pinball, Neon Coin Dozer 86, or Meme Crush Saga whenever you want to play. New gaming memes from players join this page as soon as they pass a quick safety check.'
+    'Check out the top gaming and esports memes below, share direct permalinks with your friends and party teammates, and jump straight into 5-table Retro Pinball, Neon Coin Dozer 86, or Neon Meme Match whenever you want to play. New gaming memes from players join this page as soon as they pass a quick safety check.'
   ],
   ['/memes/relatable']: [
     'Scroll the #RELATABLE meme feed for instant "why is this literally me?" comedy—covering 3:47 AM sleep-schedule math, six consecutive morning alarms, checking the fridge for the sixth time hoping new snacks spawned, turning down the car radio to see street signs better, quick 5-minute work meetings that last an hour, and the pure bliss of cancelled weekend plans.',
@@ -252,6 +252,14 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
     'Switch between available years using the year pills at the top of the page, jump straight into any top meme permalink or creator profile, or explore the permanent Caption Battle Hall of Fame archive. Whether you posted a top meme or voted late at night, this page celebrates the year together.'
   ]
 };
+
+// Legal (T-026): every single prank page says it is a parody and names no affiliation,
+// not just the /prank-screens hub.
+const PRANK_NON_AFFILIATION =
+  'This is a parody screen made by THE MEMES.net for fun. It is not a real system screen, nothing is installed or changed, and THE MEMES.net is not affiliated with, or endorsed by, any operating system, phone or app maker.';
+Object.keys(SEO_ROUTE_INTRO_PARAGRAPHS)
+  .filter((path) => path.startsWith('/fake-'))
+  .forEach((path) => SEO_ROUTE_INTRO_PARAGRAPHS[path].push(PRANK_NON_AFFILIATION));
 
 /** SEO_ROUTES with their introParagraphs attached (for prerender and tests). */
 export const SEO_ROUTES_WITH_COPY = SEO_ROUTES.map((r) => ({

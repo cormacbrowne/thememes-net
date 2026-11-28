@@ -90,7 +90,7 @@ export default function Magic8BallOracle({
         sfx.playSadTrombone?.();
         return;
       }
-      if (onSpendTokens && !onSpendTokens(numericStake, '80s Magic 8-Ball Fate Wager')) {
+      if (onSpendTokens && !onSpendTokens(numericStake, '80s Oracle Ball Fate Wager')) {
         setStatusMsg(`Need ${formatMoney(numericStake)} for a Fate Wager!`);
         return;
       }
@@ -112,7 +112,7 @@ export default function Magic8BallOracle({
 
       let outcomeTag = 'Free Prophecy';
       if (isFreeOracle) {
-        onEarnMemeCentz?.(3, e, '8-Ball Prophecy');
+        onEarnMemeCentz?.(3, e, 'Oracle Ball Prophecy');
         outcomeTag = '+3¢ MemeCentz';
         setStatusMsg(`🎱 ORACLE SAYS: "${picked.text}" (+3¢ MemeCentz added!)`);
       } else if (picked.tone === 'positive') {
@@ -120,7 +120,7 @@ export default function Magic8BallOracle({
         const paid = onPayoutTokens?.(grossWin, {
           stakedTokens: numericStake,
           xp: 30,
-          label: `🎱 8-Ball Fate Win ${formatMoney(grossWin, { sign: true })}`,
+          label: `🎱 Oracle Ball Fate Win ${formatMoney(grossWin, { sign: true })}`,
           emoji: '🎱',
           maxMultiplier: 4
         });
@@ -150,7 +150,7 @@ export default function Magic8BallOracle({
 
   const handleCopyProphecy = () => {
     const shareText = linkSafeShareText(
-      `🎱 Asked the 80s Neon Magic 8-Ball: "${question}" → "${fortune.text}" #THEMEMES #80sArcade ${SITE_URL}/games/magic-8-ball?ref=game`
+      `🎱 Asked the 80s Neon Oracle Ball: "${question}" → "${fortune.text}" #THEMEMES #80sArcade ${SITE_URL}/games/magic-8-ball?ref=game`
     );
     navigator.clipboard?.writeText(shareText).catch(() => {});
     sfx.playToggle?.();
@@ -160,9 +160,9 @@ export default function Magic8BallOracle({
 
   return (
     <GameShell
-      title="🎱 80s NEON MAGIC 8-BALL ORACLE"
+      title="🎱 80s NEON ORACLE BALL"
       eyebrow="1986 SYNTHWAVE FORTUNE PREDICTOR"
-      ariaLabel="80s Magic 8-Ball Oracle Game"
+      ariaLabel="80s Oracle Ball Game"
       className="tm-8ball-shell"
       onBack={onBackToFeed}
       tokens={tokens}
@@ -175,7 +175,7 @@ export default function Magic8BallOracle({
       statusBanner={statusMsg}
       howToPlay={[
         'Type any question or pick one of the 80s presets.',
-        'Tap or click the 3D Magic 8-Ball (or press SHAKE THE 8-BALL) to stir the mystic indigo dye.',
+        'Tap or click the 3D Oracle Ball (or press SHAKE THE ORACLE) to stir the mystic indigo dye.',
         'Free Oracle mode rewards +3¢ MemeCentz every shake.',
         `Fate Wager bets ${formatMoney(FATE_STAKES[0])}–${formatMoney(FATE_STAKES[FATE_STAKES.length - 1])} on an Auspicious (Green/Cyan) outcome paying 2.0× (45% odds = strict 10% House Edge).`
       ]}
@@ -195,8 +195,8 @@ export default function Magic8BallOracle({
             type="button"
             className={`tm-8ball-sphere phase-${phase} tone-${fortune.tone}`}
             onClick={handleShakeOracle}
-            aria-label="Shake the 80s Magic 8-Ball"
-            title="Tap to shake the 80s Magic 8-Ball!"
+            aria-label="Shake the 80s Oracle Ball"
+            title="Tap to shake the 80s Oracle Ball!"
           >
             <span className="tm-8ball-rim-glow" aria-hidden="true" />
             <span className="tm-8ball-gloss" aria-hidden="true" />
@@ -327,12 +327,12 @@ export default function Magic8BallOracle({
             {phase === 'shaking'
               ? '🌀 CONSULTING SYNTHWAVE ETHER...'
               : isFreeOracle
-              ? '🎱 SHAKE THE 8-BALL (+3¢ MemeCentz)'
+              ? '🎱 SHAKE THE ORACLE (+3¢ MemeCentz)'
               : `🎱 SHAKE FOR DESTINY (Wager ${formatMoney(numericStake)} → Win ${formatMoney(numericStake * 2)})`}
           </button>
 
           {history.length > 0 && (
-            <div className="tm-8ball-history" aria-label="Recent 8-Ball Prophecies">
+            <div className="tm-8ball-history" aria-label="Recent Oracle Ball Prophecies">
               <div className="tm-8ball-history-title">RECENT PROPHECIES</div>
               {history.map((item) => (
                 <div key={item.id} className={`tm-8ball-history-row tone-${item.tone}`}>

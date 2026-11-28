@@ -289,7 +289,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/horse-racing',
-    title: "NEON DERBY '86 — Free Online Meme Horse Racing Game | THE MEMES.net",
+    title: "Neon Derby '86 — Free Meme Horse Racing | THE MEMES.net",
     description:
       "Pick Win, Place, Show or Exacta on 8 meme horses in Neon Derby '86: live odds, glitch tracks, photo finishes. Free, play money only.",
     h1: "NEON DERBY '86 — Free Retro Meme Horse Racing",

@@ -133,3 +133,8 @@ Format:
 - Didn't: an apostrophe in a single-quoted JS string broke the build again (third time). Editing the shared working tree while QA was testing invalidated part of QA's run. Template descriptions were never length-checked until QA's final pass.
 - Routing note: growth-marketer and legal have no shell; Max runs their checks. Marketing pushes need a legal look at the images being promoted, not just the copy.
 - Suggest: a lint rule or unit test that catches `'...'s...'` in data files; don't edit files while QA runs, or tell QA the new commit straight away; add length assertions whenever a title/description builder changes.
+
+## T-028 / T-029 (28 Nov 2026)
+- Worked: two legal agents in parallel, then one decision question to Cormac, then the hide applied directly by Max (no extra agent), then one QA pass. That was the cheapest route.
+- Didn't: the alias swap pushed the old name into `aka`. When renaming a template for legal reasons, never keep the old name in public aliases.
+- Routing: mechanical data or config holds belong with Max directly; agents are for judgement (legal, QA).

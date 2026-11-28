@@ -87,7 +87,7 @@ const EXTRA_SECTIONS = {
     {
       heading: 'Age Checks & Safety Reports',
       bullets: [
-        'Age: when you sign up, before your first upload and before the Vegas Room, we ask you to confirm your age. We keep only your answer (16 or over, and 18 or over for the Vegas Room) and when you gave it, not your date of birth. If you are not signed in, your Vegas Room answer is kept only in your browser.',
+        'Age: when you sign up, before your first upload and before the Vegas Room, we ask you to confirm your age. We keep only your answer (16 or over, and 18 or over for the Vegas Room) and when you gave it, not your date of birth. If you are not signed in, your Vegas Room answer is kept only in your browser. If you answer under 16 (or under 18 for the Vegas Room), your browser remembers that and the question is not asked again on that device. If you made a mistake, use "Other" on the takedown form and we will review it.',
         'Child sexual abuse material: UK law requires us to report it to the National Crime Agency. The report can include the account, the time it was posted, a hashed IP address and a fingerprint (hash) of the file. We do not keep the file itself.',
         'If someone may be in danger, we may share the details we hold with the police.'
       ]

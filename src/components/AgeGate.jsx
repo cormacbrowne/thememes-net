@@ -71,9 +71,11 @@ export default function AgeGate({ variant = 'account', onPass, onCancel, modal =
       <div className="tm-age-gate" role="alert" data-testid="age-gate-refused">
         <h2 id={titleId} className="tm-age-gate-title">{isVegas ? COPY.vegasTitle : COPY.refusedTitle}</h2>
         <p className="tm-age-gate-body">{isVegas ? COPY.refusedVegas : COPY.refusedAccount}</p>
-        <button type="button" className="tm-btn" onClick={onCancel}>
-          OK
-        </button>
+        {onCancel && (
+          <button type="button" className="tm-btn" onClick={onCancel}>
+            OK
+          </button>
+        )}
       </div>
     ) : (
       <form className="tm-age-gate" onSubmit={submit} data-testid={`age-gate-${variant}`}>
@@ -90,7 +92,7 @@ export default function AgeGate({ variant = 'account', onPass, onCancel, modal =
           pattern="[0-9]*"
           maxLength={3}
           autoComplete="off"
-          autoFocus
+          autoFocus={modal}
           value={value}
           onChange={(e) => {
             setValue(e.target.value.replace(/[^0-9]/g, ''));

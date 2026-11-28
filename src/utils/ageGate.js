@@ -5,14 +5,14 @@
 // - Accounts and uploads: minimum age 16 (asked at sign-up and before the first upload).
 // - Vegas Room (casino-style games): 18+ self-declaration, remembered on this device.
 // We never store the age or a date of birth: only yes/no answers (16+, 18+) and the time.
-// A refused declaration locks the gate on this device for REFUSAL_LOCK_MS, so the person
-// cannot simply answer again straight away.
+// A refused declaration locks the gate on this device for good (legal, T-030: safer option),
+// so the person cannot simply answer again. Mistakes go through "Other" on /takedown.
 // ==========================================
 
 export const MIN_ACCOUNT_AGE = 16;
 export const MIN_VEGAS_AGE = 18;
 export const MAX_DECLARED_AGE = 120;
-export const REFUSAL_LOCK_MS = 24 * 60 * 60 * 1000;
+export const REFUSAL_LOCK_MS = 100 * 365 * 24 * 60 * 60 * 1000; // effectively permanent
 
 export const AGE_KEY = 'tm_age_check_v1';
 export const AGE_LOCK_KEY = 'tm_age_lock_until_v1';

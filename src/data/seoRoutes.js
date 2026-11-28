@@ -112,9 +112,9 @@ export const PRANK_DISGUISE_TO_PATH = {
 const ALL_SEO_ROUTES = [
   {
     path: '/',
-    title: 'Free Meme & GIF Maker (Top/Bottom Text) & Funny Memes | THE MEMES.net',
+    title: 'Meme Maker & Funny Memes — Free, No Sign-Up | THE MEMES.net',
     description:
-      'Make memes and GIFs in 5 seconds: upload any image or GIF, add top and bottom text, browse funny memes, and share instant links.',
+      'Scroll funny memes, vote in the Daily Caption Battle and make your own in seconds, with AI to help write the joke. Free, no sign-up to make one.',
     h1: 'Free Meme & GIF Maker + Funny Community Memes',
     kicker: 'THE MEMES.net // Instant Memes, GIFs & Classic Captions',
     changefreq: 'hourly',
@@ -124,9 +124,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/meme-generator',
-    title: 'Free Meme & GIF Generator — Add Top & Bottom Text Online | THE MEMES.net',
+    title: 'Meme Generator — Free, AI Captions & GIFs | THE MEMES.net',
     description:
-      `Free meme generator: pick one of ${MEME_TEMPLATES.length} AI-generated meme templates or upload any image or GIF, add your text (or let AI write it), then download or share. No sign-up.`,
+      `Make a meme in seconds: pick one of ${MEME_TEMPLATES.length} AI-made templates or upload a pic or GIF, tap AI to write the joke, then download or share. Free and no sign-up.`,
     h1: 'Free Meme Generator & GIF Maker',
     kicker: 'THE MEMES.net // Simple Image & GIF Meme Maker',
     changefreq: 'daily',
@@ -138,9 +138,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/meme-soundboard',
-    title: 'Vine Boom Soundboard & 16-Pad Meme SFX Player | THE MEMES.net',
+    title: 'Meme Soundboard: Vine Boom & 16 Free SFX | THE MEMES.net',
     description:
-      'Play the free 16-pad online meme soundboard featuring Vine Boom 808 drop, MLG Triple Airhorn, Clown Honk, Sad Trombone, Metal Pipe Clang, and iPhone silent-switch audio playback.',
+      'Tap 16 free meme sound effects: Vine Boom, airhorn, clown honk, sad trombone, metal pipe and more. Instant, no download, works on your phone.',
     h1: 'Vine Boom Soundboard & 16-Pad Comedy SFX Player',
     kicker: 'Web Audio Synthesizer // Works Offline & On iOS',
     changefreq: 'daily',
@@ -151,9 +151,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games',
-    title: `Free Cyber-Arcade Lobby — ${ARCADE_GAME_COUNT} Retro & Meme Games | THE MEMES.net`,
+    title: `${ARCADE_GAME_COUNT} Free Arcade Games, No Download | THE MEMES.net`,
     description:
-      `Explore all ${ARCADE_GAME_COUNT} free browser arcade games on THE MEMES.net: Meme Invaders, Neon Serpent, Pinball, Meme Crush, Guess The Meme, Higher or Lower, MEMEDAQ & more.`,
+      `Play ${ARCADE_GAME_COUNT} free retro arcade games in your browser: pinball, snake, space shooters, card games and daily meme puzzles. No download, works on your phone.`,
     h1: `Cyber-Arcade Lobby — Play ${ARCADE_GAME_COUNT} Free Retro & Meme Games`,
     kicker: 'THE MEMES.net // Skill Cabinets, Daily Meme Games & Market Sim',
     changefreq: 'daily',
@@ -163,9 +163,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/coin-pusher',
-    title: 'Coin Pusher Game Online Free — Neon Coin Dozer 86 | THE MEMES.net',
+    title: 'Coin Pusher Game Online — Free 3D Neon Dozer | THE MEMES.net',
     description:
-      'Play a free 3D coin pusher game online in your browser! Drop coins onto the reciprocating chrome pusher, hit the Skill Gate mini-slot, collect 80s prizes, and trigger Bulldozer Fever.',
+      'Drop coins, time the pusher and watch the ledge spill in this free 3D coin pusher. Hit the Skill Gate, trigger Bulldozer Fever. Free play, no real money.',
     h1: "Neon Coin Dozer '86 — Play Coin Pusher Online Free",
     kicker: '60fps HTML5 Arcade // Free Play & MemeDollarz Modes',
     changefreq: 'daily',
@@ -253,9 +253,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/pinball',
-    title: 'Free Retro Pinball Game Online — 5 Neon Arcade Tables | THE MEMES.net',
+    title: 'Pinball Online Free — 5 Neon Tables | THE MEMES.net',
     description:
-      'Play 5 distinct 80s neon pinball tables online for free! Master dual flippers, 3-ball multiball madness, plasma drain shields, drop targets, and high-score bonuses in your browser.',
+      'Play free pinball in your browser on 5 neon 80s tables: flipper physics, 3-ball multiball, drop targets and high scores. No download, works on phone.',
     h1: "Neon Pinball '86 — 5 Free Retro Arcade Tables",
     kicker: '60fps Physics Pinball // Keyboard & Touch Flippers',
     changefreq: 'daily',
@@ -277,9 +277,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/blackjack',
-    title: "Play Blackjack Online Free — Neon 21's Retro Casino | THE MEMES.net",
+    title: 'Blackjack Online Free — Play-Money 21 | THE MEMES.net',
     description:
-      "Play free 21 Blackjack online against Dealer Bot '86. Hit, Stand, Double Down, Split Pairs, trigger 5-Card Charlie 3x wins, and use the cyber-visor strategy hint with zero real money.",
+      "Play free blackjack against Dealer Bot '86: hit, stand, double down and split, with a strategy hint when you're stuck. Play money only, no real cash.",
     h1: "Neon 21's Blackjack — Play Free 21 Card Game Online",
     kicker: 'Classic 21 Card Rules // Free Practice & MemeDollarz Modes',
     changefreq: 'daily',
@@ -301,9 +301,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/guess-the-meme',
-    title: 'Guess The Meme Daily — Free Pixelated Meme Trivia Game | THE MEMES.net',
+    title: 'Guess the Meme — Daily Pixel Meme Quiz | THE MEMES.net',
     description:
-      'Play Guess the Meme Daily free online! Unpixelate 5 classic meme templates over 5 steps, build your daily streak, and share your Wordle-style score grid. Always free.',
+      '5 pixelated memes a day: name each one before it comes into focus. Keep your daily streak alive and share your score grid with friends. Free, no app.',
     h1: 'Guess The Meme: Daily — Free Pixelated Format Trivia',
     kicker: 'Daily Wordle-Style Puzzle // 100% Free to Play',
     changefreq: 'daily',
@@ -338,9 +338,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/poker',
-    title: "Neon Hold'em '86 Poker — Free Online Texas Hold'em With Chips | THE MEMES.net",
+    title: "Free Texas Hold'em Poker — Play-Money Chips | THE MEMES.net",
     description:
-      "Play Neon Hold'em '86 Texas Poker free online! Buy in with free MemeDollarz for stacked casino chips, bet Pre-Flop through River vs AI sharks, and return your play-money chips to your wallet.",
+      "Play free Texas Hold'em against AI sharks: buy in with free play-money chips and bet from pre-flop to river. No real money, ever. Shuffle up and deal.",
     h1: "Neon Hold'em '86 — Free Texas Hold'em Poker With Chips",
     kicker: 'No-Limit Texas Hold’em // Stacked Chips & MemeDollarz Buy-Ins',
     changefreq: 'daily',
@@ -350,9 +350,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/1000-card-game',
-    title: '1000 Card Game Online — Play Tysiąc Free vs Computer or Friends | THE MEMES.net',
+    title: '1000 Card Game Online (Tysiąc) — Free vs AI or Friends',
     description:
-      'Play 1000 (Tysiąc / Thousand), the classic bidding and trick-taking card game, free online. 2–4 players vs a smart computer or friends with an invite link, plus full rules, card values and a hint coach.',
+      'Play 1000 (Tysiąc), the classic bidding card game, free online: 2–4 players vs a smart computer or friends via invite link, with a hint coach.',
     h1: '1000 (Tysiąc) — Free Online Card Game for 2–4 Players',
     kicker: 'Bid • Musik • Marriages • Race to 1000',
     changefreq: 'weekly',
@@ -363,9 +363,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/roulette',
-    title: "Free Neon Strike Roulette Online — Play-Money Wheel '86 | THE MEMES.net",
+    title: 'Roulette Online Free — Play-Money Wheel | THE MEMES.net',
     description:
-      'Spin a 37-pocket European Neon Strike Roulette wheel free online with Strike numbers, inside & outside bets, and quick presets. Play money only.',
+      'Spin a free 37-pocket European roulette wheel with inside and outside bets, quick presets and neon Strike numbers. Play money only, nothing to cash.',
     h1: "Neon Strike Roulette '86 — Free Online European Wheel",
     kicker: '37-Pocket Single Zero // Play Money Only',
     changefreq: 'daily',
@@ -399,9 +399,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/prank-screens',
-    title: 'Fake Prank Screens — Fake Update, Blue Screen, Cracked Phone & Hacker Pranks | THE MEMES.net',
+    title: 'Prank Screens: Fake Update, Blue Screen & Cracked Phone',
     description:
-      'Free fullscreen prank screens: fake system update, fake blue screen crash, cracked phone and tablet glass, hacker terminal, fake video call and boss spreadsheet. One tap, full screen, harmless.',
+      'Prank a friend in one tap: fake system update, blue screen crash, cracked phone glass or hacker terminal. Full screen, harmless, free.',
     h1: 'Fake Prank Screens — Fullscreen Pranks for Any Device',
     kicker: 'Prank Screens // Tap, Go Fullscreen, Hand It Over',
     changefreq: 'weekly',
@@ -413,9 +413,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-windows-update-screen',
-    title: 'Fake Windows Update Screen (Interactive Fullscreen Prank) | THE MEMES.net',
+    title: 'Fake Windows Update Screen — Free Fullscreen Prank',
     description:
-      'Open a realistic fullscreen fake Windows update screen prank ("Working on updates 69% complete") with clickable percentage progress and F11 fullscreen mode. Press Esc anytime to exit.',
+      "Put a friend's PC on a fake update screen, go fullscreen, walk away and watch them wait. Tap to bump the %. Free, no download. Press Esc to exit.",
     h1: 'Fake Windows Update Screen — Interactive Fullscreen Prank',
     kicker: 'Prank & Boss Screen Suite // Press F11 For Fullscreen',
     changefreq: 'weekly',
@@ -426,9 +426,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-blue-screen-prank',
-    title: 'Fake Blue Screen of Death (BSOD Prank Screen Fullscreen) | THE MEMES.net',
+    title: 'Fake Blue Screen of Death Prank — Free Fullscreen BSOD',
     description:
-      'Launch an authentic Windows Blue Screen of Death (BSOD) prank online with ":(" frown face, live recovery percentage, QR support code, and F11 fullscreen tip. Press Esc to exit.',
+      'A fake blue screen crash with the sad :( face and a recovery counter. Go fullscreen and watch your friend panic. Free, harmless. Press Esc to exit.',
     h1: 'Fake Blue Screen Prank (BSOD) — Fullscreen Simulator',
     kicker: 'Prank & Boss Screen Suite // Press F11 For Fullscreen',
     changefreq: 'weekly',
@@ -439,9 +439,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-cracked-iphone-screen',
-    title: 'Fake Cracked iPhone Screen Prank (Sparks & Broken Glass) | THE MEMES.net',
+    title: 'Fake Cracked iPhone Screen Prank — Tap to Crack More',
     description:
-      'Turn your phone into a fake smashed screen: shattered glass, leaking ink, dead pixel lines and live sparks. Tap to crack it more. Free, no app needed.',
+      'Make your phone look smashed: shattered glass, dead pixel lines and live sparks. Tap to crack it more, then hand it over. Free, no app needed.',
     h1: 'Fake Cracked iPhone Screen Prank — Broken Glass With Sparks',
     kicker: 'Prank Screens // Tap To Crack It More',
     changefreq: 'weekly',
@@ -491,9 +491,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/memes/dank',
-    title: 'Dank Memes & Viral Humor — Community Feed | THE MEMES.net',
+    title: 'Dank Memes — Pure Chaos, Zero Context | THE MEMES.net',
     description:
-      'Browse dank memes, chaotic reaction images, and community chaos. Double-tap to upvote, react with emojis, share the best ones, or upload your own.',
+      'Scroll dank memes and unhinged reaction pics. Double-tap to upvote, send the best to the group chat, or make your own in seconds. Free, no app.',
     h1: 'Dank Memes & Chaotic Community Humor',
     kicker: '#DANK Category // Instant Community Feed',
     changefreq: 'hourly',
@@ -504,9 +504,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/memes/programming',
-    title: 'Funny Programming, Coding & Tech Memes | THE MEMES.net',
+    title: 'Programming Memes — Coding Humor for Devs | THE MEMES.net',
     description:
-      'Scroll hilarious programming, software engineering, Friday production deploy, git blame, CSS, and AI coding memes. Make your own developer memes free online.',
+      'Programming memes for anyone who has deployed on a Friday: git blame, CSS pain, AI code and prod bugs. Upvote, share with your team or make your own.',
     h1: 'Programming, Coding & Developer Memes',
     kicker: '#TECH Category // Built For Developers & Engineers',
     changefreq: 'hourly',
@@ -517,9 +517,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/memes/gaming',
-    title: 'Gaming Memes, RPG Boss Jokes & Esports Humor | THE MEMES.net',
+    title: 'Gaming Memes — Boss Fights & Side Quests | THE MEMES.net',
     description:
-      'Discover funny gaming memes about side quests, surprise boss phase music, FPS reloads, fall-damage tests, and late-night squad lobbies. Vote, react, and share in one click.',
+      'Gaming memes for every rage quit: surprise boss phases, fall damage, reloads and late-night squad lobbies. Vote, share, then play free arcade games.',
     h1: 'Gaming, RPG & Squad Lobby Memes',
     kicker: '#GAMING Category // Boss Phases & Side Quests',
     changefreq: 'hourly',
@@ -530,9 +530,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/memes/relatable',
-    title: 'Relatable 3AM, Work & Everyday Life Memes | THE MEMES.net',
+    title: 'Relatable Memes — 3AM Thoughts, Work & Life | THE MEMES.net',
     description:
-      'Laugh at relatable memes about 3AM sleep math, morning alarm snoozing, cancelled weekend plans, fridge checks, and quick 5-minute work meetings. Create and share free.',
+      'Memes that feel personal: 3AM sleep math, snoozed alarms, cancelled plans and 5-minute meetings that take an hour. Send one to a friend or make your own.',
     h1: 'Relatable Everyday, Work & 3AM Memes',
     kicker: '#RELATABLE Category // Real Life & Late Night Humor',
     changefreq: 'hourly',
@@ -543,9 +543,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/memes/wholesome',
-    title: 'Wholesome Memes, Feel-Good Jokes & Cute Animal Memes | THE MEMES.net',
+    title: 'Wholesome Memes — Cute, Kind & Feel-Good | THE MEMES.net',
     description:
-      'Browse wholesome memes, uplifting jokes, cute pets, and friendly humor on THE MEMES.net. Vote on community favorites or make your own wholesome meme free.',
+      'Need a break from the internet? Wholesome memes, cute pets and kind jokes that make you smile. Upvote favourites or make your own wholesome meme free.',
     h1: 'Wholesome & Feel-Good Community Memes',
     kicker: '#WHOLESOME Category // Uplifting & Friendly Humor',
     changefreq: 'hourly',

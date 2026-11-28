@@ -33,12 +33,12 @@ For the **house accounts** on X, Bluesky and TikTok (Instagram and YouTube Short
 **5. AI Caption Writer**
 > Type "my flight got delayed". Get three meme captions back. The AI Caption Writer is free 3 times a month without an account, 25 if you sign in. Made by Cormac.
 > thememes.net/meme-generator?utm_source=x_p05
-- *Clip:* type the idea, three options appear, tap one, it lands on the Two Buttons template.
+- *Clip:* type the idea, three options appear, tap one, it lands on the robot two-buttons picture (`public/seed/tpl-two-buttons.webp`).
 
 **6. Guess The Meme**
 > Five meme formats. All pixelated. Guess early for more points. Same five for everyone today. Made by Cormac.
 > thememes.net/games/guess-the-meme?utm_source=x_p06
-- *Clip:* a template going from crunchy pixels to clear in three steps, correct answer flash, emoji score grid at the end.
+- *Clip:* a template going from crunchy pixels to clear in three steps, correct answer flash, emoji score grid at the end. Record a day whose five formats don't include Distracted Boyfriend, Change My Mind, Gigachad or Is This a Pigeon.
 
 **7. Meme Invaders '86**
 > Every fifth wave, the boss is built from the top-voted meme on the site that day. Meme Invaders '86, a free retro shooter by Cormac.
@@ -53,7 +53,7 @@ For the **house accounts** on X, Bluesky and TikTok (Instagram and YouTube Short
 **9. The soundboard**
 > 16 sound pads and not one audio file. Every sound on THE MEMES.net is synthesised live in your browser. Made by Cormac.
 > thememes.net/meme-soundboard?utm_source=x_p09
-- *Clip:* fingers-on-screen recording mashing pads in rhythm. Audio-director picks pads with no brand or show names on screen.
+- *Clip:* fingers-on-screen recording mashing pads in rhythm. Audio-director picks pads with no brand or show names on screen. Keep the 'Coin Jackpot' and 'Vine Boom' pads off screen.
 
 **10. Secret Santa prank (December)**
 > The office Secret Santa draw picked… your boss. Again. A fake pop-up for festive desk banter, made by Cormac. Nothing real is touched.

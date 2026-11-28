@@ -13,26 +13,21 @@ export const TEMPLATES_INDEX_META = {
   path: TEMPLATES_INDEX_PATH,
   title: `Meme Templates — ${MEME_TEMPLATES.length} Free Meme Templates & Generator | THE MEMES.net`,
   description:
-    `Browse ${MEME_TEMPLATES.length} free, high-quality meme templates: Two Buttons, Distracted Boyfriend, Expanding Brain, IQ Bell Curve and more. Caption them online, let AI write the joke, and share.`,
+    `Browse ${MEME_TEMPLATES.length} free, high-quality meme templates: Two Buttons, Expanding Brain, IQ Bell Curve, Trade Offer and more. Caption them online, let AI write the joke, and share.`,
   h1: 'Free Meme Templates',
   intro:
-    'Pick a meme template, type your text (or let the AI Caption Writer suggest a joke), then download or share it in seconds. Every template here is an AI-generated image of a classic meme format, so you get crisp pictures that are free to use and share. No sign-up needed to make one.'
+    'Pick a meme template, type your text (or let the AI Caption Writer suggest a joke), then download or share it in seconds. Every template here is a new AI-generated image of a classic meme format, not the original photo, and it is free to caption, download and share. No sign-up needed to make one.'
 };
 
 /** Templates the /meme-generator hub links to first (popular formats in search). */
 const HUB_TEMPLATE_SLUGS = [
+  // Legal (T-027): only templates whose pictures legal has cleared. Add a slug only after
+  // legal-compliance has checked its image (D-003 library review still open).
   'two-buttons',
-  'distracted-boyfriend',
   'expanding-brain',
-  'this-is-fine',
-  'change-my-mind',
-  'stonks',
   'trade-offer',
   'bell-curve',
-  'gigachad',
-  'clown-makeup',
-  'is-this-a-pigeon',
-  'always-has-been'
+  'clown-makeup'
 ];
 export const MEME_GENERATOR_HUB_TEMPLATES = HUB_TEMPLATE_SLUGS.map((s) => getTemplateBySlug(s)).filter(Boolean);
 

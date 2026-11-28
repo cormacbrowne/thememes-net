@@ -62,7 +62,7 @@ Use your own long-standing Reddit account. If it's new or has little karma, comm
   > I made this. It's a parody screen: nothing is installed or changed on the phone and nothing is sent anywhere. On iPhone, add it to the Home Screen first for true full screen. Triple-tap the top-left corner to get out.
 - **Don't:** use a brand name in the title; say "prank your boss"; link to the prank hub (that's a collection).
 
-### 1d. r/MemeTemplatesOfficial (meme-maker sub)
+### 1d. r/MemeTemplatesOfficial (meme-maker sub) (on hold: legal library review)
 - **Rule found:** rules text not retrieved; the sub has a pinned "How to use this subreddit" post. **Read it first.** The sub exists to share blank templates, so the post must be a useful template, not an ad.
 - **When:** Wednesday 9 Dec, 14:00–16:00 UK.
 - **Post:** the blank image itself (download it from `https://www.thememes.net/templates/two-buttons-meme-template`). Upload the picture, don't post a link.
@@ -86,13 +86,13 @@ Use your own long-standing Reddit account. If it's new or has little karma, comm
   >
   > I wanted a meme maker that opens fast on a phone and doesn't make you sign up before you can try it. You can make and download a meme with no account (downloads have a small watermark). GIFs stay animated: the captions are drawn onto every frame in the browser.
   >
-  > The templates are new AI-made pictures of classic formats rather than copies of the famous photos, so they're free to use. The AI caption writer gives three ideas from one line (3 free a month without an account, 25 when you sign in).
+  > The templates are new AI-made pictures of classic formats rather than copies of the famous photos. The AI caption writer gives three ideas from one line (3 free a month without an account, 25 when you sign in).
   >
   > There's also a Daily Caption Battle (one picture a day, votes pick the top caption) and some small retro games. Every sound on the site is synthesised with Web Audio.
   >
   > I'd really like to hear what felt slow or confusing, especially on mobile.
 - **Gallery shots (1270×760, design-director to approve):**
-  1. The meme generator on desktop with the Two Buttons template captioned ("Go to bed early" / "Watch one more episode" / "Me at 1 AM", from the template's own examples), caption boxes visible.
+  1. The meme generator on desktop with a cleared B002 picture captioned (e.g. `public/seed/tpl-two-buttons.webp`, the robot), not a `public/meme-templates/` image, ("Go to bed early" / "Watch one more episode" / "Me at 1 AM", from the template's own examples), caption boxes visible.
   2. Today's Daily Caption Battle on a phone frame (390×844): the picture, three captions, the vote buttons. Use house-made captions only.
   3. Meme Invaders '86 mid-wave with the crumbling shields, cropped to the cabinet (no lobby, no casino tiles).
 - **Don't:** ask anyone to upvote; launch on the same day as Hacker News; show the casino in any shot.
@@ -134,7 +134,7 @@ Use your own long-standing Reddit account. If it's new or has little karma, comm
   >
   > - No audio files. Every sound effect, the soundboard and the background "radio" are synthesised at runtime with the Web Audio API (oscillators, noise and envelopes).
   > - GIF captions happen in the browser: the GIF is decoded with gifuct-js, the text is drawn onto each frame on a canvas, and it's re-encoded with gifenc, all on your device.
-  > - The meme templates are new AI-generated pictures of classic formats, not the original photos, so they're free to reuse.
+  > - The meme templates are new AI-generated pictures of classic formats, not the original photos.
   > - The AI caption writer is a small text model behind a Supabase Edge Function; the key never reaches the browser, and there's a monthly quota (3 a month anonymous, 25 signed in) to keep costs tiny.
   > - Stack: Vite + React 19 single-page app, Supabase (Postgres with row-level security, Storage, Edge Functions), Vercel serverless functions for share-card images and the live sitemap. Pages people search for are prerendered at build time.
   >
@@ -167,7 +167,7 @@ Use your own long-standing Reddit account. If it's new or has little karma, comm
 | 9 prank screens | `src/data/arcadeGamesCatalog.js` `BOSS_SCREENS_CATALOG` |
 | Stack: Vite + React 19, Supabase, Vercel functions, prerender | `package.json`, `api/`, `scripts/prerender-seo.mjs`, `CLAUDE.md` §1 |
 
-**Not allowed:** "#1", "best", "millions", "no watermark", "no sign-up" for AI beyond 3 uses, any casino or MEMEDAQ mention, any user or traffic numbers, "community of thousands".
+**Not allowed:** "#1", "best", "millions", "no watermark", "no sign-up" for AI beyond 3 uses, any casino or MEMEDAQ mention, any user or traffic numbers, "community of thousands", "free to use" / "free to reuse" about the template pictures.
 
 ## Sources for the rule checks
 - r/WebGames wiki (mirror): https://axebps-redlib.hf.space/r/WebGames/wiki/index

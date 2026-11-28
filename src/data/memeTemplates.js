@@ -1104,8 +1104,8 @@ function buildFaq(t) {
       a: `${t.howTo} Tap “Use this template”, type your text in the boxes (or let the AI Caption Writer suggest some), then download, share or post it. You don’t need an account to make one; AI captions are free 3 times a month without an account, or 25 times a month when you sign in.`
     },
     {
-      q: `Is this ${t.name} template free to use?`,
-      a: `Yes. This ${t.name} template is an AI-generated image made for THE MEMES.net, so you can make, download and share memes with it for free. Downloads carry a small thememes.net watermark.`
+      q: `Is this ${t.name} meme generator free?`,
+      a: `Yes. Making, downloading and sharing memes with this ${t.name} template is free. The picture is a new AI-generated image made for THE MEMES.net, not the original meme photo. Downloads carry a small www.thememes.net watermark.`
     },
     {
       q: 'Why does it look different from the version I know?',

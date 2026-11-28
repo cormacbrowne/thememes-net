@@ -116,3 +116,12 @@ Cormac: "let's do 1, 2, 3 and 5 ... play it safe and go with all legal's recomme
 - **D4** No lawyer. Q1–Q5 are answered by taking the safer option each time.
 - **D5** Cormac is the accountable person and signs the 3 OSA records.
 - **Gate OK:** this covers the migrations and moderation Edge Function changes needed for G1–G18. They still go through tech-lead sign-off and QA before production. Paid items (G9, any paid hash matching) still need a separate OK.
+
+## D-011: Safety follow-ups, Cloudflare and spending (Cormac, 28 Nov 2026)
+Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
+- **1. Redeploy `publish-meme`, `moderate`, `profile`: yes.** Max deployed all three on 28 Nov 2026 from main `55cfbbd`. Checked live: an upload with no account gets `401 sign_in_required`.
+- **2. Moderator alert webhook: yes.** Cormac creates the Discord webhook. It is saved in Supabase Vault as `moderation_digest_webhook_url`.
+- **3. NCA CSEA-IRP registration:** Cormac registers. He needs an @thememes.net email address first (see below).
+- **4. Microsoft PhotoDNA: yes.** Cormac applies at https://myphotodna.microsoftmoderator.com/Profile with an @thememes.net email address. Hash matching goes into `publish-meme` once he is approved.
+- **4b. Move image hosting to Cloudflare: yes, keen.** This fixes the Supabase egress problem, and Cloudflare's free CSAM scanning tool then works too. Step 1: move thememes.net DNS from GoDaddy to Cloudflare (free). That also gives free email forwarding for @thememes.net. Step 2: tech-lead plans the R2 move.
+- **5. Hate-symbol detection (Sightengine): hold.** Nothing paid until the site has lots of users. This also covers Supabase Pro, Vercel Pro and paid moderation.

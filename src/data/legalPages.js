@@ -113,7 +113,8 @@ export const LEGAL_PAGES = {
         heading: '🗑️ How To Delete Your Data',
         bullets: [
           'Signed-in users can permanently delete their account, memes, comments, votes, reactions, and storage files from Settings (⚙️ -> "Delete my account and memes").',
-          'You can also clear device-local storage anytime via your browser settings or submit a privacy removal request at /takedown.'
+          'You can also clear device-local storage anytime via your browser settings or submit a privacy removal request at /takedown.',
+          'Questions about your data, or a request to see, correct or delete it: email contact@thememes.net or use /takedown.'
         ]
       }
     ]
@@ -147,7 +148,7 @@ export const LEGAL_PAGES = {
         heading: '📬 Reaching The Owner',
         bullets: [
           'Safety, copyright, or privacy removals: submit directly on /takedown so your request logs straight into the moderation queue with priority 95.',
-          'There is no public email address: the /takedown form is the way to reach the site owner and moderators, and it accepts any kind of request (choose "Other").',
+          'Email: contact@thememes.net reaches the site owner for anything else (press, partnerships, privacy questions, legal letters). Removal requests are faster on /takedown, because the form goes straight into the moderation queue.',
           'For bug reports or feature ideas, use the same form and include the meme URL (/m/...) or route path where you noticed the issue.'
         ]
       }

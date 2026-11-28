@@ -15,7 +15,7 @@ Since **7 April 2026**, UK user-to-user services must report CSEA content they d
 
 ## Before anything happens (one-off, Cormac)
 
-1. **Register thememes.net on the NCA CSEA-IRP now**, not during an incident. Use the NCA's registration guide (sources). Free. Record the date here: `registered: ____`.
+1. **Register thememes.net on the NCA CSEA-IRP now**, not during an incident. Use the NCA's registration guide (sources). Free. Record the date here: `applied: 28 Nov 2026 (reference number and contact details kept privately by Cormac, not in this public repo), organisation administrator and emergency contact: Cormac Browne; approved: ____`. (SI 2026/268 reg. 4(1) requires registration before the first report; reg. 4(6) requires the details to be kept up to date.)
 2. Read the data-retention and report-content parts of SI 2026/268 once registered, and update section "What we keep" if they ask for more or for longer.
 3. Confirm the moderator alert works: the immediate alert on every `moderation_incidents` row and every "child" report (tech-lead, G1), and the Discord webhook (owner action 6, G8).
 4. Every moderator reads this page before getting the role. Moderators must be 18 or over.
@@ -35,7 +35,7 @@ Any one of these:
 | 1 | **Child in immediate danger?** (a live threat, a child who can be identified, a plan to meet, someone saying they are being hurt now). Call **999**. Do not wait for anything else. | Whoever sees it first | **At once** |
 | 2 | **Hide it.** Make sure the post is hidden (auto-hide should already have done it). Do not open, download, screenshot, copy or forward the file. Look only as much as you must to decide. | Moderator | Within **1 hour** of the alert in cover hours, **24 hours** at most |
 | 3 | **Remove and ban.** In `/admin/moderation` choose remove + suspend. The file is deleted, its exact and perceptual hashes go on the banned list, and the account is suspended. Escalate the suspension to permanent. | Moderator | Same time as step 2 |
-| 4 | **Report to the NCA** on the CSEA-IRP with the details in "What we keep". If police were called at step 1, say so and give the incident number. If it is urgent and you are not yet registered, report to the police first (999 or 101), then register and file the full report. | Cormac (or a moderator he names) | **As soon as possible**, and no later than **24 hours** after step 2 |
+| 4 | **Report to the NCA** on the CSEA-IRP with the details in "What we keep". If police were called at step 1, say so and give the incident number. If it is urgent and you are not yet registered, report to the police first (999 or 101), then register and file the full report. | Cormac (or a moderator he names) | **As soon as possible**, and no later than **24 hours** after step 2 (our own stricter target; SI 2026/268 reg. 6(7) sets the legal deadlines by urgency level) |
 | 5 | **Report to the IWF** at report.iwf.org.uk if the material may also be online elsewhere (a copy, a source site), so it can be hashed and removed there. Give the URL, never the file. | Cormac | Within **24 hours** |
 | 6 | **Log it.** Add the NCA reference and IWF reference (if any) to the `moderation_incidents` row note. Close the incident only after step 4. | Cormac | Same day as step 4 |
 | 7 | **Look for more.** Check the same account's other posts, and other posts with a matching perceptual hash. Repeat steps 2–6 for each one. | Moderator | Within **24 hours** |

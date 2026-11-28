@@ -143,3 +143,8 @@ Format:
 - Worked: legal and tech in parallel with separate file claims; legal's conditions were passed straight to tech-lead while it was still building, so one build met them.
 - Didn't: QA found a casino entry point (the Rewards slot machine) that was missed. Next time, grep the components for game names, not only the router. The migration also wasn't re-runnable; ask for `drop … if exists` in every brief.
 - Routing: design and QA can run together when both are read-only. Small fixes after QA go direct, then a delta re-check (cheap).
+
+## 2026-11-28: T-031 contact email, NCA and Cloudflare mail
+- Worked: reading the regulations themselves (SI 2026/268) settled "must we register now?" in one fetch; an earlier summary had overstated the duty.
+- Didn't: QA, not me, caught that the NCA reference and a private email were about to go into a public repo. The repo is PUBLIC: never record reference numbers, personal emails or keys in docs/ or ops/.
+- Routing note: Claude inline; legal and QA in parallel-then-serial worked well for a copy change.

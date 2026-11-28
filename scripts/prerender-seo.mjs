@@ -5,8 +5,15 @@ import { SITE_ORIGIN, DEFAULT_OG_IMAGE } from '../src/data/seoRoutes.js';
 // Routes with their long intro copy (kept out of the app bundle, plan 1.3).
 import { SEO_ROUTES_WITH_COPY as SEO_ROUTES } from '../src/data/seoRouteCopy.js';
 import { STARTER_MEMES } from '../src/data/starterMemes.js';
-import { MEME_TEMPLATES, TEMPLATES_INDEX_PATH, relatedTemplates } from '../src/data/memeTemplates.js';
-import { TEMPLATES_INDEX_META, buildTemplateJsonLd, buildTemplatesIndexJsonLd } from '../src/utils/templateSeo.js';
+import { MEME_TEMPLATES, TEMPLATES_INDEX_PATH, relatedTemplates, templateSearchName } from '../src/data/memeTemplates.js';
+import {
+  TEMPLATES_INDEX_META,
+  MEME_GENERATOR_PATH,
+  MEME_GENERATOR_HUB_TEMPLATES,
+  MEME_GENERATOR_FAQ,
+  buildTemplateJsonLd,
+  buildTemplatesIndexJsonLd
+} from '../src/utils/templateSeo.js';
 import { BOSS_SCREENS_CATALOG } from '../src/data/arcadeGamesCatalog.js';
 import { buildRouteJsonLd } from '../src/utils/seoEngine.js';
 import { buildMemeJsonLd, memeSeoDescription, shareCardUrl, shareCardAlt } from '../src/utils/memeSeo.js';
@@ -89,6 +96,31 @@ function buildPrerenderMainHtml(route) {
       <section aria-label="All prank screens" style="margin-top:24px;">
         <h2 style="font-size:20px;margin:0 0 14px;color:#ff2e88;">All ${BOSS_SCREENS_CATALOG.length} Prank Screens</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">${cards}</div>
+      </section>`;
+  } else if (route.path === MEME_GENERATOR_PATH) {
+    // T-027: the meme generator is the hub. It links to the most-searched templates and answers
+    // the four questions people ask most. Answers are checked against the code (templateSeo.js).
+    const tplCards = MEME_GENERATOR_HUB_TEMPLATES.map(
+      (t, idx) => `
+          <a href="${escapeHtml(t.path)}" style="display:block;background:#110d22;border:1px solid #2c2452;border-radius:12px;overflow:hidden;color:inherit;text-decoration:none;">
+            <img src="${escapeHtml(t.thumb)}" alt="${escapeHtml(t.name)} meme template" width="360" height="360" loading="${idx < 4 ? 'eager' : 'lazy'}" style="display:block;width:100%;height:auto;aspect-ratio:1/1;background:#07060f;" />
+            <span style="display:block;padding:8px 10px;font-size:14px;color:#fff;font-weight:700;">${escapeHtml(templateSearchName(t.name))} meme generator</span>
+          </a>`
+    ).join('');
+    const faqHtml = MEME_GENERATOR_FAQ.map(
+      (f) => `
+          <h3 style="font-size:17px;color:#fff;margin:16px 0 6px;">${escapeHtml(f.q)}</h3>
+          <p style="margin:0 0 10px;line-height:1.65;color:#cbd5e1;font-size:16px;">${escapeHtml(f.a)}</p>`
+    ).join('');
+    showcaseHtml = `
+      <section aria-label="Popular meme templates" style="margin-top:24px;">
+        <h2 style="font-size:20px;margin:0 0 14px;color:#ffb800;">Popular meme templates</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;">${tplCards}</div>
+        <p style="margin:14px 0 0;"><a href="${TEMPLATES_INDEX_PATH}" style="color:#19f0ff;font-weight:700;text-decoration:none;">Browse all ${MEME_TEMPLATES.length} free meme templates →</a></p>
+      </section>
+      <section aria-label="Meme generator FAQ" style="margin-top:28px;">
+        <h2 style="font-size:20px;margin:0 0 6px;color:#ffb800;">Meme generator FAQ</h2>
+        ${faqHtml}
       </section>`;
   } else if (route.path === '/') {
     const topPreviewMemes = STARTER_MEMES.slice(0, 4);
@@ -536,6 +568,7 @@ function renderTemplatesIndexHtml(baseHtml) {
   });
   const inner = `<h1>${escapeHtml(TEMPLATES_INDEX_META.h1)}</h1>
         <p>${escapeHtml(TEMPLATES_INDEX_META.intro)}</p>
+        <p><a href="${MEME_GENERATOR_PATH}" style="color:#19f0ff;font-weight:700">Got your own picture or GIF? Caption it in the free meme generator →</a></p>
         <div class="grid">${MEME_TEMPLATES.map((t, i) => templateCardHtml(t, i < 6)).join('')}</div>`;
   return replaceOrThrow(html, /<div\s+id="root"><\/div>/i, `<div id="root">${preTplShell(inner, TEMPLATES_INDEX_PATH)}</div>`, 'root on /templates');
 }
@@ -577,7 +610,8 @@ function renderTemplateHtml(baseHtml, t) {
         ${faq}
         <h2>More meme templates</h2>
         <div class="grid">${relatedTemplates(t, 6).map((r) => templateCardHtml(r, false)).join('')}</div>
-        <p><a href="${TEMPLATES_INDEX_PATH}" style="color:#19f0ff;font-weight:700">See all ${MEME_TEMPLATES.length} meme templates →</a></p>`;
+        <p><a href="${TEMPLATES_INDEX_PATH}" style="color:#19f0ff;font-weight:700">See all ${MEME_TEMPLATES.length} meme templates →</a></p>
+        <p><a href="${MEME_GENERATOR_PATH}" style="color:#19f0ff;font-weight:700">Free meme generator: caption your own picture or GIF →</a></p>`;
   return replaceOrThrow(html, /<div\s+id="root"><\/div>/i, `<div id="root">${preTplShell(inner, t.path)}</div>`, `root on ${t.path}`);
 }
 

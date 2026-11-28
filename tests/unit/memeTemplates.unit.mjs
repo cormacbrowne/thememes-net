@@ -8,7 +8,9 @@ import {
   MEME_TEMPLATES,
   getTemplateByPath,
   getTemplateBySlug,
-  templateTextLayers
+  templateTextLayers,
+  templateSearchName,
+  buildTemplateTitle
 } from '../../src/data/memeTemplates.js';
 import { resolveRouteFromLocation, getCanonicalPathForState } from '../../src/data/seoRoutes.js';
 import { buildTemplateJsonLd } from '../../src/utils/templateSeo.js';
@@ -40,6 +42,23 @@ test('templates have unique slugs, sane caption boxes and examples that fit them
     assert.ok(t.description.length <= 300 && t.meaning.length > 80, t.slug);
     assert.equal(t.faq.length, 4);
   }
+});
+
+test('template titles lead with "<Name> Meme Generator" and keep the old URLs (T-027)', () => {
+  for (const t of MEME_TEMPLATES) {
+    const name = templateSearchName(t.name);
+    assert.ok(t.title.startsWith(`${name} Meme Generator`), `${t.slug}: ${t.title}`);
+    assert.ok(t.title.length <= 60, `${t.slug} title is ${t.title.length} chars: ${t.title}`);
+    assert.ok(t.title.endsWith('| THE MEMES.net'), t.slug);
+    assert.equal(t.path, `/templates/${t.slug}-meme-template`);
+    assert.ok(t.description.startsWith(`Free ${name} meme generator.`), `${t.slug}: ${t.description}`);
+  }
+  assert.equal(buildTemplateTitle('Two Buttons'), 'Two Buttons Meme Generator — Free Template | THE MEMES.net');
+  assert.equal(buildTemplateTitle('This Is Fine (Everything Is Fine)'), 'This Is Fine Meme Generator — Free Template | THE MEMES.net');
+  assert.equal(buildTemplateTitle('Boardroom Meeting Suggestion'), 'Boardroom Meeting Suggestion Meme Generator | THE MEMES.net');
+  // A name too long for any suffix keeps the whole keyword instead of being cut.
+  const long = 'An Extremely Long Meme Format Name That Goes On';
+  assert.equal(buildTemplateTitle(long), `${long} Meme Generator`);
 });
 
 test('template URLs resolve both ways', () => {

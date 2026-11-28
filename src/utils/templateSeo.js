@@ -3,7 +3,11 @@
 // Shared by the live app (seoEngine.js) and the static prerenderer (scripts/prerender-seo.mjs)
 // so search engines see exactly the same data either way.
 // ==========================================
-import { MEME_TEMPLATES, TEMPLATES_INDEX_PATH } from '../data/memeTemplates.js';
+import { MEME_TEMPLATES, TEMPLATES_INDEX_PATH, getTemplateBySlug } from '../data/memeTemplates.js';
+
+/** The meme generator is the hub: template pages and /templates link here (T-027). */
+export const MEME_GENERATOR_PATH = '/meme-generator';
+export const MEME_GENERATOR_LINK_TEXT = 'Open the free meme generator';
 
 export const TEMPLATES_INDEX_META = {
   path: TEMPLATES_INDEX_PATH,
@@ -12,8 +16,52 @@ export const TEMPLATES_INDEX_META = {
     `Browse ${MEME_TEMPLATES.length} free, high-quality meme templates: Two Buttons, Distracted Boyfriend, Expanding Brain, IQ Bell Curve and more. Caption them online, let AI write the joke, and share.`,
   h1: 'Free Meme Templates',
   intro:
-    'Pick a meme template, type your text (or let the AI Caption Writer suggest a joke), then download or share it in seconds. Every template here is an AI-generated image of a classic meme format, so you get crisp pictures that are free to use and share. No sign-up needed.'
+    'Pick a meme template, type your text (or let the AI Caption Writer suggest a joke), then download or share it in seconds. Every template here is an AI-generated image of a classic meme format, so you get crisp pictures that are free to use and share. No sign-up needed to make one.'
 };
+
+/** Templates the /meme-generator hub links to first (popular formats in search). */
+const HUB_TEMPLATE_SLUGS = [
+  'two-buttons',
+  'distracted-boyfriend',
+  'expanding-brain',
+  'this-is-fine',
+  'change-my-mind',
+  'stonks',
+  'trade-offer',
+  'bell-curve',
+  'gigachad',
+  'clown-makeup',
+  'is-this-a-pigeon',
+  'always-has-been'
+];
+export const MEME_GENERATOR_HUB_TEMPLATES = HUB_TEMPLATE_SLUGS.map((s) => getTemplateBySlug(s)).filter(Boolean);
+
+/**
+ * /meme-generator FAQ (T-027). Every answer was checked against the code on 28 Nov 2026:
+ * Random Text (forge/ForgeToolPanel.jsx), GIF captions burned into every frame in the browser
+ * (forgeEngine.js burnInAnimatedGif, gifuct-js + gifenc), watermark on exports
+ * (exportMemeWithWatermark), AI quota 3/month anonymous and 25/month signed in
+ * (migration 20261119000001_ai_caption_quota.sql), guest session for posting
+ * (serverWrites.js ensureWriteSession), 8 MB GIF posting limit (publishMeme.js).
+ */
+export const MEME_GENERATOR_FAQ = [
+  {
+    q: 'How do I make a meme?',
+    a: 'Open the meme generator and pick one of our meme templates, or upload or paste (Ctrl+V) your own picture, GIF or short video. Type your text in the caption boxes, tap Random Text for an idea, or describe the joke and let the AI Caption Writer suggest three captions. Then download it, share it, or post it to the feed.'
+  },
+  {
+    q: 'How do I add text to a GIF?',
+    a: 'Upload or paste an animated GIF, type your top and bottom text, then press Download. Your captions are added to every frame right in your browser, so the GIF stays animated. To post a GIF to the feed it must be under 8 MB.'
+  },
+  {
+    q: 'Is the meme generator free?',
+    a: 'Yes. Making, downloading and sharing memes is free, and downloads carry a small www.thememes.net watermark. AI captions are free too: 3 a month without an account, or 25 a month when you sign in.'
+  },
+  {
+    q: 'Do I need an account?',
+    a: 'No. You can make, download and share memes without an account. If you post to the feed or enter the Daily Caption Battle, the site gives you a guest session automatically. Sign in if you want your own username or more AI captions.'
+  }
+];
 
 const abs = (origin, p) => `${origin}${p}`;
 
@@ -31,7 +79,7 @@ export function buildTemplateJsonLd(t, origin) {
         '@type': 'WebPage',
         '@id': url,
         url,
-        name: `${t.name} Meme Template`,
+        name: `${t.name} Meme Generator & Template`,
         description: t.description,
         primaryImageOfPage: { '@id': `${url}#image` },
         breadcrumb: { '@id': `${url}#breadcrumb` },

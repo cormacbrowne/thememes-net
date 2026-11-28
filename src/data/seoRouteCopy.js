@@ -16,7 +16,7 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
   ],
   ['/meme-generator']: [
     `Make a meme in seconds with the free Meme & GIF Generator on THE MEMES.net. Start from one of our ${MEME_TEMPLATES.length} high-quality AI-generated meme templates, like Two Buttons, Expanding Brain, IQ Bell Curve or Trade Offer, or drop in your own image, animated GIF or short video, paste from your clipboard with Ctrl+V, and start captioning straight away with no account needed.`,
-    'Type your text into the caption boxes, tap Random Text for instant inspiration, or let the AI Caption Writer suggest three ready-made jokes from a one-line idea. Switch between classic Impact and clean styles, toggle ALL CAPS, resize text, or add emoji stickers and retro filters when you want them.',
+    'Type your text into the caption boxes, tap Random Text for instant inspiration, or let the AI Caption Writer suggest three ready-made jokes from a one-line idea (free 3 times a month without an account, or 25 times a month when you sign in). Switch between classic Impact and clean styles, toggle ALL CAPS, resize text, or add emoji stickers and retro filters when you want them.',
     'Animated GIFs stay animated: your captions and a small www.thememes.net watermark are burned into every frame right in your browser, and still images download as crisp PNGs. Share straight to WhatsApp, iMessage, Discord or Reddit, or post to the community feed with its own shareable link. Works on iPhone, Android, iPad and desktop.'
   ],
   ['/meme-soundboard']: [

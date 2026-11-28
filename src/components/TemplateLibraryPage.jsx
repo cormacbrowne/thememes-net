@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { MEME_TEMPLATES, getTemplateBySlug, relatedTemplates, TEMPLATES_INDEX_PATH } from '../data/memeTemplates';
-import { TEMPLATES_INDEX_META } from '../utils/templateSeo';
+import { TEMPLATES_INDEX_META, MEME_GENERATOR_PATH } from '../utils/templateSeo';
 import './TemplateLibraryPage.css';
 
 const CATEGORY_LABELS = { all: 'All', relatable: 'Relatable', dank: 'Dank', tech: 'Tech & brainy' };
@@ -50,6 +50,9 @@ function TemplateIndex({ onOpen }) {
       <header className="tm-tpl-head">
         <h1>{TEMPLATES_INDEX_META.h1}</h1>
         <p>{TEMPLATES_INDEX_META.intro}</p>
+        <p className="tm-tpl-all">
+          <a href={MEME_GENERATOR_PATH}>Got your own picture or GIF? Caption it in the free meme generator →</a>
+        </p>
       </header>
       <div className="tm-tpl-filters">
         <input
@@ -182,6 +185,9 @@ function TemplateDetail({ t, onOpen, onUse }) {
           <a href={TEMPLATES_INDEX_PATH} onClick={spaLink(() => onOpen(null))}>
             See all {MEME_TEMPLATES.length} meme templates →
           </a>
+        </p>
+        <p className="tm-tpl-all">
+          <a href={MEME_GENERATOR_PATH}>Free meme generator: caption your own picture or GIF →</a>
         </p>
       </section>
     </article>

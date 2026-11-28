@@ -1101,7 +1101,7 @@ function buildFaq(t) {
     },
     {
       q: `How do I make a ${t.name} meme?`,
-      a: `${t.howTo} Tap “Use this template”, type your text in the boxes (or let the AI Caption Writer suggest some), then download, share or post it. No sign-up needed.`
+      a: `${t.howTo} Tap “Use this template”, type your text in the boxes (or let the AI Caption Writer suggest some), then download, share or post it. You don’t need an account to make one; AI captions are free 3 times a month without an account, or 25 times a month when you sign in.`
     },
     {
       q: `Is this ${t.name} template free to use?`,
@@ -1114,6 +1114,39 @@ function buildFaq(t) {
   ];
 }
 
+// T-027 (28 Nov 2026): people search "<name> meme generator" more than "<name> meme template",
+// so titles lead with that. URLs and canonicals stay /templates/<slug>-meme-template.
+const TEMPLATE_TITLE_MAX = 60;
+const TEMPLATE_TITLE_BRAND = 'THE MEMES.net';
+
+/** The name people search for: without its "(also known as …)" part, e.g. "This Is Fine". */
+export function templateSearchName(name) {
+  const full = String(name || '').trim();
+  return full.replace(/\s*\([^)]*\)\s*$/, '').trim() || full;
+}
+
+/**
+ * "<Name> Meme Generator — Free Template | THE MEMES.net", ≤60 characters where possible.
+ * Long names drop the suffix step by step; the keyword itself is never cut.
+ */
+export function buildTemplateTitle(name) {
+  const n = templateSearchName(name);
+  const options = [
+    `${n} Meme Generator — Free Template | ${TEMPLATE_TITLE_BRAND}`,
+    `${n} Meme Generator — Free | ${TEMPLATE_TITLE_BRAND}`,
+    `${n} Meme Generator | ${TEMPLATE_TITLE_BRAND}`
+  ];
+  return options.find((o) => o.length <= TEMPLATE_TITLE_MAX) || `${n} Meme Generator`;
+}
+
+export function buildTemplateDescription(t) {
+  const n = templateSearchName(t.name);
+  return `Free ${n} meme generator. ${t.summary} Add your own text or try AI captions, then download or share. No sign-up to make one.`.slice(
+    0,
+    300
+  );
+}
+
 export const MEME_TEMPLATES = RAW_TEMPLATES.filter((t) => !t.hidden).map((t) => ({
   ...t,
   id: `mt-${t.slug}`,
@@ -1122,11 +1155,8 @@ export const MEME_TEMPLATES = RAW_TEMPLATES.filter((t) => !t.hidden).map((t) => 
   thumb: `${TEMPLATE_IMAGE_DIR}/${t.slug}-thumb.webp`,
   width: 1080,
   height: t.height || 1080,
-  title: `${t.name} Meme Template — Free Meme Generator | THE MEMES.net`,
-  description: `Make a ${t.name} meme free online. ${t.summary} Add your own text or let AI write it, then download or share. No sign-up.`.slice(
-    0,
-    300
-  ),
+  title: buildTemplateTitle(t.name),
+  description: buildTemplateDescription(t),
   faq: buildFaq(t)
 }));
 

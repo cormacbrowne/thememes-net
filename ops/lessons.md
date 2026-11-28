@@ -127,3 +127,9 @@ Format:
 - Didn't: "392/0 unit tests" was only the node half of `npm run test:unit`; the vitest half failed on the `?v=3` JSON-LD logo URL, which `vite.config.js` matches exactly to inject `sameAs`. Also, missing packages in a fresh container made 4 node tests fail until `npm ci`.
 - Routing note: growth-marketer and legal have no shell; Max (or tech-lead) must run lint/tests for their edits.
 - Suggest: always read the final exit code of `npm run test:unit`, not the first summary; never touch the Organization JSON-LD logo line without updating `ORG_LOGO_LINE`.
+
+## 2026-11-28: T-026 legal renames and T-027 marketing push
+- Worked: running legal before QA again caught real problems early (Oracle Ball casino wording, 4 template pictures copying famous photos). Pushing reviewed commits by hash (`git push origin <sha>:main`) kept WIP and stray local commits (Gemini W2 on local main) out of production.
+- Didn't: an apostrophe in a single-quoted JS string broke the build again (third time). Editing the shared working tree while QA was testing invalidated part of QA's run. Template descriptions were never length-checked until QA's final pass.
+- Routing note: growth-marketer and legal have no shell; Max runs their checks. Marketing pushes need a legal look at the images being promoted, not just the copy.
+- Suggest: a lint rule or unit test that catches `'...'s...'` in data files; don't edit files while QA runs, or tell QA the new commit straight away; add length assertions whenever a title/description builder changes.

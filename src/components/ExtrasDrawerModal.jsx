@@ -161,8 +161,8 @@ export default function ExtrasDrawerModal({
                 }}
               >
                 <span className="tm-extras-tile-icon">🚗⚡</span>
-                <span className="tm-extras-tile-name">DeLorean 88 MPH</span>
-                <span className="tm-extras-tile-desc">Time Circuits &amp; Era Warp</span>
+                <span className="tm-extras-tile-name">Time-Warp Garage</span>
+                <span className="tm-extras-tile-desc">Time Dial &amp; Era Warp</span>
               </button>
             )}
 

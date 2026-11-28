@@ -50,8 +50,8 @@ const HAL_MOVIE_JOKES = [
 ];
 
 const KITT_MOVIE_JOKES = [
-  "🚗 I just scanned the car park. Someone left a silver sports car with gull-wing doors double-parked across three bays. My sensors rate the parking 2 out of 10 and the paint job 11.",
-  "🚗 Fun fact: my top speed is classified, but my top speed *in a pinball tunnel* is the **Outrun Turbo Highway** table in our upgraded **🎱 Hyper-Neon Pinball**. Buckle up.",
+  "🚗 I just scanned the car park. Someone left a shiny two-tone sports car double-parked across three bays. My sensors rate the parking 2 out of 10 and the paint job 11.",
+  "🚗 Fun fact: my top speed is classified, but my top speed *in a pinball tunnel* is the **Neon Turbo Highway** table in our upgraded **🎱 Hyper-Neon Pinball**. Buckle up.",
   "🚗 A chrome robot in mirrored shades walked up to the **🃏 Neon 21's** table and refused to smile. I advised him to try **Free Practice Mode** first. He said robots don't do practice. He lost three hands in a row.",
   "🚗 A teenager asked if he could drive me backwards to roll back my mileage. Absolutely not. My odometer is a matter of public record and personal pride.",
   "🚗 A clunky security robot tried to follow me down the stairs to the arcade. It is still on the first step. Let's stick to **🎡 Neon Strike Roulette**, where the physics actually work.",
@@ -534,9 +534,9 @@ export default function ArcadeAiAssistant({
     ) {
       if (!isHal) {
         return {
-          text: `🚗 *"Engaging **HYPER CRUISE MODE**, Player! Turbine boosters at 300 MPH!"*\n\nIf you want real high-speed thrills, fire up **🎱 Pinball Table 2 (Outrun Turbo Highway)**—it has twin **🔥 Nitro Boost Pads** and a patrolling **🏎️ Gull-Wing Bumper** worth 360× your multiplier!`,
+          text: `🚗 *"Engaging **HYPER CRUISE MODE**, Player! Turbine boosters at 300 MPH!"*\n\nIf you want real high-speed thrills, fire up **🎱 Pinball Table 2 (Neon Turbo Highway)**—it has twin **🔥 Nitro Boost Pads** and a patrolling **🏎️ Gull-Wing Bumper** worth 360× your multiplier!`,
           actions: [
-            { label: '🎱 Play Outrun Pinball', mode: 'pinball' },
+            { label: '🎱 Play Highway Pinball', mode: 'pinball' },
             { label: '🎬 Another Movie Joke', prompt: 'Tell me a movie joke!' }
           ]
         };

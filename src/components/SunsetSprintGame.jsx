@@ -80,20 +80,18 @@ function drawPlayerRearCar(ctx, state, cx, cy) {
     ctx.fillStyle = '#4ade80';
     ctx.fillRect(-38, -3, 76, 2);
   } else if (carId === 'porsche911') {
-    ctx.fillStyle = '#e11d48';
+    ctx.fillStyle = '#ff2a85';
     ctx.fillRect(-40, -6, 80, 24);
-    ctx.fillStyle = '#9f1239';
+    ctx.fillStyle = '#9d174d';
     ctx.fillRect(-32, -16, 64, 10);
   } else {
-    // DeLorean DMC-12 brushed stainless + rear louvers
+    // Warp-81: silver over UV purple, plain rear glass
     ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(-38, -8, 76, 26);
+    ctx.fillStyle = '#7c3aed';
+    ctx.fillRect(-38, 10, 76, 8);
     ctx.fillStyle = '#334155';
     ctx.fillRect(-28, -17, 56, 9);
-    // Horizontal louver slats
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(-24, -15, 48, 2);
-    ctx.fillRect(-24, -11, 48, 2);
   }
 
   // Glowing 80s tail-light bar + license plate
@@ -700,7 +698,7 @@ export default function SunsetSprintGame({
         'Steer across the glowing highway by dragging your finger left/right on the canvas, tapping the thumb buttons below, using Arrow keys / A-D, or plugging in a gamepad.',
         'Dodge oncoming retro traffic to preserve speed and reach glowing Checkpoints (+18s time bonus + stage bonus points) before the timer hits 0.0s!',
         'Drive through floating 📼 Cassette Tapes to earn +250 bonus points, ignite temporary Nitro boost, and automatically switch your THE MEMES FM radio station.',
-        'Swap between all 4 classic 1980s garage rides above (DeLorean DMC-12, Lagonda, RS Cosworth, Porsche 911). Free to play.'
+        'Swap between all 4 original 1980s garage rides above (Warp-81, Razor, Whale-Tail, Flat-Six). Free to play.'
       ]}
     >
       <div className="tm-sunset-stage" data-testid="sunset-sprint-stage">

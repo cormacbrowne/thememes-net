@@ -81,8 +81,8 @@ const PINBALL_TABLES = [
   },
   {
     id: 2,
-    short: 'T2: Outrun',
-    name: 'Outrun Turbo Highway',
+    short: 'T2: Highway',
+    name: 'Neon Turbo Highway',
     badge: '🏎️ NITRO BOOSTERS & GULL-WING',
     accent: '#ff6b00',
     secondary: '#00f3ff',
@@ -94,7 +94,7 @@ const PINBALL_TABLES = [
     bumpers: [
       { x: 142, y: 168, r: 22, label: '🔥', color: '#ff6b00', pts: 240 },
       { x: 266, y: 168, r: 22, label: '⚡', color: '#facc15', pts: 240 },
-      { x: 204, y: 225, r: 25, label: '88', color: '#00f3ff', pts: 300 }
+      { x: 204, y: 225, r: 25, label: '99', color: '#00f3ff', pts: 300 }
     ],
     sinkhole: null,
     boostPads: [
@@ -149,7 +149,7 @@ const PINBALL_TABLES = [
   {
     id: 4,
     short: 'T4: Miami',
-    name: 'Miami Vice Lagoon',
+    name: 'Palm Lagoon',
     badge: '🦈 NEON SHARK PIT & DUAL SPINNERS',
     accent: '#00f3ff',
     secondary: '#ff00aa',

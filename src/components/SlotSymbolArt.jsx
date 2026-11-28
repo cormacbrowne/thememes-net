@@ -445,7 +445,7 @@ const SlotSymbolArt = memo(function SlotSymbolArt({ symbolId, size = 54, badge =
 
       case 'ns_shades':
         return (
-          <svg width={size} height={size} viewBox="0 0 64 64" aria-label="Outrun Neon Aviators">
+          <svg width={size} height={size} viewBox="0 0 64 64" aria-label="Neon Aviators">
             <path d="M8 22 H28 L25 41 C18 44, 10 40, 8 22 Z" fill="#090a0f" stroke="#00f3ff" strokeWidth="2.4" />
             <path d="M36 22 H56 C54 40, 46 44, 39 41 Z" fill="#090a0f" stroke="#ff2a85" strokeWidth="2.4" />
             <line x1="28" y1="24" x2="36" y2="24" stroke="#facc15" strokeWidth="2.6" />

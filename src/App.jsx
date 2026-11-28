@@ -372,7 +372,7 @@ export default function App() {
       setGoblinFortuneToast(
         awarded > 0
           ? `🏎️⚡ ${carObj.topSpeedMph} MPH! ${carObj.name} warped to ${eraObj.title} (${formatMoney(awarded, { sign: true })} & +50 XP)!`
-          : `🏎️⚡ ${carObj.topSpeedMph} MPH! ${carObj.name} Time Circuits locked on ${eraObj.title}!`
+          : `🏎️⚡ ${carObj.topSpeedMph} MPH! ${carObj.name} time dial locked on ${eraObj.title}!`
       );
       setTimeout(() => setGoblinFortuneToast(''), 4500);
     },

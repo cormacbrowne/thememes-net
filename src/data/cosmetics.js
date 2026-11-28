@@ -36,7 +36,7 @@ export const COSMETIC_CATALOG = [
     value: 'neon-pink',
     name: 'Synthwave Laser Frame',
     icon: '💖',
-    desc: 'Hot-magenta outrun trim around every meme you publish.',
+    desc: 'Hot-magenta synthwave trim around every meme you publish.',
     tokenCost: 15,
     unlockXp: 250
   },
@@ -150,9 +150,9 @@ export const COSMETIC_CATALOG = [
     id: 'station-retrowave',
     type: 'station',
     value: 'retrowave',
-    name: 'Sunset Outrun FM',
+    name: 'Sunset Drive FM',
     icon: '🌅',
-    desc: 'Unlockable 108 BPM uplifting neon outrun radio station.',
+    desc: 'Unlockable 108 BPM uplifting neon synthwave radio station.',
     tokenCost: 20,
     unlockXp: 600
   },

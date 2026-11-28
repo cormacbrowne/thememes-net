@@ -214,7 +214,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/sunset-sprint',
-    title: 'Sunset Sprint — Free Synthwave OutRun Highway Racer | THE MEMES.net',
+    title: 'Sunset Sprint — Free Synthwave Neon Highway Racer | THE MEMES.net',
     description:
       'Play Sunset Sprint free online! Race 80s garage cars down a pseudo-3D synthwave highway, dodge traffic, beat checkpoint timers & grab cassettes that switch THE MEMES FM.',
     h1: 'Sunset Sprint — Free Retro Synthwave Highway Racer',

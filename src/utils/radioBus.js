@@ -21,7 +21,7 @@ const BASE_RADIO_STATIONS = [
   { id: 'jungle', icon: '🥁', name: 'Jungle / Drum & Bass' },
   { id: 'casinojazz', icon: '🎷', name: 'Casino Lounge Jazz' },
   { id: 'western', icon: '🤠', name: 'Spaghetti Western' },
-  { id: 'retrowave', icon: '🌅', name: 'Sunset Outrun FM', cosmeticId: 'station-retrowave' },
+  { id: 'retrowave', icon: '🌅', name: 'Sunset Drive FM', cosmeticId: 'station-retrowave' },
   { id: 'cyberpunk', icon: '⚡', name: 'Dark Cyberbass FM', cosmeticId: 'station-cyberpunk' },
   { id: 'yachtrock', icon: '🏝️', name: 'Yacht Rock Sunset', cosmeticId: 'station-yachtrock' },
   { id: 'italodisco', icon: '🪩', name: "Italo Disco '84", cosmeticId: 'station-italodisco' },

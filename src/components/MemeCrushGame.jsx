@@ -19,7 +19,7 @@ const CANDY_TYPES = [
   {
     id: 1,
     emoji: '🔥',
-    name: 'Outrun Flame',
+    name: 'Sunset Flame',
     bg: 'radial-gradient(circle at 32% 28%, #fed7aa 0%, #fb923c 38%, #c2410c 100%)',
     border: '#fdba74'
   },
@@ -128,7 +128,7 @@ const CRUSH_LEVELS = [
   },
   {
     id: 6,
-    name: 'Outrun Laser Bridge',
+    name: 'Neon Laser Bridge',
     badge: '🧊 DOUBLE FROST',
     accent: '#a855f7',
     moves: 23,
@@ -141,7 +141,7 @@ const CRUSH_LEVELS = [
   },
   {
     id: 7,
-    name: 'DeLorean Time Funnel',
+    name: 'Time Warp Funnel',
     badge: '📼+🔒 DROP & UNLOCK',
     accent: '#fb923c',
     moves: 24,

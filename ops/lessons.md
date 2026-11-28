@@ -115,3 +115,9 @@ Format:
 - Didn't: a global find-and-replace caught names but not paraphrased signature lines ("Good afternoon… I am a … computer", "heuristic"), and not signature visuals (red eye, sweeping scanner).
 - Routing note: renames of famous characters need three passes: names, lines, and looks.
 - Suggest: when renaming a character, grep for its best-known quotes and props, not just its name; after any late text edit, rerun the full smoke suite before pushing.
+
+## 2026-11-28: T-024 80s Garage made original
+- Worked: asking legal to judge the car art, not just the names, found a trade mark word (CARRERA) and two film props drawn into SVGs that a text grep can't see. Splitting art (design) and text (me) across different files let both run in parallel safely.
+- Didn't: the smoke suite kept old car names in two other tests; a shell `node -e` edit failed on quoting again.
+- Routing note: renames must grep tests/ for every old display name, not just the obvious test.
+- Suggest: add a unit test that the garage, win labels and radio names contain no entries from a banned-brand list.

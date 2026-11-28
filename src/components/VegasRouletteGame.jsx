@@ -365,7 +365,7 @@ export default function VegasRouletteGame({
     const lightningSummary = Object.entries(newLightning)
       .map(([n, m]) => `#${n} ${m}×`)
       .join(', ');
-    setStatusBanner(`⚡ Neon Strike hit ${lightningSummary}! Ball flying at 88 MPH!`);
+    setStatusBanner(`⚡ Neon Strike hit ${lightningSummary}! Ball flying at warp speed!`);
 
     // 3. Configure 60fps Canvas Ball Physics Trajectory
     const st = animStateRef.current;
@@ -809,7 +809,7 @@ export default function VegasRouletteGame({
             {(spinning || spinPhase === 'landed') && (
               <div className="tm-roul-telemetry-pill" aria-live="polite">
                 {spinPhase === 'lightning' && '⚡ NEON STRIKES INCOMING 150×!'}
-                {spinPhase === 'spinning' && '🔥 88 MPH WHEEL SPIN!'}
+                {spinPhase === 'spinning' && '🔥 TURBO WHEEL SPIN!'}
                 {spinPhase === 'dropping' && '🎱 BALL DROPPING INTO POCKET...'}
                 {spinPhase === 'landed' &&
                   winningNum !== null &&

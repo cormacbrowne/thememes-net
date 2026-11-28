@@ -211,7 +211,7 @@ export default function SeoDiscoveryFooter({
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('sunset'))}
               >
-                🌅 Sunset Sprint (80s OutRun Highway Racer)
+                🌅 Sunset Sprint (80s Neon Highway Racer)
               </a>
               <a
                 href="/games/vector-void"

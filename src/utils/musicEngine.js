@@ -41,7 +41,7 @@ const STATIONS = {
       { name: 'Neon Stonks Boulevard', root: 38, prog: [[0, 'min'], [5, 'min'], [8, 'maj'], [7, 'maj']], seed: 23 },
       { name: 'Midnight Rickroll Run', root: 36, prog: [[0, 'min'], [10, 'maj'], [8, 'maj'], [10, 'maj']], seed: 37 },
       { name: 'Chad Turbo Sunset', root: 40, prog: [[0, 'min'], [3, 'maj'], [10, 'maj'], [5, 'min']], seed: 41 },
-      { name: 'Delorean Meme Warp', root: 35, prog: [[0, 'min'], [7, 'maj'], [8, 'maj'], [10, 'maj']], seed: 43 },
+      { name: 'Time Warp Meme Cruise', root: 35, prog: [[0, 'min'], [7, 'maj'], [8, 'maj'], [10, 'maj']], seed: 43 },
       { name: 'Cyber Skyline Overpass', root: 37, prog: [[0, 'min'], [5, 'min'], [10, 'maj'], [7, 'maj']], seed: 47 }
     ]
   },
@@ -81,7 +81,7 @@ const STATIONS = {
       { name: 'Hold Music Forever', root: 36, prog: [[0, 'maj7'], [4, 'min7'], [5, 'maj7'], [7, 'dom7']], seed: 157 },
       { name: 'Floral Shoppe Doge', root: 38, prog: [[0, 'min7'], [5, 'min7'], [10, 'maj7'], [8, 'maj7']], seed: 163 },
       { name: 'Marble Bust Atrium', root: 39, prog: [[0, 'maj7'], [2, 'min7'], [5, 'maj7'], [4, 'min7']], seed: 167 },
-      { name: 'Fiji Water Fountain', root: 35, prog: [[0, 'min7'], [8, 'maj7'], [3, 'maj7'], [7, 'dom7']], seed: 171 }
+      { name: 'Mineral Water Fountain', root: 35, prog: [[0, 'min7'], [8, 'maj7'], [3, 'maj7'], [7, 'dom7']], seed: 171 }
     ]
   },
   retrowave: {
@@ -90,7 +90,7 @@ const STATIONS = {
     filterBase: 5200,
     tracks: [
       { name: 'Miami Palms 1986', root: 35, prog: [[0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj']], seed: 173 },
-      { name: 'Turbo Testarossa', root: 40, prog: [[0, 'maj'], [5, 'maj'], [9, 'min'], [7, 'maj']], seed: 181 },
+      { name: 'Turbo Redline Rosso', root: 40, prog: [[0, 'maj'], [5, 'maj'], [9, 'min'], [7, 'maj']], seed: 181 },
       { name: 'Neon Coastline FM', root: 37, prog: [[0, 'maj7'], [7, 'maj'], [5, 'maj7'], [9, 'min7']], seed: 193 },
       { name: 'Laser Horizon ' + '88', root: 38, prog: [[0, 'maj'], [9, 'min'], [5, 'maj'], [7, 'maj']], seed: 197 },
       { name: 'VHS Cassette Boulevard', root: 36, prog: [[0, 'min'], [8, 'maj'], [10, 'maj'], [3, 'maj']], seed: 199 },
@@ -102,11 +102,11 @@ const STATIONS = {
     swing: 0,
     filterBase: 3600,
     tracks: [
-      { name: 'Night City Overdrive', root: 31, prog: [[0, 'min'], [1, 'maj'], [3, 'maj'], [0, 'min']], seed: 211 },
+      { name: 'Midnight Grid Overdrive', root: 31, prog: [[0, 'min'], [1, 'maj'], [3, 'maj'], [0, 'min']], seed: 211 },
       { name: 'Subgrid Bass Protocol', root: 34, prog: [[0, 'min'], [10, 'maj'], [8, 'maj'], [7, 'maj']], seed: 223 },
       { name: 'Chrome Runner 2099', root: 33, prog: [[0, 'min'], [5, 'min'], [1, 'maj'], [7, 'maj']], seed: 239 },
       { name: 'ICE Breaker Daemon', root: 32, prog: [[0, 'min'], [3, 'maj'], [1, 'maj'], [7, 'maj']], seed: 241 },
-      { name: 'Kiroshi Neon Alley', root: 35, prog: [[0, 'min'], [7, 'maj'], [8, 'maj'], [1, 'maj']], seed: 251 },
+      { name: 'Chrome Optic Alley', root: 35, prog: [[0, 'min'], [7, 'maj'], [8, 'maj'], [1, 'maj']], seed: 251 },
       { name: 'Neural Link Overload', root: 30, prog: [[0, 'min'], [5, 'min'], [8, 'maj'], [1, 'maj']], seed: 257 }
     ]
   },
@@ -145,7 +145,7 @@ const STATIONS = {
       { name: 'Penthouse High Roller', root: 41, prog: [[0, 'maj7'], [9, 'min7'], [2, 'min7'], [7, 'dom7']], seed: 509 },
       { name: 'Champagne Roulette', root: 36, prog: [[0, 'min7'], [5, 'min7'], [10, 'maj7'], [3, 'dom7']], seed: 521 },
       { name: 'Midnight Blackjack Trio', root: 39, prog: [[0, 'maj7'], [4, 'min7'], [9, 'min7'], [2, 'dom7']], seed: 523 },
-      { name: 'Bellagio Stonks Lounge', root: 37, prog: [[0, 'min7'], [7, 'dom7'], [5, 'maj7'], [2, 'min7']], seed: 541 },
+      { name: 'Penthouse Stonks Lounge', root: 37, prog: [[0, 'min7'], [7, 'dom7'], [5, 'maj7'], [2, 'min7']], seed: 541 },
       { name: 'Neon Martini Shuffle', root: 40, prog: [[0, 'maj7'], [2, 'min7'], [7, 'dom7'], [0, 'maj7']], seed: 547 }
     ]
   },

@@ -14,7 +14,7 @@ export const DABBER_COLORS = [
 export const RETRO_CARD_THEMES = [
   { id: 'miami', label: '🌴 Miami ’86', badge: '#ff2a85' },
   { id: 'crt', label: '📟 Phosphor CRT', badge: '#4ade80' },
-  { id: 'outrun', label: '🌆 Outrun Cyan', badge: '#00f3ff' },
+  { id: 'outrun', label: '🌆 Highway Cyan', badge: '#00f3ff' },
   { id: 'gold', label: '👑 Golden VIP', badge: '#facc15' }
 ];
 

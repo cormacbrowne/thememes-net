@@ -8,7 +8,7 @@ import { SITE_URL, linkSafeShareText } from '../utils/shareText.js';
 const FORTUNE_BANK = [
   // 9 Auspicious (45% chance -> 2.0x gross payout = 90.0% RTP / 10.0% House Edge)
   { text: 'RADICAL YES! 100% LOCKED', tone: 'positive', code: 'TOTALLY' },
-  { text: 'CERTAINLY! FLUX LEVELS MAXED', tone: 'positive', code: 'SYNTH YES' },
+  { text: 'CERTAINLY! SYNTH LEVELS MAXED', tone: 'positive', code: 'SYNTH YES' },
   { text: 'OUTLOOK NEON BRIGHT', tone: 'positive', code: 'BRIGHT' },
   { text: 'SIGNS POINT TO MEGA WIN', tone: 'positive', code: 'JACKPOT' },
   { text: 'WITHOUT A DOUBT, DUDE', tone: 'positive', code: 'LOCKED' },
@@ -20,7 +20,7 @@ const FORTUNE_BANK = [
   // 5 Cosmic Neutral (25% chance)
   { text: 'VHS TRACKING FUZZY — TRY AGAIN', tone: 'neutral', code: 'TRACKING' },
   { text: 'COSMIC STATIC — ASK LATER', tone: 'neutral', code: 'STATIC' },
-  { text: 'CANNOT PREDICT AT 88 MPH', tone: 'neutral', code: 'WARP HAZE' },
+  { text: 'CANNOT PREDICT AT WARP SPEED', tone: 'neutral', code: 'WARP HAZE' },
   { text: 'CONCENTRATE & SHAKE AGAIN', tone: 'neutral', code: 'RE-SHAKE' },
   { text: 'REPLY HAZY IN LASER FOG', tone: 'neutral', code: 'HAZY' },
 

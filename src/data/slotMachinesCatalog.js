@@ -204,7 +204,7 @@ export const SLOT_SYMBOLS = {
   ns_airwolf: { id: 'ns_airwolf', label: 'NIGHT VIPER CHOPPER', short: 'VIPER', color: '#38bdf8' },
   ns_arcade: { id: 'ns_arcade', label: "'86 ARCADE CABINET", short: 'ARCADE', color: '#ff2a85' },
   ns_synth: { id: 'ns_synth', label: 'DX7 KEYTAR LASER', short: 'KEYTAR', color: '#f472b6' },
-  ns_shades: { id: 'ns_shades', label: 'OUTRUN AVIATORS', short: 'SHADES', color: '#facc15' },
+  ns_shades: { id: 'ns_shades', label: 'NEON AVIATORS', short: 'SHADES', color: '#facc15' },
   ns_cassette: { id: 'ns_cassette', label: 'CHROME 90 TAPE', short: 'TAPE', color: '#4ade80' },
   ns_quarter: { id: 'ns_quarter', label: '1986 25¢ QUARTER', short: '25¢', color: '#cbd5e1' },
 

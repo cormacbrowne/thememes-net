@@ -24,10 +24,10 @@ export const RARE_WIN_THEMES = [
 
 const THEME_LABELS = {
   'gold-fountain': ['💰 COIN SHOWER!', '💵 PURE GOLD!', '🏆 PAYDAY!'],
-  'lightning-surge': ['⚡ HIGH VOLTAGE!', '⚡ LIGHTNING WIN!', '🌩️ 1.21 GIGAWATTS!'],
+  'lightning-surge': ['⚡ HIGH VOLTAGE!', '⚡ LIGHTNING WIN!', '⚡ MEGAVOLT WIN!'],
   'synth-lasers': ['🌈 NEON LASER WIN!', '🔥 SYNTHWAVE HIT!', '✨ ULTRA COMBO!'],
   'comic-confetti': ['🎉 BOOM! WINNER!', '💥 CERTIFIED W!', '🎊 JACKPOT POP!'],
-  'delorean-88mph': ['🏎️ 88 MPH WIN!', '⚡ GREAT SCOTT!', '🔥 OUTATIME PAYOUT!'],
+  'delorean-88mph': ['🏎️ TURBO WARP WIN!', '⚡ HOLY HUBCAPS!', '🔥 TIME-WARP BONUS!'],
   'disco-strobe': ['🪩 DISCO FEVER!', '🌟 STARBURST WIN!', '💃 GROOVY PAYOUT!'],
   'ufo-abduction': [
     '🛸 MOTHERSHIP JACKPOT!',
@@ -40,7 +40,7 @@ const THEME_LABELS = {
     '🔥 TREASURY OVERLOAD!'
   ],
   'hyperdrive-aurora': [
-    '🌌 QUANTUM 88 MPH!',
+    '🌌 QUANTUM WARP!',
     '⚡ HYPERDRIVE OVERCLOCK!',
     '🚀 LUDICROUS PAYOUT!'
   ],

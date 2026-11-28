@@ -225,7 +225,7 @@ test.describe('Phase 30 iPhone UX, Joystick, Roulette & Classic Meme Maker', () 
     expect(spinningWidth).toBeGreaterThanOrEqual(300);
   });
 
-  test('DeLorean Time Machine banner, Time Circuits modal & 88 MPH warp work cleanly on iPhone', async ({
+  test('80s Garage banner, Time Dial modal & time warp work cleanly on iPhone', async ({
     page
   }) => {
     const pageErrors = [];
@@ -235,11 +235,11 @@ test.describe('Phase 30 iPhone UX, Joystick, Roulette & Classic Meme Maker', () 
     const banner = page.locator('.tm-delorean-banner');
     await expect(banner).toBeVisible();
 
-    await banner.locator('button', { hasText: /Time Circuits/i }).click();
+    await banner.locator('button', { hasText: /Time Dial/i }).click();
     const modal = page.locator('.tm-delorean-modal');
     await expect(modal).toBeVisible();
 
-    await modal.locator('.tm-delorean-era-btn', { hasText: /2015/i }).click();
+    await modal.locator('.tm-delorean-era-btn', { hasText: /2000/i }).click();
     await expect(page.locator('.tm-app.tm-era-2015')).toBeVisible();
     await expect(page.locator('.tm-delorean-flyby-layer')).toBeVisible();
 
@@ -869,7 +869,7 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
     // Switch 80s Iconic Cars in the Garage banner
     const banner = page.locator('.tm-delorean-banner');
     await banner.scrollIntoViewIfNeeded();
-    for (const carShort of [/Lagonda/i, /Cosworth/i, /911 SC/i]) {
+    for (const carShort of [/Razor/i, /Whale-Tail/i, /Flat-Six/i]) {
       const chip = banner.locator('.tm-80s-car-chip', { hasText: carShort });
       await expect(chip).toBeVisible();
       await chip.click();
@@ -3088,11 +3088,11 @@ test.describe('Phase 33.22 — Sunset Sprint synthwave racer & FM cassettes', ()
       // Countdown checkpoint timer, speed, 80s car selector & FM bar visible
       await expect(page.getByTestId('sunset-timer')).toBeVisible();
       await expect(page.getByTestId('sunset-speed')).toContainText(/MPH/i);
-      await expect(page.getByTestId('sunset-garage-strip')).toContainText('Cosworth');
+      await expect(page.getByTestId('sunset-garage-strip')).toContainText('Whale-Tail');
       await expect(page.getByTestId('sunset-radio-bar')).toContainText(/FM:/i);
 
       // Switch 80s ride + drag steer across canvas + blur auto-pause
-      await page.getByTestId('sunset-garage-strip').getByRole('button', { name: 'Cosworth' }).click();
+      await page.getByTestId('sunset-garage-strip').getByRole('button', { name: 'Whale-Tail' }).click();
       await page.evaluate(() => window.dispatchEvent(new Event('blur')));
       await expect(page.getByTestId('sunset-paused-overlay')).toBeVisible({ timeout: 5000 });
       await page.getByTestId('sunset-pause-btn').click();

@@ -843,7 +843,7 @@ const RAW_TEMPLATES = [
   {
     slug: 'grumpy-kitty',
     name: 'Unimpressed Cat',
-    aka: ['Unimpressed Cat', 'Angry Cat Meme', 'No Cat'],
+    aka: ['Angry Cat Meme', 'No Cat'],
     category: 'relatable',
     summary: 'A small tabby cat stares at the camera looking deeply unimpressed.',
     meaning:

@@ -343,8 +343,8 @@
     },
     {
       "source": "/templates/buff-doge-vs-cheems-meme-generator",
-      "destination": "/templates/buff-doge-vs-cheems-meme-template",
-      "statusCode": 301
+      "destination": "/templates",
+      "statusCode": 302
     },
     {
       "source": "/templates/always-has-been-meme-generator",

@@ -121,3 +121,9 @@ Format:
 - Didn't: the smoke suite kept old car names in two other tests; a shell `node -e` edit failed on quoting again.
 - Routing note: renames must grep tests/ for every old display name, not just the obvious test.
 - Suggest: add a unit test that the garage, win labels and radio names contain no entries from a banned-brand list.
+
+## 2026-11-28: T-025 Search CTR push and stale Google icon
+- Worked: checking the live site first showed the logo was already right; the problem was Google's cache, so the fix was new icon URLs, not new art. Running legal before QA folded four wording conditions into one QA pass.
+- Didn't: "392/0 unit tests" was only the node half of `npm run test:unit`; the vitest half failed on the `?v=3` JSON-LD logo URL, which `vite.config.js` matches exactly to inject `sameAs`. Also, missing packages in a fresh container made 4 node tests fail until `npm ci`.
+- Routing note: growth-marketer and legal have no shell; Max (or tech-lead) must run lint/tests for their edits.
+- Suggest: always read the final exit code of `npm run test:unit`, not the first summary; never touch the Organization JSON-LD logo line without updating `ORG_LOGO_LINE`.

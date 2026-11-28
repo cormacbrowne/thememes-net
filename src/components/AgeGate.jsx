@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   AGE_GATE_COPY as COPY,
   confirmOver16,
@@ -22,6 +22,7 @@ export default function AgeGate({ variant = 'account', onPass, onCancel, modal =
   const isVegas = variant === 'vegas';
   const isComment = variant === 'comment';
   const inputId = useId();
+  const titleId = `${inputId}-title`;
   const [value, setValue] = useState('');
   const [error, setError] = useState('');
   const [state, setState] = useState(() => {
@@ -55,7 +56,7 @@ export default function AgeGate({ variant = 'account', onPass, onCancel, modal =
   const body =
     state !== 'refused' && isComment ? (
       <div className="tm-age-gate" data-testid="age-gate-comment">
-        <h2 className="tm-age-gate-title">{COPY.commentTitle}</h2>
+        <h2 id={titleId} className="tm-age-gate-title">{COPY.commentTitle}</h2>
         <p className="tm-age-gate-body">{COPY.commentBody}</p>
         <div className="tm-age-gate-actions">
           <button type="button" className="tm-btn tm-btn-primary" onClick={() => answerComment(true)}>
@@ -68,7 +69,7 @@ export default function AgeGate({ variant = 'account', onPass, onCancel, modal =
       </div>
     ) : state === 'refused' ? (
       <div className="tm-age-gate" role="alert" data-testid="age-gate-refused">
-        <h2 className="tm-age-gate-title">{isVegas ? COPY.vegasTitle : COPY.accountTitle}</h2>
+        <h2 id={titleId} className="tm-age-gate-title">{isVegas ? COPY.vegasTitle : COPY.refusedTitle}</h2>
         <p className="tm-age-gate-body">{isVegas ? COPY.refusedVegas : COPY.refusedAccount}</p>
         <button type="button" className="tm-btn" onClick={onCancel}>
           OK
@@ -76,7 +77,7 @@ export default function AgeGate({ variant = 'account', onPass, onCancel, modal =
       </div>
     ) : (
       <form className="tm-age-gate" onSubmit={submit} data-testid={`age-gate-${variant}`}>
-        <h2 className="tm-age-gate-title">{isVegas ? COPY.vegasTitle : COPY.accountTitle}</h2>
+        <h2 id={titleId} className="tm-age-gate-title">{isVegas ? COPY.vegasTitle : COPY.accountTitle}</h2>
         <p className="tm-age-gate-body">{isVegas ? COPY.vegasBody : COPY.accountBody}</p>
         <label className="tm-age-gate-label" htmlFor={inputId}>
           {COPY.label}
@@ -89,6 +90,7 @@ export default function AgeGate({ variant = 'account', onPass, onCancel, modal =
           pattern="[0-9]*"
           maxLength={3}
           autoComplete="off"
+          autoFocus
           value={value}
           onChange={(e) => {
             setValue(e.target.value.replace(/[^0-9]/g, ''));
@@ -115,6 +117,15 @@ export default function AgeGate({ variant = 'account', onPass, onCancel, modal =
       </form>
     );
 
+  useEffect(() => {
+    if (!modal || !onCancel) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modal, onCancel]);
+
   if (!modal) return body;
   return (
     <div className="tm-modal-backdrop" onClick={onCancel}>
@@ -122,6 +133,7 @@ export default function AgeGate({ variant = 'account', onPass, onCancel, modal =
         className="tm-modal tm-age-gate-modal"
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
       >
         {body}

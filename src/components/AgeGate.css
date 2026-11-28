@@ -52,3 +52,9 @@
 .tm-vegas-gate-shell {
   padding: 24px 16px;
 }
+
+/* Design sign-off T-030: cyan focus ring (amber is reserved for money). */
+.tm-age-gate-input:focus-visible {
+  outline: 2px solid var(--tm-cyan);
+  outline-offset: 2px;
+}

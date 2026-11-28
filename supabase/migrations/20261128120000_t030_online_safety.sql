@@ -84,6 +84,8 @@ begin
   end loop;
 end $$;
 
+alter table public.reports drop constraint if exists reports_reason_check;
+alter table public.content_reports drop constraint if exists content_reports_reason_check;
 alter table public.reports
   add constraint reports_reason_check check (public.report_reason_valid(reason));
 alter table public.content_reports

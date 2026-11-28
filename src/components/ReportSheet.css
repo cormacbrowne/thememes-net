@@ -261,6 +261,7 @@
 .tm-report-support a {
   color: inherit;
   display: inline-block;
-  min-height: 28px;
-  line-height: 28px;
+  text-decoration: underline;
+  min-height: 44px;
+  line-height: 44px;
 }

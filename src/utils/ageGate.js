@@ -179,6 +179,7 @@ export function checkCommentGate(opts = {}) {
 /** Short copy (legal reviews these). */
 export const AGE_GATE_COPY = {
   accountTitle: 'How old are you?',
+  refusedTitle: 'Thanks for being honest',
   accountBody: 'You need to be 16 or over to have an account or post memes. Browsing is open to everyone.',
   vegasTitle: 'The Vegas Room is 18+',
   vegasBody: 'These games are just for fun with pretend money, but they look like gambling, so they are for adults only.',
@@ -191,7 +192,7 @@ export const AGE_GATE_COPY = {
   cancel: 'Not now',
   invalid: 'Please type your age as a number.',
   refusedAccount:
-    "Sorry, you need to be 16 or over to sign up, post or comment. You can still browse, vote and play the arcade. Thanks for being honest.",
+    "Sorry, you need to be 16 or over to sign up, post or comment. You can still browse, vote and play the arcade.",
   refusedVegas:
     'Sorry, the Vegas Room is for over-18s only. There are lots of other games in the arcade for you.',
   lockedAccount: 'Sign-up, posting and comments are not available on this device right now. You can still browse and play.',

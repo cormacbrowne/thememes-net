@@ -15,9 +15,11 @@ import { ARCADE_ECONOMY_RULES, formatMoney } from '../utils/tokenEconomy';
 import { sfx } from '../utils/soundEngine';
 import lazyWithRetry from '../utils/lazyWithRetry';
 import { Money, Wallet } from './ui/Money';
+import { getVegasStatus } from '../utils/ageGate';
 import './RewardsModal.css';
 
 const VegasSlotMachine = lazyWithRetry(() => import('./VegasSlotMachine'));
+const AgeGate = lazyWithRetry(() => import('./AgeGate'));
 
 export default function RewardsModal({
   xp,
@@ -60,6 +62,8 @@ export default function RewardsModal({
 }) {
   const [activeTab, setActiveTab] = useState(initialTab === 'shop' ? 'shop' : 'vault');
   const [shopFilter, setShopFilter] = useState('all');
+  // T-030 (D-010 D3): the embedded slot machine is casino-style, so it needs the same 18+ answer.
+  const [vegasOk, setVegasOk] = useState(() => getVegasStatus().status === 'ok');
   const [shopToast, setShopToast] = useState('');
   const [isSpinning, setIsSpinning] = useState(false);
   const [highlightIdx, setHighlightIdx] = useState(0);
@@ -577,6 +581,11 @@ export default function RewardsModal({
             </div>
           }
         >
+          {!vegasOk ? (
+            <div style={{ marginTop: '14px' }}>
+              <AgeGate variant="vegas" onPass={() => setVegasOk(true)} />
+            </div>
+          ) : (
           <VegasSlotMachine
             embedded
             tokens={tokens}
@@ -588,6 +597,7 @@ export default function RewardsModal({
               if (onOpenUpload) onOpenUpload();
             }}
           />
+          )}
         </Suspense>
 
         {/* 3. WHEEL OF CHAOS / LOOT BOX SPINNER (WITH TIMED WINDOW LIMITER & WALLET CAP) */}

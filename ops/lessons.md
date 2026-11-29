@@ -153,3 +153,14 @@ Format:
 - Worked: the "child voice" was Windows' Microsoft Ana, a child voice, which the female persona actively preferred, and the pitch was set to 1.14 on top. Filtering voices in `getEnglishVoices` fixes every picker at once.
 - Didn't: keep female TTS pitch at or below 1.0; anything above it reads as a child.
 - Routing note: Claude inline, QA + audio in parallel worked well; big game rebuild (T-033) went to Antigravity.
+
+## 2026-11-29 TikTok launch pack
+- Worked: Playwright with installed Chrome (channel chrome) at a 1080x1920 viewport plus CSS zoom 1080/390 gives crisp phone-layout 9:16 video; popover top layer keeps captions above full-screen pranks. Script: scripts/record-tiktok-clips.mjs.
+- Didn't: TikTok bans automated access, so legal ruled out posting from the owner's browser; ask legal about platform terms before offering automated posting. Playwright's ffmpeg has no H.264, so the output is WebM only.
+- Routing note: Claude inline, design + legal in parallel caught two user handles visible on screen; check frames for @handles before review.
+- Sound (29 Nov): Playwright video drops its first seconds, so wall-clock sync fails. What works: tap Web Audio into a MediaRecorder, flash a magenta marker frame at a known time, then merge in Chrome by finding the marker (requestVideoFrameCallback) and playing the decoded audio from an AudioBuffer. Playwright WebM cannot be seeked.
+
+## 2026-11-29 · T-033 Sunset Sprint racer (Gemini → main)
+- Worked: Gemini's report was accurate; checks were green first time; QA + design ran in parallel (2 agents).
+- Didn't: Gemini's 390×844 screenshots showed the canvas but not the touch pad. It was clipped below the fold and its smoke tests didn't catch it. Design-director spotted the missing pad; Max confirmed it with a live bounding-box check.
+- Routing note: add "touch controls visible within 390×844 (assert bounding box ≤ viewport)" to game handoffs and the smoke test template.

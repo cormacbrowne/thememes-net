@@ -264,8 +264,9 @@ export function speakWithWebAudioFormants(ctx, destination, text, mode = 'valkyr
   const phonemes = textToPhonemes(text);
   const isHal = mode === 'hal';
   const isValkyrie = mode === 'valkyrie' || mode === 'female80s' || mode === 'female';
-  const basePitch = isHal ? 98 : isValkyrie ? 218 : 128;
-  const formantScale = isValkyrie ? 1.14 : 1.0;
+  // Adult female range: higher pitch + shifted formants read as a child's voice
+  const basePitch = isHal ? 98 : isValkyrie ? 196 : 128;
+  const formantScale = isValkyrie ? 1.06 : 1.0;
   const speedScale = isHal ? 1.14 : isValkyrie ? 0.92 : 0.94;
   const now = ctx.currentTime + 0.02;
 

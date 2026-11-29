@@ -4,11 +4,14 @@ import { sfx } from './soundEngine';
 const NOVELTY_VOICE_RE =
   /Fred|Albert|Ralph|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Pipe Organ|Trinoids|Whisper|Zarvox|Junior|Kathy|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Superstar|Organ|Bells/i;
 
+// Child voices (e.g. Microsoft Ana, Microsoft Maisie) — never used anywhere on the site (Cormac, 29 Nov 2026)
+const CHILD_VOICE_RE = /\b(Ana|Maisie|Child|Kid|Kids)\b/i;
+
 // Exclude regional accents (e.g. Jamaican en-JM, Nigerian en-NG, etc.) from auto 1980s US/UK voice selection
 const EXCLUDED_AUTO_LOCALE_RE = /^en[-_](jm|ng|ke|tz|za|in|ph|sg|hk|cb|tt|bz|bb|bs|gy|ie)\b/i;
 const PREFERRED_80S_LOCALE_RE = /^en[-_](us|gb|uk|ca|au)\b/i;
 const MALE_VOICE_NAME_RE = /\b(David|Mark|Guy|Christopher|Eric|Roger|Steffan|Ryan|George|Arthur|Daniel|Oliver|Alex|Aaron|Fred|Tom|Brian|Andrew|Gordon|Male)\b/i;
-const FEMALE_VOICE_NAME_RE = /\b(Samantha|Zira|Jenny|Aria|Sonia|Libby|Michelle|Ana|Victoria|Karen|Moira|Tessa|Serena|Allison|Ava|Susan|Nicky|Kate|Hazel|Female)\b/i;
+const FEMALE_VOICE_NAME_RE = /\b(Samantha|Zira|Jenny|Aria|Sonia|Libby|Michelle|Victoria|Karen|Moira|Tessa|Serena|Allison|Ava|Susan|Nicky|Kate|Hazel|Female)\b/i;
 
 export function isValkyrieMode(mode) {
   return mode === 'valkyrie' || mode === 'female80s' || mode === 'female';
@@ -80,7 +83,8 @@ export function getEnglishVoices(voicesCache = null) {
           v &&
           v.lang &&
           v.lang.toLowerCase().startsWith('en') &&
-          !NOVELTY_VOICE_RE.test(v.name || '')
+          !NOVELTY_VOICE_RE.test(v.name || '') &&
+          !CHILD_VOICE_RE.test(`${v.name || ''} ${v.voiceURI || ''}`)
       )
       .filter((v) => {
         const key = v.voiceURI || v.name;
@@ -127,8 +131,8 @@ export function pickPreferredVoice(mode = 'valkyrie', preferredUri = 'auto', voi
     const femalePatterns = isIOS
       ? [/Samantha/i, /Allison/i, /Ava/i, /Victoria/i, /Serena/i, /Karen/i, /Nicky/i, /Kate/i, /en[-_]US/i, /en[-_]GB/i]
       : [
-          /Microsoft (Aria|Jenny|Zira|Sonia|Libby|Michelle|Ana).*Online/i,
-          /Microsoft (Aria|Jenny|Zira|Sonia|Libby|Michelle|Ana)/i,
+          /Microsoft (Aria|Jenny|Zira|Sonia|Libby|Michelle).*Online/i,
+          /Microsoft (Aria|Jenny|Zira|Sonia|Libby|Michelle)/i,
           /Google UK English Female/i,
           /Samantha/i,
           /Google US English/i,
@@ -346,8 +350,9 @@ export function speakUtteranceChain({
       utter.rate = isIOS ? 0.92 : 0.88;
       utter.pitch = isIOS ? 0.9 : 0.82;
     } else if (isValkyrieMode(mode)) {
-      utter.rate = isIOS ? 1.02 : 1.05;
-      utter.pitch = isIOS ? 1.06 : 1.14;
+      // Adult pitch: anything much above 1.0 makes female voices sound like a child
+      utter.rate = isIOS ? 1.0 : 1.0;
+      utter.pitch = isIOS ? 0.98 : 0.96;
     } else {
       utter.rate = isIOS ? 1.02 : 1.04;
       utter.pitch = isIOS ? 0.98 : 0.94;

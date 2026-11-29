@@ -147,7 +147,7 @@ export default function NeonBingoGame({
     const saved = localStorage.getItem('tm_bingo_voice_persona_v1');
     return saved === 'kitt' || saved === 'hal' || saved === 'valkyrie' ? saved : 'valkyrie';
   });
-  const [speedId, setSpeedId] = useState('club');
+  const [speedId, setSpeedId] = useState('chill');
   const [ceefaxMode, setCeefaxMode] = useState(false);
   const [dictionaryOpen, setDictionaryOpen] = useState(false);
 

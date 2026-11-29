@@ -164,3 +164,12 @@ Format:
 - Worked: Gemini's report was accurate; checks were green first time; QA + design ran in parallel (2 agents).
 - Didn't: Gemini's 390×844 screenshots showed the canvas but not the touch pad. It was clipped below the fold and its smoke tests didn't catch it. Design-director spotted the missing pad; Max confirmed it with a live bounding-box check.
 - Routing note: add "touch controls visible within 390×844 (assert bounding box ≤ viewport)" to game handoffs and the smoke test template.
+
+## 2026-11-29: B004 12 Days of Christmas prompts
+- Worked: running design-director (looks) and meme-content-lead (gags) in parallel, then merging, again gave strong prompts quickly. Where they disagreed on subject, the gag decided (template reuse needs a strong reaction).
+- Worked: legal pre-checked the prompts before generation and caught character lookalikes (Angry Birds, Woody Woodpecker, Ninja Turtles, Droopy). That's cheaper than rejecting images later. Do this for every themed batch.
+- Routing: legal and design editing the same prompt file in parallel was fine because the brief split ownership (design: look wording; legal: subject and exclusions).
+- 29 Nov (B004 generation): Route B in Gemini went fast, about 25 s per image. Gemini reliably miscounts groups of 7 or more and won't draw underwater cutaways. For "N of something" briefs, plan subjects of 6 or fewer, or compositions that make the count easy (rows of 3-4), and budget 2-3 tries.
+- 29 Nov (B004 comedy pass): Gemini renders subtle faces poorly. Big body language and props (wings over head, milk moustaches, explosions of froth) made the jokes land. Brief gags that way from the start.
+
+- **B004 curation (29 Nov):** count at full size, never from thumbnails. P12 passed a thumbnail check with 10 of 12 birds, and design caught it on the finished file. Match downloads to days by looking at the image, not by modified time; I mislabelled three files at first. A 4:3 Gemini image centre-cropped to the 9:8 hero box cuts off edge subjects in counted rows, so use full width plus a blurred top/bottom band. Gemini sometimes letterboxes (P03), so check for black bars. No Python or sharp on this machine: Playwright + Chrome canvas `toDataURL('image/webp')` converts fine (script pattern in the B004 notes).

@@ -39,115 +39,115 @@ export function getActiveSeasonalSkin({
   return 'off';
 }
 
-// Each default pairs a template id with its neutral B002 battle image (see battle_rotation_b002).
+// Each day uses its B004 12 Days image (assets/prompts/B004-12-days.md). Template ids stay B002 ones until the Forge templates land.
 export const TWELVE_DAYS_OF_MEMES = Object.freeze([
   {
     dayNumber: 1,
     monthDay: '12-13',
-    title: 'Day 1: Skipping Plans to Scroll Memes',
+    title: 'Day 1: A Partridge Under Pressure',
     theme: '12 Days of Memes',
-    prompt: 'Holiday invites vs. staying wrapped in a blanket scrolling memes all night',
+    prompt: 'Caption the partridge who knows exactly what is about to drop',
     defaultTemplateId: 'tpl-highway-exit',
-    defaultImageUrl: '/seed/battle-exit-tortoise.webp'
+    defaultImageUrl: '/seed/battle-xmas-partridge.webp'
   },
   {
     dayNumber: 2,
     monthDay: '12-14',
-    title: 'Day 2: Levels of Holiday Gift Shopping',
+    title: 'Day 2: Two Turtle Doves, Zero Personal Space',
     theme: '12 Days of Memes',
-    prompt: 'From spreadsheets in October to gas-station gift cards at 11:45 PM on 24 Dec',
+    prompt: 'That one relative who hugs for far too long. Caption the cuddle',
     defaultTemplateId: 'tpl-expanding-brain',
-    defaultImageUrl: '/seed/battle-cosmic-snail.webp'
+    defaultImageUrl: '/seed/battle-xmas-doves.webp'
   },
   {
     dayNumber: 3,
     monthDay: '12-15',
-    title: 'Day 3: One Festive Button Choice',
+    title: 'Day 3: Three Unimpressed Hens',
     theme: '12 Days of Memes',
-    prompt: 'Save money for Q1 vs. buy everyone absurd novelty mugs and lights',
+    prompt: 'The judging panel has seen your festive plans. What is the verdict?',
     defaultTemplateId: 'tpl-two-buttons',
-    defaultImageUrl: '/seed/battle-panicking-robot.webp'
+    defaultImageUrl: '/seed/battle-xmas-hens.webp'
   },
   {
     dayNumber: 4,
     monthDay: '12-16',
-    title: 'Day 4: Eyeing the Holiday Buffet',
+    title: 'Day 4: Four Calling Birds, One Has Had Enough',
     theme: '12 Days of Memes',
-    prompt: 'Your New Year fitness plan watching you eye the third tray of mince pies',
+    prompt: 'Three loud singers and one bird who is done. Caption the group chat',
     defaultTemplateId: 'tpl-distracted-choice',
-    defaultImageUrl: '/seed/battle-distracted-magpie.webp'
+    defaultImageUrl: '/seed/battle-xmas-calling-birds.webp'
   },
   {
     dayNumber: 5,
     monthDay: '12-17',
-    title: 'Day 5: One Tiny Deploy Before Christmas',
+    title: 'Day 5: Five Gold Rings, One Suspect',
     theme: '12 Days of Memes',
-    prompt: 'When the work chat pings after 4 PM and the same Christmas song starts again',
+    prompt: 'He found them. He is keeping them. Caption the heist',
     defaultTemplateId: 'tpl-this-is-fine',
-    defaultImageUrl: '/seed/battle-calm-capybara.webp'
+    defaultImageUrl: '/seed/battle-xmas-gold-raccoon.webp'
   },
   {
     dayNumber: 6,
     monthDay: '12-18',
-    title: 'Day 6: Festive Food Hot Takes',
+    title: 'Day 6: Six Geese A-Laying, One Overachiever',
     theme: '12 Days of Memes',
-    prompt: 'Drop your boldest festive hot take at the table and defend it',
+    prompt: 'Five normal eggs and one absolute unit. Caption the goose in shock',
     defaultTemplateId: 'tpl-change-my-mind',
-    defaultImageUrl: '/seed/battle-hot-take-pigeon.webp'
+    defaultImageUrl: '/seed/battle-xmas-geese.webp'
   },
   {
     dayNumber: 7,
     monthDay: '12-19',
-    title: 'Day 7: Out of Office Energy vs. Still Working',
+    title: 'Day 7: Seven Swans, One Plot Twist',
     theme: '12 Days of Memes',
-    prompt: 'Coworkers already on holiday vs. you answering "quick question" emails',
+    prompt: 'Calm on top, chaos underneath. Caption the swan who went under',
     defaultTemplateId: 'tpl-buff-vs-smol',
-    defaultImageUrl: '/seed/battle-buff-hamster.webp'
+    defaultImageUrl: '/seed/battle-xmas-swans.webp'
   },
   {
     dayNumber: 8,
     monthDay: '12-20',
-    title: 'Day 8: Holiday Nap & Gravy Economy',
+    title: 'Day 8: Eight Suspects, One Spilt Bottle',
     theme: '12 Days of Memes',
-    prompt: 'When the biscuit tin actually has real biscuits instead of sewing kits',
+    prompt: 'Nobody saw anything. Caption the line-up',
     defaultTemplateId: 'tpl-stonks-up',
-    defaultImageUrl: '/seed/battle-smug-beaver.webp'
+    defaultImageUrl: '/seed/battle-xmas-milk-cats.webp'
   },
   {
     dayNumber: 9,
     monthDay: '12-21',
-    title: 'Day 9: Bank Account After December',
+    title: 'Day 9: Nine Flamingos, One Show-Off',
     theme: '12 Days of Memes',
-    prompt: 'Checking your balance after buying "just one small Secret Santa gift"',
+    prompt: 'Eight dance politely. One brought a scarf and chaos',
     defaultTemplateId: 'tpl-not-stonks',
-    defaultImageUrl: '/seed/battle-stunned-beaver.webp'
+    defaultImageUrl: '/seed/battle-xmas-flamingos.webp'
   },
   {
     dayNumber: 10,
     monthDay: '12-22',
-    title: 'Day 10: Untangling the Tree Lights',
+    title: 'Day 10: Ten Frogs A-Leaping',
     theme: '12 Days of Memes',
-    prompt: 'Four steps from "I can fix this" to full clown while one dead bulb kills the whole string',
+    prompt: 'Ten frogs leap past. One turtle is not ready. Caption the turtle',
     defaultTemplateId: 'tpl-clown-makeup',
-    defaultImageUrl: '/seed/battle-clown-penguin.webp'
+    defaultImageUrl: '/seed/battle-xmas-frogs.webp'
   },
   {
     dayNumber: 11,
     monthDay: '12-23',
-    title: 'Day 11: Wrapping Gifts With Pure Chaos',
+    title: 'Day 11: Eleven Kettles Whistling',
     theme: '12 Days of Memes',
-    prompt: 'Presenting 19 layers of sticky tape and optimism like it won an award',
+    prompt: 'Eleven kettles screaming, one dog who is done. Caption the noise',
     defaultTemplateId: 'tpl-trophy-celebration',
-    defaultImageUrl: '/seed/battle-trophy-mouse.webp'
+    defaultImageUrl: '/seed/battle-xmas-kettles.webp'
   },
   {
     dayNumber: 12,
     monthDay: '12-24',
-    title: 'Day 12: Christmas Eve Grand Finale',
+    title: 'Day 12: Twelve Drummers Drumming',
     theme: '12 Days of Memes',
-    prompt: 'Caption the grand Christmas Eve finale — crown & Hall of Fame glory await!',
+    prompt: 'Christmas Eve finale: twelve drummers, one owl who wanted a lie-in. Crown and Hall of Fame await!',
     defaultTemplateId: 'tpl-surprised-shock',
-    defaultImageUrl: '/seed/battle-surprised-owl.webp'
+    defaultImageUrl: '/seed/battle-xmas-woodpeckers.webp'
   }
 ]);
 

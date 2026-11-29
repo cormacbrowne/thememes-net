@@ -179,3 +179,10 @@ Format:
 - Worked: running audio-director in its own worktree while design reviewed the prompts in parallel. The station plus its date helper and test landed in one pass, with QA SHIP first time.
 - Routing note: next time, check the schedule for gaps when a seasonal batch is planned, not after it, so the first day isn't due the next morning.
 - Follow-up (minor): radioBus setters still accept sleighwave out of season (radioBus.js:71,333,439).
+
+## 29 Nov 2026: B005 via Route B (Max drove Gemini)
+- Worked: driving Gemini in the browser pane. Focus the box with JS (`[aria-label="Enter a prompt for Gemini"]`), type, click send with JS (`button[aria-label="Send message"]`). Element refs change on every page load and Return sometimes doesn't send. To review, shrink the last image (maxHeight 380px) and zoom on it. 13 images took about 45 minutes, 6 of them needing a second try.
+- Worked: pre-download review on a screenshot contact sheet, with design-director and meme-content-lead in parallel. Comedy review caught P08 (octopus "winning"), which design had passed.
+- Gemini refusals ("third-party content"): "3D animated film look" and a claymation gingerbread man. Use "soft/glossy 3D digital render" and "macro food photo of a homemade biscuit" instead.
+- Didn't work: queuing 13 "Download full-sized image" clicks for Cormac to save. 3 Save dialogs were lost. Download one at a time, then confirm each file by looking at it (not by timestamp) before the next.
+- Gouache and linocut outputs come with cream paper borders even when told "edge to edge". Measure the edge rows after the trim (row-average colour check) before QA.

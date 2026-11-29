@@ -131,3 +131,13 @@ Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
 - **`/gif-meme-maker` is its own page again** (was a 301 to `/meme-generator`). It opens the editor in GIF mode, has its own title, description, intro copy and OG card. 5 of the top 16 GSC queries are GIF variants. Free.
 - **The retired-template redirects stay 302** until T-029 decides whether those pages come back. Cost: a few "Page with redirect" rows in GSC.
 - **T-037 layout bug wave starts now**, shipped with the GIF page under D-007 after QA and sign-offs.
+
+## D-013: R2 image hosting, legal conditions (Max, from D-011 4b + legal sign-off, 29 Nov 2026)
+- **Cloudflare R2 serves public meme/battle images at `img.thememes.net`** behind `STORAGE_BACKEND` (T-039). Supabase keeps the database, auth, quarantine and the private share-card cache. Cloudflare's role in the privacy policy grows; it is not a new party. Its self-serve DPA (SCCs + UK Addendum / UK-US data bridge) covers it.
+- **Legal conditions, all built into T-039:**
+  1. The privacy policy names Cloudflare for "storing and delivering public meme images".
+  2. The Cloudflare cache-purge token is required before the switch; the code refuses R2 uploads without it.
+  3. Purge failures are logged and shown to the moderator.
+  4. Step 6 of the runbook includes a takedown smoke test (404 within a minute).
+  5. The copy script copies only files a live row still uses.
+- **Cost:** £0 at current size. R2 needs a card on file. Cormac sets a billing alert.

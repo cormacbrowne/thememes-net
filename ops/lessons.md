@@ -197,3 +197,9 @@ Format:
 - Didn't: the prerender word-count rule (150–300) failed the build on new intro copy. Count words before building a new SEO route.
 - Design checklist bans new `!important` and raw rgba. Use specificity and tokens from the start.
 - Open: Reels top bar sits half under the sticky header at 1280 (QA note, not yet checked against main).
+
+## 2026-11-29: T-039 R2 storage move (Gemini → Claude step 2)
+- Worked: Gemini built the plumbing behind a default-off switch; Claude kept the security parts. tech-lead's review found real problems: a year-long cache vs takedowns, share cards going public, a boot crash on bad config. Legal turned the cache point into a hard rule (the purge token is required).
+- Didn't: there was no Gemini worktree, so Max had to create one. Gemini then committed on its own Antigravity branch because ours was checked out. Next time, give Gemini the branch name only and let it make its own worktree, or don't pre-create one.
+- Routing: on storage moves, ask legal early about takedown and cache timing, before the build, not after.
+- Windows: the repo files are CRLF, so scripted edits must normalise line endings, and heredocs eat regex backslashes. Use Edit for regex lines.

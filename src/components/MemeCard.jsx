@@ -219,7 +219,8 @@ const MemeCard = memo(function MemeCard({
           )}
           {meme.is_spoiler && <span className="tm-rarity-badge heating">🌶️ SPICY</span>}
           {meme.is_bounty && <span className="tm-rarity-badge supernova">🎯 BOUNTY</span>}
-          {rarity.label && <span className={`tm-rarity-badge ${rarity.tier}`}>{rarity.label}</span>}
+          {/* One NEW badge only: the byline already shows it (T-037). */}
+          {rarity.label && !(uploadInfo.isNewToday && rarity.label === '✨ NEW') && (<span className={`tm-rarity-badge ${rarity.tier}`}>{rarity.label}</span>)}
           <span className="mc-cat">
             {cat?.emoji ? `${cat.emoji} ` : '#'}
             {cat?.label || meme.category || 'meme'}

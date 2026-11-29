@@ -142,11 +142,6 @@
       "statusCode": 301
     },
     {
-      "source": "/gif-meme-maker",
-      "destination": "/meme-generator",
-      "statusCode": 301
-    },
-    {
       "source": "/templates/drake-reject-approve-meme-template",
       "destination": "/templates",
       "statusCode": 302

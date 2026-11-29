@@ -72,7 +72,10 @@ test('template URLs resolve both ways', () => {
   }
   assert.equal(resolveRouteFromLocation('/templates', '').templateSlug, null);
   assert.equal(getCanonicalPathForState({ viewMode: 'templates' }), '/templates');
-  assert.equal(resolveRouteFromLocation('/gif-meme-maker', '').matchedPath, '/meme-generator');
+  // D-012: /gif-meme-maker is its own page again, opening the editor in GIF mode.
+  assert.equal(resolveRouteFromLocation('/gif-meme-maker', '').matchedPath, '/gif-meme-maker');
+  assert.equal(resolveRouteFromLocation('/gif-meme-maker', '').forgeIntent.mode, 'gif');
+  assert.equal(getCanonicalPathForState({ showStudio: true, forgeIntent: { mode: 'gif' } }), '/gif-meme-maker');
 });
 
 test('editor layers follow the caption boxes', () => {

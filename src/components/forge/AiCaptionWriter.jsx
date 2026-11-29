@@ -66,7 +66,7 @@ export default function AiCaptionWriter({ onApply, templateHint = '', slots = nu
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleWrite(e);
           }}
-          placeholder="Your idea, e.g. my flight got delayed"
+          placeholder="e.g. flight delayed"
           disabled={busy}
         />
         <button

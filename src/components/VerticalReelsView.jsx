@@ -194,14 +194,8 @@ export default function VerticalReelsView({
           🎬 {currentIndex + 1} / {len} • Double-tap to 🔥
         </span>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-          <RadioToggleButton className="tm-reels-pill-btn" />
-          <button
-            type="button"
-            className="tm-reels-pill-btn tm-reels-pill-primary tm-hide-mobile"
-            onClick={onOpenBlankStudio}
-          >
-            + Create
-          </button>
+          {/* T-037: the header already has + Create and, from 1241px, the radio. */}
+          <RadioToggleButton className="tm-reels-pill-btn tm-reels-radio" />
         </div>
       </div>
 

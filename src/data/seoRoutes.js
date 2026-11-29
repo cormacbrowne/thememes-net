@@ -137,6 +137,22 @@ const ALL_SEO_ROUTES = [
     schemaType: 'SoftwareApplication',
   },
   {
+    // D-012 (29 Nov 2026): own page again; 5 of the top 16 GSC queries are GIF variants.
+    path: '/gif-meme-maker',
+    title: 'GIF Meme Maker — Add Text to a GIF, Free | THE MEMES.net',
+    description:
+      'Add top and bottom text to any animated GIF for free. Every frame keeps moving, no sign-up, no app. Download the GIF or share it in seconds.',
+    h1: 'GIF Meme Maker: Add Text to Any GIF',
+    kicker: 'THE MEMES.net // Animated GIF Caption Maker',
+    changefreq: 'weekly',
+    priority: '0.9',
+    viewMode: 'feed',
+    category: 'all',
+    openStudio: true,
+    studioPreset: 'gif',
+    schemaType: 'SoftwareApplication',
+  },
+  {
     path: '/meme-soundboard',
     title: 'Meme Soundboard: Vine Boom & 16 Free SFX | THE MEMES.net',
     description:
@@ -761,7 +777,6 @@ export function normalizeRoutePath(pathname = '/') {
   if (!cleaned.startsWith('/')) cleaned = `/${cleaned}`;
   cleaned = cleaned.toLowerCase();
   if (cleaned === '/memes/tech') return '/memes/programming';
-  if (cleaned === '/gif-meme-maker') return '/meme-generator';
   if (cleaned === '/games/plinko') return '/games';
   if (cleaned === '/games/bingo' || cleaned === '/neon-bingo' || cleaned === '/bingo') return '/games/neon-bingo';
   if (cleaned === '/fake-teams-call' || cleaned === '/fake-zoom-call' || cleaned === '/fake-teams-screen') {
@@ -1060,7 +1075,7 @@ export function getCanonicalPathForState({
   if (viewMode === 'pranks') return '/prank-screens';
   if (showStudio) {
     if (forgeIntent?.mode === 'gif') {
-      return '/meme-generator';
+      return '/gif-meme-maker';
     }
     if (!forgeIntent || forgeIntent.mode === 'blank' || forgeIntent.mode === 'templates' || forgeIntent.mode === 'template') {
       return '/meme-generator';

@@ -191,3 +191,9 @@ Format:
 - Worked: verified each Antigravity review claim against the code before acting; all quoted lines were accurate. Small SEO/copy fixes done directly, no specialist briefs needed.
 - Didn't: no Python on this machine, so edit scripts go in Node (watch CRLF in src/App.jsx; use the Edit tool there).
 - Routing: layout bug wave (T-037) goes to design-director then tech-lead; SEO wave 2 (T-038) after the GSC re-check on 5 Dec.
+
+## 2026-11-29 T-037 layout wave + /gif-meme-maker (D-012)
+- Worked: measuring `scrollWidth` against `clientWidth` and element rects in the browser found the real causes quickly. One was an old `max-width:1340px` hide that a later rule overrode.
+- Didn't: the prerender word-count rule (150–300) failed the build on new intro copy. Count words before building a new SEO route.
+- Design checklist bans new `!important` and raw rgba. Use specificity and tokens from the start.
+- Open: Reels top bar sits half under the sticky header at 1280 (QA note, not yet checked against main).

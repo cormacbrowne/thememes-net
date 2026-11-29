@@ -363,7 +363,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--tm-night-3);
+  color: color-mix(in srgb, var(--tm-amber) 55%, var(--tm-night-3)); /* T-037: empty stars were nearly invisible */
   cursor: pointer;
   touch-action: manipulation;
   transition: transform 0.12s ease, color 0.12s ease;

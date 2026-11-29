@@ -112,6 +112,29 @@ export function FixedArcadeTopBar({
   onOpenCabinetLeaderboard
 }) {
   const [sharedGame, setSharedGame] = useState(false);
+  const pillsRef = useRef(null);
+  const [pillsCue, setPillsCue] = useState('');
+
+  // T-037: keep the active game in view and show a fade while more games sit off to the right.
+  const updatePillsCue = useCallback(() => {
+    const el = pillsRef.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setPillsCue(left && right ? 'has-more-both' : left ? 'has-more-left' : right ? 'has-more-right' : '');
+  }, []);
+  useEffect(() => {
+    const el = pillsRef.current;
+    if (!el) return undefined;
+    const active = el.querySelector('.tm-fixed-game-pill.active');
+    if (active) {
+      const left = active.offsetLeft - (el.clientWidth - active.offsetWidth) / 2;
+      el.scrollLeft = Math.max(0, left);
+    }
+    updatePillsCue();
+    window.addEventListener('resize', updatePillsCue);
+    return () => window.removeEventListener('resize', updatePillsCue);
+  }, [viewMode, updatePillsCue]);
 
   const handleShareCurrentGame = () => {
     if (typeof window === 'undefined') return;
@@ -173,7 +196,12 @@ export function FixedArcadeTopBar({
         <span>Lobby</span>
       </button>
 
-      <nav className="tm-fixed-game-pills" aria-label="Switch Arcade Game">
+      <nav
+        ref={pillsRef}
+        className={`tm-fixed-game-pills ${pillsCue}`}
+        aria-label="Switch Arcade Game"
+        onScroll={updatePillsCue}
+      >
         {QUICK_ARCADE_PILLS.map((pill) => (
           <button
             key={pill.id}

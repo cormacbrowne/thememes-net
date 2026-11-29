@@ -16,6 +16,30 @@
   }
 }
 
+/* T-037: on phones the daily cards swipe sideways (battle first, the next card peeks in),
+   so the meme feed starts near the first screen instead of at about 1,190px. */
+@media (max-width: 860px) {
+  .tm-daily-hub {
+    display: flex;
+    align-items: flex-start;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .tm-daily-hub::-webkit-scrollbar {
+    display: none;
+  }
+  .tm-daily-hub > * {
+    flex: 0 0 88%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  .tm-daily-hub .tm-battle-hero-media {
+    aspect-ratio: 16 / 10;
+  }
+}
+
 .tm-yesterday-strip {
   display: flex;
   align-items: center;

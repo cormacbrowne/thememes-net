@@ -211,7 +211,8 @@ export default function GameShell({
             </button>
           )}
 
-          <RadioToggleButton className="tm-gs-btn" />
+          {/* Shown only in full screen; otherwise the arcade top bar has the radio (T-037). */}
+          <RadioToggleButton className="tm-gs-btn tm-gs-radio" />
 
           <button
             type="button"

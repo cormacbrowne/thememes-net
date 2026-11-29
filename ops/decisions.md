@@ -126,3 +126,8 @@ Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
 - **4b. Move image hosting to Cloudflare: yes, keen.** This fixes the Supabase egress problem, and Cloudflare's free CSAM scanning tool then works too. Step 1: move thememes.net DNS from GoDaddy to Cloudflare (free). That also gives free email forwarding for @thememes.net. Step 2: tech-lead plans the R2 move.
 - **5. Hate-symbol detection (Sightengine): hold.** Nothing paid until the site has lots of users. This also covers Supabase Pro, Vercel Pro and paid moderation.
 - **ICO data protection fee (29 Nov 2026):** Cormac runs the ICO self-assessment. He pays (about £47/yr by direct debit) when the first real user signs up. The weekly review watches real sign-ups (baseline: 3 owner test accounts) and flags it.
+
+## D-012: GIF page back, template 302s stay, layout wave now (Max, on Cormac's "do what you think is best", 29 Nov 2026)
+- **`/gif-meme-maker` is its own page again** (was a 301 to `/meme-generator`). It opens the editor in GIF mode, has its own title, description, intro copy and OG card. 5 of the top 16 GSC queries are GIF variants. Free.
+- **The retired-template redirects stay 302** until T-029 decides whether those pages come back. Cost: a few "Page with redirect" rows in GSC.
+- **T-037 layout bug wave starts now**, shipped with the GIF page under D-007 after QA and sign-offs.

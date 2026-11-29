@@ -1343,12 +1343,14 @@ export default function App() {
                   </div>
                 )}
 
-                <div className="tm-controls-right tm-mobile-filter-item">
+                {/* T-037: search stays visible on phones (not tucked behind More). */}
+                <div className="tm-controls-right">
                   <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flex: 1 }}>
                     <input
                       type="text"
                       className="tm-input tm-search-input"
                       placeholder="Search memes..."
+                      aria-label="Search memes"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />

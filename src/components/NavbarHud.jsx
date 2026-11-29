@@ -90,8 +90,9 @@ export default function NavbarHud({
               className="tm-btn tm-back-pill tm-hide-mobile"
               onClick={onNavigateBack}
               title="Navigate Back"
+              aria-label="Back"
             >
-              ← Back
+              ← <span className="tm-back-label">Back</span>
             </button>
           )}
           <div
@@ -233,7 +234,7 @@ export default function NavbarHud({
           )}
 
           {/* 2.5 THE MEMES FM COMPACT RADIO & EQUALISER CLUSTER (Desktop) */}
-          <div className="tm-hide-mobile">
+          <div className="tm-hide-mobile tm-nav-radio-cluster">
             <RadioToggleButton />
           </div>
 

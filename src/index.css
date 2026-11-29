@@ -2735,6 +2735,19 @@ html {
   display: block;
 }
 
+/* T-037: the info panel and the action rail get their own space, so they never sit on
+   burned-in bottom captions or the "AI-generated image" label. */
+.tm-reels-media-wrap {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  padding: 8px 8px 254px;
+}
+@media (min-width: 861px) {
+  .tm-reels-media-wrap {
+    padding: 10px 68px 172px 10px;
+  }
+}
+
 .tm-reels-heart-burst {
   position: absolute;
   top: 50%;
@@ -3863,6 +3876,20 @@ html {
   scrollbar-width: none;
 }
 
+.tm-fixed-game-pills.has-more-right {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+
+.tm-fixed-game-pills.has-more-left {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent);
+}
+.tm-fixed-game-pills.has-more-both {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+}
+
 .tm-fixed-game-pills::-webkit-scrollbar {
   display: none;
 }
@@ -4525,6 +4552,64 @@ html[data-device="iphone-duo"] button {
   padding: 6px 14px;
   font-size: var(--tm-text-sm);
   white-space: nowrap;
+}
+
+/* T-037 (review 29 Nov): the header fits one row from 861px up, with Back and Sign In.
+   Radio and EQ stay reachable in the More drawer when the quick cluster hides. */
+.tm-status-pill,
+.tm-auth-cta,
+.tm-back-pill,
+.tm-user-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+/* The existing max-width:1340px hide lost to a later .tm-status-pill rule; this restores it. */
+@media (max-width: 1340px) {
+  .tm-nav .tm-status-pill {
+    display: none;
+  }
+}
+@media (min-width: 861px) and (max-width: 1440px) {
+  .tm-nav {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .tm-nav-primary-modes {
+    gap: 4px;
+  }
+  .tm-nav-mode-pill,
+  .tm-nav-create-btn,
+  .tm-nav-compact-btn {
+    padding: 6px 10px;
+  }
+  .tm-hud {
+    gap: 6px;
+  }
+}
+@media (min-width: 861px) and (max-width: 1240px) {
+  .tm-nav .tm-hud .tm-nav-radio-cluster {
+    display: none;
+  }
+  .tm-back-label {
+    display: none;
+  }
+  .tm-back-pill {
+    padding-inline: 10px;
+  }
+  .tm-nav-mode-pill,
+  .tm-nav-create-btn,
+  .tm-nav-compact-btn {
+    padding: 6px 8px;
+  }
+}
+
+html:not(.tm-game-fs) .tm-gs-btn.tm-gs-radio {
+  display: none;
+}
+@media (min-width: 1241px) {
+  .tm-reels-top-nav .tm-reels-pill-btn.tm-reels-radio {
+    display: none;
+  }
 }
 
 .tm-nav-games-dropdown-wrap {

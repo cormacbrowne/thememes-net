@@ -118,6 +118,34 @@ button.tm-spoiler-shield {
   opacity: 1;
 }
 
+/* T-037 / T-011: keep the expand button off burned-in top captions.
+   Mouse: it only shows on hover or keyboard focus. Touch: smaller and fainter, tucked in the corner. */
+@media (hover: hover) {
+  .mc-expand {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .tm-img-wrap:hover .mc-expand,
+  .mc-expand:focus-visible {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .mc-expand {
+    top: 2px;
+    right: 2px;
+    background: transparent;
+    border-color: transparent;
+    opacity: 0.6;
+  }
+  .mc-expand svg {
+    padding: 5px;
+    box-sizing: content-box;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--tm-night-0) 55%, transparent);
+  }
+}
+
 /* ---------- actions ---------- */
 
 .mc-actions {

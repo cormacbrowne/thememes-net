@@ -38,6 +38,10 @@ All 18 soundboard pads in `SOUNDBOARD_PADS` (plus all arcade & UI SFX in `src/ut
 
 All chiptune / synthwave radio tracks in `MemesRadio` and game BGM are procedurally sequenced in `src/utils/musicEngine.js` using the Web Audio API (self-made, zero external audio files).
 
+| Station ID | Label | Window | Synthesis Method in `src/utils/musicEngine.js` | Source / Licence |
+|---|---|---|---|---|
+| `sleighwave` | Sleighwave FM (6 tracks, e.g. "Tinsel Turbo '86", "Mince Pie Overdrive") | 13-24 Dec, Europe/London (`isSleighwaveSeason()` in `src/config/seasonal.js`) | synthwave kit + `sleighBell()` (two resonant band-pass noise bursts) + `glock()` (sine + octave triangle, fast decay) playing a seeded random walk on the major pentatonic; warm maj/sus2/sus4/add9 pads. No carols, quoted motifs or sound-alikes. | Self-made Web Audio synthesis, original (MIT / Repo original), added 29 Nov 2026 by audio-director |
+
 ---
 
 ## 3. Meme Templates, Battle Artwork & Prank Screens

@@ -158,3 +158,47 @@ export function buildTwelveDaysSchedule(year = new Date().getUTCFullYear()) {
     battleDay: `${y}-${item.monthDay}`
   }));
 }
+
+/**
+ * Sleighwave FM (MemesRadio) window: 13-24 Dec inclusive, Europe/London calendar date.
+ * Pure: pass `now` (Date) and optional `search` (location.search) for tests and previews.
+ * Preview before 13 Dec with `?sleighwave=1` (or force it off with `?sleighwave=0`).
+ */
+export const SLEIGHWAVE_WINDOW = Object.freeze({ month: 12, startDay: 13, endDay: 24 });
+
+export function getLondonMonthDay(now = new Date()) {
+  const d = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/London',
+      month: 'numeric',
+      day: 'numeric'
+    }).formatToParts(d);
+    const month = Number(parts.find((p) => p.type === 'month')?.value);
+    const day = Number(parts.find((p) => p.type === 'day')?.value);
+    if (month && day) return { month, day };
+  } catch {
+    // Intl without tz data: fall back to UTC (London is UTC in December)
+  }
+  return { month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+}
+
+export function isSleighwaveSeason(now = new Date(), search = '') {
+  const cleanSearch = String(search || '').trim();
+  if (cleanSearch) {
+    try {
+      const qs = new URLSearchParams(cleanSearch.startsWith('?') ? cleanSearch : `?${cleanSearch}`);
+      const flag = qs.get('sleighwave');
+      if (flag === '1') return true;
+      if (flag === '0') return false;
+    } catch {
+      // ignore malformed query strings
+    }
+  }
+  const { month, day } = getLondonMonthDay(now);
+  return (
+    month === SLEIGHWAVE_WINDOW.month &&
+    day >= SLEIGHWAVE_WINDOW.startDay &&
+    day <= SLEIGHWAVE_WINDOW.endDay
+  );
+}

@@ -45,7 +45,8 @@ const STATION_ACCENTS = {
   italodisco: '#e879f9',
   mixtape: '#fb7185',
   spookysynth: '#f97316',
-  jinglesynth: '#22c55e'
+  jinglesynth: '#22c55e',
+  sleighwave: '#f43f5e'
 };
 
 function useRadioSnapshot() {

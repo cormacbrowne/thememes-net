@@ -186,3 +186,8 @@ Format:
 - Gemini refusals ("third-party content"): "3D animated film look" and a claymation gingerbread man. Use "soft/glossy 3D digital render" and "macro food photo of a homemade biscuit" instead.
 - Didn't work: queuing 13 "Download full-sized image" clicks for Cormac to save. 3 Save dialogs were lost. Download one at a time, then confirm each file by looking at it (not by timestamp) before the next.
 - Gouache and linocut outputs come with cream paper borders even when told "edge to edge". Measure the edge rows after the trim (row-average colour check) before QA.
+
+## 2026-11-29 — T-036 GSC review quick fixes
+- Worked: verified each Antigravity review claim against the code before acting; all quoted lines were accurate. Small SEO/copy fixes done directly, no specialist briefs needed.
+- Didn't: no Python on this machine, so edit scripts go in Node (watch CRLF in src/App.jsx; use the Edit tool there).
+- Routing: layout bug wave (T-037) goes to design-director then tech-lead; SEO wave 2 (T-038) after the GSC re-check on 5 Dec.

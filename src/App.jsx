@@ -16,7 +16,7 @@ import { ARCADE_ECONOMY_RULES, formatMoney } from './utils/tokenEconomy';
 import { useTokenEconomy } from './hooks/useTokenEconomy';
 import { useAuth } from './hooks/useAuth';
 import { useFeed } from './hooks/useFeed';
-import { PRANK_DISGUISE_TO_PATH } from './data/seoRoutes';
+import { PRANK_DISGUISE_TO_PATH, SEO_ROUTES, normalizeRoutePath } from './data/seoRoutes';
 import { fetchActiveCaptionKings, isActiveCaptionKing } from './utils/dailyCaptionBattle';
 import { useViewMode, useViewModeEffects } from './hooks/useViewMode';
 import NavbarHud from './components/NavbarHud';
@@ -1245,6 +1245,12 @@ export default function App() {
       {/* MODE 1: REDESIGNED HOMEPAGE (Battle & Daily Hub + Trending Feed + Fun Extras) */}
       {viewMode === 'feed' && (
         <div className="tm-home-layout" data-testid="home-layout">
+          {/* One real <h1> per feed route after hydration (SEO review 29 Nov). */}
+          <h1 className="sr-only">
+            {SEO_ROUTES.find(
+              (r) => r.path === normalizeRoutePath(typeof window !== 'undefined' ? window.location.pathname : '/')
+            )?.h1 || 'Free Meme & GIF Maker + Funny Community Memes'}
+          </h1>
           <div className="tm-home-daily">
             <HomeDailyHub
               onAcceptBounty={(bounty) => {

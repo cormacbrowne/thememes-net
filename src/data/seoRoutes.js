@@ -124,9 +124,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/meme-generator',
-    title: 'Meme Generator — Free, AI Captions & GIFs | THE MEMES.net',
+    title: 'Free Meme & GIF Generator — No Sign-Up | THE MEMES.net',
     description:
-      `Make a meme in seconds: pick one of ${MEME_TEMPLATES.length} AI-made templates or upload a pic or GIF, try AI captions, then download or share. Free, no sign-up to make one.`,
+      'Free, no sign-up to make one: upload a photo or GIF or pick a template, add top/bottom text or AI captions, then download or share in seconds.',
     h1: 'Free Meme Generator & GIF Maker',
     kicker: 'THE MEMES.net // Simple Image & GIF Meme Maker',
     changefreq: 'daily',
@@ -289,7 +289,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/horse-racing',
-    title: "Neon Derby '86 — Free Meme Horse Racing | THE MEMES.net",
+    title: "Free Horse Racing Game — Neon Derby '86 | THE MEMES.net",
     description:
       "Pick Win, Place, Show or Exacta on 8 meme horses in Neon Derby '86: live odds, glitch tracks, photo finishes. Free, play money only.",
     h1: "NEON DERBY '86 — Free Retro Meme Horse Racing",
@@ -504,7 +504,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/memes/programming',
-    title: 'Programming Memes — Coding Humor for Devs | THE MEMES.net',
+    title: 'Funny Programming Memes: Git, CSS & Bugs | THE MEMES.net',
     description:
       'Programming memes for anyone who has deployed on a Friday: git blame, CSS pain, AI code and prod bugs. Upvote, share with your team or make your own.',
     h1: 'Programming, Coding & Developer Memes',
@@ -530,7 +530,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/memes/relatable',
-    title: 'Relatable Memes — 3AM Thoughts, Work & Life | THE MEMES.net',
+    title: 'Funny Relatable Memes — Work, Sleep & Life | THE MEMES.net',
     description:
       'Memes that feel personal: 3AM sleep math, snoozed alarms, cancelled plans and 5-minute meetings that take an hour. Send one to a friend or make your own.',
     h1: 'Relatable Everyday, Work & 3AM Memes',

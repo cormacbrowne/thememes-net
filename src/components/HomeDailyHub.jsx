@@ -90,7 +90,7 @@ export default function HomeDailyHub({ onOpenBattle, onOpenGuess, onAcceptBounty
           <strong className="tm-daily-guess-title">
             {guessInfo.doneToday
               ? `Today solved: ${guessInfo.solvedToday}/5`
-              : 'Name 5 pixelated memes before time runs out'}
+              : 'Name 5 pixelated memes — 3 lives, clearer each miss'}
           </strong>
           <span className="tm-daily-guess-sub">
             {guessInfo.streak > 0

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SOUND_PACKS, SOUNDBOARD_PADS } from '../utils/soundEngine';
+import { getActiveSeasonalSkin } from '../config/seasonal';
 import {
   CHAOS_MUTATORS,
   SILLY_STAMPEDES,
@@ -178,7 +179,15 @@ export default function MemeSoundboardBar({
                 🔇 Audio Muted — Tap to Unmute iPhone / iPad / Speaker SFX!
               </button>
             )}
-            {SOUNDBOARD_PADS.map((pad) => (
+            {SOUNDBOARD_PADS.filter((pad) => {
+              if (!pad.seasonal) return true;
+              // Festive pads only in their season (skin flag, ?season= preview, or 1-26 Dec).
+              const search = typeof window !== 'undefined' ? window.location.search : '';
+              return (
+                getActiveSeasonalSkin({ search }) === pad.seasonal ||
+                getActiveSeasonalSkin({ flag: 'auto', search }) === pad.seasonal
+              );
+            }).map((pad) => (
               <button
                 key={pad.id}
                 type="button"

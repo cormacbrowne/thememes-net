@@ -174,7 +174,7 @@ test('r2 mode builds custom-domain URLs and rejects r2.dev or non-https bases', 
   assert.equal(cardStore.publicUrl('v1/m1.jpg'), 'https://img.thememes.net/share-cards/v1/m1.jpg');
 });
 
-test('r2 mode signs PUT to S3 host/bucket with immutable Cache-Control', async () => {
+test('r2 mode signs PUT to S3 host/bucket with the R2 Cache-Control', async () => {
   const payload = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x57, 0x45, 0x42, 0x50]);
   const expectedSha = crypto.createHash('sha256').update(payload).digest('hex');
   const seen = [];
@@ -191,7 +191,7 @@ test('r2 mode signs PUT to S3 host/bucket with immutable Cache-Control', async (
   };
 
   const store = createObjectStore({ env: R2_ENV, fetchImpl, supabaseBucket: 'memes' });
-  // Even if caller passes a shorter cacheControl (e.g. share-card), R2 mode enforces immutable 1y.
+  // Whatever cacheControl the caller passes, R2 mode always uses R2_CACHE_CONTROL.
   const res = await store.put('battles/daily.webp', payload, 'image/webp', { cacheControl: '604800' });
 
   assert.equal(res.ok, true);

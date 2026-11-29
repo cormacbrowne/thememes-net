@@ -17,6 +17,8 @@ function escapeHtml(value = '') {
 }
 
 const DEFAULT_SUPABASE_URL = 'https://otvvphmjojqyjaznjzyo.supabase.co';
+// T-039: public meme files can also be served from Cloudflare R2 on our custom domain.
+const R2_MEDIA_PREFIX = 'https://img.thememes.net/';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_IcrXK6kDdGaWZo9rU0GFRg_ZxtaY-wB';
 
 function getStoragePublicPrefix() {
@@ -31,6 +33,9 @@ export function toAbsoluteUrl(rawUrl) {
   const storagePrefix = getStoragePublicPrefix();
   if (trimmed.startsWith('/seed/') && trimmed.length > '/seed/'.length) {
     return `${SITE_ORIGIN}${trimmed}`;
+  }
+  if (trimmed.startsWith(R2_MEDIA_PREFIX) && trimmed.length > R2_MEDIA_PREFIX.length && !trimmed.startsWith(`${R2_MEDIA_PREFIX}share-cards/`)) {
+    return trimmed;
   }
   if (trimmed.startsWith(storagePrefix) && trimmed.length > storagePrefix.length) {
     return trimmed;

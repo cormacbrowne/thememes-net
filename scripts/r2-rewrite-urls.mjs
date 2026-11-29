@@ -25,7 +25,9 @@ export const BATCH_SIZE = 100;
 
 export const REWRITE_TARGETS = [
   { table: 'memes', columns: ['image_url', 'poster_url', 'base_image_url'] },
-  { table: 'battles', columns: ['image_url'] }
+  { table: 'battles', columns: ['image_url'] },
+  // Winners copy battles.image_url when a battle closes (primary key is battle_date).
+  { table: 'caption_battle_winners', columns: ['image_url'], key: 'battle_date' }
 ];
 
 export function parseRewriteArgs(argv = []) {
@@ -76,8 +78,8 @@ export function planRowRewrite(row, columns, oldPrefix, newBase) {
   return { id: row.id, patch, changes };
 }
 
-async function fetchMatchingRows(admin, table, columns, oldPrefix) {
-  const selectCols = ['id', ...columns].join(', ');
+async function fetchMatchingRows(admin, table, columns, oldPrefix, key = 'id') {
+  const selectCols = [key === 'id' ? 'id' : `id:${key}`, ...columns].join(', ');
   const orFilter = columns.map((col) => `${col}.like.${oldPrefix}*`).join(',');
   const rows = [];
   let offset = 0;
@@ -87,7 +89,7 @@ async function fetchMatchingRows(admin, table, columns, oldPrefix) {
       .from(table)
       .select(selectCols)
       .or(orFilter)
-      .order('id', { ascending: true })
+      .order(key, { ascending: true })
       .range(offset, offset + pageSize - 1);
     if (error) {
       throw new Error(`Failed querying ${table}: ${error.message || error}`);
@@ -139,8 +141,8 @@ async function main() {
   let totalUpdated = 0;
   let totalErrors = 0;
 
-  for (const { table, columns } of REWRITE_TARGETS) {
-    const rows = await fetchMatchingRows(admin, table, columns, oldPrefix);
+  for (const { table, columns, key = 'id' } of REWRITE_TARGETS) {
+    const rows = await fetchMatchingRows(admin, table, columns, oldPrefix, key);
     const plans = rows
       .map((row) => planRowRewrite(row, columns, oldPrefix, newBase))
       .filter(Boolean);
@@ -162,7 +164,7 @@ async function main() {
     for (let i = 0; i < plans.length; i += BATCH_SIZE) {
       const batch = plans.slice(i, i + BATCH_SIZE);
       const results = await Promise.all(
-        batch.map((plan) => admin.from(table).update(plan.patch).eq('id', plan.id))
+        batch.map((plan) => admin.from(table).update(plan.patch).eq(key, plan.id))
       );
       let batchOk = 0;
       for (let j = 0; j < results.length; j += 1) {

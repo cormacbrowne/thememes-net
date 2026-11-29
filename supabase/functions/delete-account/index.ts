@@ -7,6 +7,7 @@
 // ==========================================
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { collectUserStoragePaths } from '../_shared/accountCleanup.js';
+import { removePublicEverywhere } from '../_shared/objectStore.js';
 
 const admin = createClient(
   Deno.env.get('SUPABASE_URL') ?? '',
@@ -72,7 +73,8 @@ Deno.serve(async (req: Request) => {
 
     const fileKeys = collectUserStoragePaths(Array.isArray(userMemes) ? userMemes : []);
     if (fileKeys.length > 0) {
-      await admin.storage.from('memes').remove(fileKeys);
+      // T-039: delete from Supabase and, when configured, R2 too (with edge-cache purge).
+      await removePublicEverywhere(fileKeys, { admin });
     }
 
     // Best-effort cleanup of any quarantine files staged by this user

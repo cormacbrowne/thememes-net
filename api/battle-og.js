@@ -31,6 +31,10 @@ export function toBattleImageUrl(rawUrl) {
   }
   const base = (process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
   const battlePrefix = `${base}/storage/v1/object/public/memes/battles/`;
+  const r2BattlePrefix = 'https://img.thememes.net/battles/'; // T-039: Cloudflare R2 custom domain
+  if (trimmed.startsWith(r2BattlePrefix) && trimmed.length > r2BattlePrefix.length) {
+    return trimmed;
+  }
   if (trimmed.startsWith(battlePrefix) && trimmed.length > battlePrefix.length) {
     return trimmed;
   }

@@ -1,5 +1,5 @@
 // ==========================================
-// Copy existing Supabase Storage public buckets (`memes` and `share-cards`)
+// Copy existing Supabase Storage public buckets (`memes`; share cards stay private on Supabase)
 // to Cloudflare R2.
 //
 // Usage:
@@ -22,7 +22,8 @@ import { pathToFileURL } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { createObjectStore } from '../supabase/functions/_shared/objectStore.js';
 
-export const SOURCE_BUCKETS = ['memes', 'share-cards'];
+// Share cards stay in their private Supabase bucket (T-039 review), so only `memes` is copied.
+export const SOURCE_BUCKETS = ['memes'];
 
 export function parseCopyArgs(argv = []) {
   let hasDryRun = false;
@@ -117,7 +118,7 @@ async function main() {
 
   if (opts.help) {
     console.log('Usage: node scripts/r2-copy-storage.mjs [--dry-run | --apply]');
-    console.log('  --dry-run  (default) list objects in memes and share-cards without writing');
+    console.log('  --dry-run  (default) list objects in memes without writing');
     console.log('  --apply    copy objects missing in R2 (idempotent via HEAD check)');
     process.exit(0);
   }

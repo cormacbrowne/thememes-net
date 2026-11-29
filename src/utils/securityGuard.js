@@ -20,6 +20,8 @@ function resolveStoragePrefix() {
 }
 
 export const OWN_MEDIA_STORAGE_PREFIX = resolveStoragePrefix();
+// T-039: the same `memes` objects served from Cloudflare R2 via our custom domain.
+export const OWN_MEDIA_R2_PREFIX = 'https://img.thememes.net/';
 
 /**
  * Returns true if rawUrl points strictly to our own Supabase public `memes` bucket,
@@ -43,6 +45,9 @@ export function isAllowedMediaUrl(rawUrl) {
     const base = typeof window !== 'undefined' ? window.location.origin : 'https://www.thememes.net';
     const parsed = new URL(trimmed, base);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    if (parsed.href.startsWith(OWN_MEDIA_R2_PREFIX)) {
+      return parsed.href.length > OWN_MEDIA_R2_PREFIX.length && !parsed.pathname.startsWith('/share-cards/');
+    }
     if (parsed.href.startsWith(OWN_MEDIA_STORAGE_PREFIX)) {
       return parsed.href.length > OWN_MEDIA_STORAGE_PREFIX.length;
     }

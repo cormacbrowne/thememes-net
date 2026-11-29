@@ -502,7 +502,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://cloud.umami.is https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://otvvphmjojqyjaznjzyo.supabase.co; media-src 'self' data: blob: https://otvvphmjojqyjaznjzyo.supabase.co; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://gateway.umami.is https://otvvphmjojqyjaznjzyo.supabase.co wss://otvvphmjojqyjaznjzyo.supabase.co; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none';"
+          "value": "default-src 'self'; script-src 'self' https://cloud.umami.is https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://otvvphmjojqyjaznjzyo.supabase.co https://img.thememes.net; media-src 'self' data: blob: https://otvvphmjojqyjaznjzyo.supabase.co https://img.thememes.net; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://gateway.umami.is https://otvvphmjojqyjaznjzyo.supabase.co https://img.thememes.net wss://otvvphmjojqyjaznjzyo.supabase.co; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none';"
         }
       ]
     },

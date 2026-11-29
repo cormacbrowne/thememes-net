@@ -31,7 +31,9 @@ const BAR_URL = `${SITE}/og/share-bar.png`;
 const CARD_BUCKET = 'share-cards';
 const CARD_VERSION = 'v1';
 const PUBLIC_PREFIXES = allowedPublicPrefixes();
-const cardStore = createObjectStore({ admin, supabaseBucket: CARD_BUCKET, r2KeyPrefix: `${CARD_BUCKET}/` });
+// Share cards are a private render cache: they stay in the private Supabase bucket in both
+// modes (a public R2 prefix would expose them and survive takedowns).
+const cardStore = createObjectStore({ admin, supabaseBucket: CARD_BUCKET, backend: 'supabase' });
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SEED_RE = /^seed-[a-z]+-\d{1,3}$/;
 

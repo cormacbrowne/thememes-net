@@ -24,6 +24,7 @@ import {
   heldPathsForMeme,
   isUuid
 } from '../_shared/moderationQueue.js';
+import { createObjectStore, publicKeyFromUrl, removePublicEverywhere } from '../_shared/objectStore.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const admin = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
@@ -60,10 +61,31 @@ function json(req: Request, status: number, body: unknown): Response {
 }
 
 async function takeDownFile(url: string | null, memeId: string, keepCopy: boolean, others: string[]) {
-  const obj = publicObjectFromUrl(url ?? '', SUPABASE_URL);
-  if (!obj) return null;
   // Never touch a file another live meme still points at (e.g. a shared base image).
   if (others.includes(url ?? '')) return null;
+  // T-039: `memes` files may sit on Supabase or on R2 (img.thememes.net). Archive from wherever
+  // the URL points, then delete from both stores and purge the Cloudflare edge cache.
+  const ref = publicKeyFromUrl(url ?? '');
+  if (ref) {
+    if (keepCopy) {
+      const src = createObjectStore({ admin, supabaseBucket: 'memes', backend: ref.origin });
+      const { data, contentType } = await src.download(ref.key);
+      if (data) {
+        await admin.storage
+          .from(QUARANTINE_BUCKET)
+          .upload(removedArchivePath(memeId, ref.key), data, {
+            contentType: contentType || 'application/octet-stream',
+            upsert: true
+          })
+          .catch(() => {});
+      }
+    }
+    const { ok } = await removePublicEverywhere([ref.key], { admin });
+    return ok ? ref.key : null;
+  }
+  // Legacy public buckets other than `memes` (e.g. meme-images) stay on Supabase only.
+  const obj = publicObjectFromUrl(url ?? '', SUPABASE_URL);
+  if (!obj) return null;
   if (keepCopy) {
     const { data } = await admin.storage.from(obj.bucket).download(obj.path);
     if (data) {
@@ -155,9 +177,14 @@ Deno.serve(async (req: Request) => {
         ]) {
           const { data: file } = await admin.storage.from(QUARANTINE_BUCKET).download(from);
           if (!file) continue;
-          const { error: upErr } = await admin.storage
-            .from('memes')
-            .upload(to, file, { contentType: type, cacheControl: '31536000', upsert: true });
+          // Put the file where the meme row's URL already points, even if STORAGE_BACKEND
+          // was switched while the video was held.
+          const store = createObjectStore({
+            admin,
+            supabaseBucket: 'memes',
+            backend: publicKeyFromUrl(meme?.image_url ?? '')?.origin
+          });
+          const { error: upErr } = await store.put(to, file, type, { cacheControl: '31536000', upsert: true });
           if (!upErr) {
             await admin.storage.from(QUARANTINE_BUCKET).remove([from]);
             files.moved.push(to);

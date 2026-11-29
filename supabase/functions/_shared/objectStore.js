@@ -11,9 +11,14 @@
 //   R2_SECRET_ACCESS_KEY
 //   R2_BUCKET_MEMES
 //   R2_PUBLIC_BASE_URL  custom domain (e.g. https://img.thememes.net); never *.r2.dev
+//   CF_ZONE_ID, CF_PURGE_TOKEN  optional; when set, R2 deletes also purge the Cloudflare edge cache
 // ==========================================
 
-export const R2_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+// Short browser cache + 1-day edge cache so a taken-down image cannot linger for a year
+// (Cloudflare does not purge its cache when an R2 object is deleted). Deletes also purge
+// the edge cache when CF_ZONE_ID + CF_PURGE_TOKEN are set.
+export const R2_CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400';
+export const DEFAULT_R2_PUBLIC_BASE_URL = 'https://img.thememes.net';
 export const DEFAULT_SUPABASE_BUCKET = 'memes';
 
 const AWS4FETCH_SPECIFIER = 'npm:aws4fetch@1.0.20';
@@ -73,7 +78,11 @@ export function allowedPublicPrefixes(env, supabaseBucket = DEFAULT_SUPABASE_BUC
   }
   const r2BaseRaw = readEnv(env, 'R2_PUBLIC_BASE_URL');
   if (r2BaseRaw) {
-    prefixes.push(`${normalizePublicBaseUrl(r2BaseRaw)}/`);
+    try {
+      prefixes.push(`${normalizePublicBaseUrl(r2BaseRaw)}/`);
+    } catch {
+      // A malformed R2_PUBLIC_BASE_URL must not break callers (e.g. share-card in supabase mode).
+    }
   }
   return prefixes;
 }
@@ -260,15 +269,16 @@ function readR2Config(env) {
   };
 }
 
-export function createObjectStore({
+function buildObjectStore({
   admin = null,
   env = undefined,
   fetchImpl = globalThis.fetch,
   awsClient = null,
   supabaseBucket = DEFAULT_SUPABASE_BUCKET,
-  r2KeyPrefix = ''
+  r2KeyPrefix = '',
+  backend: forcedBackend = null
 } = {}) {
-  const backend = getStorageBackend(env);
+  const backend = forcedBackend ?? getStorageBackend(env);
 
   if (backend === 'supabase') {
     const supabaseUrl = readEnv(env, 'SUPABASE_URL').replace(/\/+$/, '');
@@ -371,17 +381,17 @@ export function createObjectStore({
 
   const publicUrl = (key) => `${cfg.publicBaseUrl}/${fullKeyFor(key)}`;
 
-  const put = async (key, body, contentType) => {
+  const put = async (key, body, contentType, options = {}) => {
     const fullKey = fullKeyFor(key);
     const payload = await toUint8Array(body);
+    const headers = {
+      'Content-Type': contentType || 'application/octet-stream',
+      'Cache-Control': R2_CACHE_CONTROL
+    };
+    // Match Supabase `upsert: false`: refuse to overwrite an existing object.
+    if (options.upsert === false) headers['If-None-Match'] = '*';
     try {
-      const res = await signAndFetch('PUT', fullKey, {
-        headers: {
-          'Content-Type': contentType || 'application/octet-stream',
-          'Cache-Control': R2_CACHE_CONTROL
-        },
-        body: payload
-      });
+      const res = await signAndFetch('PUT', fullKey, { headers, body: payload });
       if (!res.ok) {
         return {
           ok: false,
@@ -406,7 +416,11 @@ export function createObjectStore({
           return { ok: false, error: new Error(`r2_delete_failed_${res.status}`) };
         }
       }
-      return { ok: true, error: null };
+      const purged = await purgeEdgeCache(
+        list.map((k) => `${cfg.publicBaseUrl}/${k}`),
+        { env, fetchImpl }
+      );
+      return { ok: true, error: null, purged };
     } catch (error) {
       return { ok: false, error };
     }
@@ -447,6 +461,121 @@ export function createObjectStore({
   };
 
   return { backend, put, remove, download, head, publicUrl };
+}
+
+/**
+ * Purge public URLs from the Cloudflare edge cache (best effort, 30 URLs per call).
+ * Returns false when CF_ZONE_ID / CF_PURGE_TOKEN are not configured or a call fails.
+ */
+export async function purgeEdgeCache(urls, { env = undefined, fetchImpl = globalThis.fetch } = {}) {
+  const zone = readEnv(env, 'CF_ZONE_ID');
+  const token = readEnv(env, 'CF_PURGE_TOKEN');
+  const list = (urls || []).filter(Boolean);
+  if (!zone || !token || !/^[a-f0-9]{32}$/i.test(zone) || !list.length) return false;
+  let ok = true;
+  for (let i = 0; i < list.length; i += 30) {
+    try {
+      const res = await fetchImpl(`https://api.cloudflare.com/client/v4/zones/${zone}/purge_cache`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ files: list.slice(i, i + 30) })
+      });
+      if (!res.ok) ok = false;
+    } catch {
+      ok = false;
+    }
+  }
+  return ok;
+}
+
+/**
+ * Build the store lazily: a missing or bad R2 secret / STORAGE_BACKEND value surfaces as an
+ * error result on the first storage call instead of crashing the whole function at boot
+ * (which would also take down the quarantine and moderation paths).
+ */
+export function createObjectStore(options = {}) {
+  let inner = null;
+  const get = () => {
+    if (!inner) inner = buildObjectStore(options);
+    return inner;
+  };
+  const guarded = (method, onError) => async (...args) => {
+    let store;
+    try {
+      store = get();
+    } catch (error) {
+      return onError(error);
+    }
+    return store[method](...args);
+  };
+  return {
+    get backend() {
+      try {
+        return get().backend;
+      } catch {
+        return 'invalid';
+      }
+    },
+    put: guarded('put', (error) => ({ ok: false, url: null, key: null, error })),
+    remove: guarded('remove', (error) => ({ ok: false, error })),
+    download: guarded('download', (error) => ({ data: null, contentType: null, error })),
+    head: (key) => get().head(key),
+    publicUrl: (key) => get().publicUrl(key)
+  };
+}
+
+function r2Configured(env) {
+  return ['R2_ACCOUNT_ID', 'R2_BUCKET_MEMES', 'R2_PUBLIC_BASE_URL', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'].every(
+    (name) => readEnv(env, name)
+  );
+}
+
+/**
+ * Map a public URL of the `memes` bucket (Supabase or the R2 custom domain) to its object key.
+ * Returns { origin: 'supabase' | 'r2', key } or null for anything else (seed, external, share cards).
+ */
+export function publicKeyFromUrl(url, env = undefined, supabaseBucket = DEFAULT_SUPABASE_BUCKET) {
+  if (typeof url !== 'string' || !url || url.includes('..')) return null;
+  const clean = url.split(/[?#]/)[0];
+  let r2Base = DEFAULT_R2_PUBLIC_BASE_URL;
+  try {
+    const raw = readEnv(env, 'R2_PUBLIC_BASE_URL');
+    if (raw) r2Base = normalizePublicBaseUrl(raw);
+  } catch {
+    // fall back to the default custom domain
+  }
+  const candidates = [['r2', `${r2Base}/`]];
+  const supabaseUrl = readEnv(env, 'SUPABASE_URL').replace(/\/+$/, '');
+  if (supabaseUrl) candidates.push(['supabase', `${supabaseUrl}/storage/v1/object/public/${supabaseBucket}/`]);
+  for (const [origin, prefix] of candidates) {
+    if (!clean.startsWith(prefix)) continue;
+    let key;
+    try {
+      key = decodeURIComponent(clean.slice(prefix.length)).trim();
+    } catch {
+      return null;
+    }
+    if (!key || key.startsWith('/') || key.includes('..') || key.startsWith('share-cards/')) return null;
+    return { origin, key };
+  }
+  return null;
+}
+
+/**
+ * Delete public `memes` objects from every backend that may hold them: Supabase always
+ * (old rows and the pre-copy originals) and R2 as well whenever R2 is configured, purging
+ * the Cloudflare edge cache. Used by takedown and account deletion, so removed content
+ * disappears whichever way STORAGE_BACKEND is set.
+ */
+export async function removePublicEverywhere(keys, { admin, env = undefined, fetchImpl = globalThis.fetch } = {}) {
+  const list = (Array.isArray(keys) ? keys : [keys]).filter(Boolean);
+  if (!list.length) return { ok: true, error: null };
+  const results = [await createObjectStore({ admin, env, fetchImpl, backend: 'supabase' }).remove(list)];
+  if (r2Configured(env)) {
+    results.push(await createObjectStore({ admin, env, fetchImpl, backend: 'r2' }).remove(list));
+  }
+  const failed = results.find((r) => !r.ok);
+  return failed ? { ok: false, error: failed.error } : { ok: true, error: null };
 }
 
 export function put(key, body, contentType, options) {

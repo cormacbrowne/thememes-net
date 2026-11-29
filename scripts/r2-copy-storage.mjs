@@ -25,6 +25,43 @@ import { createObjectStore } from '../supabase/functions/_shared/objectStore.js'
 // Share cards stay in their private Supabase bucket (T-039 review), so only `memes` is copied.
 export const SOURCE_BUCKETS = ['memes'];
 
+// Legal (T-039): only copy files a live row still points at, so files left behind by earlier
+// takedowns or account deletions are never republished on R2.
+export const LIVE_SOURCES = [
+  { table: 'memes', columns: ['image_url', 'poster_url', 'base_image_url'], filter: (q) => q.neq('status', 'removed') },
+  { table: 'battles', columns: ['image_url'] },
+  { table: 'caption_battle_winners', columns: ['image_url'] }
+];
+
+export function liveKeysFromRows(rows, columns, supabaseUrl) {
+  const prefix = `${String(supabaseUrl || '').replace(/\/+$/, '')}/storage/v1/object/public/memes/`;
+  const keys = new Set();
+  for (const row of rows || []) {
+    for (const col of columns) {
+      const v = row?.[col];
+      if (typeof v !== 'string' || !v.startsWith(prefix)) continue;
+      const key = decodeURIComponent(v.slice(prefix.length).split(/[?#]/)[0]);
+      if (key && !key.includes('..')) keys.add(key);
+    }
+  }
+  return keys;
+}
+
+async function collectLiveKeys(admin, supabaseUrl) {
+  const all = new Set();
+  for (const { table, columns, filter } of LIVE_SOURCES) {
+    for (let offset = 0; ; offset += 1000) {
+      let q = admin.from(table).select(columns.join(', '));
+      if (filter) q = filter(q);
+      const { data, error } = await q.range(offset, offset + 999);
+      if (error) throw new Error(`Failed reading ${table}: ${error.message || error}`);
+      for (const k of liveKeysFromRows(data, columns, supabaseUrl)) all.add(k);
+      if (!data || data.length < 1000) break;
+    }
+  }
+  return all;
+}
+
 export function parseCopyArgs(argv = []) {
   let hasDryRun = false;
   let hasApply = false;
@@ -146,6 +183,10 @@ async function main() {
     : null;
 
   console.log(`[r2-copy-storage] Mode: ${opts.apply ? 'APPLY (writes to R2)' : 'DRY-RUN (no writes)'}`);
+  const liveKeys = await collectLiveKeys(admin, supabaseUrl);
+  console.log(`[r2-copy-storage] ${liveKeys.size} file(s) referenced by live memes/battles`);
+  let totalOrphans = 0;
+  let totalOrphanBytes = 0;
 
   let totalListed = 0;
   let totalListedBytes = 0;
@@ -162,6 +203,12 @@ async function main() {
     console.log(`\n[bucket:${bucket}] Found ${items.length} object(s) (${formatBytes(bucketBytes)})`);
 
     for (const item of items) {
+      if (!liveKeys.has(item.path)) {
+        totalOrphans += 1;
+        totalOrphanBytes += item.size;
+        console.log(`  SKIP (not used by any live row): ${bucket}/${item.path}`);
+        continue;
+      }
       totalListed += 1;
       totalListedBytes += item.size;
 
@@ -201,6 +248,7 @@ async function main() {
   }
 
   console.log('\n[r2-copy-storage] Summary:');
+  console.log(`  Not copied (removed/orphaned): ${totalOrphans} object(s), ${formatBytes(totalOrphanBytes)}`);
   console.log(`  Listed:  ${totalListed} object(s), ${formatBytes(totalListedBytes)} (${totalListedBytes} B)`);
   if (r2Store) {
     console.log(`  Skipped: ${totalSkipped} object(s), ${formatBytes(totalSkippedBytes)} (${totalSkippedBytes} B)`);

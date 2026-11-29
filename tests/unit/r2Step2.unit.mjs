@@ -13,7 +13,7 @@ import {
 } from '../../supabase/functions/_shared/objectStore.js';
 import { collectUserStoragePaths, extractStorageObjectPath } from '../../supabase/functions/_shared/accountCleanup.js';
 import { isAllowedMediaUrl } from '../../src/utils/securityGuard.js';
-import { SOURCE_BUCKETS } from '../../scripts/r2-copy-storage.mjs';
+import { SOURCE_BUCKETS, liveKeysFromRows } from '../../scripts/r2-copy-storage.mjs';
 import { REWRITE_TARGETS } from '../../scripts/r2-rewrite-urls.mjs';
 
 const SUPABASE_URL = 'https://exampleproj.supabase.co';
@@ -89,7 +89,7 @@ test('a malformed R2_PUBLIC_BASE_URL does not break allowedPublicPrefixes (share
 test('R2 put with upsert:false sends If-None-Match: *', async () => {
   const seen = [];
   const fetchImpl = async (req) => (seen.push(req), new Response(null, { status: 200 }));
-  const store = createObjectStore({ env: { ...R2_ENV, STORAGE_BACKEND: 'r2' }, fetchImpl });
+  const store = createObjectStore({ env: { ...R2_ENV, STORAGE_BACKEND: 'r2', CF_ZONE_ID: 'd'.repeat(32), CF_PURGE_TOKEN: 't' }, fetchImpl });
   await store.put('u/x.webp', new Uint8Array([1]), 'image/webp', { upsert: false });
   await store.put('u/y.webp', new Uint8Array([1]), 'image/webp', { upsert: true });
   assert.equal(seen[0].headers.get('if-none-match'), '*');
@@ -189,4 +189,34 @@ test('CSP allows img.thememes.net identically in index.html and vercel.json', ()
     assert.match(html, re, `index.html ${dir}`);
     assert.match(vercel, re, `vercel.json ${dir}`);
   }
+});
+
+test('legal conditions: r2 as live backend needs the purge token; failures surface; copy skips orphans', async () => {
+  const noPurge = createObjectStore({ env: { ...R2_ENV, STORAGE_BACKEND: 'r2' } });
+  assert.equal(noPurge.backend, 'invalid');
+  const withPurge = createObjectStore({ env: { ...R2_ENV, STORAGE_BACKEND: 'r2', CF_ZONE_ID: 'c'.repeat(32), CF_PURGE_TOKEN: 't' } });
+  assert.equal(withPurge.backend, 'r2');
+
+  const { admin } = adminMock();
+  const res = await removePublicEverywhere(['u/a.webp'], {
+    admin,
+    env: R2_ENV, // R2 configured, no purge token
+    fetchImpl: async () => new Response(null, { status: 204 })
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.purged, false);
+
+  const mod = fs.readFileSync('supabase/functions/moderate/index.ts', 'utf8');
+  assert.match(mod, /cache_purge_failed/);
+  assert.match(mod, /purge_failed: \[\]/);
+  assert.match(fs.readFileSync('src/components/ModerationPage.jsx', 'utf8'), /purge_failed/);
+
+  const prefix = `${SUPABASE_URL}/storage/v1/object/public/memes/`;
+  const keys = liveKeysFromRows(
+    [{ image_url: `${prefix}u/a.webp`, poster_url: null }, { image_url: '/seed/x.webp' }, { image_url: `${prefix}u/../b` }],
+    ['image_url', 'poster_url'],
+    SUPABASE_URL
+  );
+  assert.deepEqual([...keys], ['u/a.webp']);
+  assert.match(fs.readFileSync('src/data/legalPages.js', 'utf8'), /Cloudflare \(storing and delivering public meme images/);
 });

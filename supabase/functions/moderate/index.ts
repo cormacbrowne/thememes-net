@@ -60,9 +60,18 @@ function json(req: Request, status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...cors(req), 'Content-Type': 'application/json' } });
 }
 
-async function takeDownFile(url: string | null, memeId: string, keepCopy: boolean, others: string[]) {
+async function takeDownFile(
+  url: string | null,
+  memeId: string,
+  keepCopy: boolean,
+  others: string[],
+  purgeFailed: string[]
+) {
   // Never touch a file another live meme still points at (e.g. a shared base image).
   if (others.includes(url ?? '')) return null;
+  // T-039: the same file can be reached by its Supabase URL and its R2 URL, so compare keys too.
+  const ownKey = publicKeyFromUrl(url ?? '')?.key;
+  if (ownKey && others.some((o) => publicKeyFromUrl(o)?.key === ownKey)) return null;
   // T-039: `memes` files may sit on Supabase or on R2 (img.thememes.net). Archive from wherever
   // the URL points, then delete from both stores and purge the Cloudflare edge cache.
   const ref = publicKeyFromUrl(url ?? '');
@@ -80,7 +89,13 @@ async function takeDownFile(url: string | null, memeId: string, keepCopy: boolea
           .catch(() => {});
       }
     }
-    const { ok } = await removePublicEverywhere([ref.key], { admin });
+    const { ok, purged } = await removePublicEverywhere([ref.key], { admin });
+    if (purged === false) {
+      // Legal (T-039): never fail silently. The file is deleted but may still be cached at the
+      // Cloudflare edge for up to a day: log it and tell the moderator to purge it by hand.
+      console.error(JSON.stringify({ event: 'cache_purge_failed', memeId, key: ref.key }));
+      purgeFailed.push(url ?? ref.key);
+    }
     return ok ? ref.key : null;
   }
   // Legacy public buckets other than `memes` (e.g. meme-images) stay on Supabase only.
@@ -153,7 +168,7 @@ Deno.serve(async (req: Request) => {
   if (error || !result) return json(req, 500, { ok: false, error: 'server_error' });
   if (!result.ok) return json(req, result.error === 'not_found' ? 404 : 400, result);
 
-  const files = { moved: [] as string[], deleted: [] as string[] };
+  const files = { moved: [] as string[], deleted: [] as string[], purge_failed: [] as string[] };
   // IndexNow: an approved meme page is now public; a removed one now returns 410. Both need a recrawl.
   if (parsed.memeId) {
     const task = submitIndexNow([memeUrl(parsed.memeId)]);
@@ -206,6 +221,14 @@ Deno.serve(async (req: Request) => {
   }
   if (parsed.memeId && parsed.decision !== 'approve') {
     const urls = [result.image_url, result.poster_url, result.base_image_url].filter(Boolean) as string[];
+    // T-039: also look for other memes pointing at the same file through the other origin.
+    const urlVariants = [...urls];
+    for (const u of urls) {
+      const key = publicKeyFromUrl(u)?.key;
+      if (!key) continue;
+      urlVariants.push(`${SUPABASE_URL.replace(/\/+$/, '')}/storage/v1/object/public/memes/${key}`);
+      urlVariants.push(`https://img.thememes.net/${key}`);
+    }
     const others: string[] = [];
     for (const col of ['image_url', 'base_image_url', 'poster_url']) {
       const { data: sharing } = await admin
@@ -213,12 +236,12 @@ Deno.serve(async (req: Request) => {
         .select(col)
         .neq('id', parsed.memeId)
         .neq('status', 'removed')
-        .in(col, urls);
+        .in(col, urlVariants);
       for (const r of (sharing ?? []) as Record<string, string>[]) others.push(r[col]);
     }
     const keepCopy = !result.child;
     for (const url of new Set(urls)) {
-      const done = await takeDownFile(url, parsed.memeId, keepCopy, others);
+      const done = await takeDownFile(url, parsed.memeId, keepCopy, others, files.purge_failed);
       if (done) (keepCopy ? files.moved : files.deleted).push(done);
     }
   }

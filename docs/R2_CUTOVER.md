@@ -4,9 +4,9 @@ This runbook moves public meme media (the `memes` bucket, including `battles/`) 
 
 **What stays on Supabase:** Postgres, Auth, RLS, Edge Functions, the private `quarantine` bucket (browser uploads, held videos, removed files kept for appeals) and the private `share-cards` render cache. Share cards are never put in the public R2 bucket.
 
-**Takedowns:** `moderate` and `delete-account` delete a file from Supabase **and** from R2 (whenever R2 is configured), whichever way the switch is set. When `CF_ZONE_ID` + `CF_PURGE_TOKEN` are set, they also purge the Cloudflare edge cache. R2 objects are served with `Cache-Control: public, max-age=3600, s-maxage=86400`. So:
+**Takedowns:** `moderate` and `delete-account` delete a file from Supabase **and** from R2 (whenever R2 is configured), whichever way the switch is set. They also purge the Cloudflare edge cache. `CF_ZONE_ID` + `CF_PURGE_TOKEN` are **required** before the switch: with `STORAGE_BACKEND=r2` and no purge token, uploads refuse to run (legal condition, Online Safety Act "swift" takedown). If a purge fails, it is logged as `cache_purge_failed`, and the moderator sees a warning with the URL to purge by hand in Cloudflare. R2 objects are served with `Cache-Control: public, max-age=3600, s-maxage=86400`. So:
 - with the purge token set, a removed image is gone from the edge at once, and from a viewer's own browser within 1 hour;
-- without the purge token, the edge can keep a removed image for up to 1 day.
+- if a purge fails, the edge can keep that image for up to 1 day, so purge it by hand straight away.
 
 ---
 
@@ -35,7 +35,7 @@ This runbook moves public meme media (the `memes` bucket, including `battles/`) 
    ```bash
    node scripts/r2-copy-storage.mjs          # dry run: lists counts and total bytes, writes nothing
    ```
-   **Check the byte total first.** The copy downloads every file from Supabase, which counts against the 5 GB/month free egress. If the total plus this month's egress so far is near 5 GB, wait for the next billing cycle or copy in parts. Then:
+   The script only copies files that a live meme, battle or battle winner still points at. Files left over from earlier takedowns or deleted accounts are listed as "not used by any live row" and are **not** copied (legal condition). **Check the byte total first.** The copy downloads every file from Supabase, which counts against the 5 GB/month free egress. If the total plus this month's egress so far is near 5 GB, wait for the next billing cycle or copy in parts. Then:
    ```bash
    node scripts/r2-copy-storage.mjs --apply  # skips objects R2 already has (safe to re-run)
    ```

@@ -173,11 +173,17 @@ export default function ModerationPage() {
         return;
       }
       const shortId = item.kind === 'profile' ? `@${item.id}` : String(item.id).slice(0, 8);
-      setFlash(`${def.label.split(' ')[0]} Done: ${item.kind} ${shortId}`);
+      // T-039: a removed image whose Cloudflare cache purge failed may still show for up to a day.
+      const stale = Array.isArray(data.files?.purge_failed) ? data.files.purge_failed : [];
+      setFlash(
+        stale.length
+          ? `⚠️ Removed, but Cloudflare still has a cached copy. Purge it by hand in Cloudflare: ${stale.join(' ')}`
+          : `${def.label.split(' ')[0]} Done: ${item.kind} ${shortId}`
+      );
       setNote('');
       setItems((prev) => prev.filter((x) => !(x.kind === item.kind && x.id === item.id)));
       setCursor((c) => Math.max(0, Math.min(c, items.length - 2)));
-      setTimeout(() => setFlash(''), 3000);
+      setTimeout(() => setFlash(''), stale.length ? 60000 : 3000);
       load();
     },
     [busy, client, current, items.length, load, note]

@@ -29,7 +29,9 @@ const R2_ENV = {
   R2_ACCESS_KEY_ID: 'key_id_test',
   R2_SECRET_ACCESS_KEY: 'secret_key_test',
   R2_BUCKET_MEMES: 'thememes-media',
-  R2_PUBLIC_BASE_URL: 'https://img.thememes.net/'
+  R2_PUBLIC_BASE_URL: 'https://img.thememes.net/',
+  CF_ZONE_ID: '0123456789abcdef0123456789abcdef',
+  CF_PURGE_TOKEN: 'purge_token_test'
 };
 
 function makeSupabaseAdminMock({ downloadData = null } = {}) {

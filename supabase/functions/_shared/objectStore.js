@@ -279,6 +279,10 @@ function buildObjectStore({
   backend: forcedBackend = null
 } = {}) {
   const backend = forcedBackend ?? getStorageBackend(env);
+  // Legal (T-039): R2 may only be the live backend once takedowns can purge the edge cache.
+  if (!forcedBackend && backend === 'r2' && !(readEnv(env, 'CF_ZONE_ID') && readEnv(env, 'CF_PURGE_TOKEN'))) {
+    throw new Error('STORAGE_BACKEND=r2 requires CF_ZONE_ID and CF_PURGE_TOKEN (edge-cache purge on takedown)');
+  }
 
   if (backend === 'supabase') {
     const supabaseUrl = readEnv(env, 'SUPABASE_URL').replace(/\/+$/, '');
@@ -575,7 +579,9 @@ export async function removePublicEverywhere(keys, { admin, env = undefined, fet
     results.push(await createObjectStore({ admin, env, fetchImpl, backend: 'r2' }).remove(list));
   }
   const failed = results.find((r) => !r.ok);
-  return failed ? { ok: false, error: failed.error } : { ok: true, error: null };
+  // purged: true/false when R2 was involved, null when only Supabase holds the files.
+  const purged = results.length > 1 ? results[1].purged === true : null;
+  return failed ? { ok: false, error: failed.error, purged } : { ok: true, error: null, purged };
 }
 
 export function put(key, body, contentType, options) {

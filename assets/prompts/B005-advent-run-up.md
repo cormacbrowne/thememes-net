@@ -104,3 +104,27 @@ Gag: a gingerbread man with a bite out of his head discovers his gingerbread hou
 ```text
 Generate one image. Original funny meme image. Claymation stop-motion look, visible thumbprints, handmade set. One plain gingerbread biscuit person with white icing buttons and a big round bite taken out of the top of its head stands in shocked horror, hands on cheeks, staring at its gingerbread house, which has been almost completely eaten down to a few crumbs and one wall. A few crumbs trail off the edge of the plate. Look: warm biscuit brown, white icing, candy red and mint, cosy kitchen lamp light. One clear subject in the middle, clean uncluttered composition, subtle film grain. Full-bleed 4:3 image. Plain kitchen tiles continue all the way up to the very top edge, plain worktop continues all the way down to the very bottom edge, both calm even mid-tones, never pure white. The face stays between 22% and 78% of the height, nothing important near the side edges. No text, no letters, no logos. Do not include: any text, letters, numbers, logos, brands, signs, real people, famous characters, a human, Santa, a gumdrop-button gingerbread man from films.
 ```
+
+---
+
+## Generation log (29 Nov 2026, Route B: Max drove the Gemini web app)
+All 13 generated. Pre-download review on a screenshot sheet (`assets/inbox/B005/B005-review-sheet.jpg`): design-director KEEP all 13; meme-content-lead KEEP 12 and asked for a P08 redo (done, approved by Max on screen). Gemini refused two wordings: "3D animated film look" (P04) and claymation gingerbread man (P13), both for "third-party content". The working wording was "soft/glossy 3D digital render" and "macro food photo of a lumpy homemade biscuit". Avoid the refused wordings in future prompts.
+
+**Keeper = the LAST image in each Gemini chat:**
+| P | Day | Gemini chat title | Tries | Battle title (meme-content) | Battle prompt |
+|---|---|---|---|---|---|
+| 01 | 30 Nov | Over-the-Top Christmas Lights | 2 | The House That Ate the Grid | Caption the neighbour who went too far |
+| 02 | 1 Dec | Image Generation Error | 1 (after a Gemini error) | Day One, Zero Doors | Caption the advent speedrun |
+| 03 | 2 Dec | Cat's Christmas Chaos | 2 | Nine Lives, One Tree | What's the cat's alibi? |
+| 04 | 3 Dec | Golden Retriever Meme | 2 (reworded) | The Lights Won | Caption the dog's new life |
+| 05 | 4 Dec | Sad Office Owl | 2 | Socks Again | Caption the polite face |
+| 06 | 5 Dec | Festivus Canine Portrait | 1 | Main Character Jumper | Caption the dress-code clash |
+| 07 | 6 Dec | Flemish Squirrel Still-Life | 1 | Just One Mince Pie | Caption the aftermath |
+| 08 | 7 Dec | Octopus Gift Wrapping | 2 | Eight Arms, No Chance | Caption the wrapping disaster |
+| 09 | 8 Dec | Synthwave Snowman Meme | 1 | Snowman on Holiday | Caption the bad holiday choice |
+| 10 | 9 Dec | Disguised Turkey Watercolor | 1 | Act Natural | What's the turkey telling the hens? |
+| 11 | 10 Dec | Badger Holiday Rush | 1 | Shutters Down | Caption the last-minute dash |
+| 12 | 11 Dec | Pug And Husky Meme | 2 | Antler Betrayal | Caption the costume victim |
+| 13 | 12 Dec | Gingerbread Biscuit Shock | 2 (reworded) | Inside Job | Who ate the house? |
+
+**Curation notes:** trim the cream paper border on P05 and P11. Brighten P07 by about 15%. P01's cat is low (about 83% of the height); nudge the crop up if needed. Check P03's top band and P04's box at full size.

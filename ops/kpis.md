@@ -15,5 +15,6 @@ Defined by analytics-lead. Sources: Umami (U), Vercel Web Analytics (V, page vie
 | Bounce % (top landings) | Prank screens, meme generator, home | U |
 | Core Web Vitals | LCP / INP / CLS p75, mobile | S |
 | Cost per 1,000 visits | Monthly spend ÷ (monthly visits ÷ 1,000) | `budget.md` + U |
+| Real sign-ups | Accounts with a login (non-anonymous), total and new this week. Baseline: 3 on 29 Nov 2026, all Cormac's own test accounts. SQL: `select count(*) filter (where not coalesce(is_anonymous,false)) as accounts, count(*) filter (where not coalesce(is_anonymous,false) and created_at > now() - interval '7 days') as new_this_week from auth.users;` **Trigger:** the first time accounts go above 3, tell Cormac the ICO data protection fee is due (about £47/yr by direct debit; D-011). | P |
 
 Anything not measurable yet is reported as **not measured**, never estimated without saying so.

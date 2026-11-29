@@ -88,10 +88,17 @@ export const LEGAL_PAGES = {
     subtitle: 'What we store, why we store it, and how to delete everything in one place.',
     sections: [
       {
+        heading: '👤 Who Runs This Site',
+        bullets: [
+          'THE MEMES.net (thememes.net) is run by Cormac Browne, an individual based in the UK, who is the data controller for the personal data described on this page.',
+          'Contact for anything about your data: contact@thememes.net.'
+        ]
+      },
+      {
         heading: '📦 What We Store',
         bullets: [
           'Account data: if you sign in via Magic Link or OAuth, Supabase stores your email/provider ID and chosen handle. First-time commenters/voters may use an anonymous Supabase session ID.',
-          'Browser localStorage: saves pretend MemeDollarz balances, game scores and progress, sound, display and layout settings, muted categories, and bookmarked memes on your device.',
+          'Browser localStorage: saves pretend MemeDollarz balances, game scores and progress, sound, display and layout settings, muted categories, and bookmarked memes on your device. Age checks (16+ for accounts and uploads, 18+ for the Vegas Room) save only your yes/no answer and the time on this device, never your age or date of birth. When you first upload a picture or video, your 16+ answer and the time are also saved on your account, so we can show we checked; the 18+ answer stays on your device.',
           'Abuse & rate-limit logs: uploads and reports record hashed IPs briefly for spam prevention and strip EXIF/GPS metadata from every uploaded image/GIF.',
           'Automated safety checks: every uploaded image/GIF and the text of titles, captions, comments and usernames is sent to the OpenAI moderation service to be checked against the House Rules before it can appear. We do not send your email address or account details with it.'
         ]
@@ -115,6 +122,16 @@ export const LEGAL_PAGES = {
           'Signed-in users can permanently delete their account, memes, comments, votes, reactions, and storage files from Settings (⚙️ -> "Delete my account and memes").',
           'You can also clear device-local storage anytime via your browser settings or submit a privacy removal request at /takedown.',
           'Questions about your data, or a request to see, correct or delete it: email contact@thememes.net or use /takedown.'
+        ]
+      },
+      {
+        heading: '⚖️ Why We Use It & Your Rights',
+        bullets: [
+          'Why we are allowed to use it: account data, your posts and comments are used to run the service you signed up for. Safety checks, moderation and reports to the authorities (such as the National Crime Agency) are needed to meet our legal duties under the Online Safety Act. Abuse and rate-limit logs, bot protection and usage stats are used in our legitimate interests in keeping the site safe and free of spam and in running and improving it; you can switch usage stats off at any time.',
+          'Who helps us run it: Supabase (accounts, database and file storage), Vercel (hosting and aggregate stats), OpenAI (automated safety checks), Umami (usage stats) and Cloudflare (bot protection and forwarding email sent to contact@thememes.net). They process data only to provide their service to us. Some of them may process data outside the UK, for example in the USA; where they do, we rely on the safeguards UK law allows, such as UK adequacy regulations or the UK International Data Transfer Addendum.',
+          'How long we keep it: account data, posts and comments until you delete them or your account; detailed usage events for 30 days; safety and incident records for as long as needed to meet our legal duties (at least 1 year for reports to the authorities).',
+          'Your rights under UK data protection law: you can ask to see the personal data we hold about you, have it corrected or deleted, restrict or object to how we use it, and get a copy to take elsewhere. Email contact@thememes.net. Some rights have limits; for example, we may need to keep safety records that the law requires.',
+          'If you are unhappy with how we handle your data, please tell us first. You also have the right to complain to the Information Commissioner’s Office (ICO), the UK data protection regulator: ico.org.uk/make-a-complaint.'
         ]
       }
     ]

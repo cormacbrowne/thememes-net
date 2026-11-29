@@ -257,6 +257,14 @@
   }
 }
 
+/* Touch screens: leave room under the canvas for the steer/nitro pad and the
+   compliance note (~150px on top of the 310px above-canvas budget). */
+@media (max-width: 768px), (pointer: coarse) {
+  .tm-sunset-canvas-wrap {
+    max-width: min(480px, calc((100dvh - 460px) * 0.8));
+  }
+}
+
 @media (max-width: 480px) {
   .tm-sunset-hud {
     padding: 8px 10px;

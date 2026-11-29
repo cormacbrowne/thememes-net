@@ -1804,6 +1804,7 @@ export default function SunsetSprintGame({
               className="tm-btn"
               onClick={handleTogglePause}
               disabled={hud.status === 'gameover'}
+              aria-label={hud.status === 'paused' && !resuming ? 'Resume' : 'Pause'}
               data-testid="sunset-pause-btn"
             >
               {hud.status === 'paused' && !resuming ? '▶' : '⏸'}

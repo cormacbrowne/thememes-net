@@ -173,3 +173,9 @@ Format:
 - 29 Nov (B004 comedy pass): Gemini renders subtle faces poorly. Big body language and props (wings over head, milk moustaches, explosions of froth) made the jokes land. Brief gags that way from the start.
 
 - **B004 curation (29 Nov):** count at full size, never from thumbnails. P12 passed a thumbnail check with 10 of 12 birds, and design caught it on the finished file. Match downloads to days by looking at the image, not by modified time; I mislabelled three files at first. A 4:3 Gemini image centre-cropped to the 9:8 hero box cuts off edge subjects in counted rows, so use full width plus a blurred top/bottom band. Gemini sometimes letterboxes (P03), so check for black bars. No Python or sharp on this machine: Playwright + Chrome canvas `toDataURL('image/webp')` converts fine (script pattern in the B004 notes).
+
+## 29 Nov 2026: B005 advent prompts + Sleighwave FM (T-035)
+- Worked: checking `battles` for gaps by SQL before writing prompts found 13 empty days (30 Nov-12 Dec). Max wrote the prompts directly and design-director patched them (crop and lookalike fixes) in one pass, which was cheaper than routing them through image-studio.
+- Worked: running audio-director in its own worktree while design reviewed the prompts in parallel. The station plus its date helper and test landed in one pass, with QA SHIP first time.
+- Routing note: next time, check the schedule for gaps when a seasonal batch is planned, not after it, so the first day isn't due the next morning.
+- Follow-up (minor): radioBus setters still accept sleighwave out of season (radioBus.js:71,333,439).

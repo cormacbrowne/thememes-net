@@ -148,3 +148,8 @@ Format:
 - Worked: reading the regulations themselves (SI 2026/268) settled "must we register now?" in one fetch; an earlier summary had overstated the duty.
 - Didn't: QA, not me, caught that the NCA reference and a private email were about to go into a public repo. The repo is PUBLIC: never record reference numbers, personal emails or keys in docs/ or ops/.
 - Routing note: Claude inline; legal and QA in parallel-then-serial worked well for a copy change.
+
+## 2026-11-29 T-032 bingo voice + speed
+- Worked: the "child voice" was Windows' Microsoft Ana, a child voice, which the female persona actively preferred, and the pitch was set to 1.14 on top. Filtering voices in `getEnglishVoices` fixes every picker at once.
+- Didn't: keep female TTS pitch at or below 1.0; anything above it reads as a child.
+- Routing note: Claude inline, QA + audio in parallel worked well; big game rebuild (T-033) went to Antigravity.

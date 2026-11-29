@@ -14,8 +14,14 @@ const CHORD_TONES = {
   maj: [0, 4, 7],
   min7: [0, 3, 7, 10],
   maj7: [0, 4, 7, 11],
-  dom7: [0, 4, 7, 10]
+  dom7: [0, 4, 7, 10],
+  sus2: [0, 2, 7],
+  sus4: [0, 5, 7],
+  add9: [0, 4, 7, 14]
 };
+
+// Major pentatonic: scale for the Sleighwave glockenspiel lead random walk.
+const PENTA = [0, 2, 4, 7, 9];
 
 const midiToHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -212,6 +218,20 @@ const STATIONS = {
       { name: 'Winter Doge Wonderland', root: 35, prog: [[0, 'maj'], [4, 'min'], [5, 'maj'], [7, 'maj']], seed: 977 },
       { name: 'Tinsel Synthwave Run', root: 40, prog: [[0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj']], seed: 983 },
       { name: 'Arcade New Year Drop', root: 37, prog: [[0, 'maj'], [5, 'maj'], [9, 'min'], [7, 'maj']], seed: 991 }
+    ]
+  },
+  // 13-24 Dec only (12 Days of Memes). Original, seeded procedural lead: no carols or quoted motifs.
+  sleighwave: {
+    bpm: 116,
+    swing: 0,
+    filterBase: 7200,
+    tracks: [
+      { name: "Tinsel Turbo '86", root: 38, prog: [[0, 'maj'], [5, 'sus2'], [9, 'min'], [7, 'sus4']], seed: 1009 },
+      { name: 'Mince Pie Overdrive', root: 36, prog: [[0, 'add9'], [7, 'maj'], [5, 'maj7'], [7, 'sus4']], seed: 1013 },
+      { name: 'Reindeer.exe Has Stopped Responding', root: 40, prog: [[0, 'maj'], [4, 'min'], [5, 'sus2'], [7, 'maj']], seed: 1019 },
+      { name: 'Sprout Avoidance Protocol', root: 35, prog: [[0, 'sus2'], [5, 'maj'], [2, 'min7'], [7, 'sus4']], seed: 1021 },
+      { name: 'Wrapping Paper Speedrun', root: 41, prog: [[0, 'maj'], [9, 'min'], [2, 'min'], [7, 'sus4']], seed: 1031 },
+      { name: 'Boxing Day Bonus Stage', root: 37, prog: [[0, 'maj7'], [5, 'add9'], [7, 'sus4'], [7, 'maj']], seed: 1033 }
     ]
   }
 };
@@ -661,6 +681,20 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
     noise({ time, dur: 1.6, gain, type: 'highpass', freq: 4500, q: 0.4 });
   }
 
+  // Sleigh-bell jingle: two tight resonant noise bursts a few ms apart (bell cluster shake).
+  function sleighBell(time, gain = 0.05) {
+    noise({ time, dur: 0.05, gain, type: 'bandpass', freq: 8800, q: 4 });
+    noise({ time: time + 0.016, dur: 0.07, gain: gain * 0.8, type: 'bandpass', freq: 11200, q: 5 });
+  }
+
+  // Glockenspiel / celesta: sine body + quiet triangle an octave up, fast decay, into the echo.
+  function glock(time, midi, gain = 0.05) {
+    const hz = midiToHz(midi);
+    const body = tone({ time, freq: hz, dur: 0.02, type: 'sine', gain, attack: 0.002, release: 0.42 });
+    body.connect(nodes.echoIn);
+    tone({ time, freq: hz * 2, dur: 0.01, type: 'triangle', gain: gain * 0.28, attack: 0.002, release: 0.16 });
+  }
+
   /* ---------- Beat-synced visuals (CSS var, zero React renders) ---------- */
   const reducedMotion =
     typeof window !== 'undefined' &&
@@ -689,7 +723,15 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
     const bassOct = Array.from({ length: 16 }, () => rnd() < 0.25);
     const keysHits = Array.from({ length: 16 }, (_, i) => i === 0 || (i % 2 === 0 && rnd() < 0.22));
     const melody = Array.from({ length: 16 }, () => (rnd() < 0.3 ? Math.floor(rnd() * 4) : -1));
-    pattern = { arpOrder, ghostHats, bassOct, keysHits, melody };
+    // Sleighwave lead: 2-bar seeded random walk on the major pentatonic (drawn last so other stations are unchanged).
+    let deg = 3 + Math.floor(rnd() * 3);
+    const lead = Array.from({ length: 32 }, (_, i) => {
+      const p = i % 4 === 0 ? 0.72 : i % 2 === 0 ? 0.34 : 0.1;
+      if (rnd() >= p) return -1;
+      deg = Math.max(0, Math.min(9, deg + Math.floor(rnd() * 5) - 2));
+      return deg;
+    });
+    pattern = { arpOrder, ghostHats, bassOct, keysHits, melody, lead };
   }
 
   function chordFor(bar) {
@@ -913,6 +955,30 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       }
       const bell = tone({ time: t, freq: midiToHz(root + 36 + tones[s % tones.length]), dur: sixteenth * 1.1, type: 'sine', gain: 0.055, release: 0.16 });
       bell.connect(nodes.echoIn);
+    } else if (currentSynthId === 'sleighwave') {
+      // Seasonal 13-24 Dec: synthwave kit, sleigh-bell hats, warm pad, glockenspiel lead (seeded, original)
+      if (s % 4 === 0) kick(t, 0.85);
+      if (s === 4 || s === 12) snare(t, 0.26, 0.2);
+      if (isFill) snare(t, 0.14 + (s - 12) * 0.03, 0.08);
+      if (s % 2 === 0) sleighBell(t, s % 4 === 2 ? 0.07 : 0.04);
+      else if (pattern.ghostHats[s]) sleighBell(t, 0.022);
+      if (s % 2 === 0) {
+        const oct = pattern.bassOct[s] ? 12 : 0;
+        tone({ time: t, freq: midiToHz(root + oct), dur: sixteenth * 1.6, type: 'sawtooth', gain: 0.1, release: 0.04 });
+      }
+      if (s === 0) {
+        tones.forEach((iv, i) => {
+          tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 15, type: 'triangle', gain: 0.03, attack: 0.35, release: 0.7, detune: i % 2 ? 7 : -7 });
+        });
+      }
+      if (s % 4 === 3) {
+        tone({ time: t, freq: midiToHz(root + 24 + tones[pattern.arpOrder[s] % tones.length]), dur: sixteenth * 0.6, type: 'square', gain: 0.018, release: 0.05 });
+      }
+      const deg = pattern.lead[(bar % 2) * 16 + s];
+      if (deg >= 0) {
+        const keyRoot = track().root + keyShift;
+        glock(t, keyRoot + 36 + PENTA[deg % 5] + 12 * Math.floor(deg / 5), 0.055);
+      }
     } else {
       // vaporwave elevator / retrowave / cyberpunk ambient pad fallback
       if (s === 0 || s === 8) kick(t, 0.55);

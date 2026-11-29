@@ -23,3 +23,4 @@
 | Asset | Source | Licence | Allows commercial + video export? | Checked by / date |
 |---|---|---|---|---|
 | All current SFX and music | Self-made Web Audio synthesis | Repo original | Yes | see `docs/ASSETS.md` |
+| Sleighwave FM radio station (13-24 Dec) | Self-made Web Audio synthesis, original seeded melodies | Repo original | Yes | audio-director, 29 Nov 2026 |

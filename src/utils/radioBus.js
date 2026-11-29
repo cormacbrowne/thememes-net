@@ -9,6 +9,7 @@
 
 import { loadUnlockedCosmetics } from '../data/cosmetics';
 import { sfx } from './soundEngine';
+import { isSleighwaveSeason } from '../config/seasonal.js';
 
 const STORAGE_KEY = 'tm_radio';
 
@@ -28,9 +29,13 @@ const BASE_RADIO_STATIONS = [
   { id: 'mixtape', icon: '♥', name: 'My Mixtape' }
 ];
 
-export function getSeasonalRadioStations(now = new Date()) {
+export function getSeasonalRadioStations(now = new Date(), search = '') {
   const month = now.getMonth();
   const list = [];
+  // 12 Days of Memes run (13-24 Dec, Europe/London): festive station listed first in the seasonal set.
+  if (isSleighwaveSeason(now, search)) {
+    list.push({ id: 'sleighwave', icon: '🛷', name: 'Sleighwave FM', seasonal: true });
+  }
   if (month === 9) {
     list.push({ id: 'spookysynth', icon: '🎃', name: 'Spooky Synth', seasonal: true });
   } else if (month === 11) {
@@ -41,14 +46,21 @@ export function getSeasonalRadioStations(now = new Date()) {
 
 export const RADIO_STATIONS = [
   ...BASE_RADIO_STATIONS,
-  ...getSeasonalRadioStations()
+  ...getSeasonalRadioStations(
+    new Date(),
+    typeof window !== 'undefined' ? window.location?.search || '' : ''
+  )
 ];
 
 const STATION_IDS = [
   ...BASE_RADIO_STATIONS.map((s) => s.id),
   'spookysynth',
-  'jinglesynth'
+  'jinglesynth',
+  'sleighwave'
 ];
+
+// Stations listed right now; a saved pick outside its season falls back to the default.
+const VISIBLE_STATION_IDS = RADIO_STATIONS.map((s) => s.id);
 
 function sanitizeFavorites(list) {
   if (!Array.isArray(list)) return [];
@@ -113,7 +125,7 @@ function loadPrefs() {
     if (!raw || typeof raw !== 'object') return fallback;
     return {
       on: raw.on === true,
-      station: STATION_IDS.includes(raw.station) ? raw.station : 'synthwave',
+      station: VISIBLE_STATION_IDS.includes(raw.station) ? raw.station : 'synthwave',
       volume: Math.min(1, Math.max(0, Number(raw.volume ?? 0.6) || 0)),
       shuffleAll: raw.shuffleAll === true,
       allowContextOverride: raw.allowContextOverride !== false,

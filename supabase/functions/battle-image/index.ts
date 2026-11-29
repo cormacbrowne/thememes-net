@@ -6,11 +6,13 @@
 // The URL is then passed to the admin_schedule_battle() RPC (which checks the role again).
 // ==========================================
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+import { createObjectStore } from '../_shared/objectStore.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const admin = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
   auth: { persistSession: false, autoRefreshToken: false }
 });
+const publicStore = createObjectStore({ admin, supabaseBucket: 'memes' });
 const MAX_BYTES = 1.5 * 1024 * 1024;
 const ORIGINS = ['https://thememes.net', 'https://www.thememes.net', 'http://localhost:5173', 'http://localhost:4173'];
 
@@ -43,7 +45,7 @@ Deno.serve(async (req) => {
     return json(req, 400, { ok: false, error: 'not_webp_or_too_big' });
   }
   const path = `battles/${crypto.randomUUID()}.webp`;
-  const up = await admin.storage.from('memes').upload(path, bytes, { contentType: 'image/webp', cacheControl: '31536000' });
-  if (up.error) return json(req, 500, { ok: false, error: 'upload_failed' });
-  return json(req, 200, { ok: true, url: `${SUPABASE_URL}/storage/v1/object/public/memes/${path}` });
+  const up = await publicStore.put(path, bytes, 'image/webp', { cacheControl: '31536000' });
+  if (up.error || !up.url) return json(req, 500, { ok: false, error: 'upload_failed' });
+  return json(req, 200, { ok: true, url: up.url });
 });

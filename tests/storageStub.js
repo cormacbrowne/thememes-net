@@ -1,29 +1,30 @@
-// Keeps Playwright runs from downloading real files from live Supabase Storage.
+// Keeps Playwright runs from downloading real files from live Supabase Storage or R2.
 //
 // Why: on 26 Nov 2026 about 60% of a day's Supabase "cached egress" came from
 // headless test and screenshot runs pulling user videos (one was 8.6 MB) from
 // the live bucket, which pushed the Free plan past its 5 GB monthly limit.
 //
 // Every spec imports `test` from here instead of '@playwright/test'. The auto
-// fixture answers any /storage/v1/object/ request with a tiny placeholder, and
-// keeps tests off live sign-up and the live hot feed (isolateSupabase below).
+// fixture answers any /storage/v1/object/ or https://img.thememes.net/ request
+// with a tiny placeholder, and keeps tests off live sign-up and the live hot
+// feed (isolateSupabase below).
 // Set PW_REAL_STORAGE=1 to let real files through for a one-off check.
 //
 // Ad-hoc screenshot scripts can call `blockStorage(page)` (or a context).
 import { test as base, expect } from '@playwright/test';
 
-const STORAGE_GLOB = '**/storage/v1/{object,render}/**';
+const STORAGE_GLOBS = ['**/storage/v1/{object,render}/**', 'https://img.thememes.net/**'];
 
 // 1x1 transparent GIF: every browser decodes it as an image of any type.
 const PIXEL = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 
 export async function blockStorage(target) {
   if (process.env.PW_REAL_STORAGE === '1') return;
-  await target.route(STORAGE_GLOB, (route) => {
+  const handler = (route) => {
     const req = route.request();
     if (req.method() !== 'GET' && req.method() !== 'HEAD') return route.fallback();
     const path = new URL(req.url()).pathname.toLowerCase();
-    // Real Supabase sends ACAO *; canvas code loads images with crossOrigin.
+    // Real Supabase/R2 sends ACAO *; canvas code loads images with crossOrigin.
     const headers = { 'access-control-allow-origin': '*', 'cache-control': 'no-store' };
     if (/\.(mp4|webm|mov|m4v|mp3|ogg|oga|wav|m4a|aac)$/.test(path)) {
       // Empty body: the <video>/<audio> fails to load and the poster/fallback shows.
@@ -35,7 +36,10 @@ export async function blockStorage(target) {
       headers,
       body: PIXEL
     });
-  });
+  };
+  for (const glob of STORAGE_GLOBS) {
+    await target.route(glob, handler);
+  }
 }
 
 const JSON_HEADERS = { 'access-control-allow-origin': '*' };

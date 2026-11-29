@@ -47,6 +47,7 @@ import { authorNameFor, isProfileSuspended } from '../_shared/identity.js';
 import { verifyTurnstile, extractClientIp, ipHashFor, BOT_ERROR_MESSAGES } from '../_shared/rateLimitAndBot.js';
 import { inspectAndCleanVideo, VIDEO_LIMITS, VIDEO_ERRORS } from '../_shared/videoInspect.js';
 import { heldVideoPaths } from '../_shared/moderationQueue.js';
+import { createObjectStore } from '../_shared/objectStore.js';
 
 // The package's main entry is dist/index.js; the 32-bit WASM build sits at dist/x86/magick.wasm.
 const wasmBytes = await Deno.readFile(
@@ -59,6 +60,7 @@ const SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false }
 });
+const publicStore = createObjectStore({ admin, supabaseBucket: PUBLIC_BUCKET });
 
 const DEFAULT_ORIGINS = [
   'https://thememes.net',
@@ -105,7 +107,7 @@ function fail(req: Request, status: number, error: string): Response {
 }
 
 function publicUrl(path: string): string {
-  return admin.storage.from(PUBLIC_BUCKET).getPublicUrl(path).data.publicUrl;
+  return publicStore.publicUrl(path);
 }
 
 async function readQuarantine(path: string) {
@@ -128,11 +130,12 @@ async function readQuarantine(path: string) {
 }
 
 async function putPublic(path: string, data: Uint8Array, contentType: string) {
-  const { error } = await admin.storage
-    .from(PUBLIC_BUCKET)
-    .upload(path, data, { contentType, cacheControl: '31536000', upsert: false });
-  if (error) throw new Error(PUBLISH_ERRORS.SERVER);
-  return publicUrl(path);
+  const { error, url } = await publicStore.put(path, data, contentType, {
+    cacheControl: '31536000',
+    upsert: false
+  });
+  if (error || !url) throw new Error(PUBLISH_ERRORS.SERVER);
+  return url;
 }
 
 async function putHeld(path: string, data: Uint8Array, contentType: string) {
@@ -580,9 +583,7 @@ async function handlePublish(
     };
     const { data: inserted, error } = await admin.from('memes').insert(row).select().single();
     if (error || !inserted) {
-      await admin.storage
-        .from(PUBLIC_BUCKET)
-        .remove([`u/${id}.${clean.ext}`, `posters/${id}.webp`, `bases/${id}.webp`]);
+      await publicStore.remove([`u/${id}.${clean.ext}`, `posters/${id}.webp`, `bases/${id}.webp`]);
       return fail(req, 500, PUBLISH_ERRORS.SERVER);
     }
 

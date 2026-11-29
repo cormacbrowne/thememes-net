@@ -19,6 +19,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import * as Magick from 'npm:@imagemagick/magick-wasm@0.0.44';
 import { renderShareCard } from '../_shared/shareCard.js';
+import { createObjectStore, allowedPublicPrefixes } from '../_shared/objectStore.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const admin = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
@@ -29,7 +30,8 @@ const SITE = 'https://www.thememes.net';
 const BAR_URL = `${SITE}/og/share-bar.png`;
 const CARD_BUCKET = 'share-cards';
 const CARD_VERSION = 'v1';
-const PUBLIC_PREFIX = `${SUPABASE_URL.replace(/\/+$/, '')}/storage/v1/object/public/memes/`;
+const PUBLIC_PREFIXES = allowedPublicPrefixes();
+const cardStore = createObjectStore({ admin, supabaseBucket: CARD_BUCKET, r2KeyPrefix: `${CARD_BUCKET}/` });
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SEED_RE = /^seed-[a-z]+-\d{1,3}$/;
 
@@ -80,7 +82,7 @@ async function sourceFor(id: string): Promise<{ url: string; maxAge: number } | 
     .maybeSingle();
   if (!meme || meme.status !== 'approved') return null;
   const raw = meme.media_type === 'image' ? meme.image_url : meme.poster_url || (meme.media_type === 'gif' ? meme.image_url : null);
-  if (typeof raw !== 'string' || !raw.startsWith(PUBLIC_PREFIX) || raw.includes('..')) return null;
+  if (typeof raw !== 'string' || !PUBLIC_PREFIXES.some((p) => raw.startsWith(p)) || raw.includes('..')) return null;
   return { url: raw, maxAge: 3600 };
 }
 
@@ -91,8 +93,8 @@ Deno.serve(async (req: Request) => {
   if (!src) return notFound();
 
   const key = `${CARD_VERSION}/${id.toLowerCase()}.jpg`;
-  const cached = await admin.storage.from(CARD_BUCKET).download(key);
-  if (cached.data) return jpeg(new Uint8Array(await cached.data.arrayBuffer()), src.maxAge);
+  const cached = await cardStore.download(key);
+  if (cached.data) return jpeg(cached.data, src.maxAge);
 
   const bar = await getBar();
   if (!bar) return new Response('busy', { status: 503, headers: { 'Retry-After': '30' } });
@@ -114,9 +116,8 @@ Deno.serve(async (req: Request) => {
     return notFound();
   }
 
-  await admin.storage
-    .from(CARD_BUCKET)
-    .upload(key, card, { contentType: 'image/jpeg', cacheControl: '604800', upsert: true })
+  await cardStore
+    .put(key, card, 'image/jpeg', { cacheControl: '604800', upsert: true })
     .catch(() => {});
   return jpeg(card, src.maxAge);
 });

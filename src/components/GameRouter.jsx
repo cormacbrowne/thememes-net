@@ -2,7 +2,7 @@ import { Maximize2, Gamepad2, Trophy, Share2, Check, SlidersHorizontal } from 'l
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from 'react';
 import { sfx } from '../utils/soundEngine';
 import { formatMoney } from '../utils/tokenEconomy';
-import { GAME_VIEW_MODE_TO_PATH, SITE_ORIGIN } from '../data/seoRoutes';
+import { GAME_VIEW_MODE_TO_PATH, SITE_ORIGIN, getGameFallbackH1 } from '../data/seoRoutes';
 import { getArcadeGameById, isCasinoGame } from '../data/arcadeGamesCatalog';
 import { pulse, pulseTimer } from '../utils/analytics';
 import {
@@ -530,6 +530,7 @@ export default function GameRouter({
   if (isCasinoGame(viewMode) && !vegasOk) {
     return (
       <div className="tm-vegas-gate-shell">
+        <h1 className="sr-only">{getGameFallbackH1(viewMode, { gated: true })}</h1>
         <Suspense fallback={null}>
           <AgeGate
             variant="vegas"
@@ -541,8 +542,11 @@ export default function GameRouter({
     );
   }
 
+  const fallbackH1 = getGameFallbackH1(viewMode, { inRoom: Boolean(activeRoom) });
+
   return (
     <>
+      {fallbackH1 && <h1 className="sr-only">{fallbackH1}</h1>}
       {viewMode === 'bingo' && (
         <Suspense fallback={<MemeSkeletonGrid count={3} />}>
           <NeonBingoGame

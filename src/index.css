@@ -445,7 +445,8 @@ html {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 24px;
-  perspective: 1200px;
+  /* No perspective here: each .tm-holo-card has its own. A second one on the whole (very tall)
+     grid has a far-off vanishing point that pushed hovered cards up to 59px over the next card. */
 }
 
 /* Grid items may never be wider than their column (owner report 20 Nov 2026: the 80s companion

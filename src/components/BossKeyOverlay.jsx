@@ -1266,9 +1266,9 @@ export default function BossKeyOverlay({
               🎅🎁
             </div>
 
-            <h1 style={{ margin: 0, fontSize: 'clamp(20px, 5vw, 25px)', color: '#fef08a', lineHeight: 1.2 }}>
+            <h2 style={{ margin: 0, fontSize: 'clamp(20px, 5vw, 25px)', color: '#fef08a', lineHeight: 1.2 }}>
               Office Secret Santa: You&apos;ve been assigned…
-            </h1>
+            </h2>
 
             <div
               style={{

@@ -105,8 +105,8 @@ const MemeCard = memo(function MemeCard({
       const px = x / rect.width;
       const py = y / rect.height;
 
-      const rotateY = (px - 0.5) * 11;
-      const rotateX = (0.5 - py) * 11;
+      const rotateY = (px - 0.5) * 6;
+      const rotateX = (0.5 - py) * 6;
 
       el.style.setProperty('--rx', `${rotateX.toFixed(2)}deg`);
       el.style.setProperty('--ry', `${rotateY.toFixed(2)}deg`);

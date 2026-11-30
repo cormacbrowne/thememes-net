@@ -97,6 +97,19 @@ export const GAME_VIEW_MODE_TO_PATH = {
   battle: '/games/meme-battle-arena'
 };
 
+/** Game views whose own screen draws no <h1> (the rest get theirs from GameShell or ArcadeLobby). */
+const GAMES_WITHOUT_OWN_H1 = new Set(['pusher', 'pinball', 'slots', 'blackjack', 'crush', 'stocks', 'swipe', 'battle']);
+
+/**
+ * Screen-reader <h1> a game page still needs, or '' when the page already shows one.
+ * The 18+ gate and multiplayer rooms replace the game screen: the gate has no <h1>, rooms do.
+ */
+export function getGameFallbackH1(viewMode, { gated = false, inRoom = false } = {}) {
+  if (!gated && (inRoom || !GAMES_WITHOUT_OWN_H1.has(viewMode))) return '';
+  const path = GAME_VIEW_MODE_TO_PATH[viewMode];
+  return SEO_ROUTES.find((r) => r.path === path)?.h1 || '';
+}
+
 export const PRANK_DISGUISE_TO_PATH = {
   update: '/fake-windows-update-screen',
   bsod: '/fake-blue-screen-prank',

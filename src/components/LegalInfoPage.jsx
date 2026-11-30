@@ -88,7 +88,7 @@ const EXTRA_SECTIONS = {
       heading: 'Age Checks & Safety Reports',
       bullets: [
         'Age: when you sign up, before your first upload and before the Vegas Room, we ask you to confirm your age. We keep only your answer (16 or over, and 18 or over for the Vegas Room) and when you gave it, not your date of birth. Your Vegas Room answer is kept only in your browser. If you answer under 16 (or under 18 for the Vegas Room), your browser remembers that and the question is not asked again on that device. If you made a mistake, use "Other" on the takedown form and we will review it.',
-        'Child sexual abuse material: UK law requires us to report it to the National Crime Agency. The report can include the file, the account, the time it was posted, a hashed IP address and a fingerprint (hash) of the file. UK law can require us to keep reported material and related account data for a set time. Cloudflare may also report a matched image to NCMEC in the USA.',
+        'Child sexual abuse material: UK law requires us to report it to the National Crime Agency. The report can include the file, the account and its details, the time it was posted, IP address and device records, and a fingerprint (hash) of the file. Once we report, UK law requires us to keep the reported material, and related account data, posts, files and connections from the two weeks before it was posted, for 1 year. While we check a report that a post involves a child, we save the related account records and may pause deletion of the account. Reported material is kept in private storage with restricted access. Cloudflare may also report a matched image to NCMEC in the USA.',
         'If someone may be in danger, we may share the details we hold with the police.'
       ]
     }

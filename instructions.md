@@ -188,7 +188,7 @@ Suggested first three after slots, unless Pulse says otherwise: **Meme Crush** (
 5. **Bot check keys:** add `VITE_TURNSTILE_SITE_KEY` in Vercel and `TURNSTILE_SECRET_KEY` in Supabase Edge Function secrets. Until then Turnstile is skipped and only the rate limits apply.
 6. **Daily moderation digest:** add a Discord webhook: `select vault.create_secret('<url>', 'moderation_digest_webhook_url');`
 7. ~~Decide when to switch uploads on~~ ✅ switched on 16 Nov 2026 (see review result above).
-8. **Moderation provider upgrade (when the site earns):** the free OpenAI check does not cover hate symbols, drugs or weapons in images and has no child-abuse hash matching; look at Hive / Thorn Safer / Microsoft PhotoDNA.
+8. **Moderation provider upgrade (when the site earns):** the free OpenAI check does not cover hate symbols, drugs or weapons in images and has no child-abuse hash matching; look at Hive / Thorn Safer (not Microsoft PhotoDNA, D-014).
 9. **Search and first traffic:** submit `https://www.thememes.net/sitemap.xml` in Google Search Console and Bing Webmaster Tools; share real `/m/<id>?ref=share` and game links on Reddit, Discord, X, TikTok; list the games on itch.io.
 
 ### 🔎 Audit findings still open (the other 13 are fixed, see history)

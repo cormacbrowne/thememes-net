@@ -44,7 +44,7 @@ const EXTRA_SECTIONS = {
     {
       heading: '6. How We Keep You Safe',
       bullets: [
-        'We use automated moderation. Every image, GIF and piece of text is checked by an automated tool (OpenAI’s moderation service) before it appears. If the tool is unsure, a person checks it. Videos are always checked by a person first.',
+        'We use automated moderation. Every image, GIF and piece of text is checked by an automated tool (OpenAI’s moderation service) before it appears. If the tool is unsure, a person checks it. Videos are always checked by a person first. Public images delivered through Cloudflare may also be compared with lists of known child sexual abuse images; matches can be blocked and reported.',
         'Automated checks can get things wrong. If something of yours is removed by mistake, you can appeal (section 8).',
         'There are no private messages or chats. Links to other websites, phone numbers, home addresses and emails are blocked.',
         'We remove illegal content as soon as we know about it, including child sexual abuse material, terrorist content, hate, threats, harassment, scams and content that encourages suicide or self-harm.',
@@ -88,7 +88,7 @@ const EXTRA_SECTIONS = {
       heading: 'Age Checks & Safety Reports',
       bullets: [
         'Age: when you sign up, before your first upload and before the Vegas Room, we ask you to confirm your age. We keep only your answer (16 or over, and 18 or over for the Vegas Room) and when you gave it, not your date of birth. Your Vegas Room answer is kept only in your browser. If you answer under 16 (or under 18 for the Vegas Room), your browser remembers that and the question is not asked again on that device. If you made a mistake, use "Other" on the takedown form and we will review it.',
-        'Child sexual abuse material: UK law requires us to report it to the National Crime Agency. The report can include the account, the time it was posted, a hashed IP address and a fingerprint (hash) of the file. We do not keep the file itself.',
+        'Child sexual abuse material: UK law requires us to report it to the National Crime Agency. The report can include the file, the account, the time it was posted, a hashed IP address and a fingerprint (hash) of the file. UK law can require us to keep reported material and related account data for a set time. Cloudflare may also report a matched image to NCMEC in the USA.',
         'If someone may be in danger, we may share the details we hold with the police.'
       ]
     }

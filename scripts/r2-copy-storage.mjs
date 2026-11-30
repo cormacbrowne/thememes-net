@@ -179,7 +179,7 @@ async function main() {
     auth: { persistSession: false, autoRefreshToken: false }
   });
   const r2Store = r2Configured
-    ? createObjectStore({ env: { ...process.env, STORAGE_BACKEND: 'r2' } })
+    ? createObjectStore({ env: process.env, backend: 'r2' }) // copy only writes; the purge guard is for live takedowns
     : null;
 
   console.log(`[r2-copy-storage] Mode: ${opts.apply ? 'APPLY (writes to R2)' : 'DRY-RUN (no writes)'}`);

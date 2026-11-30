@@ -101,3 +101,13 @@ Received 2026-11-29. Commit `be0c88a`. Gemini committed it on `migrate_storage_c
 - Claude step 2: d4e876e (CSP, allow-lists, moderate/delete-account on both stores + purge, lazy init, private share-cards, migration, tests) and 55af642 (legal conditions + nits). tech-lead approved d4e876e. Open nit: purge public URLs after a held-video approve.
 - legal-compliance (2026-11-29): cleared with conditions. All 5 are built in; see D-013.
 - qa-reviewer (2026-11-29): SHIP at 55af642. lint, build and unit pass. Security has the same skip as main. Smoke has the same 40 failures as main. Merged to main and pushed (D-007). The switch is unset, the migration is NOT applied, and the functions are NOT deployed.
+
+## Cutover log
+- 2026-11-30: Cloudflare is set up (bucket thememes-media, img.thememes.net, CORS, R2 token, purge token, $1 budget alert). All 7 Supabase secrets are set, and STORAGE_BACKEND is still unset.
+- 2026-11-30: Migration `t039_r2_media_urls` applied to live on Cormac's "go". All 4 constraints were validated.
+- 2026-11-30: Storage size from `storage.objects`: memes has 15 files (13.1 MB) and share-cards has 7 (0.75 MB), so 22 files and 13.8 MB in all. That is about 0.3% of the 5 GB egress quota, so the copy is safe.
+- 2026-11-30: Deployed publish-meme v21, share-card v4, moderate v7, delete-account v4 (verify_jwt off, as before) and battle-image v4 (verify_jwt on, as before) with the Supabase CLI, STORAGE_BACKEND still unset. Spot check: all ACTIVE with no boot errors. Unauthenticated calls get sign_in_required or 401 as before. share-card is GET-only, as before.
+- 2026-11-30: Copy script fix: it used to build the R2 store via STORAGE_BACKEND=r2, which tripped the live-takedown purge guard. It now forces `backend: 'r2'`, because the copy only writes.
+- 2026-11-30: Copy `--apply` done: 12 live files (2.35 MiB) copied, 0 errors. A rerun skips all 12, so it is safe to repeat. 3 removed/orphaned files (10.1 MiB) were deliberately not copied. https://img.thememes.net serves the files: 200, correct content-type, so the custom domain is Active.
+- Found: Cloudflare rewrote the browser cache to `max-age=14400` (4 h, the zone's Browser Cache TTL) in place of our 3600. A purge can't clear browser caches, so a removed image could stay in a viewer's browser for up to 4 h. Fix: Cloudflare → thememes.net → Caching → Configuration → Browser Cache TTL = "Respect Existing Headers".
+- Next: set STORAGE_BACKEND=r2 (needs CF_ZONE_ID + CF_PURGE_TOKEN, both already set), then the takedown 404 smoke test, then a 48 h watch.

@@ -53,7 +53,7 @@ Run SQL in Supabase, SQL Editor. Never paste results into chat, AI tools or this
 **Open a case for a post that cannot be reported.** Returns the case ID:
 `select public.csea_open_case_for_meme('POST-ID');`
 
-**Preservation retry.** Sign in to thememes.net as the admin account, open the browser console (F12) and run the block below with the case ID. `ok: true`, `failed: 0` and `snapshot` `complete` or `kept` mean the case is safe. After the NCA report `user_files` must also be `complete`. Anything else: treat it as a preservation alert (step 3). It shows counts only, never content.
+**Preservation retry.** Sign in to thememes.net as the admin account, open the browser console (F12) and run the block below with the case ID. `ok: true`, `failed: 0` and `snapshot` `complete` or `kept` mean the case is safe. Before the NCA report, `user_files: pending` is normal; after it, `user_files` must be `complete`. Anything else: treat it as a preservation alert (step 3). It shows counts only, never content.
 
 ```js
 const t = JSON.parse(localStorage.getItem('sb-otvvphmjojqyjaznjzyo-auth-token')).access_token;

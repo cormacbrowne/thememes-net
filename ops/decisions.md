@@ -141,3 +141,19 @@ Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
   4. Step 6 of the runbook includes a takedown smoke test (404 within a minute).
   5. The copy script copies only files a live row still uses.
 - **Cost:** £0 at current size. R2 needs a card on file. Cormac sets a billing alert.
+
+## D-014: No PhotoDNA, use Cloudflare's CSAM Scanning Tool (Cormac, 30 Nov 2026)
+- **Replaces D-011 item 4.** Cormac does not proceed with Microsoft PhotoDNA: too much personal liability for an unincorporated operator.
+- **Cloudflare's free CSAM Scanning Tool instead** (Caching > Configuration). Cormac switched it on; seen on in his dashboard 30 November 2026 (email verification not yet confirmed).
+- **Known limits:** it scans content served through the Cloudflare cache, so it is not a check before publishing. Format and R2 coverage are not stated in Cloudflare's docs. Enabling it authorises Cloudflare to report matches to NCMEC. That does not replace our NCA report. Late removal can cost us all Cloudflare services.
+- Cloudflare's general account terms also contain a broad customer indemnity with no stated cap. It already applies to our account; the tool's own terms add no separate indemnity.
+- Pre-publish hash matching stays an open gap (G2).
+
+- **Conditions (legal, 30 Nov 2026):** privacy and terms wording and the revised CSAM procedure were to go live before the tool was switched on. Cormac switched it on first; both published 30 November 2026. Still to do: block test, inbox cover, balancing note. Matches arrive by daily email; our clock starts when the email arrives. Cloudflare's NCMEC report is not treated as ours (OSA s.70(5)).
+
+## D-015: Keep reported CSEA material as SI 2026/268 reg. 8 requires (Cormac, 30 Nov 2026)
+- **Keep for 1 year from the NCA report**, and the report reference for 5 years. Replaces "delete the file, keep hashes only". Cormac first asked for 30 days, then agreed to a year once the regulation's period was pointed out.
+- **Fix approved:** moderation and publishing code, procedure, public wording (T-042). Deploying the functions still needs sign-offs and QA first.
+- **Uploads stay open** meanwhile (Cormac declined a pause). **No lawyer** (Cormac declined advice).
+- **Timing (Cormac, 30 November 2026):** Cormac first chose to wait for NCA approval, then chose to keep the Cloudflare tool on because traffic is very low. Legal's remaining conditions are being finished while it is on. He will not email the NCA again.
+- **Open:** the NCA was to confirm how to hold the material safely before long-term storage goes live. With no email going out, this comes back to Cormac with legal's view when T-042 is ready to deploy.

@@ -24,7 +24,7 @@ Cormac chose not to use a lawyer and to take the safer option each time. Recorde
 | Lawyer question | Safer option taken |
 |---|---|
 | **Q1** Under-16 social media ban | Treat the site as if it is in scope: minimum age 16 for accounts and posting now. Re-check the moment the regulations are published; if they need highly effective age assurance, it goes to Cormac (cost). |
-| **Q2** CSAM reporting and evidence | The NCA reporting duty (s.66, SI 2026/268) **is in force since 7 Apr 2026**. Register on the NCA portal now, report every case, call 999 if a child is in danger, report to the IWF, keep hashes and metadata only. See `csam-procedure.md`. |
+| **Q2** CSAM reporting and evidence | The NCA reporting duty (s.66, SI 2026/268) **is in force since 7 Apr 2026**. Register on the NCA portal now, report every case, call 999 if a child is in danger, report to the IWF, keep the detected content and related data privately for 1 year from the report and the NCA reference for 5 years (SI 2026/268 reg. 8, D-015). See `csam-procedure.md`. |
 | **Q3** Age assurance under the children's codes | Do more than the codes strictly expect: 16+ self-declaration, account needed to upload, report reasons for bullying and "this is me". Stronger age checks only if risk ratings rise to Medium for PPC. |
 | **Q4** Play-money casino games | 18+ self-declaration, no new escalation features, still no purchase, prize or cash-out. Any change near real money still needs a lawyer first (standing rule). |
 | **Q5** Are the records enough; tell Ofcom? | Fix the gaps first, sign the records, keep them ready to show Ofcom on request. We do not write to Ofcom unprompted, but we answer fully and honestly if asked, including that the records were late. |

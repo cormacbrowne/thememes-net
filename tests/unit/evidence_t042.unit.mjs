@@ -73,6 +73,17 @@ function fake({ files = {}, tables = {}, rpc = {}, fail = {} } = {}) {
           }
           return { data: keys, error: null };
         },
+        createSignedUrl: async (k) => ({ data: { signedUrl: `https://x.test/${k}` }, error: null }),
+        move: async (from, to) => {
+          calls.order.push(`move ${bucket}`);
+          if (fail.move?.(from)) return { error: { message: 'boom' } };
+          const b = store.get(`${bucket}/${from}`);
+          if (!b) return { error: { message: 'Object not found' } };
+          store.set(`${bucket}/${to}`, b);
+          store.delete(`${bucket}/${from}`);
+          if (fail.moveLies?.(from)) return { error: { message: 'timeout after success' } };
+          return { data: {}, error: null };
+        },
         getPublicUrl: (k) => ({ data: { publicUrl: `${URL_}/storage/v1/object/public/${bucket}/${k}` } })
       })
     },
@@ -87,7 +98,7 @@ function fake({ files = {}, tables = {}, rpc = {}, fail = {} } = {}) {
       const b = {
         select: () => b,
         insert: (row) => ((op = 'insert'), (payload = row), b),
-        upsert: (row) => ((op = 'insert'), (payload = row), b),
+        upsert: (row) => ((op = 'upsert'), (payload = row), b),
         update: (row) => ((op = 'update'), (payload = row), b),
         eq: (c, v) => ((rows = rows.filter((r) => r[c] === v)), b),
         neq: (c, v) => ((rows = rows.filter((r) => r[c] !== v)), b),
@@ -102,7 +113,13 @@ function fake({ files = {}, tables = {}, rpc = {}, fail = {} } = {}) {
       };
       const run = async (one) => {
         if (fail.table === table || fail.table === `${op}:${table}`) return { data: null, error: { message: 'db' } };
-        if (op === 'insert') {
+        if (op === 'upsert') {
+          db[table] ??= [];
+          const key = table === 'held_account_deletions' ? 'user_id' : table === 'profiles' ? 'id' : 'sha256';
+          if (db[table].some((x) => x[key] === payload[key])) return { data: one ? null : [], error: null };
+        }
+        if (op === 'insert' || op === 'upsert') {
+          db[table] ??= [];
           const row = { id: nextId++, ...payload };
           db[table].push(row);
           return { data: one ? row : [row], error: null };
@@ -462,17 +479,30 @@ test('takeDownBucketFile: absent file is not an error; copy mode never deletes',
 });
 
 // ---- the real Edge Function handlers, with Deno and supabase-js stubbed --------------------------
-async function loadHandler(name, admin) {
+async function loadHandler(name, admin, stubs = {}) {
   const shared = pathToFileURL(path.resolve('supabase/functions/_shared')).href;
-  const src = stripTypeScriptTypes(read(`supabase/functions/${name}/index.ts`))
+  const src = stripTypeScriptTypes(read(`supabase/functions/${name}/index.ts`).replace(/\r\n/g, '\n'))
     .replace(/import \{ createClient \} from 'npm:[^']+';/, 'const createClient = () => globalThis.__t042.admin;')
+    .replace(/import \* as Magick from 'npm:[^']+';/, 'const Magick = {};')
+    .replace(/const wasmBytes = await Deno\.readFile\([\s\S]*?\);\nawait Magick[^\n]*\n/, '')
+    .replace(/import \{ (transcodeImage|moderateImage, moderateText|verifyTurnstile, extractClientIp, ipHashFor, BOT_ERROR_MESSAGES) \} from '[^']+';/g, 'const { $1 } = globalThis.__t042;')
+    .replace('inspectAndCleanVideo, VIDEO_LIMITS', 'VIDEO_LIMITS')
+    .replace("import { heldVideoPaths }", "const { inspectAndCleanVideo } = globalThis.__t042;\nimport { heldVideoPaths }")
     .replaceAll('../_shared/', `${shared}/`);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 't042-'));
   const file = path.join(dir, 'fn.mjs');
   fs.writeFileSync(file, src);
   let handler;
   const background = [];
-  globalThis.__t042 = { admin };
+  globalThis.__t042 = {
+    admin,
+    transcodeImage: () => ({ data: BYTES, contentType: 'image/webp', ext: 'webp', kind: 'image', width: 1, height: 1, phash: '00000000000000ff', samples: [BYTES] }),
+    moderateImage: async () => ({ decision: 'approve', provider: 'openai', categories: {}, flagged: [], zeroTolerance: false }),
+    moderateText: async () => ({ decision: 'approve', categories: {}, flagged: [], zeroTolerance: false }),
+    inspectAndCleanVideo: (bytes) => ({ ok: true, container: 'mp4', durationSec: 2, cleaned: bytes, stripped: [] }),
+    verifyTurnstile: async () => ({ ok: true }), extractClientIp: () => null, ipHashFor: async () => null, BOT_ERROR_MESSAGES: {},
+    ...stubs
+  };
   globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (h) => (handler = h) };
   globalThis.EdgeRuntime = { waitUntil: (p) => background.push(p) };
   try {
@@ -487,14 +517,15 @@ async function loadHandler(name, admin) {
     await Promise.all(background);
     return { status: res.status, body: await res.json() };
   };
+  globalThis.__t042post = post;
   return post;
 }
-async function withHandler(name, f, userId, fn) {
+async function withHandler(name, f, userId, fn, stubs) {
   f.admin.auth = { getUser: async () => ({ data: { user: { id: userId } } }), admin: { deleteUser: async () => (f.calls.order.push('deleteUser'), { error: null }) } };
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => new Response('{}'); // IndexNow
   try {
-    return await fn(await loadHandler(name, f.admin));
+    return await fn(await loadHandler(name, f.admin, stubs));
   } finally {
     globalThis.fetch = realFetch;
     delete globalThis.Deno;
@@ -532,6 +563,189 @@ test('moderate, real handler: child report then remove + suspend preserves; no p
   });
 });
 
+// ---- publish-meme, real handler --------------------------------------------------------------------
+const UID = '22222222-2222-4222-8222-222222222222';
+const P = (n) => `${UID}/${String(n).repeat(8)}-3333-4333-8333-333333333333`;
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(64).fill(1)]);
+const ZERO = async () => ({ decision: 'reject', provider: 'openai', categories: { sexual_minors: 1 }, flagged: ['sexual_minors'], zeroTolerance: true });
+const IMG = { action: 'publish', path: P(1), basePath: P(2), title: 'a harmless test title', category: 'dank' };
+const VID = { action: 'publish', kind: 'video', path: P(1), framePaths: [P(2), P(3)], title: 'a harmless test title', category: 'dank', durationSec: 2 };
+const okRpc = (extra = {}) => ({
+  check_and_record_rate_limit: () => ({ data: { ok: true }, error: null }),
+  is_banned_image: () => ({ data: false, error: null }),
+  csea_hash_match: () => ({ data: false, error: null }),
+  csea_open_publish_case: () => ({ data: CASE, error: null }),
+  csea_capture_snapshot: () => ({ data: 'complete', error: null }),
+  ...extra
+});
+function pubFake({ video = false, rpc = {}, fail = {}, tables = {} } = {}) {
+  const files = { [`quarantine/${P(1)}`]: PNG, [`quarantine/${P(2)}`]: PNG, ...(video ? { [`quarantine/${P(3)}`]: PNG } : {}) };
+  return fake({
+    files, fail, rpc: okRpc(rpc),
+    tables: { profiles: [{ id: UID, age_16_plus: true, role: 'user' }], moderation_settings: [], upload_rejections: [], banned_hashes: [], csea_cases: [caseRow({ status: 'open', subject_user_id: UID, meme_id: null })], ...tables }
+  });
+}
+const KINDS = [['image', IMG, false, 2], ['video', VID, true, 3]];
+const publish = (f, fn, stubs) => quiet(() => withHandler('publish-meme', f, UID, fn, stubs));
+
+for (const [name, body, video, n] of KINDS) {
+  test(`publish-meme ${name}: ordinary publish works, leaves nothing in quarantine but a held video`, async () => {
+    const f = pubFake({ video });
+    const { res } = await publish(f, (post) => post(body));
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(f.keys('quarantine/inflight/').length, 0);
+    assert.equal(f.keys(`quarantine/${UID}/`).length, 0);
+    assert.equal(f.db.preservation_files.length, 0);
+    // Harmless processing failure: claims are cleaned up, and a fresh upload (what the client does) works.
+    const g = pubFake({ video });
+    const { res: bad } = await publish(g, (post) => post(body), { transcodeImage: () => { throw new Error('x'); } });
+    assert.equal(bad.status, 415);
+    assert.equal(g.keys('quarantine/').length, 0);
+    for (let i = 1; i <= n; i += 1) g.store.set(`quarantine/${P(i)}`, PNG);
+    assert.equal((await publish(g, (post) => post(body))).res.status, 200);
+  });
+
+  test(`publish-meme ${name}: copy to evidence fails, then every kind of resubmission: files survive`, async () => {
+    const f = pubFake({ video, fail: { upload: { evidence: 'error' } } });
+    const { res } = await publish(f, (post) => post(body), { moderateImage: ZERO });
+    assert.equal(res.status, 422);
+    const kept = f.keys('quarantine/inflight/');
+    assert.equal(kept.length, n);
+    assert.equal(f.db.preservation_files.filter((x) => x.status === 'failed' && x.case_id === CASE).length, n);
+    assert.equal(f.db.banned_hashes.length, 1, 'case open: hash banned');
+    // resubmit the same paths: 415; then 429; then 500
+    for (const rl of [{ data: { ok: true }, error: null }, { data: { ok: false }, error: null }, { data: null, error: {} }]) {
+      f.admin.rpc = (orig => async (nm, a) => (nm === 'check_and_record_rate_limit' ? rl : orig(nm, a)))(f.admin.rpc);
+      const { res: again } = await publish(f, (post) => post(body));
+      assert.ok([415, 429, 500].includes(again.status));
+      assert.deepEqual(f.keys('quarantine/inflight/'), kept);
+    }
+    // the owner's retry then finishes it
+    const g = fake({ files: Object.fromEntries(f.store), tables: { preservation_files: f.db.preservation_files, csea_cases: f.db.csea_cases }, rpc: okRpc() });
+    const out = await retryCase({ admin: g.admin, env: ENV, caseId: CASE, supabaseUrl: URL_ });
+    assert.deepEqual([out.stored, out.failed], [n, 0]);
+    assert.equal(g.keys('quarantine/').length, 0);
+  });
+
+  test(`publish-meme ${name}: no case opened = refused, not banned, rows hold the account, resubmission judged again`, async () => {
+    const f = pubFake({ video, rpc: { csea_open_publish_case: () => ({ data: null, error: {} }) }, fail: { table: 'insert:moderation_incidents' } });
+    const { res } = await publish(f, (post) => post(body), { moderateImage: ZERO });
+    assert.equal(res.status, 422);
+    assert.equal(f.db.banned_hashes.length, 0);
+    const kept = f.keys('quarantine/inflight/');
+    assert.equal(kept.length, n);
+    const rows = f.db.preservation_files;
+    assert.equal(rows.length, n);
+    assert.ok(rows.every((x) => x.case_id === null && x.status === 'failed' && x.error_code === 'case_not_opened' && x.subject_user_id === UID));
+    assert.equal(alerts(f).length, 1);
+    // same pictures again (fresh upload), case opens this time
+    for (let i = 1; i <= n; i += 1) f.store.set(`quarantine/${P(i)}`, PNG);
+    const orig = f.admin.rpc;
+    f.admin.rpc = async (nm, a) => (nm === 'csea_open_publish_case' ? { data: CASE, error: null } : orig(nm, a));
+    await publish(f, (post) => post(body), { moderateImage: ZERO });
+    assert.deepEqual(f.keys('quarantine/inflight/'), kept, 'first copies untouched');
+    assert.ok(f.keys(`evidence/${CASE}/`).length >= 1);
+    assert.equal(f.db.banned_hashes.length, 1);
+    // and the account-deletion sweep only ever lists the uploader's own folder
+    assert.ok(kept.every((k) => !k.startsWith(`quarantine/${UID}/`)));
+  });
+
+  test(`publish-meme ${name}: duplicate 429 while the first is in moderation deletes nothing`, async () => {
+    const f = pubFake({ video });
+    let calls = 0;
+    const orig = f.admin.rpc;
+    f.admin.rpc = async (nm, a) => (nm === 'check_and_record_rate_limit' && (calls += 1) > 1 ? { data: { ok: false }, error: null } : orig(nm, a));
+    let during;
+    const { res } = await publish(f, (post) => post(body).then((x) => x), {
+      moderateImage: async () => {
+        during = f.keys('quarantine/inflight/').length;
+        const dup = await globalThis.__t042post(body);
+        assert.equal(dup.status, 429);
+        assert.equal(f.keys('quarantine/inflight/').length, n);
+        return ZERO();
+      }
+    });
+    assert.equal(during, n);
+    assert.equal(res.status, 422);
+    assert.equal(f.db.preservation_files.filter((x) => x.status === 'stored').length, n);
+  });
+
+  test(`publish-meme ${name}: hash check down keeps the files with unassigned rows`, async () => {
+    const f = pubFake({ video, rpc: { is_banned_image: () => ({ data: true, error: null }), csea_hash_match: () => ({ data: null, error: {} }) } });
+    const { res } = await publish(f, (post) => post(body));
+    assert.equal(res.status, 422);
+    assert.equal(f.keys('quarantine/inflight/').length, n);
+    assert.equal(f.db.preservation_files.filter((x) => x.error_code === 'hash_check_failed' && x.case_id === null).length, n);
+    assert.equal(alerts(f).length, 1);
+  });
+
+  test(`publish-meme ${name}: a failed or lying claim is an error; unclaimed files stay, claimed ones are cleaned`, async () => {
+    const f = pubFake({ video, fail: { move: (k) => k === P(2) } });
+    assert.equal((await publish(f, (post) => post(body))).res.status, 415);
+    assert.deepEqual(f.keys('quarantine/'), [`quarantine/${P(2)}`]);
+    const g = pubFake({ video, fail: { moveLies: (k) => k === P(1) } });
+    assert.equal((await publish(g, (post) => post(body))).res.status, 415);
+    assert.equal(g.keys('quarantine/').length, 0);
+  });
+
+  test(`publish-meme ${name}: source vanishes before the copy = missing row and alert, never success`, async () => {
+    const f = pubFake({ video });
+    await publish(f, (post) => post(body), {
+      moderateImage: async () => {
+        for (const k of f.keys('quarantine/inflight/')) f.store.delete(k);
+        return ZERO();
+      }
+    });
+    assert.equal(f.db.preservation_files.filter((x) => x.status === 'missing' && x.case_id === CASE).length, n);
+    assert.equal(alerts(f).length, n);
+  });
+}
+
+test('retryCase: a missing source fails, stays open, is not duplicated; one good row resolves on its own', async () => {
+  const row = (id, key) => ({ id, case_id: CASE, meme_id: null, role: 'content', source_bucket: 'quarantine', source_key: key, status: 'failed' });
+  const f = fake({
+    files: { 'quarantine/inflight/a/x': BYTES },
+    tables: { csea_cases: [caseRow({ status: 'open', meme_id: null })], preservation_files: [row(1, 'inflight/a/x'), row(2, 'inflight/b/gone')] }
+  });
+  for (let i = 0; i < 2; i += 1) {
+    const { res } = await quiet(() => retryCase({ admin: f.admin, env: ENV, caseId: CASE, supabaseUrl: URL_ }));
+    assert.deepEqual([res.stored, res.failed], i ? [0, 1] : [1, 1]);
+  }
+  const by = (id) => f.db.preservation_files.find((x) => x.id === id).status;
+  assert.equal(by(1), 'resolved');
+  assert.equal(by(2), 'failed');
+  assert.equal(f.db.preservation_files.filter((x) => x.status === 'missing').length, 1);
+  assert.equal(alerts(f).length, 2);
+});
+
+test('retryCase: a closed case is refused and nothing is touched; partial snapshot is completed', async () => {
+  const f = fake({ files: { [`memes/${KEY}`]: BYTES }, tables: { csea_cases: [caseRow({ status: 'closed_no_report' })], memes: [{ id: MEME, image_url: pub(KEY) }] } });
+  assert.deepEqual(await retryCase({ admin: f.admin, env: ENV, caseId: CASE, supabaseUrl: URL_ }), { ok: false, error: 'case_closed' });
+  assert.deepEqual([...f.store.keys()], [`memes/${KEY}`]);
+  const g = fake({ tables: { csea_cases: [caseRow({ status: 'open', meme_id: null, snapshot_status: 'partial' })] }, rpc: okRpc() });
+  assert.equal((await retryCase({ admin: g.admin, env: ENV, caseId: CASE, supabaseUrl: URL_ })).snapshot, 'complete');
+});
+
+test('retryCase promotes evidence-pending copies into evidence (verified), and keeps them when it cannot', async () => {
+  const key = `evidence-pending/${CASE}/f`;
+  const mk = (fail) => fake({
+    files: { [`quarantine/${key}`]: BYTES }, fail,
+    tables: {
+      csea_cases: [caseRow({ status: 'open', meme_id: null })],
+      preservation_files: [{ id: 1, case_id: CASE, role: 'content', source_bucket: 'memes', source_key: KEY, status: 'withheld', bucket: 'quarantine', path: key }]
+    }
+  });
+  const f = mk();
+  assert.equal((await retryCase({ admin: f.admin, env: ENV, caseId: CASE, supabaseUrl: URL_ })).stored, 1);
+  assert.equal(f.keys('quarantine/').length, 0);
+  assert.equal(f.keys(`evidence/${CASE}/`).length, 1);
+  assert.equal(f.db.preservation_files[0].status, 'resolved');
+  const g = mk({ upload: { evidence: 'error' } });
+  await quiet(() => retryCase({ admin: g.admin, env: ENV, caseId: CASE, supabaseUrl: URL_ }));
+  assert.equal(g.has(`quarantine/${key}`), true);
+  assert.equal(g.db.preservation_files[0].status, 'withheld');
+});
+
 test('csea-evidence, real handler: a moderator is refused', async () => {
   const f = fake({ tables: { profiles: [{ id: 'mod', role: 'moderator' }], csea_cases: [caseRow()] } });
   await withHandler('csea-evidence', f, 'mod', async (post) => {
@@ -542,13 +756,16 @@ test('csea-evidence, real handler: a moderator is refused', async () => {
 
 test('B4: delete-account, real handler: held = exact owner alert, generic reply, nothing erased', async () => {
   const TEXT = 'A deletion request is waiting on a hold. Owner: review within 7 days, answer within 1 month.';
-  const run = async (opts, held) => {
+  const run = async (opts, held, clicks = 1) => {
     const f = fake({
       files: { 'quarantine/secret-user/a': BYTES }, ...opts,
       tables: { held_account_deletions: [] },
       rpc: { csea_account_hold: () => held, ...opts.rpc }
     });
-    const { res, lines } = await quiet(() => withHandler('delete-account', f, 'secret-user', (post) => post({ confirm: true })));
+    const { res, lines } = await quiet(() => withHandler('delete-account', f, 'secret-user', async (post) => {
+      for (let i = 1; i < clicks; i += 1) await post({ confirm: true });
+      return post({ confirm: true });
+    }));
     assert.equal(res.status, 500);
     assert.deepEqual(res.body, { ok: false, error: 'server_error' });
     assert.deepEqual(f.calls.removed, []);
@@ -560,9 +777,12 @@ test('B4: delete-account, real handler: held = exact owner alert, generic reply,
   assert.deepEqual(ok.texts, [TEXT]);
   assert.equal(ok.f.db.held_account_deletions[0].user_id, 'secret-user');
   const bad = await run({ fail: { table: 'held_account_deletions' } }, { data: true, error: null });
-  assert.equal(bad.texts.length, 2);
-  assert.equal(bad.texts[0], TEXT);
-  assert.match(bad.texts[1], /could not be recorded/);
+  assert.equal(bad.texts.length, 1);
+  assert.match(bad.texts[0], /could not be recorded/);
+  // Repeat clicks: one alert, one row, same reply.
+  const again = await run({}, { data: true, error: null }, 3);
+  assert.deepEqual(again.texts, [TEXT]);
+  assert.equal(again.f.db.held_account_deletions.length, 1);
   // The alert itself failing changes nothing for the caller, but is logged.
   const dead = await run({ rpc: { moderation_instant_alert: () => ({ data: false, error: null }) } }, { data: true, error: null });
   assert.match(dead.lines.join(' '), /held_deletion_alert_failed/);
@@ -584,7 +804,11 @@ test('moderate: no direct deletes of removed content, no preview or approval whi
 
 test('publish-meme: zero-tolerance files are never deleted by the cleanup', () => {
   const src = read('supabase/functions/publish-meme/index.ts').replace(/\r\n/g, '\n');
-  assert.equal(src.match(/if \(!evidence\) await admin\.storage\.from\(QUARANTINE_BUCKET\)\.remove\(toDelete\)/g).length, 2);
+  assert.equal(src.match(/if \(!evidence && claimed\.length\) await admin\.storage\.from\(QUARANTINE_BUCKET\)\.remove\(claimed\)/g).length, 2);
+  // Nothing but this request's own claims (and a held video whose row failed) is ever removed here.
+  assert.doesNotMatch(src, /toDelete|remove\(\[?input\./);
+  assert.doesNotMatch(src, /read\w+\((input\.|fp of input)/);
+  assert.ok(src.indexOf('caseOpen = await keepRefusedUpload') < src.indexOf("from('banned_hashes')"));
   assert.equal(src.match(/if \(imageVerdict\.zeroTolerance\) evidence = true;/g).length, 2);
   assert.equal(src.match(/evidence = true; \/\/ until we know it is not\n\s+const match = await matchesCase/g).length, 2);
   assert.equal(src.match(/if \(match === false\) evidence = false;/g).length, 2);
@@ -614,12 +838,15 @@ test('csea-evidence: admin only, counts only', () => {
 test('migration: private bucket, default deny, 1 year / 5 years, expiry disabled and unscheduled', () => {
   const sql = read('supabase/migrations/20261130180000_t042_csea_preservation.sql').replace(/\r\n/g, '\n');
   assert.match(sql, /values \('evidence', 'evidence', false,/);
-  assert.match(sql, /as restrictive for all\s+to anon, authenticated\s+using \(bucket_id <> 'evidence'\)/);
+  assert.match(sql, /as restrictive for all\s+to anon, authenticated\s+using \(bucket_id not in \('evidence', 'quarantine'\)\)/);
   assert.equal(sql.match(/create policy/g).length, 1);
   assert.match(sql, /report_sent_on \+ interval '1 year'/);
   assert.match(sql, /nca_reference_issued_on \+ interval '5 years'/);
   assert.match(sql, /expiry_enabled boolean not null default false/);
   assert.doesNotMatch(sql, /cron\.schedule|grant [^;]* to (anon|authenticated)/);
+  assert.match(sql, /set local lock_timeout = '5s'/);
+  assert.match(sql, /rate_limit_events where user_id = \$1 and action <> ''report'' and/);
+  assert.doesNotMatch(sql, /content_on_hold/);
   // B3: nothing identifies who reported, or what this account reported.
   assert.doesNotMatch(sql, /reports_made|takedown_requests_made|where reporter_id/);
   assert.equal(sql.match(/jsonb_agg\(to_jsonb\(r\) - 'reporter_id'\)/g).length, 2);

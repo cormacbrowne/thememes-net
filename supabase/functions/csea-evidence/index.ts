@@ -59,7 +59,7 @@ Deno.serve(async (req: Request) => {
     if (body?.action === 'retry') {
       if (!isUuid(body.caseId)) return json(req, 400, { ok: false, error: 'bad_request' });
       const res = await retryCase({ admin, caseId: body.caseId.toLowerCase(), supabaseUrl: SUPABASE_URL });
-      return json(req, res.ok ? 200 : res.error === 'not_found' ? 404 : 500, res);
+      return json(req, res.ok ? 200 : res.error === 'not_found' ? 404 : res.error === 'case_closed' ? 409 : 500, res);
     }
     if (body?.action === 'run-expiry') {
       const res = await runExpiry({ admin });

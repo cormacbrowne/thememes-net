@@ -24,7 +24,7 @@ import {
   isUuid
 } from '../_shared/moderationQueue.js';
 import { createObjectStore, publicKeyFromUrl } from '../_shared/objectStore.js';
-import { alertPreservation, preserveUserFiles, takeDownMeme } from '../_shared/evidence.js';
+import { alertPreservation, finishCase, takeDownMeme } from '../_shared/evidence.js';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const admin = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
@@ -218,8 +218,8 @@ Deno.serve(async (req: Request) => {
         await alertPreservation(admin, { event: child ? 'evidence_failed' : 'archive_failed', caseId, memeId: parsed.memeId });
       }
     }
-    // Reg. 8(2)(a): copy the account's other recent files without keeping the moderator waiting.
-    if (caseId) inBackground(preserveUserFiles({ admin, caseId, supabaseUrl: SUPABASE_URL }));
+    // Reg. 8(2): slow snapshot parts (and, once reported, other files) without keeping the moderator waiting.
+    if (caseId) inBackground(finishCase({ admin, caseId, supabaseUrl: SUPABASE_URL }));
   }
 
   return json(req, 200, { ok: true, decision: parsed.decision, suspended_until: result.suspended_until, files });

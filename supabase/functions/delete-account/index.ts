@@ -81,13 +81,16 @@ Deno.serve(async (req: Request) => {
   const { data: held, error: holdErr } = await admin.rpc('csea_account_hold', { p_user: user.id });
   if (holdErr || held !== false) {
     if (held === true) {
-      await alertOwner('A deletion request is waiting on a hold. Owner: review within 7 days, answer within 1 month.');
-      const { error: noteErr } = await admin
+      const { data: noted, error: noteErr } = await admin
         .from('held_account_deletions')
-        .upsert({ user_id: user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
+        .upsert({ user_id: user.id }, { onConflict: 'user_id', ignoreDuplicates: true })
+        .select('user_id');
       if (noteErr) {
         console.error(JSON.stringify({ event: 'held_deletion_not_recorded' }));
         await alertOwner('A held deletion request could not be recorded. Owner: check held_account_deletions.');
+      } else if (noted?.length) {
+        // Empty on a repeat click: one alert per request.
+        await alertOwner('A deletion request is waiting on a hold. Owner: review within 7 days, answer within 1 month.');
       }
     }
     return json(req, 500, { ok: false, error: 'server_error' });

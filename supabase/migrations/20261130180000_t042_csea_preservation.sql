@@ -13,20 +13,26 @@
 --   5. Legal hold: deletes of held accounts and content are refused by the database itself.
 --   6. Expiry helpers, shipped DISABLED (csea_settings.expiry_enabled = false, no cron job).
 
+-- Give up rather than queue behind live traffic (nothing is half-applied: one transaction).
+set local lock_timeout = '5s';
+
 -- 1. Private evidence bucket ------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('evidence', 'evidence', false, 26214400, null)
 on conflict (id) do update
   set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = null;
 
--- Restrictive: even a future over-broad permissive policy cannot open this bucket. The service
+-- Restrictive: even a future over-broad permissive policy cannot open these buckets. The service
 -- role bypasses RLS.
+-- (Browser uploads use server-signed URLs, which the Storage API writes without RLS: quarantine has
+-- never had an INSERT policy.)
 drop policy if exists "Evidence bucket is service role only" on storage.objects;
-create policy "Evidence bucket is service role only"
+drop policy if exists "Evidence and quarantine buckets are service role only" on storage.objects;
+create policy "Evidence and quarantine buckets are service role only"
   on storage.objects as restrictive for all
   to anon, authenticated
-  using (bucket_id <> 'evidence')
-  with check (bucket_id <> 'evidence');
+  using (bucket_id not in ('evidence', 'quarantine'))
+  with check (bucket_id not in ('evidence', 'quarantine'));
 
 -- 2. Tables -----------------------------------------------------------------------------------
 create table if not exists public.csea_settings (
@@ -84,6 +90,7 @@ create table if not exists public.preservation_files (
   id bigint generated always as identity primary key,
   case_id uuid references public.csea_cases (id) on delete restrict,
   meme_id uuid,
+  subject_user_id uuid,                -- only when no case could be opened: who the file came from
   role text not null,
   source_bucket text not null,
   source_key text not null,
@@ -99,6 +106,9 @@ create table if not exists public.preservation_files (
   updated_at timestamptz not null default now()
 );
 create index if not exists preservation_files_case_idx on public.preservation_files (case_id);
+create index if not exists preservation_files_subject_idx on public.preservation_files (subject_user_id) where case_id is null;
+-- case_id null + status 'failed' + subject_user_id = a refused upload whose case did not open. Owner:
+-- open one (csea_open_publish_case), set case_id on the rows, then run the preservation retry.
 
 -- People who asked for deletion while a hold was on: the owner finishes these when it lifts.
 create table if not exists public.held_account_deletions (
@@ -210,7 +220,12 @@ $$;
 -- We hold no geolocation and no private messages. Each section is captured on its own, so a missing
 -- table or grant is recorded as a gap (name + SQLSTATE only) instead of losing the rest.
 -- Reports made BY the account, and who reported it, are deliberately left out (legal, B3).
-create or replace function public.csea_capture_snapshot(p_case uuid)
+-- p_quick (the automatic run, inside the moderator's own transaction): skips the auth log, which has no
+-- index on the account, and stops starting sections after 2 seconds. A statement timeout (57014) is not
+-- part of OTHERS, so it is caught by name: a slow snapshot must never undo hiding or removing a post.
+-- Anything skipped is a 'deferred' gap and the case stays 'partial'; the Edge Functions then run the full
+-- version in a transaction of its own, which only fetches the sections still missing.
+create or replace function public.csea_snapshot_run(p_case uuid, p_quick boolean)
 returns text
 language plpgsql
 security definer
@@ -224,14 +239,19 @@ declare
   v_gaps jsonb := '[]'::jsonb;
   v_rows jsonb;
   v_status text;
+  v_have text[];
+  v_start timestamptz := clock_timestamp();
+  v_stop boolean := false;
   s record;
 begin
   select * into c from public.csea_cases where id = p_case;
   if c.id is null or c.purged_at is not null then return 'not_found'; end if;
   v_to := c.uploaded_at;
   v_from := v_to - interval '14 days';
+  select coalesce(array_agg(k), '{}') into v_have
+  from public.csea_snapshots n, jsonb_object_keys(n.data) k where n.case_id = p_case;
   if c.subject_user_id is null then
-    v_gaps := '[{"section":"all","code":"no_account"}]'::jsonb;
+    v_data := '{"no_account":true}'::jsonb;
   else
     for s in
       select * from (values
@@ -241,7 +261,7 @@ begin
         ('sessions', 'select created_at, updated_at, refreshed_at, host(ip) as ip, user_agent from auth.sessions where user_id = $1 and created_at <= $3 and coalesce(updated_at, created_at) >= $2'),
         ('auth_events', 'select created_at, ip_address, payload from auth.audit_log_entries where (payload::jsonb ->> ''actor_id'') = $1::text and created_at between $2 and $3'),
         ('profile', 'select * from public.profiles where id = $1'),
-        ('rate_limit_events', 'select * from public.rate_limit_events where user_id = $1 and created_at between $2 and $3'),
+        ('rate_limit_events', 'select * from public.rate_limit_events where user_id = $1 and action <> ''report'' and created_at between $2 and $3'),
         ('upload_rejections', 'select * from public.upload_rejections where user_id = $1 and created_at between $2 and $3'),
         ('activity', 'select * from public.daily_activity_log where user_id = $1 and created_at between $2 and $3'),
         -- the account's files (rows; the files themselves are copied by the Edge Functions),
@@ -259,12 +279,18 @@ begin
         ('notifications', 'select * from public.notifications where (actor_id = $1 or recipient_id = $1) and created_at between $2 and $3')
       ) as q(section, body)
     loop
+      continue when s.section = any (v_have);
+      if p_quick and (v_stop or s.section = 'auth_events' or clock_timestamp() - v_start > interval '2 seconds') then
+        v_gaps := v_gaps || jsonb_build_object('section', s.section, 'code', 'deferred');
+        continue;
+      end if;
       begin
         execute 'select coalesce(jsonb_agg(to_jsonb(t)), ''[]''::jsonb) from (' || s.body || ') t'
           into v_rows using c.subject_user_id, v_from, v_to;
         v_data := v_data || jsonb_build_object(s.section, v_rows);
-      exception when others then
+      exception when query_canceled or others then
         v_gaps := v_gaps || jsonb_build_object('section', s.section, 'code', sqlstate);
+        if sqlstate = '57014' then v_stop := true; end if;
       end;
     end loop;
     v_data := v_data || jsonb_build_object('not_held', jsonb_build_array('geolocation', 'private_messages'));
@@ -274,6 +300,18 @@ begin
   v_status := case when v_gaps = '[]'::jsonb then 'complete' else 'partial' end;
   update public.csea_cases set snapshot_status = v_status where id = p_case;
   return v_status;
+end;
+$$;
+
+create or replace function public.csea_capture_snapshot(p_case uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+set statement_timeout = '60s'
+as $$
+begin
+  return public.csea_snapshot_run(p_case, false);
 end;
 $$;
 
@@ -341,8 +379,8 @@ begin
   returning id into v_case;
 
   begin
-    perform public.csea_capture_snapshot(v_case);
-  exception when others then
+    perform public.csea_snapshot_run(v_case, true);
+  exception when query_canceled or others then
     -- The case and the hold stand; the snapshot can be retried (csea-evidence function).
     update public.csea_cases set snapshot_status = 'failed' where id = v_case;
     begin
@@ -460,6 +498,10 @@ as $$
       where c.subject_user_id = p_user and public.csea_case_active(c.status, c.retain_until, c.purged_at)
     )
     or exists (
+      select 1 from public.preservation_files f
+      where f.case_id is null and f.subject_user_id = p_user and f.status = 'failed'
+    )
+    or exists (
       select 1 from public.reports r
       left join public.comments k on k.id = r.comment_id
       join public.memes m on m.id = coalesce(r.meme_id, k.meme_id)
@@ -476,6 +518,7 @@ as $$
   );
 $$;
 
+-- The error text is neutral on purpose: an author deleting their own comment must not learn of a report.
 -- Database backstop: also stops dashboard, script and cascade deletes (deleting auth.users
 -- cascades to profiles, so it is refused too).
 create or replace function public.tg_csea_hold()
@@ -491,7 +534,7 @@ declare
 begin
   if tg_op = 'DELETE' then
     if tg_table_name = 'profiles' then
-      if public.csea_account_hold(v_id) then raise exception 'content_on_hold'; end if;
+      if public.csea_account_hold(v_id) then raise exception 'temporarily_unavailable'; end if;
     elsif tg_table_name = 'memes' then
       if public.csea_account_hold((v_old ->> 'user_id')::uuid)
          or exists (
@@ -499,12 +542,12 @@ begin
            where c.meme_id = v_id and public.csea_case_active(c.status, c.retain_until, c.purged_at)
          )
          or exists (select 1 from public.reports r where r.meme_id = v_id and r.status = 'open' and r.reason = 'child') then
-        raise exception 'content_on_hold';
+        raise exception 'temporarily_unavailable';
       end if;
     elsif tg_table_name = 'comments' then
       -- Once a case is open the comment text is inside it, so only undecided reports block here.
       if exists (select 1 from public.reports r where r.comment_id = v_id and r.status = 'open' and r.reason = 'child') then
-        raise exception 'content_on_hold';
+        raise exception 'temporarily_unavailable';
       end if;
     end if;
     return old;
@@ -521,7 +564,7 @@ begin
            or (tg_table_name = 'comments' and c.comment_id = v_id)
            or (tg_table_name = 'caption_battle_entries' and c.battle_entry_id = v_id))
      ) then
-    raise exception 'content_on_hold';
+    raise exception 'temporarily_unavailable';
   end if;
   -- A caption under an undecided "child" report cannot be rewritten by its author.
   if tg_table_name = 'caption_battle_entries'
@@ -531,7 +574,7 @@ begin
        select 1 from public.content_reports r
        where r.battle_entry_id = v_id and r.status = 'open' and r.reason = 'child'
      ) then
-    raise exception 'content_on_hold';
+    raise exception 'temporarily_unavailable';
   end if;
   return new;
 end;
@@ -666,7 +709,7 @@ declare
 begin
   foreach f in array array[
     'csea_today()', 'tg_csea_case_retention()', 'tg_csea_no_delete()', 'tg_csea_incident_case()', 'tg_csea_hold()',
-    'csea_capture_snapshot(uuid)', 'csea_open_case(bigint)',
+    'csea_snapshot_run(uuid, boolean)', 'csea_capture_snapshot(uuid)', 'csea_open_case(bigint)',
     'csea_open_publish_case(uuid, text, text, text, jsonb, jsonb)', 'csea_open_case_for_meme(uuid)',
     'csea_hash_match(text, text, integer)', 'csea_case_active(text, date, timestamptz)', 'csea_account_hold(uuid)',
     'csea_record_report(uuid, date, jsonb, text, date)', 'csea_close_no_report(uuid, text)',

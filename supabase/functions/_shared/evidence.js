@@ -123,6 +123,85 @@ export async function alertPreservation(admin, { event, caseId = null, memeId = 
   }
 }
 
+/** Is this source already kept for the case (so its absence is expected)? Unknown = false. */
+async function keptBefore(admin, caseId, bucket, key) {
+  if (!caseId) return false;
+  try {
+    const { data } = await admin
+      .from('preservation_files')
+      .select('status, path')
+      .eq('case_id', caseId)
+      .eq('source_bucket', bucket)
+      .eq('source_key', key);
+    return (data ?? []).some((x) => SAFE_STATUSES.has(x.status) || (x.status === 'resolved' && x.path));
+  } catch {
+    return false;
+  }
+}
+
+/** A source that should be there is not: never a success. One row per source, an alert every time. */
+async function noteMissing(admin, base) {
+  let seen = false;
+  try {
+    const { data } = await admin
+      .from('preservation_files')
+      .select('status')
+      .eq('case_id', base.case_id)
+      .eq('source_bucket', base.source_bucket)
+      .eq('source_key', base.source_key);
+    seen = (data ?? []).some((x) => x.status === 'missing');
+  } catch {
+    // write another row rather than none
+  }
+  if (!seen) await record(admin, { ...base, status: 'missing', error_code: 'source_missing' });
+  await alertPreservation(admin, { event: 'source_missing', caseId: base.case_id, memeId: base.meme_id });
+}
+
+/**
+ * publish-meme: take an upload out of the uploader's reach before it is read, so nothing that happens
+ * to a second request (resubmit, 429, duplicate) or to the account can delete it. Every target key is
+ * added to `claimed` before its move, so a move that worked but reported an error is still cleaned up.
+ */
+export async function claimUploads(admin, paths, claimed) {
+  const keys = paths.map((p) => `inflight/${crypto.randomUUID()}/${baseName(p)}`);
+  claimed.push(...keys);
+  const done = await Promise.all(
+    paths.map(async (p, i) => {
+      try {
+        const { error } = await admin.storage.from(QUARANTINE).move(p, keys[i]);
+        return !error;
+      } catch {
+        return false;
+      }
+    })
+  );
+  return done.every(Boolean);
+}
+
+/** Files kept in quarantine with no case: one failed row each (they hold the account) and an alert. */
+export async function recordUnassigned(admin, { event, userId, keys, sha256 = null }) {
+  for (const key of keys) {
+    await record(admin, {
+      case_id: null, subject_user_id: userId, role: 'content', source_bucket: QUARANTINE, source_key: key,
+      status: 'failed', error_code: event, sha256
+    });
+  }
+  await alertPreservation(admin, { event, count: keys.length });
+}
+
+/** After the decision: the snapshot parts that were too slow for it, then the other files. */
+export async function finishCase({ admin, env = undefined, fetchImpl = globalThis.fetch, caseId, supabaseUrl = '' }) {
+  let status = 'failed';
+  try {
+    const { data, error } = await admin.rpc('csea_capture_snapshot', { p_case: caseId });
+    if (!error && data) status = data;
+  } catch {
+    // alert below
+  }
+  if (status !== 'complete') await alertPreservation(admin, { event: 'snapshot_incomplete', caseId, count: 0 });
+  return preserveUserFiles({ admin, env, fetchImpl, caseId, supabaseUrl });
+}
+
 // Every copy of a public `memes` key, in every store that may hold one.
 async function readPublicCopies({ admin, env, fetchImpl }, key, origin) {
   const out = [
@@ -207,7 +286,9 @@ export async function takeDownPublicFile({
     return { ...result, status: 'failed' };
   }
   if (!found.length) {
-    if (child) await record(admin, { ...base, status: 'missing', error_code: 'not_in_any_store' });
+    if (child && !(await keptBefore(admin, caseId, DEFAULT_SUPABASE_BUCKET, key))) {
+      await record(admin, { ...base, status: 'missing', error_code: 'not_in_any_store' });
+    }
     // Confirmed absent in every store: this only drops a cached edge copy.
     if (remove) result.purged = (await removePublicEverywhere([key], { admin, env, fetchImpl })).purged;
     return { ...result, status: 'missing' };
@@ -383,32 +464,26 @@ export async function retryCase({ admin, env = undefined, fetchImpl = globalThis
   const out = { ok: true, stored: 0, failed: 0, snapshot: 'kept', user_files: 'partial' };
   const { data: c, error } = await admin
     .from('csea_cases')
-    .select('id, subject_user_id, meme_id, snapshot_status, purged_at')
+    .select('id, status, subject_user_id, meme_id, snapshot_status, purged_at')
     .eq('id', caseId)
     .maybeSingle();
   if (error || !c || c.purged_at) return { ok: false, error: 'not_found' };
+  if (c.status === 'closed_no_report') return { ok: false, error: 'case_closed' };
 
-  if (c.snapshot_status === 'failed' || c.snapshot_status === 'pending') {
+  if (c.snapshot_status !== 'complete') {
     const { data, error: sErr } = await admin.rpc('csea_capture_snapshot', { p_case: caseId });
     out.snapshot = sErr ? 'failed' : data;
   }
 
   const { data: rows, error: rErr } = await admin
     .from('preservation_files')
-    .select('id, meme_id, role, source_bucket, source_key, status')
+    .select('id, meme_id, role, source_bucket, source_key, status, bucket, path, backend')
     .eq('case_id', caseId)
-    .in('status', ['failed', 'delete_failed']);
+    .in('status', ['failed', 'delete_failed', 'missing', 'withheld']);
   if (rErr) return { ok: false, error: 'server_error' };
-  // publish-meme cases: the refused upload is still in quarantine. (The meme's own files and the
-  // account's other files are re-done as a whole below.)
-  for (const r of rows ?? []) {
-    if (r.role === 'user_file' || (c.meme_id && r.meme_id === c.meme_id)) continue;
-    const res = await takeDownBucketFile({
-      admin, bucket: r.source_bucket, key: r.source_key, memeId: r.meme_id, caseId, child: true, role: r.role
-    });
-    out[['failed', 'delete_failed'].includes(res.status) ? 'failed' : 'stored'] += 1;
-  }
-  // Cases opened without a "child" report land here too: their files have not been moved yet.
+
+  // 1. The case's own meme, as a whole (also cases opened without a "child" report).
+  let results = new Map();
   if (c.meme_id) {
     const { data: meme, error: mErr } = await admin
       .from('memes')
@@ -420,11 +495,47 @@ export async function retryCase({ admin, env = undefined, fetchImpl = globalThis
       const res = await takeDownMeme({ admin, env, fetchImpl, meme, caseId, child: true, supabaseUrl });
       out.stored += res.archived.length;
       out.failed += res.failed.length;
+      results = res.results;
     }
   }
+  // 2. The account's other files.
   out.user_files = (await preserveUserFiles({ admin, env, fetchImpl, caseId, supabaseUrl })).status;
-  // Old failures are closed only now: anything that failed again wrote its own new row.
-  for (const r of rows ?? []) await updateRecord(admin, r.id, { status: 'resolved' });
+
+  // 3. Every old problem row: closed only when ITS file is now safe.
+  const good = new Set(['removed', 'copied', 'withheld', 'listed']);
+  const tried = new Map();
+  for (const row of rows ?? []) {
+    // A private-fallback copy moves on into the evidence bucket.
+    const promote = row.status === 'withheld';
+    if (promote && !(row.bucket === QUARANTINE && String(row.path).startsWith('evidence-pending/'))) continue;
+    const bucket = promote ? row.bucket : row.source_bucket;
+    const key = promote ? row.path : row.source_key;
+    const id = `${bucket}|${key}`;
+    const base = { case_id: caseId, meme_id: row.meme_id, role: row.role, source_bucket: bucket, source_key: key };
+    let status = tried.get(id);
+    if (!status) {
+      if (results.has(id)) {
+        status = results.get(id);
+      } else if (row.role === 'user_file') {
+        status = (await keptBefore(admin, caseId, bucket, key)) ? 'copied' : out.user_files === 'complete' ? 'missing' : 'failed';
+        out[status === 'copied' ? 'stored' : 'failed'] += 1;
+      } else {
+        const args = { admin, memeId: row.meme_id, caseId, child: true, role: row.role };
+        status = bucket === DEFAULT_SUPABASE_BUCKET
+          ? (await takeDownPublicFile({ ...args, env, fetchImpl, key })).status
+          : (await takeDownBucketFile({ ...args, bucket, key })).status;
+        if (status !== 'missing') out[good.has(status) ? 'stored' : 'failed'] += 1;
+      }
+      // Gone because it is already in evidence is fine; gone for any other reason is not.
+      if (status === 'missing' && (await keptBefore(admin, caseId, bucket, key))) status = 'copied';
+      else if (status === 'missing') {
+        if (row.role !== 'user_file') out.failed += 1;
+        await noteMissing(admin, base);
+      }
+      tried.set(id, status);
+    }
+    if (good.has(status)) await updateRecord(admin, row.id, { status: 'resolved' });
+  }
   return out;
 }
 
@@ -450,14 +561,15 @@ export async function findSharedUrls({ admin, env = undefined, meme, supabaseUrl
 }
 
 /**
- * Take one meme's files off the site. Ordinary removals never touch a shared file. In a child-safety case every file is archived, and the
- * picture and poster also go even when shared; a shared Remix base is only copied (it may be a
+ * Take one meme's files off the site. Ordinary removals never touch a shared file. In a child-safety
+ * case every file is archived, and the picture and poster also go even when shared; a shared Remix base is only copied (it may be a
  * harmless template) and the owner is alerted.
  */
 export async function takeDownMeme({
   admin, env = undefined, fetchImpl = globalThis.fetch, meme, caseId = null, child = false, supabaseUrl = ''
 }) {
-  const out = { archived: [], failed: [], purgeFailed: [] };
+  // results: "bucket|key" → status, for retryCase
+  const out = { archived: [], failed: [], purgeFailed: [], results: new Map() };
   const sharedUrls = await findSharedUrls({ admin, env, meme, supabaseUrl });
   if (sharedUrls === null && !child) {
     // Cannot tell whether another post needs the file: keep it and say so.
@@ -468,13 +580,14 @@ export async function takeDownMeme({
   const others = sharedUrls ?? [meme.base_image_url].filter(Boolean);
   const refs = memeFileRefs(meme, { env, supabaseUrl });
   const otherKeys = new Set(others.map((o) => publicKeyFromUrl(o, env)?.key ?? publicObjectFromUrl(o, supabaseUrl)?.path).filter(Boolean));
-  const note = (key, res) => {
+  const note = (bucket, key, res) => {
+    out.results.set(`${bucket}|${key}`, res.status);
     if (res.status === 'missing') return;
     (res.status === 'failed' || res.status === 'delete_failed' ? out.failed : out.archived).push(key);
     if (res.purged === false) out.purgeFailed.push(key);
   };
   const common = { admin, memeId: meme.id, caseId, child };
-  for (const key of refs.held) note(key, await takeDownBucketFile({ ...common, bucket: QUARANTINE, key }));
+  for (const key of refs.held) note(QUARANTINE, key, await takeDownBucketFile({ ...common, bucket: QUARANTINE, key }));
   if (child) {
     // Already removed once (appeals archive): move that copy into evidence too.
     const keys = await listFolder(admin, QUARANTINE, `removed/${meme.id}`);
@@ -486,18 +599,19 @@ export async function takeDownMeme({
       });
       await alertPreservation(admin, { event: 'evidence_failed', caseId, memeId: meme.id });
     }
-    for (const key of keys ?? []) note(key, await takeDownBucketFile({ ...common, bucket: QUARANTINE, key }));
+    else out.results.set(`${QUARANTINE}|removed/${meme.id}`, 'listed');
+    for (const key of keys ?? []) note(QUARANTINE, key, await takeDownBucketFile({ ...common, bucket: QUARANTINE, key }));
   }
   for (const { role, key, origin } of refs.pub) {
     const shared = otherKeys.has(key);
     if (shared && !child) continue;
     if (shared) await alertPreservation(admin, { event: 'file_shared_with_other_posts', caseId, memeId: meme.id });
-    note(key, await takeDownPublicFile({ ...common, env, fetchImpl, key, origin, role, remove: !(shared && role === 'base') }));
+    note(DEFAULT_SUPABASE_BUCKET, key, await takeDownPublicFile({ ...common, env, fetchImpl, key, origin, role, remove: !(shared && role === 'base') }));
   }
   for (const { role, bucket, path } of refs.legacy) {
     const shared = otherKeys.has(path);
     if (shared && !child) continue;
-    note(path, await takeDownBucketFile({ ...common, bucket, key: path, role, remove: !(shared && role === 'base') }));
+    note(bucket, path, await takeDownBucketFile({ ...common, bucket, key: path, role, remove: !(shared && role === 'base') }));
   }
   return out;
 }
@@ -536,13 +650,16 @@ export async function preserveRefusedUpload({
     }
   }
   if (!caseId) {
-    await alertPreservation(admin, { event: 'case_not_opened', count: paths.length });
+    await recordUnassigned(admin, { event: 'case_not_opened', userId, keys: paths, sha256 });
     return { caseId: null, kept: [] };
   }
   const kept = [];
   for (const key of paths) {
     const r = await takeDownBucketFile({ admin, bucket: QUARANTINE, key, caseId, child: true });
     if (r.status === 'removed') kept.push(key);
+    if (r.status === 'missing') {
+      await noteMissing(admin, { case_id: caseId, meme_id: null, role: 'content', source_bucket: QUARANTINE, source_key: key });
+    }
   }
   return { caseId, kept };
 }

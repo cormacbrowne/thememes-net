@@ -111,3 +111,7 @@ Received 2026-11-29. Commit `be0c88a`. Gemini committed it on `migrate_storage_c
 - 2026-11-30: Copy `--apply` done: 12 live files (2.35 MiB) copied, 0 errors. A rerun skips all 12, so it is safe to repeat. 3 removed/orphaned files (10.1 MiB) were deliberately not copied. https://img.thememes.net serves the files: 200, correct content-type, so the custom domain is Active.
 - Found: Cloudflare rewrote the browser cache to `max-age=14400` (4 h, the zone's Browser Cache TTL) in place of our 3600. A purge can't clear browser caches, so a removed image could stay in a viewer's browser for up to 4 h. Fix: Cloudflare → thememes.net → Caching → Configuration → Browser Cache TTL = "Respect Existing Headers".
 - Next: set STORAGE_BACKEND=r2 (needs CF_ZONE_ID + CF_PURGE_TOKEN, both already set), then the takedown 404 smoke test, then a 48 h watch.
+- 2026-11-30: Cloudflare Browser Cache TTL set to "Respect Existing Headers". Confirmed: images now return `max-age=3600, s-maxage=86400`.
+- 2026-11-30: **STORAGE_BACKEND=r2 set** (digest matches "r2"). New public uploads go to R2.
+- 2026-11-30: Takedown test with a throwaway file: R2 put 200, then delete, then the public URL returns 404. The edge-cache purge is NOT yet verified: .txt is not edge-cached, and CF_ZONE_ID/CF_PURGE_TOKEN are not in .env.local. To verify, add both locally and rerun with a .webp test file.
+- 48 h watch started 2026-11-30. Rollback: `supabase secrets set STORAGE_BACKEND=supabase`.

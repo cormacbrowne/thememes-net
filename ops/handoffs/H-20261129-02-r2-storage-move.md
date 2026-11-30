@@ -115,3 +115,6 @@ Received 2026-11-29. Commit `be0c88a`. Gemini committed it on `migrate_storage_c
 - 2026-11-30: **STORAGE_BACKEND=r2 set** (digest matches "r2"). New public uploads go to R2.
 - 2026-11-30: Takedown test with a throwaway file: R2 put 200, then delete, then the public URL returns 404. The edge-cache purge is NOT yet verified: .txt is not edge-cached, and CF_ZONE_ID/CF_PURGE_TOKEN are not in .env.local. To verify, add both locally and rerun with a .webp test file.
 - 48 h watch started 2026-11-30. Rollback: `supabase secrets set STORAGE_BACKEND=supabase`.
+
+### Edge purge verified (2026-11-30)
+Throwaway `_purgetest/<ts>.webp` on R2: GET1 MISS → GET2/GET3 HIT (edge cached, `s-maxage=86400`) → `remove()` returned `purged:true` → next GET **404 MISS** immediately. Takedown legal condition (D-013) proven end to end. Local-only purge token `thememes-cache-purge-local` (30-day expiry) in `.env.local`; live functions keep their own token.

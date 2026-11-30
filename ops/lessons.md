@@ -203,3 +203,8 @@ Format:
 - Didn't: there was no Gemini worktree, so Max had to create one. Gemini then committed on its own Antigravity branch because ours was checked out. Next time, give Gemini the branch name only and let it make its own worktree, or don't pre-create one.
 - Routing: on storage moves, ask legal early about takedown and cache timing, before the build, not after.
 - Windows: the repo files are CRLF, so scripted edits must normalise line endings, and heredocs eat regex backslashes. Use Edit for regex lines.
+
+## 2026-11-30 — T-039 R2 cutover
+- Worked: inert-switch rollout (code merged dark, flip one secret, rollback = one command); copy script idempotent.
+- Didn't: Cloudflare's zone Browser Cache TTL silently overrode our Cache-Control (14400) — check zone cache settings before any CDN cutover. A .txt purge test proves nothing (not edge-cached); test purges with a cached file type and confirm a HIT first.
+- Routing: all Claude Code; Cormac only for dashboard secrets.

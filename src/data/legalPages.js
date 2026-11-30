@@ -1,7 +1,7 @@
 // Phase 33 task 33.11: legal, safety, takedown, and contact pages.
 // Owner signed these off for publication on 16 Nov 2026 (draft labels removed).
 
-export const LEGAL_LAST_UPDATED = 'Last updated 28 November 2026';
+export const LEGAL_LAST_UPDATED = 'Last updated 30 November 2026';
 
 export const LEGAL_PAGES = {
   '/rules': {
@@ -100,7 +100,8 @@ export const LEGAL_PAGES = {
           'Account data: if you sign in via Magic Link or OAuth, Supabase stores your email/provider ID and chosen handle. First-time commenters/voters may use an anonymous Supabase session ID.',
           'Browser localStorage: saves pretend MemeDollarz balances, game scores and progress, sound, display and layout settings, muted categories, and bookmarked memes on your device. Age checks (16+ for accounts and uploads, 18+ for the Vegas Room) save only your yes/no answer and the time on this device, never your age or date of birth. When you first upload a picture or video, your 16+ answer and the time are also saved on your account, so we can show we checked; the 18+ answer stays on your device.',
           'Abuse & rate-limit logs: uploads and reports record hashed IPs briefly for spam prevention and strip EXIF/GPS metadata from every uploaded image/GIF.',
-          'Automated safety checks: every uploaded image/GIF and the text of titles, captions, comments and usernames is sent to the OpenAI moderation service to be checked against the House Rules before it can appear. We do not send your email address or account details with it.'
+          'Automated safety checks: every uploaded image/GIF and the text of titles, captions, comments and usernames is sent to the OpenAI moderation service to be checked against the House Rules before it can appear. We do not send your email address or account details with it.',
+          'Known child abuse image checks: public images delivered through Cloudflare may be compared with lists of fingerprints (hashes) of known child sexual abuse material. If there is a match, Cloudflare may block the image, tell us, and report it to the National Center for Missing & Exploited Children (NCMEC) in the USA. This does not replace our own checks or our report to the National Crime Agency.'
         ]
       },
       {
@@ -127,8 +128,8 @@ export const LEGAL_PAGES = {
       {
         heading: '⚖️ Why We Use It & Your Rights',
         bullets: [
-          'Why we are allowed to use it: account data, your posts and comments are used to run the service you signed up for. Safety checks, moderation and reports to the authorities (such as the National Crime Agency) are needed to meet our legal duties under the Online Safety Act. Abuse and rate-limit logs, bot protection and usage stats are used in our legitimate interests in keeping the site safe and free of spam and in running and improving it; you can switch usage stats off at any time.',
-          'Who helps us run it: Supabase (accounts, database and file storage), Vercel (hosting and aggregate stats), OpenAI (automated safety checks), Umami (usage stats) and Cloudflare (storing and delivering public meme images, bot protection, and forwarding email sent to contact@thememes.net). They process data only to provide their service to us. Some of them may process data outside the UK, for example in the USA; where they do, we rely on the safeguards UK law allows, such as UK adequacy regulations or the UK International Data Transfer Addendum.',
+          'Why we are allowed to use it: account data, your posts and comments are used to run the service you signed up for. Safety checks, moderation, reports to the National Crime Agency and the records we must keep are needed to meet our legal duties under the Online Safety Act. Cloudflare’s check for known child abuse images, and any report it makes to NCMEC, is in our and the public’s legitimate interests in finding and stopping child sexual abuse. Abuse and rate-limit logs, bot protection and usage stats are used in our legitimate interests in keeping the site safe and free of spam and in running and improving it; you can switch usage stats off at any time.',
+          'Who helps us run it: Supabase (accounts, database and file storage), Vercel (hosting and aggregate stats), OpenAI (automated safety checks), Umami (usage stats) and Cloudflare (storing and delivering public meme images, bot protection, and forwarding email sent to contact@thememes.net). They process data to provide their service to us, except where they must or may act for other reasons, such as Cloudflare reporting a matched child abuse image to NCMEC in the USA, which may share it with police in other countries. That report is made because stopping child sexual abuse is an important public interest. Some of these companies may also process data outside the UK, for example in the USA; where they do, we rely on the safeguards UK law allows, such as UK adequacy regulations or the UK International Data Transfer Addendum.',
           'How long we keep it: account data, posts and comments until you delete them or your account; detailed usage events for 30 days; safety and incident records for as long as needed to meet our legal duties (at least 1 year for reports to the authorities).',
           'Your rights under UK data protection law: you can ask to see the personal data we hold about you, have it corrected or deleted, restrict or object to how we use it, and get a copy to take elsewhere. Email contact@thememes.net. Some rights have limits; for example, we may need to keep safety records that the law requires.',
           'If you are unhappy with how we handle your data, please tell us first. You also have the right to complain to the Information Commissioner’s Office (ICO), the UK data protection regulator: ico.org.uk/make-a-complaint.'

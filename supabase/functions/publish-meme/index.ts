@@ -13,8 +13,9 @@
 //          decodes and RE-ENCODES (strips EXIF/GPS, kills polyglots, caps at 1600 px),
 //          SHA-256 + perceptual hash, image + text moderation (fail closed), then copies the
 //          clean file to the public `memes` bucket under a server-chosen name and inserts the
-//          row with user_id, status, hashes and moderation JSON. Quarantine files are always
-//          deleted afterwards.
+//          row with user_id, status, hashes and moderation JSON. Quarantine files are deleted
+//          afterwards, except zero-tolerance refusals: those are moved to the private evidence
+//          bucket and never deleted here (T-042, SI 2026/268 reg. 8).
 //
 // Env (set automatically by Supabase): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 // Optional: PUBLISH_ALLOWED_ORIGINS (comma-separated) to override the CORS allow-list.
@@ -48,6 +49,7 @@ import { verifyTurnstile, extractClientIp, ipHashFor, BOT_ERROR_MESSAGES } from 
 import { inspectAndCleanVideo, VIDEO_LIMITS, VIDEO_ERRORS } from '../_shared/videoInspect.js';
 import { heldVideoPaths } from '../_shared/moderationQueue.js';
 import { createObjectStore } from '../_shared/objectStore.js';
+import { alertPreservation, preserveRefusedUpload, preserveUserFiles } from '../_shared/evidence.js';
 
 // The package's main entry is dist/index.js; the 32-bit WASM build sits at dist/x86/magick.wasm.
 const wasmBytes = await Deno.readFile(
@@ -154,6 +156,40 @@ async function logRejection(userId: string, kind: string, detail: string | null)
   }
 }
 
+// T-042: a zero-tolerance hit. The files are kept (private evidence bucket), never published. If
+// anything fails they stay untouched in the private quarantine bucket and the owner is alerted.
+async function keepRefusedUpload(args: {
+  userId: string;
+  paths: string[];
+  sha256: string;
+  phash: string | null;
+  provider: string | null;
+  categories: unknown;
+  content: unknown;
+}) {
+  try {
+    const { caseId } = await preserveRefusedUpload({ admin, ...args });
+    if (!caseId) return;
+    const task = preserveUserFiles({ admin, caseId, supabaseUrl: SUPABASE_URL });
+    // deno-lint-ignore no-explicit-any
+    const rt = (globalThis as any).EdgeRuntime;
+    if (rt?.waitUntil) rt.waitUntil(task);
+    else await task;
+  } catch {
+    await alertPreservation(admin, { event: 'evidence_failed', count: args.paths.length });
+  }
+}
+
+/** Is this refused image part of a live child-safety case? `null` = could not tell. */
+async function matchesCase(sha256: string, phash: string | null): Promise<boolean | null> {
+  const { data, error } = await admin.rpc('csea_hash_match', {
+    p_sha256: sha256,
+    p_phash: phash,
+    p_max_distance: IMAGE_MODERATION.bannedPhashMaxDistance
+  });
+  return error ? null : data === true;
+}
+
 async function ensureCallerProfile(userId: string) {
   await admin.from('profiles').upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true });
   const { data } = await admin
@@ -250,6 +286,8 @@ async function handlePublishVideo(
   profile: { id?: string; username?: string | null; role?: string; suspended_until?: string | null; age_16_plus?: boolean | null } | null
 ) {
   const toDelete = [input.path, ...input.framePaths];
+  // T-042: set before anything else once a file may be evidence; `finally` must then leave it alone.
+  let evidence = false;
   try {
     const ipHash = await ipHashFor(req.headers);
     const { data: pubRl, error: pubRlErr } = await admin.rpc('check_and_record_rate_limit', {
@@ -290,6 +328,22 @@ async function handlePublishVideo(
       p_max_distance: IMAGE_MODERATION.bannedPhashMaxDistance
     });
     if (banCheck.data === true) {
+      evidence = true; // until we know it is not
+      const match = await matchesCase(sha256, poster.phash);
+      if (match === false) evidence = false;
+      if (match) {
+        await keepRefusedUpload({
+          userId: user.id,
+          paths: toDelete,
+          sha256,
+          phash: poster.phash,
+          provider: 'hash_match',
+          categories: null,
+          content: { title: input.title, category: input.category, overlay: input.overlay, texts: input.texts, uploaded: new Date().toISOString() }
+        });
+      } else if (match === null) {
+        await alertPreservation(admin, { event: 'hash_check_failed', count: toDelete.length });
+      }
       await logRejection(user.id, 'banned_hash', null);
       return json(req, 422, { ok: false, error: PUBLISH_ERRORS.REJECTED, status: 'rejected' });
     }
@@ -315,6 +369,7 @@ async function handlePublishVideo(
     };
 
     if (autoStatus === 'rejected') {
+      if (imageVerdict.zeroTolerance) evidence = true;
       if (imageVerdict.decision === 'reject') {
         await admin
           .from('banned_hashes')
@@ -323,13 +378,14 @@ async function handlePublishVideo(
             { onConflict: 'sha256', ignoreDuplicates: true }
           );
         if (imageVerdict.zeroTolerance) {
-          await admin.from('moderation_incidents').insert({
-            kind: 'suspected_csam',
-            user_id: user.id,
+          await keepRefusedUpload({
+            userId: user.id,
+            paths: toDelete,
             sha256,
             phash: poster.phash,
-            provider: imageVerdict.provider,
-            categories: imageVerdict.categories ?? null
+            provider: imageVerdict.provider ?? null,
+            categories: imageVerdict.categories ?? null,
+            content: { title: input.title, category: input.category, overlay: input.overlay, texts: input.texts, uploaded: new Date().toISOString(), moderation }
           });
         }
       }
@@ -401,7 +457,7 @@ async function handlePublishVideo(
   } catch {
     return fail(req, 500, PUBLISH_ERRORS.SERVER);
   } finally {
-    await admin.storage.from(QUARANTINE_BUCKET).remove(toDelete).catch(() => {});
+    if (!evidence) await admin.storage.from(QUARANTINE_BUCKET).remove(toDelete).catch(() => {});
   }
 }
 
@@ -417,6 +473,8 @@ async function handlePublish(
   if (input.kind === 'video') return handlePublishVideo(req, user, input, profile);
   const toDelete = [input.path, input.basePath].filter(Boolean) as string[];
 
+  // T-042: set before anything else once a file may be evidence; `finally` must then leave it alone.
+  let evidence = false;
   try {
     const ipHash = await ipHashFor(req.headers);
     const { data: pubRl, error: pubRlErr } = await admin.rpc('check_and_record_rate_limit', {
@@ -468,6 +526,22 @@ async function handlePublish(
       p_max_distance: IMAGE_MODERATION.bannedPhashMaxDistance
     });
     if (banCheck.data === true) {
+      evidence = true; // until we know it is not
+      const match = await matchesCase(sha256, clean.phash);
+      if (match === false) evidence = false;
+      if (match) {
+        await keepRefusedUpload({
+          userId: user.id,
+          paths: toDelete,
+          sha256,
+          phash: clean.phash,
+          provider: 'hash_match',
+          categories: null,
+          content: { title: input.title, category: input.category, overlay: input.overlay, texts: input.texts, uploaded: new Date().toISOString() }
+        });
+      } else if (match === null) {
+        await alertPreservation(admin, { event: 'hash_check_failed', count: toDelete.length });
+      }
       await logRejection(user.id, 'banned_hash', null);
       return json(req, 422, { ok: false, error: PUBLISH_ERRORS.REJECTED, status: 'rejected' });
     }
@@ -493,6 +567,7 @@ async function handlePublish(
     const moderation = { image: imageVerdict, text: textVerdict, checked_at: new Date().toISOString() };
 
     if (status === 'rejected') {
+      if (imageVerdict.zeroTolerance) evidence = true;
       if (imageVerdict.decision === 'reject') {
         // Remember the image so re-uploads are refused instantly. No image bytes are kept.
         await admin
@@ -502,15 +577,16 @@ async function handlePublish(
             { onConflict: 'sha256', ignoreDuplicates: true }
           );
         if (imageVerdict.zeroTolerance) {
-          // Suspected sexual content involving a minor: never published, never copied out of
-          // quarantine (deleted in `finally`), logged for the owner's legal reporting procedure.
-          await admin.from('moderation_incidents').insert({
-            kind: 'suspected_csam',
-            user_id: user.id,
+          // Suspected sexual content involving a minor: never published; moved to the private
+          // evidence bucket and logged for the owner's legal reporting procedure.
+          await keepRefusedUpload({
+            userId: user.id,
+            paths: toDelete,
             sha256,
             phash: clean.phash,
-            provider: imageVerdict.provider,
-            categories: imageVerdict.categories ?? null
+            provider: imageVerdict.provider ?? null,
+            categories: imageVerdict.categories ?? null,
+            content: { title: input.title, category: input.category, overlay: input.overlay, texts: input.texts, uploaded: new Date().toISOString(), moderation }
           });
         }
       }
@@ -611,7 +687,7 @@ async function handlePublish(
   } catch {
     return fail(req, 500, PUBLISH_ERRORS.SERVER);
   } finally {
-    await admin.storage.from(QUARANTINE_BUCKET).remove(toDelete).catch(() => {});
+    if (!evidence) await admin.storage.from(QUARANTINE_BUCKET).remove(toDelete).catch(() => {});
   }
 }
 

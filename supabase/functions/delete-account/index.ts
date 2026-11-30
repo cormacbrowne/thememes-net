@@ -65,11 +65,29 @@ Deno.serve(async (req: Request) => {
     return json(req, 400, { ok: false, error: 'confirmation_required' });
   }
 
+  // T-042 legal hold (SI 2026/268 reg. 8): nothing is erased while a case or an undecided child-safety
+  // report covers this account. Fails closed. The reply is deliberately the same as an outage (we must
+  // not tell anyone about a report); the request is kept so the owner can finish it later.
+  const { data: held, error: holdErr } = await admin.rpc('csea_account_hold', { p_user: user.id });
+  if (holdErr || held !== false) {
+    if (held === true) {
+      const { error: noteErr } = await admin
+        .from('held_account_deletions')
+        .upsert({ user_id: user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
+      if (noteErr) console.error(JSON.stringify({ event: 'held_deletion_not_recorded' }));
+    }
+    return json(req, 500, { ok: false, error: 'server_error' });
+  }
+
   try {
     const { data: userMemes } = await admin
       .from('memes')
       .select('id, image_url, poster_url, base_image_url')
       .eq('user_id', user.id);
+
+    // Rows first: the database refuses them if a hold starts now, and then no file is touched.
+    const { error: memeErr } = await admin.from('memes').delete().eq('user_id', user.id);
+    if (memeErr) return json(req, 500, { ok: false, error: 'server_error' });
 
     const fileKeys = collectUserStoragePaths(Array.isArray(userMemes) ? userMemes : []);
     if (fileKeys.length > 0) {
@@ -91,8 +109,8 @@ Deno.serve(async (req: Request) => {
     await admin.from('votes').delete().eq('user_id', user.id);
     await admin.from('reactions').delete().eq('user_id', user.id);
     await admin.from('comments').delete().eq('user_id', user.id);
-    await admin.from('memes').delete().eq('user_id', user.id);
-    await admin.from('profiles').delete().eq('id', user.id);
+    const { error: profileErr } = await admin.from('profiles').delete().eq('id', user.id);
+    if (profileErr) return json(req, 500, { ok: false, error: 'server_error' });
 
     const { error: deleteAuthErr } = await admin.auth.admin.deleteUser(user.id);
     if (deleteAuthErr) {

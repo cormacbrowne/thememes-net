@@ -175,7 +175,8 @@ test('rewrite script also covers caption_battle_winners (keyed by battle_date)',
 
 test('moderate and delete-account delete from both stores', () => {
   const mod = fs.readFileSync('supabase/functions/moderate/index.ts', 'utf8');
-  assert.match(mod, /removePublicEverywhere\(\[ref\.key\]/);
+  assert.match(mod, /takeDownMeme\(\{ admin, meme, caseId, child/); // T-042: archive first, then delete everywhere
+  assert.match(fs.readFileSync('supabase/functions/_shared/evidence.js', 'utf8'), /removePublicEverywhere\(\[key\]/);
   const del = fs.readFileSync('supabase/functions/delete-account/index.ts', 'utf8');
   assert.match(del, /removePublicEverywhere\(fileKeys, \{ admin \}\)/);
   assert.doesNotMatch(del, /storage\.from\('memes'\)\.remove/);

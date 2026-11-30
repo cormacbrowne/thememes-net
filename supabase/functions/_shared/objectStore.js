@@ -528,7 +528,7 @@ export function createObjectStore(options = {}) {
   };
 }
 
-function r2Configured(env) {
+export function r2Configured(env) {
   return ['R2_ACCOUNT_ID', 'R2_BUCKET_MEMES', 'R2_PUBLIC_BASE_URL', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'].every(
     (name) => readEnv(env, name)
   );

@@ -2,6 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { stripTypeScriptTypes } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import {
   archiveVerified,
   preserveRefusedUpload,
@@ -14,6 +18,7 @@ import {
   takeDownPublicFile
 } from '../../supabase/functions/_shared/evidence.js';
 
+const read = (p) => fs.readFileSync(p, 'utf8');
 const URL_ = 'https://exampleproj.supabase.co';
 const ENV = { SUPABASE_URL: URL_ };
 const R2 = {
@@ -82,6 +87,7 @@ function fake({ files = {}, tables = {}, rpc = {}, fail = {} } = {}) {
       const b = {
         select: () => b,
         insert: (row) => ((op = 'insert'), (payload = row), b),
+        upsert: (row) => ((op = 'insert'), (payload = row), b),
         update: (row) => ((op = 'update'), (payload = row), b),
         eq: (c, v) => ((rows = rows.filter((r) => r[c] === v)), b),
         neq: (c, v) => ((rows = rows.filter((r) => r[c] !== v)), b),
@@ -163,19 +169,26 @@ test('child case: evidence copy is verified and recorded before the public file 
 
 for (const child of [true, false]) {
   for (const mode of ['error', 'throw', 'silent', 'truncate']) {
-    test(`archive ${mode} (child=${child}): bytes survive, hidden copy, record and alert`, async () => {
+    test(`archive ${mode} (child=${child}): private fallback or original kept, never lost, alerted`, async () => {
       const bucket = child ? 'evidence' : 'quarantine';
       const f = fake({ files: { [`memes/${KEY}`]: BYTES }, fail: { upload: { [bucket]: mode } } });
       const { res, lines } = await quiet(() =>
         takeDownPublicFile({ admin: f.admin, env: ENV, key: KEY, memeId: MEME, caseId: child ? CASE : null, child })
       );
-      assert.equal(res.status, 'withheld');
-      const place = res.kept[0];
-      assert.deepEqual(f.store.get(`${place.bucket}/${place.path}`), BYTES);
-      assert.equal(f.has(`memes/${KEY}`), false, 'known public path is closed');
-      assert.equal(f.db.preservation_files.at(-1).status, 'withheld');
+      if (child) {
+        assert.equal(res.status, 'withheld');
+        assert.equal(res.kept[0].bucket, 'quarantine');
+        assert.deepEqual(f.store.get(`quarantine/${res.kept[0].path}`), BYTES);
+        assert.equal(f.has(`memes/${KEY}`), false);
+        assert.equal(f.db.preservation_files.at(-1).status, 'withheld');
+      } else {
+        // Quarantine is both the archive and the fallback here, so nothing moves.
+        assert.equal(res.status, 'failed');
+        assert.equal(f.has(`memes/${KEY}`), true);
+        assert.equal(f.db.preservation_files.at(-1).status, 'failed');
+      }
       assert.equal(alerts(f).length, 1);
-      for (const t of [...lines, alerts(f)[0].args.p_text]) assert.doesNotMatch(t, /webp|withheld\/|sha256|[0-9a-f]{64}|@/);
+      for (const t of [...lines, alerts(f)[0].args.p_text]) assert.doesNotMatch(t, /webp|sha256|[0-9a-f]{64}|@/);
     });
   }
 }
@@ -239,17 +252,21 @@ test('R2: both stores archived (even different bytes), both deleted, edge purged
   assert.deepEqual(r2.purged, [`https://img.thememes.net/${KEY}`]);
 });
 
-test('R2 withheld fallback when all of Supabase storage refuses writes', async () => {
-  const r2 = fakeR2({ [KEY]: BYTES });
-  const f = fake({ fail: { upload: { evidence: 'throw', quarantine: 'throw', memes: 'throw' } } });
-  const { res } = await quiet(() =>
-    takeDownPublicFile({ admin: f.admin, env: R2, fetchImpl: r2.fetchImpl, key: KEY, memeId: MEME, caseId: CASE, child: true })
-  );
-  assert.equal(res.status, 'withheld');
-  assert.equal(r2.m.has(KEY), false);
-  const [k] = [...r2.m.keys()];
-  assert.match(k, /^withheld\/[0-9a-f-]{72}$/);
-  assert.deepEqual(r2.m.get(k), BYTES);
+test('B1: no copy is ever written to a public store; original kept, edge purged, alerted', async () => {
+  for (const child of [true, false]) {
+    const r2 = fakeR2({ [KEY]: BYTES });
+    const f = fake({ files: { [`memes/${KEY}`]: BYTES }, fail: { upload: { evidence: 'throw', quarantine: 'throw' } } });
+    const { res } = await quiet(() =>
+      takeDownPublicFile({ admin: f.admin, env: R2, fetchImpl: r2.fetchImpl, key: KEY, memeId: MEME, caseId: CASE, child })
+    );
+    assert.equal(res.status, 'failed');
+    assert.deepEqual([...r2.m.keys()], [KEY], 'R2 unchanged');
+    assert.deepEqual([...f.store.keys()], [`memes/${KEY}`], 'Supabase unchanged');
+    assert.ok(!f.calls.order.includes('upload memes'));
+    assert.deepEqual(r2.purged, [`https://img.thememes.net/${KEY}`]);
+    assert.equal(alerts(f).length, 1);
+  }
+  assert.doesNotMatch(fs.readFileSync('supabase/functions/_shared/evidence.js', 'utf8'), /WITHHELD_PREFIX|store\.put\(/);
 });
 
 test('R2 URL without R2 access fails closed; failure still purges the edge when it can', async () => {
@@ -356,7 +373,7 @@ test('preserveRefusedUpload: opens the case, moves the upload; failures leave qu
 });
 
 const caseRow = (extra = {}) => ({
-  id: CASE, subject_user_id: 'u1', meme_id: MEME, uploaded_at: '2026-11-30T12:00:00.000Z', snapshot_status: 'complete', purged_at: null, ...extra
+  id: CASE, status: 'reported', subject_user_id: 'u1', meme_id: MEME, uploaded_at: '2026-11-30T12:00:00.000Z', snapshot_status: 'complete', purged_at: null, ...extra
 });
 
 test('preserveUserFiles copies the 2-week window without deleting, and reports partial on failure', async () => {
@@ -380,6 +397,21 @@ test('preserveUserFiles copies the 2-week window without deleting, and reports p
   const { res } = await quiet(() => preserveUserFiles({ admin: g.admin, env: ENV, caseId: CASE, supabaseUrl: URL_ }));
   assert.equal(res.status, 'partial');
   assert.deepEqual(g.calls.removed, []);
+});
+
+test('B2: other files are not copied until the report is recorded; retry then does it', async () => {
+  const memes = [{ id: 'in', user_id: 'u1', created_at: '2026-11-20T00:00:00.000Z', image_url: pub('u/in.webp') }];
+  const f = fake({ files: { 'memes/u/in.webp': BYTES }, tables: { memes, csea_cases: [caseRow({ status: 'open', meme_id: null })] } });
+  for (const status of ['open', 'closed_no_report']) {
+    f.db.csea_cases[0].status = status;
+    assert.deepEqual(await preserveUserFiles({ admin: f.admin, env: ENV, caseId: CASE, supabaseUrl: URL_ }), { status: 'pending' });
+  }
+  assert.deepEqual([...f.store.keys()], ['memes/u/in.webp']);
+  assert.equal(f.db.csea_cases[0].user_files_status, undefined);
+  f.db.csea_cases[0].status = 'reported';
+  const res = await retryCase({ admin: f.admin, env: ENV, caseId: CASE, supabaseUrl: URL_ });
+  assert.equal(res.user_files, 'complete');
+  assert.equal(f.keys(`evidence/${CASE}/`).length, 1);
 });
 
 test('retryCase finishes a failed takedown and closes the old failure', async () => {
@@ -429,8 +461,116 @@ test('takeDownBucketFile: absent file is not an error; copy mode never deletes',
   assert.equal(f.has('quarantine/held/a.mp4'), true);
 });
 
+// ---- the real Edge Function handlers, with Deno and supabase-js stubbed --------------------------
+async function loadHandler(name, admin) {
+  const shared = pathToFileURL(path.resolve('supabase/functions/_shared')).href;
+  const src = stripTypeScriptTypes(read(`supabase/functions/${name}/index.ts`))
+    .replace(/import \{ createClient \} from 'npm:[^']+';/, 'const createClient = () => globalThis.__t042.admin;')
+    .replaceAll('../_shared/', `${shared}/`);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 't042-'));
+  const file = path.join(dir, 'fn.mjs');
+  fs.writeFileSync(file, src);
+  let handler;
+  const background = [];
+  globalThis.__t042 = { admin };
+  globalThis.Deno = { env: { get: (k) => ENV[k] }, serve: (h) => (handler = h) };
+  globalThis.EdgeRuntime = { waitUntil: (p) => background.push(p) };
+  try {
+    await import(pathToFileURL(file).href);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  const post = async (body) => {
+    const res = await handler(
+      new Request('https://x.test', { method: 'POST', headers: { authorization: 'Bearer t' }, body: JSON.stringify(body) })
+    );
+    await Promise.all(background);
+    return { status: res.status, body: await res.json() };
+  };
+  return post;
+}
+async function withHandler(name, f, userId, fn) {
+  f.admin.auth = { getUser: async () => ({ data: { user: { id: userId } } }), admin: { deleteUser: async () => (f.calls.order.push('deleteUser'), { error: null }) } };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('{}'); // IndexNow
+  try {
+    return await fn(await loadHandler(name, f.admin));
+  } finally {
+    globalThis.fetch = realFetch;
+    delete globalThis.Deno;
+    delete globalThis.EdgeRuntime;
+    delete globalThis.__t042;
+  }
+}
+
+test('moderate, real handler: child report then remove + suspend preserves; no preview or approve after', async () => {
+  const memes = [{ id: MEME, user_id: 'u1', status: 'pending', media_type: 'image', image_url: pub(KEY), created_at: '2026-11-30T12:00:00.000Z' }];
+  const f = fake({
+    files: { [`memes/${KEY}`]: BYTES },
+    tables: { memes, profiles: [{ id: 'mod', role: 'moderator' }] },
+    rpc: {
+      // What the migration does in one transaction (the SQL itself is checked against Postgres separately).
+      mod_apply_decision_v2: (a) => {
+        assert.equal(a.p_decision, 'remove_suspend');
+        f.db.memes[0].status = 'removed';
+        f.db.csea_cases.push(caseRow({ status: 'open' }));
+        return { data: { ok: true, child: true, owner: 'u1', image_url: pub(KEY), poster_url: null, base_image_url: null }, error: null };
+      }
+    }
+  });
+  await withHandler('moderate', f, 'mod', async (post) => {
+    const res = await post({ memeId: MEME, decision: 'remove_suspend' });
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body.files.archive_failed, []);
+    const rows = f.db.preservation_files;
+    assert.deepEqual([rows.length, rows[0].status, rows[0].case_id], [1, 'stored', CASE]);
+    assert.deepEqual(f.store.get(`evidence/${rows[0].path}`), BYTES);
+    assert.equal(f.has(`memes/${KEY}`), false);
+    assert.doesNotMatch(JSON.stringify(res.body), /evidence|sha256/);
+    assert.deepEqual((await post({ memeId: MEME, decision: 'approve' })).body, { ok: false, error: 'case_open' });
+    assert.equal((await post({ action: 'held-preview', memeId: MEME })).status, 404);
+  });
+});
+
+test('csea-evidence, real handler: a moderator is refused', async () => {
+  const f = fake({ tables: { profiles: [{ id: 'mod', role: 'moderator' }], csea_cases: [caseRow()] } });
+  await withHandler('csea-evidence', f, 'mod', async (post) => {
+    assert.equal((await post({ action: 'retry', caseId: CASE })).status, 403);
+    assert.equal((await post({ action: 'run-expiry' })).status, 403);
+  });
+});
+
+test('B4: delete-account, real handler: held = exact owner alert, generic reply, nothing erased', async () => {
+  const TEXT = 'A deletion request is waiting on a hold. Owner: review within 7 days, answer within 1 month.';
+  const run = async (opts, held) => {
+    const f = fake({
+      files: { 'quarantine/secret-user/a': BYTES }, ...opts,
+      tables: { held_account_deletions: [] },
+      rpc: { csea_account_hold: () => held, ...opts.rpc }
+    });
+    const { res, lines } = await quiet(() => withHandler('delete-account', f, 'secret-user', (post) => post({ confirm: true })));
+    assert.equal(res.status, 500);
+    assert.deepEqual(res.body, { ok: false, error: 'server_error' });
+    assert.deepEqual(f.calls.removed, []);
+    assert.ok(!f.calls.order.includes('deleteUser'));
+    for (const t of [...lines, ...alerts(f).map((a) => a.args.p_text)]) assert.doesNotMatch(t, /secret-user/);
+    return { f, texts: alerts(f).map((a) => a.args.p_text), lines };
+  };
+  const ok = await run({}, { data: true, error: null });
+  assert.deepEqual(ok.texts, [TEXT]);
+  assert.equal(ok.f.db.held_account_deletions[0].user_id, 'secret-user');
+  const bad = await run({ fail: { table: 'held_account_deletions' } }, { data: true, error: null });
+  assert.equal(bad.texts.length, 2);
+  assert.equal(bad.texts[0], TEXT);
+  assert.match(bad.texts[1], /could not be recorded/);
+  // The alert itself failing changes nothing for the caller, but is logged.
+  const dead = await run({ rpc: { moderation_instant_alert: () => ({ data: false, error: null }) } }, { data: true, error: null });
+  assert.match(dead.lines.join(' '), /held_deletion_alert_failed/);
+  // Hold check down: closed, no false alert.
+  assert.deepEqual((await run({}, { data: null, error: { message: 'x' } })).texts, []);
+});
+
 // ---- wiring and SQL (static) ---------------------------------------------------------------------
-const read = (p) => fs.readFileSync(p, 'utf8');
 
 test('moderate: no direct deletes of removed content, no preview or approval while a case is open', () => {
   const src = read('supabase/functions/moderate/index.ts');
@@ -480,6 +620,10 @@ test('migration: private bucket, default deny, 1 year / 5 years, expiry disabled
   assert.match(sql, /nca_reference_issued_on \+ interval '5 years'/);
   assert.match(sql, /expiry_enabled boolean not null default false/);
   assert.doesNotMatch(sql, /cron\.schedule|grant [^;]* to (anon|authenticated)/);
+  // B3: nothing identifies who reported, or what this account reported.
+  assert.doesNotMatch(sql, /reports_made|takedown_requests_made|where reporter_id/);
+  assert.equal(sql.match(/jsonb_agg\(to_jsonb\(r\) - 'reporter_id'\)/g).length, 2);
+  assert.doesNotMatch(sql, /to_jsonb\(r\)\)/);
   // Every function is closed to the public API roles.
   for (const [, name] of sql.matchAll(/create or replace function public\.((?:tg_)?csea_\w+)\(/g)) {
     assert.ok(sql.includes(`'${name}(`), `${name} is in the revoke list`);

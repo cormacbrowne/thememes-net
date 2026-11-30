@@ -209,6 +209,7 @@ $$;
 -- 4. Reg. 8(2) snapshot ---------------------------------------------------------------------------
 -- We hold no geolocation and no private messages. Each section is captured on its own, so a missing
 -- table or grant is recorded as a gap (name + SQLSTATE only) instead of losing the rest.
+-- Reports made BY the account, and who reported it, are deliberately left out (legal, B3).
 create or replace function public.csea_capture_snapshot(p_case uuid)
 returns text
 language plpgsql
@@ -248,9 +249,6 @@ begin
         ('memes', 'select * from public.memes where user_id = $1 and created_at between $2 and $3'),
         ('comments', 'select * from public.comments where user_id = $1 and created_at between $2 and $3'),
         ('battle_entries', 'select * from public.caption_battle_entries where user_id = $1 and created_at <= $3 and updated_at >= $2'),
-        ('reports_made', 'select * from public.reports where reporter_id = $1 and created_at between $2 and $3'),
-        ('content_reports_made', 'select * from public.content_reports where reporter_id = $1 and created_at between $2 and $3'),
-        ('takedown_requests_made', 'select * from public.takedown_requests where reporter_id = $1 and created_at between $2 and $3'),
         -- connections (including attempted contact)
         ('follows', 'select * from public.follows where follower_id = $1 and created_at <= $3'),
         ('followed_by', 'select f.* from public.follows f join public.profiles p on lower(p.username) = f.followed_handle where p.id = $1 and f.created_at <= $3'),
@@ -324,11 +322,11 @@ begin
     jsonb_build_object(
       'kind', i.kind, 'provider', i.provider, 'categories', i.categories, 'detected_at', i.created_at,
       'reports', (
-        select coalesce(jsonb_agg(to_jsonb(r)), '[]'::jsonb) from public.reports r
+        select coalesce(jsonb_agg(to_jsonb(r) - 'reporter_id'), '[]'::jsonb) from public.reports r
         where (v_meme is not null and r.meme_id = v_meme) or (v_comment is not null and r.comment_id = v_comment)
       ),
       'content_reports', (
-        select coalesce(jsonb_agg(to_jsonb(r)), '[]'::jsonb) from public.content_reports r
+        select coalesce(jsonb_agg(to_jsonb(r) - 'reporter_id'), '[]'::jsonb) from public.content_reports r
         where (v_entry is not null and r.battle_entry_id = v_entry)
            or (i.kind = 'reported_child_profile' and lower(r.reported_handle) = lower(i.categories ->> 'reported_handle'))
       ),

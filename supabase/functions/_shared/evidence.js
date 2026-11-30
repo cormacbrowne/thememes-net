@@ -3,8 +3,9 @@
 // appeals archive for ordinary removals).
 //
 // Rule: a public or quarantined original is deleted ONLY after its copy has been read back and its
-// size and SHA-256 match. If that fails, the original's bytes are never destroyed: it is hidden (moved
-// to a private fallback or, at worst, an unguessable key) or left alone, and the owner is alerted.
+// size and SHA-256 match. If that fails it goes to a private fallback; if that fails too, the original
+// stays where it is (post hidden, edge cache purged) and the owner is alerted. No new copy is ever
+// written to a public store.
 //
 // Never log or alert file names, keys, hashes, user ids or content: case/meme ids and codes only.
 // Pure Web-standard JS (Deno + node --test).
@@ -23,8 +24,6 @@ import { sha256Hex } from './publishCore.js';
 
 export const EVIDENCE_BUCKET = 'evidence';
 export const QUARANTINE = 'quarantine';
-/** Public-store prefix of last resort. Block img.thememes.net/withheld/ in Cloudflare WAF. */
-export const WITHHELD_PREFIX = 'withheld';
 /** Kept for a case: nothing more to do before the original may go. */
 const SAFE_STATUSES = new Set(['stored', 'withheld']);
 
@@ -135,28 +134,13 @@ async function readPublicCopies({ admin, env, fetchImpl }, key, origin) {
   return out;
 }
 
-// The normal archive failed: try the other private bucket, then an unguessable key in a public store.
-async function withhold({ admin, env, fetchImpl }, copy, { caseId, memeId, key, sha256 }) {
+// The normal archive failed: try the other private bucket. Never a public store.
+async function withhold(admin, copy, { caseId, memeId, key, sha256 }) {
   const path = `evidence-pending/${caseId || memeId || 'unassigned'}/${sha256}-${baseName(key)}`;
   const priv = await archiveVerified({
     admin, bucket: QUARANTINE, path, bytes: copy.bytes, contentType: copy.contentType, sha256
   });
   if (priv.ok) return { bucket: QUARANTINE, path, backend: 'supabase' };
-  const backends = r2Configured(env) ? ['r2', 'supabase'] : ['supabase'];
-  for (const backend of backends) {
-    try {
-      const store = createObjectStore({ admin, env, fetchImpl, backend });
-      const wkey = `${WITHHELD_PREFIX}/${crypto.randomUUID()}${crypto.randomUUID()}`;
-      const put = await store.put(wkey, copy.bytes, copy.contentType, { cacheControl: '0', upsert: false });
-      if (!put.ok) continue;
-      const back = await store.download(wkey);
-      if (back.data && (await sha256Hex(back.data)) === sha256) {
-        return { bucket: backend === 'r2' ? 'r2' : DEFAULT_SUPABASE_BUCKET, path: wkey, backend };
-      }
-    } catch {
-      // try the next store
-    }
-  }
   return null;
 }
 
@@ -193,7 +177,7 @@ export async function takeDownPublicFile({
     let place = a.ok ? { bucket, path, backend: 'supabase' } : null;
     if (!place) {
       code = a.code;
-      if (remove) place = await withhold(ctx, c, { caseId, memeId, key, sha256 });
+      if (remove) place = await withhold(admin, c, { caseId, memeId, key, sha256 });
       if (place) withheld = true;
     }
     if (!place) {
@@ -325,10 +309,13 @@ export async function preserveUserFiles({ admin, env = undefined, fetchImpl = gl
   try {
     const { data: c, error } = await admin
       .from('csea_cases')
-      .select('id, subject_user_id, meme_id, uploaded_at')
+      .select('id, status, subject_user_id, meme_id, uploaded_at')
       .eq('id', caseId)
       .maybeSingle();
     if (error || !c) return { status: 'partial' };
+    // Only once the NCA report is recorded (owner then runs retry): the other files are not copied on an
+    // allegation alone.
+    if (c.status !== 'reported') return { status: 'pending' };
     if (c.subject_user_id) {
       const to = new Date(c.uploaded_at);
       const from = new Date(to.getTime() - 14 * 86400000);

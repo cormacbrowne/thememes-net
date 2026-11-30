@@ -46,6 +46,16 @@ function json(req: Request, status: number, body: unknown): Response {
   });
 }
 
+/** Owner alert (no user data, ever). Never changes the reply. */
+async function alertOwner(text: string) {
+  try {
+    const { data, error } = await admin.rpc('moderation_instant_alert', { p_text: text });
+    if (error || data === false) console.error(JSON.stringify({ event: 'held_deletion_alert_failed' }));
+  } catch {
+    console.error(JSON.stringify({ event: 'held_deletion_alert_failed' }));
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors(req) });
   if (req.method !== 'POST') return json(req, 405, { ok: false, error: 'bad_request' });
@@ -71,10 +81,14 @@ Deno.serve(async (req: Request) => {
   const { data: held, error: holdErr } = await admin.rpc('csea_account_hold', { p_user: user.id });
   if (holdErr || held !== false) {
     if (held === true) {
+      await alertOwner('A deletion request is waiting on a hold. Owner: review within 7 days, answer within 1 month.');
       const { error: noteErr } = await admin
         .from('held_account_deletions')
         .upsert({ user_id: user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
-      if (noteErr) console.error(JSON.stringify({ event: 'held_deletion_not_recorded' }));
+      if (noteErr) {
+        console.error(JSON.stringify({ event: 'held_deletion_not_recorded' }));
+        await alertOwner('A held deletion request could not be recorded. Owner: check held_account_deletions.');
+      }
     }
     return json(req, 500, { ok: false, error: 'server_error' });
   }

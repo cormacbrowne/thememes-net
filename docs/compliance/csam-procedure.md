@@ -35,7 +35,7 @@ Any one of these:
 |---|---|---|---|
 | 1 | **Child in immediate danger?** (a live threat, a child who can be identified, a plan to meet, someone saying they are being hurt now). Call **999**. Do not wait for anything else. | Whoever sees it first | **At once** |
 | 2 | **Hide it.** Make sure the post is hidden (auto-hide should already have done it). Do not open, download, screenshot, copy or forward the file. Look only as much as you must to decide. | Moderator | Within **1 hour** of the alert in cover hours, **24 hours** at most |
-| 3 | **Secure and ban.** If the post has no "Involves a child" report, file one first. If the post is not public yet (waiting for review), reporting it does not work: do not remove it; tell Cormac. He runs csea_open_case_for_meme (this also removes the post), then the preservation retry straight away (this moves the files), then suspends the account himself in SQL. Otherwise choose remove + suspend: the code moves the file to private evidence storage and opens a case. Do not open the file. If any preservation alert appears, tell Cormac at once: within 1 hour of seeing it (24 hours at most) he blocks the exact link in Cloudflare without opening it, has tech-lead block any Supabase link, and if it cannot be blocked takes img.thememes.net offline and turns uploads off. Never tell Cloudflare a file is removed while any copy is still on Cloudflare. Escalate the suspension to permanent. | Moderator | Same time as step 2 |
+| 3 | **Secure and ban.** If the post has no "Involves a child" report, file one first. If the post is not public (waiting for review, or auto-hidden for another reason), reporting it does not work: do not remove it; tell Cormac. He runs csea_open_case_for_meme (this also removes the post), then the preservation retry straight away (this moves the files), then suspends the account himself in SQL. Otherwise choose remove + suspend: the code moves the file to private evidence storage and opens a case. Do not open the file. If any preservation alert appears, tell Cormac at once: within 1 hour of seeing it (24 hours at most) he blocks the exact link in Cloudflare without opening it, has tech-lead block any Supabase link, and if it cannot be blocked takes img.thememes.net offline and turns uploads off. Never tell Cloudflare a file is removed while any copy is still on Cloudflare. Escalate the suspension to permanent. | Moderator | Same time as step 2 |
 | 4 | **Report to the NCA** on the CSEA-IRP with the details in "What we keep". If police were called at step 1, say so and give the incident number. If it is urgent and you are not yet registered, report to the police first (999 or 101), then register and file the full report. | Cormac (or a moderator he names) | Reg. 6(7): **immediately** if there is an immediate threat to a child's life or an immediate risk of serious harm; **as soon as reasonably practicable** for a risk of serious harm in the near future or possible urgent safeguarding; otherwise **without undue delay**. 24 hours from the alert is our outer limit, not an allowance. Answer NCA questions as soon as you can, within 7 days at most (reg. 7). |
 | 5 | **Report to the IWF** at report.iwf.org.uk if the material may also be online elsewhere (a copy, a source site), so it can be hashed and removed there. Give the URL, never the file. | Cormac | Within **24 hours** |
 | 6 | **Log it.** Cormac runs csea_record_report (date sent, what was sent, NCA reference, date issued), then the preservation retry the same day. Not CSEA: csea_close_no_report with a reason. Every case is reported or closed within 7 days unless the police or NCA ask otherwise. | Cormac | Same day as step 4 |
@@ -45,6 +45,25 @@ Any one of these:
 Never: contact the person who posted it, tell them they have been reported to the NCA, or make or keep any copy outside the private evidence storage. The NCA or police will ask us for anything else they need.
 
 Grooming or sexual chat (text, no image): same steps. Report it as "Involves a child", then remove it (the case saves the text), ban the account and report to the NCA. If you think a specific child is at risk, step 1 applies.
+
+## Owner commands (Cormac only)
+
+Run SQL in Supabase, SQL Editor. Never paste results into chat, AI tools or this repo.
+
+**Open a case for a post that cannot be reported.** Returns the case ID:
+`select public.csea_open_case_for_meme('POST-ID');`
+
+**Preservation retry.** Sign in to thememes.net as the admin account, open the browser console (F12) and run the block below with the case ID. `ok: true`, `failed: 0` and `snapshot: "kept"` mean the case is safe (other files are copied only after the NCA report). Anything else: treat it as a preservation alert (step 3). It shows counts only, never content.
+
+```js
+const t = JSON.parse(localStorage.getItem('sb-otvvphmjojqyjaznjzyo-auth-token')).access_token;
+const r = await fetch('https://otvvphmjojqyjaznjzyo.supabase.co/functions/v1/csea-evidence', { method: 'POST', headers: { Authorization: 'Bearer ' + t, apikey: 'sb_publishable_IcrXK6kDdGaWZo9rU0GFRg_ZxtaY-wB', 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'retry', caseId: 'CASE-ID' }) });
+console.log(r.status, await r.json());
+```
+
+**Suspend for good:** `update public.profiles set suspended_until = '2100-01-01' where id = 'ACCOUNT-ID';`
+
+**After the NCA report:** `select public.csea_record_report('CASE-ID', 'YYYY-MM-DD', '{"sent":"what was sent"}'::jsonb, 'NCA-REFERENCE', 'YYYY-MM-DD');` then the retry. **Not CSEA:** `select public.csea_close_no_report('CASE-ID', 'reason');`
 
 ## What we keep
 

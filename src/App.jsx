@@ -522,6 +522,11 @@ export default function App() {
     memesRef.current = memes;
   }, [memes]);
 
+  const theaterMemeRef = useRef(theaterMeme);
+  useEffect(() => {
+    theaterMemeRef.current = theaterMeme;
+  }, [theaterMeme]);
+
   // Persist UI Settings
   useEffect(() => {
     applySettingsToRuntime(getSettings());
@@ -950,9 +955,11 @@ export default function App() {
 
   useViewModeEffects({ router, theaterMeme, isAnyModalOpen });
 
-  // T-045: a meme hidden from the fullscreen view must not stay on screen.
+  // T-045 / T-046: a meme hidden from the fullscreen view must not stay on screen,
+  // but read the live theater meme from a ref so a late report never closes a different meme.
   const closeTheaterIfHidden = (target) => {
-    if (target?.kind === 'meme' && theaterMeme && String(theaterMeme.id) === String(target.meme?.id)) {
+    const currentTheater = theaterMemeRef.current;
+    if (target?.kind === 'meme' && currentTheater && String(currentTheater.id) === String(target.meme?.id)) {
       handleCloseTheater();
     }
   };
@@ -2264,8 +2271,9 @@ export default function App() {
             target={reportTarget}
             onClose={handleCloseReport}
             onSubmit={async (report) => {
+              const submittedTarget = reportTarget;
               const res = await handleSubmitReport(report);
-              if (res?.ok) closeTheaterIfHidden(reportTarget);
+              if (res?.ok) closeTheaterIfHidden(submittedTarget);
               return res;
             }}
             onHideForMe={(target) => {

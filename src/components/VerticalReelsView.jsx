@@ -11,6 +11,19 @@ import { RadioToggleButton } from './MemesRadio';
 const REELS_H1 = getSeoRouteByPath('/reels')?.h1;
 const REELS_VIEWED_KEY = 'tm_reels_viewed_ids_v1';
 const REELS_GOLDEN_CLAIMED_KEY = 'tm_reels_golden_claimed_v1';
+const KEY_SCROLL_TIMEOUT_MS = 800;
+
+function isReducedMotionEnabled() {
+  if (typeof document !== 'undefined') {
+    const pref = document.documentElement?.dataset?.reducedMotion;
+    if (pref === 'on') return true;
+    if (pref === 'off') return false;
+  }
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  return false;
+}
 
 function loadStoredIdList(key) {
   if (typeof window === 'undefined') return [];
@@ -60,6 +73,21 @@ export default function VerticalReelsView({
   const viewedSetRef = useRef(new Set(loadStoredIdList(REELS_VIEWED_KEY)));
   const lastTapRef = useRef(0);
   const containerRef = useRef(null);
+  const currentIndexRef = useRef(0);
+  const programmaticTargetRef = useRef(null);
+  const programmaticTimerRef = useRef(null);
+
+  const clearProgrammaticLock = useCallback(() => {
+    programmaticTargetRef.current = null;
+    if (programmaticTimerRef.current) {
+      clearTimeout(programmaticTimerRef.current);
+      programmaticTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
 
   const len = filteredMemes?.length || 0;
   const effectiveVisibleCount = Math.min(len, Math.max(visibleReelsCount, currentIndex + 4));
@@ -98,7 +126,21 @@ export default function VerticalReelsView({
     const slideH = el.clientHeight || 1;
     const approxIdx = Math.round(el.scrollTop / slideH);
     const clampedIdx = Math.max(0, Math.min(Math.max(0, len - 1), approxIdx));
-    if (approxIdx !== currentIndex && approxIdx < len) {
+
+    // Ignore intermediate scroll positions while a key-driven scroll is moving to its target.
+    const targetIdx = programmaticTargetRef.current;
+    if (targetIdx !== null) {
+      if (clampedIdx === targetIdx) {
+        clearProgrammaticLock();
+        if (approxIdx + 4 > visibleReelsCount) {
+          setVisibleReelsCount((prev) => Math.min(len, Math.max(prev + 8, approxIdx + 6)));
+        }
+      }
+      return;
+    }
+
+    if (clampedIdx !== currentIndexRef.current && approxIdx < len) {
+      currentIndexRef.current = clampedIdx;
       setCurrentIndex(clampedIdx);
     }
     const scrolledMeme = filteredMemes?.[clampedIdx];
@@ -108,32 +150,98 @@ export default function VerticalReelsView({
     if (approxIdx + 4 > visibleReelsCount) {
       setVisibleReelsCount((prev) => Math.min(len, Math.max(prev + 8, approxIdx + 6)));
     }
-  }, [filteredMemes, len, visibleReelsCount, currentIndex, recordReelView]);
+  }, [filteredMemes, len, visibleReelsCount, recordReelView, clearProgrammaticLock]);
 
-  // Handle keyboard Up/Down navigation
+  // Clear programmatic scroll lock on scrollend or manual wheel/touch interruption.
   useEffect(() => {
-    if (reportOpen) return;
+    const container = containerRef.current;
+    if (!container) return () => clearProgrammaticLock();
+    const onScrollEnd = () => {
+      if (programmaticTargetRef.current !== null) {
+        clearProgrammaticLock();
+      }
+    };
+    const onUserScrollIntent = () => {
+      if (programmaticTargetRef.current !== null) {
+        clearProgrammaticLock();
+      }
+    };
+    container.addEventListener('scrollend', onScrollEnd);
+    container.addEventListener('wheel', onUserScrollIntent, { passive: true });
+    container.addEventListener('touchstart', onUserScrollIntent, { passive: true });
+    return () => {
+      container.removeEventListener('scrollend', onScrollEnd);
+      container.removeEventListener('wheel', onUserScrollIntent);
+      container.removeEventListener('touchstart', onUserScrollIntent);
+      clearProgrammaticLock();
+    };
+  }, [clearProgrammaticLock, len]);
+
+  // Handle keyboard Up/Down and J/K navigation
+  useEffect(() => {
+    if (reportOpen) return undefined;
     const onKey = (e) => {
-      if (['INPUT', 'TEXTAREA'].includes(e.target?.tagName)) return;
-      if (e.key === 'ArrowDown' || e.key === 'j') {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'J') {
         e.preventDefault();
-        setCurrentIndex((prev) => Math.min(Math.max(0, len - 1), prev + 1));
-      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+        const nextIdx = Math.min(Math.max(0, len - 1), currentIndexRef.current + 1);
+        if (nextIdx !== currentIndexRef.current) {
+          currentIndexRef.current = nextIdx;
+          programmaticTargetRef.current = nextIdx;
+          setCurrentIndex(nextIdx);
+        }
+      } else if (e.key === 'ArrowUp' || e.key === 'k' || e.key === 'K') {
         e.preventDefault();
-        setCurrentIndex((prev) => Math.max(0, prev - 1));
+        const nextIdx = Math.max(0, currentIndexRef.current - 1);
+        if (nextIdx !== currentIndexRef.current) {
+          currentIndexRef.current = nextIdx;
+          programmaticTargetRef.current = nextIdx;
+          setCurrentIndex(nextIdx);
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [len, reportOpen]);
 
-  // Scroll to active index smoothly when index changes
+  // Scroll container to active index when triggered by keyboard or Back to Top
   useEffect(() => {
-    const el = containerRef.current?.children?.[currentIndex];
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (programmaticTargetRef.current !== currentIndex) return undefined;
+    const container = containerRef.current;
+    if (!container) {
+      clearProgrammaticLock();
+      return undefined;
     }
-  }, [currentIndex]);
+    const slideEl = container.children?.[currentIndex];
+    const targetTop = slideEl
+      ? slideEl.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop
+      : currentIndex * (container.clientHeight || 0);
+
+    if (Math.abs(container.scrollTop - targetTop) < 2) {
+      clearProgrammaticLock();
+      return undefined;
+    }
+
+    if (programmaticTimerRef.current) {
+      clearTimeout(programmaticTimerRef.current);
+      programmaticTimerRef.current = null;
+    }
+
+    if (isReducedMotionEnabled() || typeof container.scrollTo !== 'function') {
+      container.scrollTop = targetTop;
+      clearProgrammaticLock();
+      return undefined;
+    }
+
+    container.scrollTo({ top: targetTop, behavior: 'smooth' });
+    programmaticTimerRef.current = setTimeout(() => {
+      clearProgrammaticLock();
+    }, KEY_SCROLL_TIMEOUT_MS);
+    return undefined;
+  }, [currentIndex, clearProgrammaticLock]);
 
   const handleDoubleTap = useCallback(
     (meme, e) => {
@@ -543,8 +651,9 @@ export default function VerticalReelsView({
                   type="button"
                   className="tm-btn"
                   onClick={() => {
+                    currentIndexRef.current = 0;
+                    programmaticTargetRef.current = 0;
                     setCurrentIndex(0);
-                    containerRef.current?.scrollTo?.({ top: 0, behavior: 'smooth' });
                   }}
                 >
                   🔝 Back to Top

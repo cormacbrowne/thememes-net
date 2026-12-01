@@ -40,6 +40,7 @@ import HomeDailyHub from './components/HomeDailyHub';
 import SeasonalOverlay from './components/SeasonalOverlay';
 import { getActiveSeasonalSkin } from './config/seasonal';
 import HomeFunExtras from './components/HomeFunExtras';
+import ChaosVisit from './components/ChaosVisit';
 import LazyCompanionRow from './components/LazyCompanionRow';
 import MemeSkeletonGrid from './components/MemeSkeletonGrid';
 import MobileArcadeDock from './components/MobileArcadeDock';
@@ -1874,6 +1875,39 @@ export default function App() {
           />
         </Suspense>
       )}
+
+      {/* T-046: Occasional 20s "DO NOT PRESS" visit on feed (lazy-loads DankPetWidget only when visiting) */}
+      <ChaosVisit
+        viewMode={viewMode}
+        litePerfMode={litePerfMode}
+        blocked={
+          isAnyModalOpen ||
+          Boolean(reportTarget) ||
+          payphoneModalOpen ||
+          Boolean(commentAgeGate) ||
+          Boolean(shareSheet) ||
+          surpriseOpen
+        }
+        payphoneOpen={payphoneModalOpen}
+        onEarnPetXp={awardXpOnly}
+        onWinPinataReward={handleWinPinataReward}
+        pinataClaimedToday={pinataClaimedToday}
+        onClaimPayphoneCoinReturn={handleClaimPayphoneCoinReturn}
+        payphoneClaimedToday={payphoneClaimedToday}
+        onTriggerBossMode={() => {
+          setPrankDisguise(null);
+          setBossKeyActive(true);
+        }}
+        onLaunchStampede={handleLaunchStampede}
+        onChangeChaosMutator={handleChangeChaosMutator}
+        memes={memes}
+        onSelectViewMode={(mode) => {
+          sfx.playToggle();
+          closeAllModals();
+          setViewMode(mode);
+          window.scrollTo?.({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       {/* Owner brief 17 Nov 2026 (item 5): full-screen button on every playable game */}
       <GameFullscreenToggle

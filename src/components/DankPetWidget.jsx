@@ -56,18 +56,10 @@ function playDtmfTone(digit) {
     const ctx = sfx.ctx;
     if (!ctx) return;
     const dtmfMap = {
-      '1': [697, 1209],
-      '2': [697, 1336],
-      '3': [697, 1477],
-      '4': [770, 1209],
-      '5': [770, 1336],
-      '6': [770, 1477],
-      '7': [852, 1209],
-      '8': [852, 1336],
-      '9': [852, 1477],
-      '*': [941, 1209],
-      '0': [941, 1336],
-      '#': [941, 1477]
+      '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+      '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+      '7': [852, 1209], '8': [852, 1336], '9': [852, 1477],
+      '*': [941, 1209], '0': [941, 1336], '#': [941, 1477]
     };
     const freqs = dtmfMap[String(digit)] || [770, 1336];
     const now = ctx.currentTime;
@@ -114,7 +106,9 @@ export default function DankPetWidget({
   viewMode = 'feed',
   unlocked = false,
   externalPayphoneOpen = false,
-  onToggleExternalPayphone = null
+  onToggleExternalPayphone = null,
+  visit = false,
+  onDismissVisit = null, onEventActiveChange = null
 }) {
   const [minimized, setMinimized] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -146,21 +140,24 @@ export default function DankPetWidget({
 
   const timerRef = useRef(null);
   const moveRef = useRef(null);
+  const pendingTimeoutsRef = useRef(new Set());
+  const scheduleSafeTimeout = (fn, ms) => scheduleTrackedTimeout(pendingTimeoutsRef, fn, ms);
 
   const clearArenaTimers = () => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    if (moveRef.current) {
-      clearInterval(moveRef.current);
-      moveRef.current = null;
-    }
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    if (moveRef.current) { clearInterval(moveRef.current); moveRef.current = null; }
   };
 
   useEffect(() => {
-    return () => clearArenaTimers();
+    const timeouts = pendingTimeoutsRef.current;
+    return () => {
+      clearArenaTimers();
+      timeouts.forEach((id) => clearTimeout(id));
+      timeouts.clear();
+    };
   }, []);
+
+  useEffect(() => { onEventActiveChange?.(Boolean(activeEvent)); }, [activeEvent, onEventActiveChange]);
 
   useEffect(() => {
     clearArenaTimers();
@@ -186,7 +183,7 @@ export default function DankPetWidget({
     }, 100);
 
     moveRef.current = setInterval(() => {
-      setTargetPos((prev) => randomArenaPos(prev));
+      if (!isReducedMotionEnabled()) setTargetPos((prev) => randomArenaPos(prev));
     }, 680);
 
     return () => clearArenaTimers();
@@ -203,6 +200,7 @@ export default function DankPetWidget({
   };
 
   const spawnMiniShards = () => {
+    if (isReducedMotionEnabled()) return;
     const now = Date.now();
     const items = Array.from({ length: 8 }).map((_, idx) => ({
       id: `cs-${now}-${idx}`,
@@ -211,7 +209,7 @@ export default function DankPetWidget({
       emoji: ['🍬', '✨', '💎', '🔥', '🦆', '🍕', '🎱', '⚡'][idx % 8]
     }));
     setBurstShards(items);
-    setTimeout(() => setBurstShards([]), 650);
+    scheduleSafeTimeout(() => setBurstShards([]), 650);
   };
 
   const handlePressChaosButton = (e) => {
@@ -222,7 +220,7 @@ export default function DankPetWidget({
     setMissFlash(false);
     setHp(MAX_TARGET_HP);
     setTimeLeftMs(ESCAPE_DURATION_MS);
-    setTargetPos(randomArenaPos());
+    setTargetPos(isReducedMotionEnabled() ? { x: 50, y: 50 } : randomArenaPos());
     setActiveEvent(nextEvent);
 
     if (nextEvent === 'pinata') {
@@ -234,14 +232,14 @@ export default function DankPetWidget({
     } else if (nextEvent === 'police') {
       sfx.playPoliceSiren();
       awardDailyEventXp(10, e, '🚔');
-      setTimeout(() => {
+      scheduleSafeTimeout(() => {
         setActiveEvent((curr) => (curr === 'police' ? null : curr));
       }, 3800);
     } else if (nextEvent === 'jackpot') {
       sfx.playPinballBumper(0);
       spawnMiniShards();
       awardDailyEventXp(10, e, '🕹️');
-      setTimeout(() => {
+      scheduleSafeTimeout(() => {
         setActiveEvent((curr) => (curr === 'jackpot' ? null : curr));
       }, 3800);
     }
@@ -319,8 +317,8 @@ export default function DankPetWidget({
     if (hp <= 0 || escaped) return;
     setMissFlash(true);
     sfx.playClownHonk();
-    setTargetPos((prev) => randomArenaPos(prev));
-    setTimeout(() => setMissFlash(false), 260);
+    if (!isReducedMotionEnabled()) setTargetPos((prev) => randomArenaPos(prev));
+    scheduleSafeTimeout(() => setMissFlash(false), 260);
   };
 
   const handleHitTarget = (e) => {
@@ -328,9 +326,11 @@ export default function DankPetWidget({
     if (hp <= 0 || escaped) return;
     const nextHp = hp - 1;
     setHp(nextHp);
-    setHitShake(true);
-    setTimeout(() => setHitShake(false), 180);
-    setTargetPos((prev) => randomArenaPos(prev));
+    if (!isReducedMotionEnabled()) {
+      setHitShake(true);
+      scheduleSafeTimeout(() => setHitShake(false), 180);
+      setTargetPos((prev) => randomArenaPos(prev));
+    }
     spawnMiniShards();
 
     if (activeEvent === 'pinata') {
@@ -363,7 +363,7 @@ export default function DankPetWidget({
         awardDailyEventXp(25, e, '🗿');
         setVictoryMsg('💥 GIGA-MOAI DEFEATED! +25 XP earned!');
       }
-      setTimeout(() => {
+      scheduleSafeTimeout(() => {
         setActiveEvent(null);
         setVictoryMsg('');
       }, 3400);
@@ -372,7 +372,7 @@ export default function DankPetWidget({
 
   const isFeedMode = viewMode === 'feed';
 
-  if (minimized && !showPayphone && !activeEvent) {
+  if (!visit && minimized && !showPayphone && !activeEvent) {
     if (!isFeedMode || (typeof window !== 'undefined' && window.innerWidth <= 1024)) {
       return null;
     }
@@ -403,7 +403,7 @@ export default function DankPetWidget({
   return (
     <>
       {/* 1986 NEON ARCADE PAYPHONE & HACKER HOTLINE MODAL */}
-      {showPayphone && (
+      {!visit && showPayphone && (
         <div
           className="tm-chaos-event-overlay"
           role="dialog"
@@ -744,8 +744,42 @@ export default function DankPetWidget({
         </div>
       )}
 
+      {/* VISITING "DO NOT PRESS" CHAOS BUTTON (20s corner visit, no payphone or launcher) */}
+      {visit && isFeedMode && !activeEvent && (
+        <div
+          className="tm-donotpress-dock tm-donotpress-dock--visit"
+          data-testid="chaos-visit-dock"
+        >
+          <button
+            type="button"
+            className="tm-donotpress-btn"
+            data-testid="chaos-visit-btn"
+            onClick={handlePressChaosButton}
+            aria-label={buttonCaption}
+            title={
+              memes && memes.length > 0
+                ? `Latest Feed Drop: "${memes[0].title}" by @${memes[0].author_name}`
+                : 'Trigger a dodging Meme Piñata challenge, Boss Fight, UFO or 80s Arcade Alert!'
+            }
+          >
+            <span className="tm-donotpress-led" aria-hidden="true">🚨</span>
+            <span>{buttonCaption}</span>
+          </button>
+          <button
+            type="button"
+            className="tm-donotpress-hide"
+            data-testid="chaos-visit-dismiss"
+            onClick={() => onDismissVisit?.()}
+            aria-label="Dismiss DO NOT PRESS button for this session"
+            title="Hide for this session"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* CORNER BIG RED "DO NOT PRESS" CHAOS BUTTON + 1986 NEON PAYPHONE HOTLINE (DRAGGABLE!) */}
-      {unlocked && isFeedMode && !minimized && (
+      {!visit && unlocked && isFeedMode && !minimized && (
         <div
           data-drag-box="true"
           style={dockDrag.containerStyle}
@@ -798,4 +832,25 @@ export default function DankPetWidget({
       )}
     </>
   );
+}
+
+function isReducedMotionEnabled() {
+  if (typeof document !== 'undefined') {
+    const pref = document.documentElement?.dataset?.reducedMotion;
+    if (pref === 'on') return true;
+    if (pref === 'off') return false;
+  }
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  return false;
+}
+
+function scheduleTrackedTimeout(setRef, fn, ms) {
+  const id = setTimeout(() => {
+    setRef.current.delete(id);
+    fn();
+  }, ms);
+  setRef.current.add(id);
+  return id;
 }

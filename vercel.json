@@ -5,6 +5,12 @@
   "redirects": [
     {
       "source": "/",
+      "has": [{ "type": "query", "key": "mode", "value": "reels" }],
+      "destination": "/reels",
+      "statusCode": 301
+    },
+    {
+      "source": "/",
       "has": [{ "type": "query", "key": "mode", "value": "pusher" }],
       "destination": "/games/coin-pusher",
       "statusCode": 301

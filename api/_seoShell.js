@@ -54,5 +54,5 @@ export function jsonLdString(data) {
 export function replaceRouteJsonLd(html, data) {
   const tag = `<script id="tm-dynamic-jsonld" type="application/ld+json">${jsonLdString(data)}</script>`;
   const stripped = html.replace(/\s*<script[^>]*id="tm-dynamic-jsonld"[^>]*>[\s\S]*?<\/script>/i, '');
-  return stripped.replace(/<\/head>/i, `  ${tag}\n  </head>`);
+  return stripped.replace(/<\/head>/i, () => `  ${tag}\n  </head>`);
 }

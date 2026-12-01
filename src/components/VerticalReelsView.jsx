@@ -162,7 +162,7 @@ export default function VerticalReelsView({
           <div style={{ fontSize: '48px', marginBottom: '8px' }}>🎬📱✨</div>
           <h2 style={{ margin: '0 0 8px', fontSize: '22px' }}>No Memes in Reels Feed Yet!</h2>
           <p style={{ color: 'var(--tm-text-dim)', maxWidth: '460px', margin: '0 auto 16px', fontSize: '14px' }}>
-            All memes on THE MEMES.net are 100% community-uploaded. Upload the first meme to launch the full-screen Meme Reels feed!
+            Upload the first meme to launch the full-screen Meme Reels feed!
           </p>
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
             {onOpenBlankStudio && (

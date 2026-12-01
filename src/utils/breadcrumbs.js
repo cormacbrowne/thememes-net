@@ -61,7 +61,8 @@ export function routeTrail(route = {}) {
 }
 
 export function memeTrail(meme = {}, path) {
-  const parent = CATEGORY_PATHS[String(meme.category || '').toLowerCase()];
+  const key = String(meme.category || '').toLowerCase();
+  const parent = Object.hasOwn(CATEGORY_PATHS, key) ? CATEGORY_PATHS[key] : null;
   return [...(parent ? [crumb(parent)] : []), { name: meme.title || 'Meme', path }];
 }
 

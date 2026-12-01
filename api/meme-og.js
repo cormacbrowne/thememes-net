@@ -48,7 +48,7 @@ export function toAbsoluteUrl(rawUrl) {
 }
 
 function replaceMeta(html, pattern, replacement) {
-  return pattern.test(html) ? html.replace(pattern, replacement) : html;
+  return pattern.test(html) ? html.replace(pattern, () => replacement) : html;
 }
 
 async function loadBaseIndexHtml() {

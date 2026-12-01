@@ -33,6 +33,7 @@ test('meme, creator, battle and template-index breadcrumbs', () => {
   const names = (t) => buildBreadcrumbLd(t).itemListElement.map((i) => i.name);
   assert.deepEqual(names(memeTrail({ title: 'Cat', category: 'tech' }, '/m/a')), ['Home', 'Programming Memes', 'Cat']);
   assert.deepEqual(names(memeTrail({ title: 'Cat', category: 'x' }, '/m/a')), ['Home', 'Cat']);
+  assert.deepEqual(names(memeTrail({ title: 'Cat', category: 'constructor' }, '/m/a')), ['Home', 'Cat']);
   assert.deepEqual(names(creatorTrail('bob', '/u/bob')), ['Home', '@bob']);
   assert.deepEqual(names(battleTrail('B', '/battle/1')), ['Home', 'Caption Battle Hall of Fame', 'B']);
   assert.ok(node(buildTemplatesIndexJsonLd(ORIGIN), 'BreadcrumbList'));

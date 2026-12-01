@@ -20,7 +20,7 @@ function escapeHtml(value = '') {
 }
 
 function replaceMeta(html, pattern, replacement) {
-  return pattern.test(html) ? html.replace(pattern, replacement) : html;
+  return pattern.test(html) ? html.replace(pattern, () => replacement) : html;
 }
 
 export function toBattleImageUrl(rawUrl) {

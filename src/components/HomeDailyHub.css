@@ -35,8 +35,8 @@
     min-width: 0;
     scroll-snap-align: start;
   }
-  .tm-daily-hub .tm-battle-hero-media {
-    aspect-ratio: 16 / 10;
+  .tm-daily-hub > .tm-battle-hero {
+    flex: 0 0 94%;
   }
 }
 

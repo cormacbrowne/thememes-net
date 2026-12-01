@@ -5398,6 +5398,12 @@ a.tm-btn {
   }
 }
 
+@media (min-width: 1220px) {
+  .tm-home-layout {
+    grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
+  }
+}
+
 /* ==========================================
    PLAN 2.9 — SEASONAL SKIN ACCENTS (CHRISTMAS & NEW YEAR)
    ========================================== */

@@ -736,7 +736,7 @@ export function useFeed({
   const handleAcceptBounty = useCallback(
     (bounty) => {
       if (!bounty) return;
-      sfx.playPowerUp();
+      sfx.playToggle();
       setActiveBounty(bounty);
       setMutatingParentMeme(null);
       setForgeIntent({ mode: 'bounty', bounty });

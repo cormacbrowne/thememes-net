@@ -344,6 +344,9 @@ export default function GameRouter({
   handleReaction,
   handleAddComment,
   handleDeleteComment,
+  handleReportMeme,
+  handleReportComment,
+  reportOpen = false,
   currentUserId = null,
   handleToggleBookmark,
   handleTriggerStudioMutate,
@@ -1111,6 +1114,9 @@ export default function GameRouter({
           onReaction={handleReaction}
           onAddComment={handleAddComment}
           onDeleteComment={handleDeleteComment}
+          onReportMeme={handleReportMeme}
+          onReportComment={handleReportComment}
+          reportOpen={reportOpen}
           currentUserId={currentUserId}
           onToggleBookmark={handleToggleBookmark}
           onTriggerStudioMutate={handleTriggerStudioMutate}

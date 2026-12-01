@@ -4886,6 +4886,14 @@ html:not(.tm-game-fs) .tm-gs-btn.tm-gs-radio {
   cursor: pointer;
 }
 
+.tm-reels-report-pill {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.tm-reels-share-cta-pill,
+.tm-theater-report-btn {
+  min-height: 44px;
+}
+
 /* Shared Link Recipient Banner & "Make your own ->" CTA in Theater View */
 .tm-shared-meme-recipient-banner {
   display: flex;

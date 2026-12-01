@@ -948,6 +948,13 @@ export default function App() {
 
   useViewModeEffects({ router, theaterMeme, isAnyModalOpen });
 
+  // T-045: a meme hidden from the fullscreen view must not stay on screen.
+  const closeTheaterIfHidden = (target) => {
+    if (target?.kind === 'meme' && theaterMeme && String(theaterMeme.id) === String(target.meme?.id)) {
+      handleCloseTheater();
+    }
+  };
+
   const seasonalSkin = getActiveSeasonalSkin({
     search: typeof window !== 'undefined' ? window.location.search : ''
   });
@@ -1771,6 +1778,9 @@ export default function App() {
         handleReaction={handleReaction}
         handleAddComment={handleAddComment}
         handleDeleteComment={handleDeleteComment}
+        handleReportMeme={handleReportMeme}
+        handleReportComment={handleReportComment}
+        reportOpen={Boolean(reportTarget)}
         currentUserId={feedUserId || authUserId}
         handleToggleBookmark={handleToggleBookmark}
         handleTriggerStudioMutate={handleTriggerStudioMutate}
@@ -1939,6 +1949,9 @@ export default function App() {
             onCommentInputChange={handleCommentInputChange}
             onAddComment={handleAddComment}
             onDeleteComment={handleDeleteComment}
+            onReportMeme={handleReportMeme}
+            onReportComment={handleReportComment}
+            reportOpen={Boolean(reportTarget)}
             currentUserId={feedUserId || authUserId}
             onVote={handleVote}
             onReaction={handleReaction}
@@ -2213,8 +2226,15 @@ export default function App() {
           <ReportSheet
             target={reportTarget}
             onClose={handleCloseReport}
-            onSubmit={handleSubmitReport}
-            onHideForMe={handleHideForMe}
+            onSubmit={async (report) => {
+              const res = await handleSubmitReport(report);
+              if (res?.ok) closeTheaterIfHidden(reportTarget);
+              return res;
+            }}
+            onHideForMe={(target) => {
+              handleHideForMe(target);
+              closeTheaterIfHidden(target);
+            }}
           />
         </Suspense>
       )}

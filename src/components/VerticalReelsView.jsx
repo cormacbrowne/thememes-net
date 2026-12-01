@@ -30,6 +30,9 @@ export default function VerticalReelsView({
   onReaction,
   onAddComment,
   onDeleteComment,
+  onReportMeme,
+  onReportComment,
+  reportOpen = false,
   currentUserId = null,
   onToggleBookmark,
   onTriggerStudioMutate,
@@ -107,6 +110,7 @@ export default function VerticalReelsView({
 
   // Handle keyboard Up/Down navigation
   useEffect(() => {
+    if (reportOpen) return;
     const onKey = (e) => {
       if (['INPUT', 'TEXTAREA'].includes(e.target?.tagName)) return;
       if (e.key === 'ArrowDown' || e.key === 'j') {
@@ -119,7 +123,7 @@ export default function VerticalReelsView({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [len]);
+  }, [len, reportOpen]);
 
   // Scroll to active index smoothly when index changes
   useEffect(() => {
@@ -195,7 +199,7 @@ export default function VerticalReelsView({
           📱 Grid View
         </button>
         <span className="tm-reels-counter">
-          🎬 {currentIndex + 1} / {len} • Double-tap to 🔥
+          🎬 {Math.min(currentIndex + 1, len)} / {len} • Double-tap to 🔥
         </span>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
           {/* T-037: the header already has + Create and, from 1241px, the radio. */}
@@ -324,6 +328,21 @@ export default function VerticalReelsView({
                     >
                       🔗 Share
                     </button>
+                    {onReportMeme && (
+                      <button
+                        type="button"
+                        className="tm-reels-share-cta-pill tm-reels-report-pill"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onReportMeme(meme);
+                        }}
+                        onDoubleClick={(e) => e.stopPropagation()}
+                        aria-label="Report or hide meme"
+                        title="Report / hide"
+                      >
+                        🚩 Report
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -431,6 +450,20 @@ export default function VerticalReelsView({
                                 title="Delete your comment"
                               >
                                 🗑️
+                              </button>
+                            )}
+                            {onReportComment && (
+                              <button
+                                type="button"
+                                className="tm-comment-report-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onReportComment(c, meme);
+                                }}
+                                aria-label={`Report or hide comment by ${c.author_name || 'Anon'}`}
+                                title="Report / Hide comment"
+                              >
+                                🚩
                               </button>
                             )}
                           </div>

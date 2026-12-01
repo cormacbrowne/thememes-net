@@ -20,6 +20,9 @@ export default function MemeTheaterModal({
   onCommentInputChange,
   onAddComment,
   onDeleteComment,
+  onReportMeme,
+  onReportComment,
+  reportOpen = false,
   currentUserId = null,
   onVote,
   onReaction,
@@ -54,7 +57,8 @@ export default function MemeTheaterModal({
   };
 
   useEffect(() => {
-    if (!meme) return;
+    // While the report sheet is on top, Escape and the arrows belong to it.
+    if (!meme || reportOpen) return;
     const onKeyDown = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
       if (e.key === 'Escape') {
@@ -69,7 +73,7 @@ export default function MemeTheaterModal({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [meme, currentIndex, filteredMemes, onSelectMeme, onClose]);
+  }, [meme, currentIndex, filteredMemes, onSelectMeme, onClose, reportOpen]);
 
   const relatedMemes = useMemo(() => {
     if (!meme || !Array.isArray(memes)) return [];
@@ -361,6 +365,18 @@ export default function MemeTheaterModal({
                   Make your own →
                 </button>
               )}
+
+              {onReportMeme && (
+                <button
+                  type="button"
+                  className="tm-btn tm-theater-report-btn"
+                  onClick={() => onReportMeme(meme)}
+                  aria-label="Report or hide meme"
+                  title="Report / hide"
+                >
+                  🚩 Report
+                </button>
+              )}
             </div>
           </div>
 
@@ -465,6 +481,20 @@ export default function MemeTheaterModal({
                           title="Delete your comment"
                         >
                           🗑️
+                        </button>
+                      )}
+                      {onReportComment && (
+                        <button
+                          type="button"
+                          className="tm-comment-report-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onReportComment(c, meme);
+                          }}
+                          aria-label={`Report or hide comment by ${c.author_name || 'Anon'}`}
+                          title="Report / Hide comment"
+                        >
+                          🚩
                         </button>
                       )}
                     </div>

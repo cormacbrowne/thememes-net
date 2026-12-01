@@ -1139,6 +1139,57 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
   });
 });
 
+test.describe('T-045 report buttons in Reels and the fullscreen view', () => {
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 800 }
+  ]) {
+    test(`Reels: report sheet opens, Escape keeps you in Reels, hide moves on (${vp.width}x${vp.height})`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      await page.goto('/reels', { waitUntil: 'domcontentloaded' });
+      const slide = page.locator('.tm-reels-slide.active');
+      const btn = slide.locator('.tm-reels-report-pill');
+      await expect(btn).toBeVisible({ timeout: 15000 });
+      const box = await btn.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      const title = await slide.locator('.tm-reels-title').innerText();
+      await btn.click();
+      const sheet = page.locator('.tm-report-sheet');
+      await expect(sheet).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(sheet).toBeHidden();
+      await expect(slide.locator('.tm-reels-title')).toHaveText(title);
+
+      await btn.click();
+      await sheet.locator('.tm-report-secondary').click();
+      await expect(sheet).toBeHidden();
+      await expect(page.locator('.tm-reels-title', { hasText: title })).toHaveCount(0);
+      expect(new URL(page.url()).pathname).toBe('/reels');
+    });
+
+    test(`Fullscreen: Escape closes only the sheet; hiding closes the view (${vp.width}x${vp.height})`, async ({ page }) => {
+      await page.setViewportSize(vp);
+      await page.goto('/reels', { waitUntil: 'domcontentloaded' });
+      await page.locator('.tm-reels-slide.active .tm-reels-title').click();
+      const theater = page.locator('.tm-theater-modal');
+      const btn = theater.locator('.tm-theater-report-btn');
+      await expect(btn).toBeVisible({ timeout: 15000 });
+      await btn.click();
+      const sheet = page.locator('.tm-report-sheet');
+      await expect(sheet).toBeVisible();
+      await page.locator('.tm-report-cancel').focus();
+      await page.keyboard.press('Escape');
+      await expect(sheet).toBeHidden();
+      await expect(theater).toBeVisible();
+
+      await btn.click();
+      await sheet.locator('.tm-report-secondary').click();
+      await expect(sheet).toBeHidden();
+      await expect(theater).toBeHidden();
+    });
+  }
+});
+
 test.describe('Phase 33.5 ReportSheet & Moderation Queue layout', () => {
   for (const vp of [
     { width: 390, height: 844 },

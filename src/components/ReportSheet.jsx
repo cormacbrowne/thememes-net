@@ -45,6 +45,38 @@ function ReportSupportLines() {
   );
 }
 
+const TABBABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])'
+].join(', ');
+
+function isRadioInput(el) {
+  return Boolean(el && el.tagName === 'INPUT' && el.type === 'radio' && el.name);
+}
+
+function sameRadioGroup(a, b) {
+  return isRadioInput(a) && isRadioInput(b) && a.name === b.name;
+}
+
+function getTabbableElements(root) {
+  if (!root) return [];
+  const all = Array.from(root.querySelectorAll(TABBABLE_SELECTOR)).filter(
+    (el) => el.offsetParent !== null || el === document.activeElement
+  );
+  const radioChoice = new Map();
+  for (const el of all) {
+    if (!isRadioInput(el)) continue;
+    if (!radioChoice.has(el.name) || el.checked) {
+      radioChoice.set(el.name, el);
+    }
+  }
+  return all.filter((el) => !isRadioInput(el) || radioChoice.get(el.name) === el);
+}
+
 /**
  * Report sheet (task 33.5 + 2.6).
  * `target` = { kind: 'meme', meme }
@@ -59,11 +91,62 @@ export default function ReportSheet({ target, onClose, onSubmit, onHideForMe }) 
   const [error, setError] = useState('');
   const [done, setDone] = useState(null);
   const firstRef = useRef(null);
+  const sheetRef = useRef(null);
+  const openerRef = useRef(null);
 
   useEffect(() => {
-    firstRef.current?.focus();
+    const active = typeof document !== 'undefined' ? document.activeElement : null;
+    if (
+      active &&
+      typeof active.focus === 'function' &&
+      active !== document.body &&
+      !sheetRef.current?.contains(active)
+    ) {
+      openerRef.current = active;
+    }
+    const initial = firstRef.current || getTabbableElements(sheetRef.current)[0];
+    initial?.focus();
+    return () => {
+      const opener = openerRef.current;
+      if (opener && opener.isConnected && typeof opener.focus === 'function') {
+        opener.focus();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (done) {
+      firstRef.current?.focus();
+    }
+  }, [done]);
+
+  useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const sheet = sheetRef.current;
+      if (!sheet) return;
+      const tabbables = getTabbableElements(sheet);
+      if (tabbables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = tabbables[0];
+      const last = tabbables[tabbables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (!sheet.contains(active) || active === first || sameRadioGroup(active, first)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (!sheet.contains(active) || active === last || sameRadioGroup(active, last)) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -105,6 +188,7 @@ export default function ReportSheet({ target, onClose, onSubmit, onHideForMe }) 
   return (
     <div className="tm-report-backdrop" onClick={onClose} role="presentation">
       <div
+        ref={sheetRef}
         className="tm-report-sheet"
         role="dialog"
         aria-modal="true"
@@ -199,7 +283,12 @@ export default function ReportSheet({ target, onClose, onSubmit, onHideForMe }) 
                 </button>
               </>
             )}
-            <button type="button" className="tm-report-cancel" onClick={onClose}>
+            <button
+              type="button"
+              className="tm-report-cancel"
+              onClick={onClose}
+              ref={!reportable && !canHideLocally ? firstRef : undefined}
+            >
               Cancel
             </button>
             <ReportSafetyLinks />

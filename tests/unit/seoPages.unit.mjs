@@ -33,6 +33,11 @@ test('replaceRouteJsonLd replaces (not duplicates) and escapes <', () => {
   assert.doesNotMatch(out, /"<\/script>/);
 });
 
+test('replaceRouteJsonLd keeps dollar signs in titles as typed', () => {
+  const title = 'A $$ B $` C';
+  assert.ok(replaceRouteJsonLd(SHELL, { headline: title }).includes(title));
+});
+
 test('meme JSON-LD: image has contentUrl, video uses VideoObject, no remix wording', () => {
   const img = buildMemeJsonLd(
     { id: 'a', title: 'Cat', author_name: 'Bob', score: 5, category: 'dank', created_at: '2026-11-01T00:00:00Z' },

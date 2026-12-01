@@ -4887,7 +4887,7 @@ html:not(.tm-game-fs) .tm-gs-btn.tm-gs-radio {
 }
 
 .tm-reels-report-pill {
-  border-color: rgba(255, 255, 255, 0.28);
+  border-color: color-mix(in srgb, var(--tm-text) 28%, transparent);
 }
 .tm-reels-share-cta-pill,
 .tm-theater-report-btn {

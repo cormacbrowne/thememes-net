@@ -111,7 +111,7 @@ const GAME_ROUTES = [
     name: 'MEMEDAQ Stocks',
     path: '/games/meme-stock-market',
     verify: async (page) => {
-      await expect(page.getByRole('heading', { name: /MEMEDAQ/i })).toBeVisible();
+      await expect(page.getByRole('heading', { name: /MEMEDAQ/i, level: 2 })).toBeVisible();
     }
   }
 ];

@@ -171,7 +171,7 @@ export default function DankPetWidget({
       if (rem <= 0) {
         clearArenaTimers();
         setEscaped(true);
-        sfx.playSadTrombone();
+        if (!document.hidden) sfx.playSadTrombone();
         setVictoryMsg(
           activeEvent === 'pinata'
             ? '🪅💨 TOO SLOW! The Piñata dodged away with the tokens! (Click directly on it 8x next time!)'

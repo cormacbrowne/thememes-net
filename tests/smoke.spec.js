@@ -3323,3 +3323,368 @@ test.describe('Vegas 18+ gate', () => {
     await expect(page.locator('.tm-slot-switcher-bar')).toHaveCount(0);
   });
 });
+
+test.describe('T-046 home, Reels and report fixes', () => {
+  test('bounty button opens the Forge with BOUNTY title and stays open', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', (err) => pageErrors.push(err?.message || String(err)));
+
+    await page.route('**/rest/v1/rpc/get_active_bounty*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          bounty: {
+            id: '00000000-0000-4000-8000-00000000b777',
+            tag: 'coffee',
+            prompt: 'Monday morning coffee',
+            category: 'relatable',
+            prize_mdollarz: 25,
+            ends_at: new Date(Date.now() + 3600000).toISOString(),
+            template_id: 'tpl-drake-compare',
+            image_url: '/seed/tpl-drake-compare.webp'
+          },
+          my_award: null
+        })
+      });
+    });
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const bountyBtn = page.getByTestId('weekly-bounty-accept');
+    await expect(bountyBtn).toBeVisible({ timeout: 15000 });
+    await bountyBtn.click();
+
+    const forge = page.locator('.tm-forge');
+    await expect(forge).toBeVisible({ timeout: 10000 });
+    await expect(forge.locator('.tm-forge-publish input.tm-input')).toHaveValue(
+      'BOUNTY: Monday morning coffee'
+    );
+    await page.waitForTimeout(400);
+    await expect(forge).toBeVisible();
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('battle image at 390 is at least 340x300 with no empty strip or horizontal overflow', async ({
+    page
+  }) => {
+    await page.route('**/rest/v1/rpc/get_battle_state*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          battle: {
+            id: '00000000-0000-4000-8000-00000000b046',
+            title: '3AM Cat Check',
+            theme: 'night',
+            image_url: '/seed/battle-3am-cat.webp',
+            ends_at: new Date(Date.now() + 8 * 3600 * 1000).toISOString()
+          },
+          entries: [],
+          entry_count: 0,
+          human_entry_count: 0,
+          show_totals: false,
+          votes_needed: 3,
+          my_votes: [],
+          my_skips: [],
+          my_entry: null,
+          previous: null
+        })
+      });
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const media = page.locator('.tm-battle-hero-media');
+    const img = media.locator('img');
+    await expect(img).toBeVisible({ timeout: 15000 });
+
+    const mediaBox = await media.boundingBox();
+    const imgBox = await img.boundingBox();
+    expect(imgBox.width).toBeGreaterThanOrEqual(340);
+    expect(imgBox.height).toBeGreaterThanOrEqual(300);
+    expect(Math.abs(mediaBox.height - imgBox.height)).toBeLessThanOrEqual(2);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+  });
+
+  test('DO NOT PRESS button appears on timer, X dismisses it for the session', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.clock.runFor(500);
+
+    const visitBtn = page.getByTestId('chaos-visit-btn');
+    for (let i = 0; i < 9; i += 1) {
+      if (await visitBtn.isVisible().catch(() => false)) break;
+      await page.clock.runFor(10_000);
+      await page.clock.runFor(200);
+    }
+    await expect(visitBtn).toBeVisible({ timeout: 5000 });
+
+    const dismissBtn = page.getByTestId('chaos-visit-dismiss');
+    await expect(dismissBtn).toBeVisible();
+    const btnBox = await visitBtn.boundingBox();
+    const dismissBox = await dismissBtn.boundingBox();
+    expect(btnBox.width).toBeGreaterThanOrEqual(44);
+    expect(btnBox.height).toBeGreaterThanOrEqual(44);
+    expect(dismissBox.width).toBeGreaterThanOrEqual(44);
+    expect(dismissBox.height).toBeGreaterThanOrEqual(44);
+
+    await dismissBtn.click();
+    await expect(visitBtn).toBeHidden();
+
+    for (let i = 0; i < 6; i += 1) {
+      await page.clock.runFor(60_000);
+    }
+    await expect(visitBtn).toHaveCount(0);
+  });
+
+  test('DO NOT PRESS button does not appear while a modal is open', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.clock.install();
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.clock.runFor(500);
+
+    await page.locator('.tm-auth-cta').click();
+    await expect(page.locator('.tm-auth-modal')).toBeVisible({ timeout: 5000 });
+
+    for (let i = 0; i < 9; i += 1) {
+      await page.clock.runFor(10_000);
+    }
+    await expect(page.getByTestId('chaos-visit-btn')).toHaveCount(0);
+  });
+
+  test('DO NOT PRESS button does not appear in lite performance mode', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('tm_lite_perf_v1', 'true');
+    });
+    await page.clock.install();
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.clock.runFor(500);
+
+    for (let i = 0; i < 9; i += 1) {
+      await page.clock.runFor(10_000);
+    }
+    await expect(page.getByTestId('chaos-visit-btn')).toHaveCount(0);
+  });
+
+  test('opening the Reels comments drawer loads comments from the backend', async ({ page }) => {
+    const memeId = '00000000-0000-4000-8000-00000000c111';
+    await page.route('**/rest/v1/memes*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: memeId,
+            title: 'Reels Comments Test Meme',
+            category: 'dank',
+            image_url: '/seed/battle-3am-cat.webp',
+            author_name: 'ReelMaker',
+            score: 12,
+            reactions: { '🔥': 3, '💀': 0, '😂': 1, '🗿': 0 },
+            media_type: 'image',
+            status: 'approved',
+            comments_count: 2,
+            created_at: new Date().toISOString()
+          }
+        ])
+      });
+    });
+    await page.route('**/rest/v1/comments*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: '00000000-0000-4000-8000-00000000c201',
+            meme_id: memeId,
+            author_name: 'CommenterOne',
+            body: 'First reel comment loaded!',
+            status: 'visible',
+            created_at: new Date().toISOString()
+          },
+          {
+            id: '00000000-0000-4000-8000-00000000c202',
+            meme_id: memeId,
+            author_name: 'CommenterTwo',
+            body: 'Second reel comment loaded!',
+            status: 'visible',
+            created_at: new Date().toISOString()
+          }
+        ])
+      });
+    });
+
+    await page.goto('/reels', { waitUntil: 'domcontentloaded' });
+    const slide = page.locator('.tm-reels-slide.active');
+    const commentsBtn = slide.locator('button[title="Comments"]');
+    await expect(commentsBtn).toBeVisible({ timeout: 15000 });
+    await expect(commentsBtn.locator('.tm-reels-action-lbl')).toHaveText('2');
+
+    await commentsBtn.click();
+    const drawer = slide.locator('.tm-reels-comments-drawer');
+    await expect(drawer).toBeVisible();
+    await expect(drawer).toContainText('First reel comment loaded!', { timeout: 5000 });
+    await expect(drawer).toContainText('Second reel comment loaded!');
+  });
+
+  test('ArrowDown advances Reels by one; three quick presses advance by three', async ({ page }) => {
+    const memes = Array.from({ length: 6 }).map((_, idx) => ({
+      id: `00000000-0000-4000-8000-00000000d00${idx + 1}`,
+      title: `Reel Slide ${idx + 1}`,
+      category: 'dank',
+      image_url: '/seed/battle-3am-cat.webp',
+      author_name: `ReelUser${idx + 1}`,
+      score: 10 + idx,
+      reactions: { '🔥': 1, '💀': 0, '😂': 0, '🗿': 0 },
+      media_type: 'image',
+      status: 'approved',
+      created_at: new Date(Date.now() - idx * 60_000).toISOString()
+    }));
+
+    await page.route('**/rest/v1/memes*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(memes)
+      });
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/reels', { waitUntil: 'domcontentloaded' });
+    const counter = page.locator('.tm-reels-counter');
+    await expect(counter).toContainText('1 /', { timeout: 15000 });
+
+    await page.keyboard.press('ArrowDown');
+    await expect(counter).toContainText('2 /');
+    await page.waitForTimeout(900);
+    await expect(counter).toContainText('2 /');
+
+    for (let i = 0; i < 3; i += 1) {
+      await page.keyboard.press('ArrowDown');
+      await page.waitForTimeout(30);
+    }
+    await expect(counter).toContainText('5 /');
+    await page.waitForTimeout(900);
+    await expect(counter).toContainText('5 /');
+  });
+
+  test('Tab stays inside the report sheet, and focus returns to opener on close', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const reportBtn = page.locator('button[aria-label*="Report" i]').first();
+    await expect(reportBtn).toBeVisible({ timeout: 15000 });
+    await reportBtn.click();
+
+    const sheet = page.locator('.tm-report-sheet');
+    await expect(sheet).toBeVisible({ timeout: 5000 });
+
+    for (let i = 0; i < 15; i += 1) {
+      await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => {
+        const s = document.querySelector('.tm-report-sheet');
+        return Boolean(s && s.contains(document.activeElement));
+      });
+      expect(inside).toBe(true);
+    }
+    for (let i = 0; i < 15; i += 1) {
+      await page.keyboard.press('Shift+Tab');
+      const inside = await page.evaluate(() => {
+        const s = document.querySelector('.tm-report-sheet');
+        return Boolean(s && s.contains(document.activeElement));
+      });
+      expect(inside).toBe(true);
+    }
+
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(reportBtn).toBeFocused();
+  });
+
+  test('late report result does not close a different meme in theater', async ({ page }) => {
+    const memeAlphaId = '00000000-0000-4000-8000-00000000e101';
+    const memeBetaId = '00000000-0000-4000-8000-00000000e102';
+    await page.route('**/rest/v1/memes*', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          {
+            id: memeAlphaId,
+            title: 'Meme Alpha To Report',
+            category: 'dank',
+            image_url: '/seed/battle-3am-cat.webp',
+            author_name: 'AuthorAlpha',
+            score: 20,
+            reactions: { '🔥': 2, '💀': 0, '😂': 0, '🗿': 0 },
+            media_type: 'image',
+            status: 'approved',
+            created_at: new Date().toISOString()
+          },
+          {
+            id: memeBetaId,
+            title: 'Meme Beta Stay Open',
+            category: 'dank',
+            image_url: '/seed/battle-3am-cat.webp',
+            author_name: 'AuthorBeta',
+            score: 18,
+            reactions: { '🔥': 1, '💀': 0, '😂': 0, '🗿': 0 },
+            media_type: 'image',
+            status: 'approved',
+            created_at: new Date(Date.now() - 60_000).toISOString()
+          }
+        ])
+      });
+    });
+
+    let releaseReport = null;
+    let reportInFlight = false;
+    await page.route('**/rest/v1/rpc/report_content*', async (route) => {
+      reportInFlight = true;
+      await new Promise((resolve) => {
+        releaseReport = resolve;
+      });
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, hidden: true, already_reported: false })
+      });
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+    const alphaTitle = page.locator('.mc-title', { hasText: 'Meme Alpha To Report' }).first();
+    await expect(alphaTitle).toBeVisible({ timeout: 15000 });
+    await alphaTitle.click();
+
+    const theater = page.locator('.tm-theater-modal');
+    await expect(theater).toBeVisible({ timeout: 5000 });
+    await expect(theater).toContainText('Meme Alpha To Report');
+
+    await theater.locator('.tm-theater-report-btn').click();
+    const sheet = page.locator('.tm-report-sheet');
+    await expect(sheet).toBeVisible();
+    await sheet.locator('.tm-report-reason').first().click();
+    await sheet.locator('button[type="submit"]').click();
+
+    await expect.poll(() => reportInFlight, { timeout: 5000 }).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+
+    await page.keyboard.press('ArrowRight');
+    await expect(theater).toContainText('Meme Beta Stay Open', { timeout: 5000 });
+
+    releaseReport();
+    await page.waitForTimeout(400);
+    await expect(theater).toBeVisible();
+    await expect(theater).toContainText('Meme Beta Stay Open');
+  });
+});

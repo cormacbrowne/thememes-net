@@ -614,39 +614,73 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tm-dank-pet-avatar,
-  .tm-dank-pet-avatar.squish,
-  .tm-dank-pet-avatar.dance,
-  .tm-dank-pet-avatar.eat,
-  .tm-crush-candy-shard,
-  .tm-police-siren-banner,
-  .tm-payphone-coin-dot,
-  .tm-chaos-event-card {
+  :root:not([data-reduced-motion='off']) .tm-dank-pet-avatar,
+  :root:not([data-reduced-motion='off']) .tm-dank-pet-avatar.squish,
+  :root:not([data-reduced-motion='off']) .tm-dank-pet-avatar.dance,
+  :root:not([data-reduced-motion='off']) .tm-dank-pet-avatar.eat,
+  :root:not([data-reduced-motion='off']) .tm-crush-candy-shard,
+  :root:not([data-reduced-motion='off']) .tm-police-siren-banner,
+  :root:not([data-reduced-motion='off']) .tm-payphone-coin-dot,
+  :root:not([data-reduced-motion='off']) .tm-chaos-event-card {
     animation: none;
   }
 
-  .tm-dank-pet-launcher,
-  .tm-dank-pet-btn,
-  .tm-donotpress-btn,
-  .tm-donotpress-hide,
-  .tm-chaos-target-btn,
-  .tm-payphone-dock-btn,
-  .tm-payphone-key,
-  .tm-payphone-speed-btn,
-  .tm-payphone-coin-flap-btn {
+  :root:not([data-reduced-motion='off']) .tm-dank-pet-launcher,
+  :root:not([data-reduced-motion='off']) .tm-dank-pet-btn,
+  :root:not([data-reduced-motion='off']) .tm-donotpress-btn,
+  :root:not([data-reduced-motion='off']) .tm-donotpress-hide,
+  :root:not([data-reduced-motion='off']) .tm-chaos-target-btn,
+  :root:not([data-reduced-motion='off']) .tm-payphone-dock-btn,
+  :root:not([data-reduced-motion='off']) .tm-payphone-key,
+  :root:not([data-reduced-motion='off']) .tm-payphone-speed-btn,
+  :root:not([data-reduced-motion='off']) .tm-payphone-coin-flap-btn {
     transition: none;
   }
 
-  .tm-dank-pet-launcher:hover,
-  .tm-donotpress-btn:hover,
-  .tm-donotpress-btn:active,
-  .tm-chaos-target-btn:hover:not(:disabled),
-  .tm-chaos-target-btn.hit,
-  .tm-payphone-dock-btn:hover,
-  .tm-payphone-key:hover,
-  .tm-payphone-key:active,
-  .tm-payphone-coin-flap-btn.unclaimed:hover {
+  :root:not([data-reduced-motion='off']) .tm-dank-pet-launcher:hover,
+  :root:not([data-reduced-motion='off']) .tm-donotpress-btn:hover,
+  :root:not([data-reduced-motion='off']) .tm-donotpress-btn:active,
+  :root:not([data-reduced-motion='off']) .tm-chaos-target-btn:hover:not(:disabled),
+  :root:not([data-reduced-motion='off']) .tm-chaos-target-btn.hit,
+  :root:not([data-reduced-motion='off']) .tm-payphone-dock-btn:hover,
+  :root:not([data-reduced-motion='off']) .tm-payphone-key:hover,
+  :root:not([data-reduced-motion='off']) .tm-payphone-key:active,
+  :root:not([data-reduced-motion='off']) .tm-payphone-coin-flap-btn.unclaimed:hover {
     transform: none;
   }
 }
 
+:root[data-reduced-motion='on'] .tm-dank-pet-avatar,
+:root[data-reduced-motion='on'] .tm-dank-pet-avatar.squish,
+:root[data-reduced-motion='on'] .tm-dank-pet-avatar.dance,
+:root[data-reduced-motion='on'] .tm-dank-pet-avatar.eat,
+:root[data-reduced-motion='on'] .tm-crush-candy-shard,
+:root[data-reduced-motion='on'] .tm-police-siren-banner,
+:root[data-reduced-motion='on'] .tm-payphone-coin-dot,
+:root[data-reduced-motion='on'] .tm-chaos-event-card {
+  animation: none;
+}
+
+:root[data-reduced-motion='on'] .tm-dank-pet-launcher,
+:root[data-reduced-motion='on'] .tm-dank-pet-btn,
+:root[data-reduced-motion='on'] .tm-donotpress-btn,
+:root[data-reduced-motion='on'] .tm-donotpress-hide,
+:root[data-reduced-motion='on'] .tm-chaos-target-btn,
+:root[data-reduced-motion='on'] .tm-payphone-dock-btn,
+:root[data-reduced-motion='on'] .tm-payphone-key,
+:root[data-reduced-motion='on'] .tm-payphone-speed-btn,
+:root[data-reduced-motion='on'] .tm-payphone-coin-flap-btn {
+  transition: none;
+}
+
+:root[data-reduced-motion='on'] .tm-dank-pet-launcher:hover,
+:root[data-reduced-motion='on'] .tm-donotpress-btn:hover,
+:root[data-reduced-motion='on'] .tm-donotpress-btn:active,
+:root[data-reduced-motion='on'] .tm-chaos-target-btn:hover:not(:disabled),
+:root[data-reduced-motion='on'] .tm-chaos-target-btn.hit,
+:root[data-reduced-motion='on'] .tm-payphone-dock-btn:hover,
+:root[data-reduced-motion='on'] .tm-payphone-key:hover,
+:root[data-reduced-motion='on'] .tm-payphone-key:active,
+:root[data-reduced-motion='on'] .tm-payphone-coin-flap-btn.unclaimed:hover {
+  transform: none;
+}

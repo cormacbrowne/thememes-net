@@ -85,6 +85,13 @@ export default function VerticalReelsView({
     }
   }, []);
 
+  // Always armed with a timeout, so the lock can never outlive a scroll that doesn't happen.
+  const lockScrollTo = useCallback((idx) => {
+    programmaticTargetRef.current = idx;
+    if (programmaticTimerRef.current) clearTimeout(programmaticTimerRef.current);
+    programmaticTimerRef.current = setTimeout(clearProgrammaticLock, KEY_SCROLL_TIMEOUT_MS);
+  }, [clearProgrammaticLock]);
+
   useEffect(() => {
     currentIndexRef.current = currentIndex;
   }, [currentIndex]);
@@ -157,7 +164,9 @@ export default function VerticalReelsView({
     const container = containerRef.current;
     if (!container) return () => clearProgrammaticLock();
     const onScrollEnd = () => {
-      if (programmaticTargetRef.current !== null) {
+      // An interrupted scroll can fire scrollend early: only unlock on arrival.
+      const at = Math.round(container.scrollTop / (container.clientHeight || 1));
+      if (programmaticTargetRef.current !== null && at === programmaticTargetRef.current) {
         clearProgrammaticLock();
       }
     };
@@ -190,7 +199,7 @@ export default function VerticalReelsView({
         const nextIdx = Math.min(Math.max(0, len - 1), currentIndexRef.current + 1);
         if (nextIdx !== currentIndexRef.current) {
           currentIndexRef.current = nextIdx;
-          programmaticTargetRef.current = nextIdx;
+          lockScrollTo(nextIdx);
           setCurrentIndex(nextIdx);
         }
       } else if (e.key === 'ArrowUp' || e.key === 'k' || e.key === 'K') {
@@ -198,14 +207,14 @@ export default function VerticalReelsView({
         const nextIdx = Math.max(0, currentIndexRef.current - 1);
         if (nextIdx !== currentIndexRef.current) {
           currentIndexRef.current = nextIdx;
-          programmaticTargetRef.current = nextIdx;
+          lockScrollTo(nextIdx);
           setCurrentIndex(nextIdx);
         }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [len, reportOpen]);
+  }, [len, reportOpen, lockScrollTo]);
 
   // Scroll container to active index when triggered by keyboard or Back to Top
   useEffect(() => {
@@ -651,8 +660,12 @@ export default function VerticalReelsView({
                   type="button"
                   className="tm-btn"
                   onClick={() => {
+                    if (currentIndexRef.current === 0) {
+                      containerRef.current?.scrollTo?.({ top: 0 });
+                      return;
+                    }
                     currentIndexRef.current = 0;
-                    programmaticTargetRef.current = 0;
+                    lockScrollTo(0);
                     setCurrentIndex(0);
                   }}
                 >

@@ -116,7 +116,7 @@ export default function DankPetWidget({
   });
   const dockDrag = useDraggableFloating('tm_drag_payphone_dock_v1');
   const launcherDrag = useDraggableFloating('tm_drag_pet_launcher_v1');
-  const [eventIdx, setEventIdx] = useState(0);
+  const [eventIdx, setEventIdx] = useState(() => (visit ? Math.floor(Math.random() * CHAOS_EVENTS.length) : 0));
   const [activeEvent, setActiveEvent] = useState(null); // null | 'pinata' | 'boss' | 'ufo' | 'police' | 'jackpot'
   const [internalPayphoneOpen, setInternalPayphoneOpen] = useState(false);
   const showPayphone = internalPayphoneOpen || Boolean(externalPayphoneOpen);
@@ -179,6 +179,9 @@ export default function DankPetWidget({
             ? '🛸💨 AREA 51 SAUCER WARPED INTO HYPERSPACE! Too slow!'
             : '🗿💨 GIGA-MOAI TELEPORTED AWAY! Too slow!'
         );
+        if (visit) {
+          scheduleTrackedTimeout(pendingTimeoutsRef, () => { setActiveEvent(null); setVictoryMsg(''); }, 3400);
+        }
       }
     }, 100);
 
@@ -186,8 +189,12 @@ export default function DankPetWidget({
       if (!isReducedMotionEnabled()) setTargetPos((prev) => randomArenaPos(prev));
     }, 680);
 
-    return () => clearArenaTimers();
-  }, [activeEvent]);
+    const onKey = (e) => {
+      if (e.key === 'Escape') { clearArenaTimers(); setActiveEvent(null); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); clearArenaTimers(); };
+  }, [activeEvent, visit]);
 
   const awardDailyEventXp = (amount, e, emoji) => {
     const today = new Date().toISOString().slice(0, 10);
@@ -398,7 +405,7 @@ export default function DankPetWidget({
     );
   }
 
-  const buttonCaption = CHEEKY_BUTTON_LABELS[eventIdx % CHEEKY_BUTTON_LABELS.length];
+  const buttonCaption = visit ? CHEEKY_BUTTON_LABELS[0] : CHEEKY_BUTTON_LABELS[eventIdx % CHEEKY_BUTTON_LABELS.length];
 
   return (
     <>
@@ -505,7 +512,7 @@ export default function DankPetWidget({
 
       {/* INTERACTIVE DODGING PIÑATA, BOSS & UFO SKILL MINI-EVENTS */}
       {(activeEvent === 'pinata' || activeEvent === 'boss' || activeEvent === 'ufo') && (
-        <div className="tm-chaos-event-overlay" role="dialog" aria-label="Interactive Arcade Skill Event">
+        <div className="tm-chaos-event-overlay" role="dialog" aria-modal="true" aria-label="Interactive Arcade Skill Event">
           <div className={`tm-chaos-event-card ${hitShake ? 'tm-shake' : ''}`}>
             <button
               type="button"
@@ -516,6 +523,8 @@ export default function DankPetWidget({
                 setActiveEvent(null);
               }}
               title="Close Mini-Event"
+              aria-label="Close mini-event"
+              autoFocus
             >
               ✕
             </button>

@@ -70,15 +70,16 @@ export default function ChaosVisit({
   );
 
   const canRun = viewMode === 'feed' && !litePerfMode && !dismissed && !payphoneOpen;
-  const isSuppressed = !canRun || blocked || docHidden || inputFocused;
+  const baseSuppressed = !canRun || blocked || docHidden;
+  const isSuppressed = baseSuppressed || inputFocused;
 
-  const suppressedRef = useRef(isSuppressed);
+  const baseSuppressedRef = useRef(baseSuppressed);
   const eventActiveRef = useRef(eventActive);
   const hadEventRef = useRef(false);
 
   useEffect(() => {
-    suppressedRef.current = isSuppressed;
-  }, [isSuppressed]);
+    baseSuppressedRef.current = baseSuppressed;
+  }, [baseSuppressed]);
 
   useEffect(() => {
     eventActiveRef.current = eventActive;
@@ -87,9 +88,7 @@ export default function ChaosVisit({
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
     const onVisibility = () => setDocHidden(Boolean(document.hidden));
-    const onFocusIn = (e) => {
-      if (isEditableElement(e.target)) setInputFocused(true);
-    };
+    const onFocusIn = (e) => setInputFocused(isEditableElement(e.target));
     const onFocusOut = (e) => {
       setInputFocused(isEditableElement(e.relatedTarget));
     };
@@ -110,7 +109,10 @@ export default function ChaosVisit({
     let timerId = null;
     const scheduleNext = (delayMs) => {
       timerId = setTimeout(() => {
-        if (suppressedRef.current) {
+        // Read focus live: a focused field that unmounts may never fire focusout.
+        const typing = isEditableElement(document.activeElement);
+        setInputFocused(typing);
+        if (baseSuppressedRef.current || typing) {
           scheduleNext(randomBetween(NEXT_VISIT_MIN_MS, NEXT_VISIT_MAX_MS));
           return;
         }
@@ -155,15 +157,15 @@ export default function ChaosVisit({
   // Leave immediately if a modal, game, payphone, hidden tab, or focused input interrupts mid-visit.
   useEffect(() => {
     if (!visiting) return undefined;
-    if (payphoneOpen || (!eventActive && isSuppressed)) {
+    if (!canRun || blocked || (!eventActive && isSuppressed)) {
       const leaveTimer = setTimeout(() => {
         setVisiting(false);
-        if (payphoneOpen) setEventActive(false);
+        setEventActive(false);
       }, 0);
       return () => clearTimeout(leaveTimer);
     }
     return undefined;
-  }, [visiting, eventActive, isSuppressed, payphoneOpen]);
+  }, [visiting, eventActive, isSuppressed, canRun, blocked]);
 
   const handleDismissVisit = useCallback(() => {
     writeDismissed();
@@ -177,7 +179,7 @@ export default function ChaosVisit({
     setEventActive(Boolean(active));
   }, []);
 
-  const shouldMount = visiting && !payphoneOpen && !dismissed && (eventActive || !isSuppressed);
+  const shouldMount = visiting && canRun && !blocked && (eventActive || !isSuppressed);
   if (!shouldMount) return null;
 
   return (

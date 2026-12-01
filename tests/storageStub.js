@@ -12,6 +12,7 @@
 //
 // Ad-hoc screenshot scripts can call `blockStorage(page)` (or a context).
 import { test as base, expect } from '@playwright/test';
+import { AGE_KEY } from '../src/utils/ageGate.js';
 
 const STORAGE_GLOBS = ['**/storage/v1/{object,render}/**', 'https://img.thememes.net/**'];
 
@@ -112,11 +113,28 @@ export async function isolateSupabase(target) {
   });
 }
 
+// T-030 put the Vegas games, uploads and comments behind self-declared age gates, which a fresh
+// test browser never answers. Start every test as an adult who has already answered, unless the
+// test set its own record. A spec about the gate itself opts out: test.use({ ageDeclared: false }).
+export async function declareAdult(target) {
+  await target.addInitScript((key) => {
+    try {
+      if (window.localStorage.getItem(key) === null) {
+        window.localStorage.setItem(key, JSON.stringify({ over16: true, over18: true, at: '2026-01-01T00:00:00.000Z' }));
+      }
+    } catch {
+      // Storage blocked (about:blank, sandboxed frames): the gate simply asks.
+    }
+  }, AGE_KEY);
+}
+
 export const test = base.extend({
+  ageDeclared: [true, { option: true }],
   stubStorage: [
-    async ({ context }, use) => {
+    async ({ context, ageDeclared }, use) => {
       await blockStorage(context);
       await isolateSupabase(context);
+      if (ageDeclared) await declareAdult(context);
       await use();
     },
     { auto: true }

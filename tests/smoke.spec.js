@@ -3235,3 +3235,15 @@ test.describe('Phase 33.24 — Grid Riders 1P & 2P light-trail arena', () => {
     });
   }
 });
+
+// The shared fixture answers the age gate for every other test, so check here that it still blocks.
+test.describe('Vegas 18+ gate', () => {
+  test.use({ ageDeclared: false });
+
+  test('a new visitor is asked for their age and sees no game, and the page has one h1', async ({ page }) => {
+    await page.goto('/games/slots', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.tm-vegas-gate-shell').getByText(/The Vegas Room is 18\+/i).first()).toBeVisible();
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('.tm-slot-switcher-bar')).toHaveCount(0);
+  });
+});

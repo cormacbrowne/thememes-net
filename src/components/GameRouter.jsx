@@ -343,6 +343,8 @@ export default function GameRouter({
   handleVote,
   handleReaction,
   handleAddComment,
+  loadCommentsForMeme,
+  loadingCommentsMap = {},
   handleDeleteComment,
   handleReportMeme,
   handleReportComment,
@@ -1113,6 +1115,8 @@ export default function GameRouter({
           onVote={handleVote}
           onReaction={handleReaction}
           onAddComment={handleAddComment}
+          onLoadComments={loadCommentsForMeme}
+          loadingCommentsMap={loadingCommentsMap}
           onDeleteComment={handleDeleteComment}
           onReportMeme={handleReportMeme}
           onReportComment={handleReportComment}

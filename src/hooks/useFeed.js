@@ -1991,6 +1991,7 @@ export function useFeed({
     handleVote,
     handleReaction,
     handleToggleComments,
+    loadCommentsForMeme,
     handleCommentInputChange,
     handleAddComment,
     handleDeleteComment,

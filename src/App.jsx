@@ -488,6 +488,7 @@ export default function App() {
     handleVote,
     handleReaction,
     handleToggleComments,
+    loadCommentsForMeme,
     handleCommentInputChange,
     handleAddComment,
     commentAgeGate,
@@ -1778,6 +1779,8 @@ export default function App() {
         handleVote={handleVote}
         handleReaction={handleReaction}
         handleAddComment={handleAddComment}
+        loadCommentsForMeme={loadCommentsForMeme}
+        loadingCommentsMap={loadingCommentsMap}
         handleDeleteComment={handleDeleteComment}
         handleReportMeme={handleReportMeme}
         handleReportComment={handleReportComment}

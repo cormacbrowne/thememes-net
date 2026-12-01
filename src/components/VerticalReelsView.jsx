@@ -29,6 +29,8 @@ export default function VerticalReelsView({
   onVote,
   onReaction,
   onAddComment,
+  onLoadComments = null,
+  loadingCommentsMap = {},
   onDeleteComment,
   onReportMeme,
   onReportComment,
@@ -216,6 +218,10 @@ export default function VerticalReelsView({
           const isSaved = bookmarkedIds?.includes(String(meme.id));
           const isBursting = burstMemeId === meme.id;
           const isCommentsOpen = activeCommentsMemeId === meme.id;
+          const commentCount = meme.commentsLoaded
+            ? (meme.comments || []).length
+            : Math.max((meme.comments || []).length, Number(meme.comments_count) || 0);
+          const isLoadingComments = Boolean(loadingCommentsMap?.[String(meme.id)]);
           const isGoldenDrop =
             goldenMemeIds.includes(String(meme.id)) && !claimedGoldenIds.includes(String(meme.id));
 
@@ -389,14 +395,19 @@ export default function VerticalReelsView({
                   <button
                     type="button"
                     className="tm-reels-action-btn"
-                    onClick={() =>
-                      setActiveCommentsMemeId(isCommentsOpen ? null : meme.id)
-                    }
+                    onClick={() => {
+                      if (isCommentsOpen) {
+                        setActiveCommentsMemeId(null);
+                      } else {
+                        setActiveCommentsMemeId(meme.id);
+                        onLoadComments?.(meme.id);
+                      }
+                    }}
                     title="Comments"
                   >
                     <span className="tm-reels-action-icon">💬</span>
                     <span className="tm-reels-action-lbl">
-                      {(meme.comments || []).length}
+                      {commentCount}
                     </span>
                   </button>
 
@@ -418,7 +429,7 @@ export default function VerticalReelsView({
                 {isCommentsOpen && (
                   <div className="tm-reels-comments-drawer">
                     <div className="tm-reels-drawer-header">
-                      <strong>💬 Comments ({(meme.comments || []).length})</strong>
+                      <strong>💬 Comments ({commentCount})</strong>
                       <button
                         type="button"
                         className="tm-link-btn"
@@ -429,7 +440,11 @@ export default function VerticalReelsView({
                     </div>
 
                     <div className="tm-reels-drawer-body">
-                      {(meme.comments || []).length === 0 ? (
+                      {isLoadingComments && (meme.comments || []).length === 0 ? (
+                        <div style={{ color: 'var(--tm-text-dim)', fontSize: '13px', padding: '16px 0' }}>
+                          ⏳ Loading comments...
+                        </div>
+                      ) : (meme.comments || []).length === 0 ? (
                         <div style={{ color: 'var(--tm-text-mute)', fontSize: '13px', padding: '16px 0' }}>
                           No comments yet — drop the first comment!
                         </div>

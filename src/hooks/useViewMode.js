@@ -451,6 +451,7 @@ export function useViewModeEffects({ router, theaterMeme, isAnyModalOpen }) {
     showRewardsModal,
     battleModalOpen,
     battleId,
+    battleEntryId,
     aiAssistantOpen,
     canonicalPath,
     isFixedArcadeGame,
@@ -493,7 +494,9 @@ export function useViewModeEffects({ router, theaterMeme, isAnyModalOpen }) {
       extrasDrawerOpen,
       extrasFocus,
       bossKeyActive,
-      prankDisguise
+      prankDisguise,
+      battleId,
+      battleEntryId
     });
   }, [
     theaterMeme,
@@ -508,7 +511,9 @@ export function useViewModeEffects({ router, theaterMeme, isAnyModalOpen }) {
     extrasDrawerOpen,
     extrasFocus,
     bossKeyActive,
-    prankDisguise
+    prankDisguise,
+    battleId,
+    battleEntryId
   ]);
 
   const prevTrackedGameRef = useRef(null);

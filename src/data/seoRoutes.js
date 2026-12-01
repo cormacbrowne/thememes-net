@@ -179,6 +179,20 @@ const ALL_SEO_ROUTES = [
     openSoundboard: true,
   },
   {
+    path: '/reels',
+    title: 'Meme Reels — Fullscreen Funny Memes | THE MEMES.net',
+    description:
+      'Swipe through funny memes one fullscreen at a time. Double-tap to upvote, share the best with friends, or make your own. Free, no app needed.',
+    h1: 'Meme Reels — Swipe Funny Memes Fullscreen',
+    kicker: 'THE MEMES.net // Fullscreen Vertical Memes',
+    changefreq: 'daily',
+    priority: '0.8',
+    viewMode: 'reels',
+    category: 'all',
+    schemaType: 'CollectionPage',
+    ogImage: 'https://www.thememes.net/og-card.png',
+  },
+  {
     path: '/games',
     title: `${ARCADE_GAME_COUNT} Free Arcade Games, No Download | THE MEMES.net`,
     description:
@@ -1035,6 +1049,8 @@ function resolveRouteFromLocationRaw(pathname = '/', search = '') {
       ? `/m/${encodeURIComponent(theaterMemeId)}`
       : mappedCat !== 'all' && viewMode === 'feed'
       ? `/memes/${CATEGORY_ID_TO_SLUG[mappedCat]}`
+      : viewMode === 'reels'
+      ? '/reels'
       : GAME_VIEW_MODE_TO_PATH[viewMode] || '/',
     isDedicatedLanding,
     viewMode,
@@ -1097,6 +1113,7 @@ export function getCanonicalPathForState({
   if (extrasDrawerOpen && extrasFocus === 'soundboard') {
     return '/meme-soundboard';
   }
+  if (viewMode === 'reels') return '/reels';
   if (GAME_VIEW_MODE_TO_PATH[viewMode]) {
     return GAME_VIEW_MODE_TO_PATH[viewMode];
   }

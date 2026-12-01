@@ -29,6 +29,7 @@ import {
   canvasToCompressedBlob,
   makePoster
 } from '../../utils/mediaPipeline';
+import { MEME_GENERATOR_FAQ } from '../../utils/templateSeo.js';
 import { VIRAL_CAPTIONS } from '../../data/starterMemes';
 import { getTemplateById, getTemplateBySlug, templateTextLayers } from '../../data/memeTemplates';
 import {
@@ -951,6 +952,17 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
             {busy ? '⏳ Publishing…' : '🚀 Publish'}
           </button>
         </form>
+        {!hasMedia && (
+          <details className="tm-forge-faq">
+            <summary>Meme generator FAQ</summary>
+            {MEME_GENERATOR_FAQ.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </details>
+        )}
         </div>
       </div>
     </div>

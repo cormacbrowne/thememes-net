@@ -3,6 +3,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { STARTER_MEMES, STUDIO_TEMPLATES } from '../src/data/starterMemes.js';
 import { SITE_ORIGIN, DEFAULT_OG_IMAGE, CATEGORY_ID_TO_SLUG } from '../src/data/seoRoutes.js';
+import { buildBreadcrumbLd, memeTrail, withGraph } from '../src/utils/breadcrumbs.js';
 import { replaceRootContent, replaceRouteJsonLd, sendNotFound, sendTryLater } from './_seoShell.js';
 import { memeUsesAiPicture } from '../src/utils/battleImages.js';
 import { buildMemeJsonLd, memeSeoDescription, shareCardUrl, shareCardAlt, memePath } from '../src/utils/memeSeo.js';
@@ -360,7 +361,10 @@ export default async function handler(req, res) {
         .replace(/<\/head>/i, '  <meta name="robots" content="noindex" />\n  </head>');
       res.setHeader('X-Robots-Tag', 'noindex');
     } else {
-      html = replaceRouteJsonLd(html, buildMemeJsonLd(meme, canonicalUrl, ogImg));
+      html = replaceRouteJsonLd(
+        html,
+        withGraph(buildMemeJsonLd(meme, canonicalUrl, ogImg), buildBreadcrumbLd(memeTrail(meme, memePath(meme))))
+      );
     }
   } else if (lookupFailed) {
     return sendTryLater(res, html);

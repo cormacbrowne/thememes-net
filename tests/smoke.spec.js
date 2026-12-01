@@ -372,8 +372,33 @@ test.describe('Phase 30B Simple Quick Upload, GIF Burn-In, Viral Share & JSON-LD
 
     const ldJsonRaw = await page.locator('#tm-dynamic-jsonld').textContent();
     const ldJson = JSON.parse(ldJsonRaw || '{}');
-    expect(ldJson['@type']).toBe('SoftwareApplication');
-    expect(ldJson.url).toContain('/meme-generator');
+    const nodes = ldJson['@graph'] || [];
+    const app = nodes.find((n) => n['@type'] === 'SoftwareApplication');
+    expect(app?.url).toContain('/meme-generator');
+    expect(nodes.some((n) => n['@type'] === 'BreadcrumbList')).toBe(true);
+    // Every marked-up question is really on the page, and opens.
+    const faq = nodes.find((n) => n['@type'] === 'FAQPage');
+    expect(faq?.mainEntity.length).toBe(4);
+    await page.locator('.tm-forge-faq > summary').click();
+    for (const q of faq.mainEntity) {
+      await page.locator('.tm-forge-faq summary', { hasText: q.name }).click();
+      await expect(page.locator('.tm-forge-faq').getByText(q.acceptedAnswer.text)).toBeVisible();
+    }
+  });
+
+  test('/reels has its own URL, title, canonical and one h1; leaving it restores the feed', async ({ page }) => {
+    await page.goto('/reels', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('.tm-reels-viewport, .tm-reels-empty');
+    await expect(page).toHaveTitle(/Meme Reels/);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.thememes.net/reels');
+    await expect(page.locator('h1')).toHaveCount(1);
+    expect(new URL(page.url()).pathname).toBe('/reels');
+    await page.locator('.tm-reels-viewport .tm-reels-pill-btn', { hasText: 'Grid View' }).click();
+    await expect(page.locator('.tm-home-layout')).toBeVisible();
+    await expect(page).toHaveURL((u) => u.pathname === '/');
+    await page.goBack();
+    await expect(page.locator('.tm-reels-viewport')).toBeVisible();
+    await expect(page).toHaveURL((u) => u.pathname === '/reels');
   });
 
   test('/gif-meme-maker burns Top & Bottom text into downloaded animated GIF', async ({ page }) => {

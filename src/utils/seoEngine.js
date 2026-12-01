@@ -13,18 +13,8 @@ import {
 import { buildMemeJsonLd, memeSeoDescription, shareCardUrl, shareCardAlt, memePath } from './memeSeo.js';
 import { sanitizeMediaUrl } from './securityGuard.js';
 import { getTemplateBySlug } from '../data/memeTemplates.js';
-import { TEMPLATES_INDEX_META, buildTemplateJsonLd, buildTemplatesIndexJsonLd } from './templateSeo.js';
-
-// Only view modes with no SEO route of their own. 'swipe' and 'battle' have real routes in
-// seoRoutes.js (/games/speed-swipe, the battle arena); listing them here replaced the
-// prerendered title with a different one once the app loaded (T-016, 27 Nov 2026).
-const NON_PATH_VIEW_MODES = {
-  reels: {
-    title: 'Vertical Meme Reels — Fullscreen Community Memes | THE MEMES.net',
-    description:
-      'Swipe through fullscreen vertical meme reels, double-tap to upvote, react, and share direct links.'
-  }
-};
+import { buildBreadcrumbLd, buildFaqLd, creatorTrail, memeTrail, routeTrail, withGraph } from './breadcrumbs.js';
+import { TEMPLATES_INDEX_META, MEME_GENERATOR_PATH, MEME_GENERATOR_FAQ, buildTemplateJsonLd, buildTemplatesIndexJsonLd } from './templateSeo.js';
 
 function upsertMeta(selector, attrName, attrVal, contentVal) {
   let el = document.querySelector(selector);
@@ -58,9 +48,20 @@ export function updateDynamicSeo({
   extrasDrawerOpen = false,
   extrasFocus = null,
   bossKeyActive = false,
-  prankDisguise = null
+  prankDisguise = null,
+  battleId = null,
+  battleEntryId = null
 } = {}) {
   if (typeof document === 'undefined') return;
+
+  // /battle pages get their title, description and JSON-LD from api/battle-og.js. Without this the
+  // feed's tags (canonical '/') replaced them once the app loaded.
+  if (battleId && !activeMeme && !theaterMemeId) {
+    const battleUrl = `${SITE_ORIGIN}${getCanonicalPathForState({ battleId, battleEntryId })}`;
+    upsertCanonical(battleUrl);
+    upsertMeta('meta[property="og:url"]', 'property', 'og:url', battleUrl);
+    return;
+  }
 
   const routeMeta = getSeoRouteForState({
     category,
@@ -104,9 +105,6 @@ export function updateDynamicSeo({
     pageDesc = `Browse @${clean}'s level, daily streak, battle wins, memes, badges & 80s Cyber-Arcade high scores on THE MEMES.net.`;
     canonicalUrl = `${SITE_ORIGIN}/u/${encodeURIComponent(clean.toLowerCase())}`;
     ogImageUrl = `${SITE_ORIGIN}/api/profile-og-image?handle=${encodeURIComponent(clean)}`;
-  } else if (!showStudio && !extrasDrawerOpen && !(bossKeyActive && prankDisguise) && NON_PATH_VIEW_MODES[viewMode]) {
-    pageTitle = NON_PATH_VIEW_MODES[viewMode].title;
-    pageDesc = NON_PATH_VIEW_MODES[viewMode].description;
   }
 
   if (activeMeme) {
@@ -177,14 +175,19 @@ export function updateDynamicSeo({
     document.head.appendChild(ldScript);
   }
   if (activeMeme) {
-    ldScript.textContent = JSON.stringify(buildMemeJsonLd(activeMeme, canonicalUrl, ogImageUrl));
+    ldScript.textContent = JSON.stringify(
+      withGraph(
+        buildMemeJsonLd(activeMeme, canonicalUrl, ogImageUrl),
+        buildBreadcrumbLd(memeTrail(activeMeme, memePath(activeMeme)))
+      )
+    );
   } else if (viewMode === 'templates') {
     ldScript.textContent = JSON.stringify(
       template ? buildTemplateJsonLd(template, SITE_ORIGIN) : buildTemplatesIndexJsonLd(SITE_ORIGIN)
     );
   } else if (viewMode === 'creator' && creatorHandle) {
     const clean = String(creatorHandle).trim().replace(/^@+/, '');
-    ldScript.textContent = JSON.stringify({
+    ldScript.textContent = JSON.stringify(withGraph({
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
       name: `@${clean} Creator Profile`,
@@ -196,10 +199,19 @@ export function updateDynamicSeo({
         alternateName: `@${clean}`,
         url: canonicalUrl
       }
-    });
+    }, buildBreadcrumbLd(creatorTrail(clean, `/u/${encodeURIComponent(clean.toLowerCase())}`))));
   } else {
-    ldScript.textContent = JSON.stringify(buildRouteJsonLd(routeMeta, canonicalUrl, ogImageUrl));
+    ldScript.textContent = JSON.stringify(buildRoutePageJsonLd(routeMeta, canonicalUrl, ogImageUrl));
   }
+}
+
+/** A route's JSON-LD plus its breadcrumb, and the FAQ on the meme generator (shown in the editor). */
+export function buildRoutePageJsonLd(routeMeta, canonicalUrl, ogImageUrl) {
+  return withGraph(
+    buildRouteJsonLd(routeMeta, canonicalUrl, ogImageUrl),
+    buildBreadcrumbLd(routeTrail(routeMeta)),
+    routeMeta.path === MEME_GENERATOR_PATH ? buildFaqLd(MEME_GENERATOR_FAQ) : null
+  );
 }
 
 export function buildRouteJsonLd(routeMeta = {}, canonicalUrl = SITE_ORIGIN, ogImageUrl = DEFAULT_OG_IMAGE) {

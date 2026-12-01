@@ -145,6 +145,13 @@ export default function SeoDiscoveryFooter({
                 #Wholesome &amp; Feel-Good Memes
               </a>
               <a
+                href="/reels"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('reels'))}
+              >
+                🎬 Meme Reels (Fullscreen Swipe Feed)
+              </a>
+              <a
                 href="/meme-generator"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, onOpenBlankStudio)}

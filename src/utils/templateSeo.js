@@ -3,6 +3,7 @@
 // Shared by the live app (seoEngine.js) and the static prerenderer (scripts/prerender-seo.mjs)
 // so search engines see exactly the same data either way.
 // ==========================================
+import { buildBreadcrumbLd, routeTrail, withGraph } from './breadcrumbs.js';
 import { MEME_TEMPLATES, TEMPLATES_INDEX_PATH, getTemplateBySlug } from '../data/memeTemplates.js';
 
 /** The meme generator is the hub: template pages and /templates link here (T-027). */
@@ -117,7 +118,7 @@ export function buildTemplateJsonLd(t, origin) {
 
 export function buildTemplatesIndexJsonLd(origin) {
   const url = abs(origin, TEMPLATES_INDEX_PATH);
-  return {
+  return withGraph({
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     url,
@@ -134,5 +135,5 @@ export function buildTemplatesIndexJsonLd(origin) {
         image: abs(origin, t.thumb)
       }))
     }
-  };
+  }, buildBreadcrumbLd(routeTrail({ path: TEMPLATES_INDEX_PATH })));
 }

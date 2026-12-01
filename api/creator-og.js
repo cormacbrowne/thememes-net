@@ -4,6 +4,7 @@ import process from 'node:process';
 import { STARTER_MEMES } from '../src/data/starterMemes.js';
 import { SITE_ORIGIN, DEFAULT_OG_IMAGE } from '../src/data/seoRoutes.js';
 import { getLevelForXp } from '../src/config/progression.js';
+import { buildBreadcrumbLd, creatorTrail, withGraph } from '../src/utils/breadcrumbs.js';
 import { replaceRootContent, replaceRouteJsonLd, sendNotFound, sendTryLater } from './_seoShell.js';
 import { memePath } from '../src/utils/memeSeo.js';
 
@@ -147,7 +148,7 @@ export default async function handler(req, res) {
   html = replaceMeta(html, /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
   html = replaceMeta(html, /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${safeImg}" />`);
 
-  html = replaceRouteJsonLd(html, {
+  html = replaceRouteJsonLd(html, withGraph({
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
     name: `@${displayHandle} Creator Profile`,
@@ -164,7 +165,7 @@ export default async function handler(req, res) {
         userInteractionCount: memesCount
       }
     }
-  });
+  }, buildBreadcrumbLd(creatorTrail(displayHandle, new URL(canonicalUrl).pathname))));
 
   // Own page body (the shell's body is the home page's text, which would be duplicate content).
   const memeItems = listedMemes

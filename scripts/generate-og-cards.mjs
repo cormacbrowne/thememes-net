@@ -1233,6 +1233,8 @@ async function run() {
       const outPath = path.join(OG_DIR, `${slug}.png`);
       const html = buildHtml(cfg, route.path === '/' ? 'https://www.thememes.net' : `thememes.net${route.path}`);
       await page.setContent(html, { waitUntil: 'load' });
+      // Screenshots are ~450 KB. Compress to a 256-colour PNG before committing (sharp:
+      // .png({ palette: true, effort: 10 })); tests/unit/seoWave2.unit.mjs enforces 150 KB.
       await page.screenshot({ path: outPath, type: 'png' });
       generatedCount += 1;
       console.log(`Generated ${path.relative(ROOT_DIR, outPath)}`);

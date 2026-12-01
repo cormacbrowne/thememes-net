@@ -15,7 +15,8 @@ import {
   buildTemplatesIndexJsonLd
 } from '../src/utils/templateSeo.js';
 import { BOSS_SCREENS_CATALOG } from '../src/data/arcadeGamesCatalog.js';
-import { buildRouteJsonLd } from '../src/utils/seoEngine.js';
+import { buildRoutePageJsonLd } from '../src/utils/seoEngine.js';
+import { buildBreadcrumbLd, creatorTrail, memeTrail, withGraph } from '../src/utils/breadcrumbs.js';
 import { buildMemeJsonLd, memeSeoDescription, shareCardUrl, shareCardAlt } from '../src/utils/memeSeo.js';
 import { extractUniqueCreatorHandles } from '../src/utils/creatorProfiles.js';
 import { buildChromeSignSvg } from '../src/components/chromeBrandSvg.js';
@@ -122,8 +123,10 @@ function buildPrerenderMainHtml(route) {
         <h2 style="font-size:20px;margin:0 0 6px;color:#ffb800;">Meme generator FAQ</h2>
         ${faqHtml}
       </section>`;
-  } else if (route.path === '/') {
-    const topPreviewMemes = STARTER_MEMES.slice(0, 4);
+  } else if (route.path === '/' || route.path === '/reels') {
+    // Reels: two from each category, so it isn't the home page's list again.
+    const topPreviewMemes =
+      route.path === '/' ? STARTER_MEMES.slice(0, 4) : STARTER_MEMES.filter((_, i) => i % 8 === 4);
     const previewHtml = topPreviewMemes
       .map(
         (meme) => `
@@ -337,7 +340,7 @@ function renderRouteHtml(baseHtml, route) {
     `twitter:image on ${route.path}`
   );
 
-  const routeJsonLd = JSON.stringify(buildRouteJsonLd(route, canonicalUrl, ogImageUrl)).replaceAll('<', '\\u003c');
+  const routeJsonLd = JSON.stringify(buildRoutePageJsonLd(route, canonicalUrl, ogImageUrl)).replaceAll('<', '\\u003c');
   html = html.replace(/\s*<script[^>]*id="tm-dynamic-jsonld"[^>]*>[\s\S]*?<\/script>/i, '');
   html = replaceOrThrow(
     html,
@@ -409,7 +412,9 @@ function renderMemeHtml(baseHtml, meme) {
   html = html.replace(/<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image:alt" content="${safeAlt}" />`);
   html = html.replace(/<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image:alt" content="${safeAlt}" />`);
 
-  const memeJsonLd = JSON.stringify(buildMemeJsonLd(meme, canonicalUrl, ogImg)).replaceAll('<', '\\u003c');
+  const memeJsonLd = JSON.stringify(
+    withGraph(buildMemeJsonLd(meme, canonicalUrl, ogImg), buildBreadcrumbLd(memeTrail(meme, `/m/${safeId}`)))
+  ).replaceAll('<', '\\u003c');
   html = html.replace(/\s*<script[^>]*id="tm-dynamic-jsonld"[^>]*>[\s\S]*?<\/script>/i, '');
   html = html.replace(
     /<\/head>/i,
@@ -457,7 +462,7 @@ function renderCreatorHtml(baseHtml, creator) {
   html = html.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${safeDesc}" />`);
   html = html.replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${safeImg}" />`);
 
-  const profileJsonLd = JSON.stringify({
+  const profileJsonLd = JSON.stringify(withGraph({
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
     name: `@${creator.handle} Creator Profile`,
@@ -469,7 +474,7 @@ function renderCreatorHtml(baseHtml, creator) {
       alternateName: `@${creator.handle}`,
       url: canonicalUrl
     }
-  }).replaceAll('<', '\\u003c');
+  }, buildBreadcrumbLd(creatorTrail(creator.handle, `/u/${safeHandle}`)))).replaceAll('<', '\\u003c');
   html = html.replace(/\s*<script[^>]*id="tm-dynamic-jsonld"[^>]*>[\s\S]*?<\/script>/i, '');
   html = html.replace(
     /<\/head>/i,

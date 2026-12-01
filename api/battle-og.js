@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { SITE_ORIGIN, DEFAULT_OG_IMAGE } from '../src/data/seoRoutes.js';
+import { battleTrail, buildBreadcrumbLd, withGraph } from '../src/utils/breadcrumbs.js';
 import { replaceRootContent, replaceRouteJsonLd, sendNotFound, sendTryLater } from './_seoShell.js';
 
 const DEFAULT_SUPABASE_URL = 'https://otvvphmjojqyjaznjzyo.supabase.co';
@@ -191,7 +192,7 @@ export default async function handler(req, res) {
   }<p style="line-height:1.6;color:#cbd5e1;">${safeDesc}</p><nav style="display:flex;gap:16px;flex-wrap:wrap;"><a href="/" style="color:#00f5ff;">⚔️ Enter or Vote on THE MEMES.net</a><a href="/hall-of-fame" style="color:#ffb800;">👑 Caption King Hall of Fame</a></nav></article></main>`;
   html = replaceRootContent(html, articleMarkup);
 
-  html = replaceRouteJsonLd(html, {
+  html = replaceRouteJsonLd(html, withGraph({
     '@context': 'https://schema.org',
     '@type': entry ? 'SocialMediaPosting' : 'WebPage',
     name: titleText,
@@ -208,7 +209,7 @@ export default async function handler(req, res) {
           }
         }
       : {})
-  });
+  }, buildBreadcrumbLd(battleTrail(battle.battle_day ? `${battleTitle} (${battle.battle_day})` : battleTitle, canonicalPath))));
 
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

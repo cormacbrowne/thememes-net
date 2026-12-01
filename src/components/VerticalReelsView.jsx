@@ -4,9 +4,11 @@ import MemeMedia from './MemeMedia';
 import MemeLiveEmotes from './MemeLiveEmotes';
 import { getMemeRarityTier, formatMemeUploadDate } from '../data/starterMemes';
 import { sfx } from '../utils/soundEngine';
+import { getSeoRouteByPath } from '../data/seoRoutes';
 import { trackMemeViewed } from '../utils/analytics';
 import { RadioToggleButton } from './MemesRadio';
 
+const REELS_H1 = getSeoRouteByPath('/reels')?.h1;
 const REELS_VIEWED_KEY = 'tm_reels_viewed_ids_v1';
 const REELS_GOLDEN_CLAIMED_KEY = 'tm_reels_golden_claimed_v1';
 
@@ -155,6 +157,7 @@ export default function VerticalReelsView({
   if (!filteredMemes || len === 0) {
     return (
       <section className="tm-reels-empty">
+        <h1 className="sr-only">{REELS_H1}</h1>
         <div className="tm-empty-feed-card">
           <div style={{ fontSize: '48px', marginBottom: '8px' }}>🎬📱✨</div>
           <h2 style={{ margin: '0 0 8px', fontSize: '22px' }}>No Memes in Reels Feed Yet!</h2>
@@ -180,6 +183,7 @@ export default function VerticalReelsView({
 
   return (
     <div className="tm-reels-viewport">
+      <h1 className="sr-only">{REELS_H1}</h1>
       {/* Top Floating Controls (Desktop shows Grid/+Upload; Mobile uses bottom 5-tab dock) */}
       <div className="tm-reels-top-nav">
         <button

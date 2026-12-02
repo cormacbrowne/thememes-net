@@ -435,7 +435,12 @@ function addScore(state, base, x, y) {
   if (typeof x === 'number') {
     addPopup(state, x, y, mult > 1 ? `+${pts} x${mult}` : `+${pts}`, mult > 1 ? '#f472b6' : '#e0f2fe');
   }
-  // Classic arcade 1UP every 10,000 points
+  checkExtraLife(state);
+  return pts;
+}
+
+// Classic arcade 1UP every 10,000 points (also called after flat bonuses)
+function checkExtraLife(state) {
   while (state.score >= state.nextExtraLife) {
     state.nextExtraLife += EXTRA_LIFE_EVERY;
     if (state.lives < MAX_LIVES) {
@@ -444,7 +449,6 @@ function addScore(state, base, x, y) {
       state.sfxEvents.push('extraLife');
     }
   }
-  return pts;
 }
 
 function registerHit(state) {
@@ -685,6 +689,7 @@ export function stepInvadersState(state, input = {}, rawDt = 1 / 60, rng = Math.
       if (boss.hp <= 0) {
         const bonus = 1500 + state.wave * 120;
         state.score += bonus;
+        checkExtraLife(state);
         spawnBurst(state.particles, boss.x + boss.width / 2, boss.y + boss.height / 2, '#facc15', 24);
         spawnBurst(state.particles, boss.x + boss.width / 2, boss.y + boss.height / 2, '#f472b6', 18);
         state.bannerText = `💥 TOP MEME BOSS DEFEATED! +${bonus} PTS`;
@@ -1005,6 +1010,7 @@ export function stepInvadersState(state, input = {}, rawDt = 1 / 60, rng = Math.
     }
     state.wave += 1;
     state.score += 250;
+    checkExtraLife(state);
     const waveData = createWaveFormation(state.wave, state.topBossMeme);
     state.invaders = waveData.invaders;
     state.invaderDir = waveData.dir;

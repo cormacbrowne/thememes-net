@@ -427,6 +427,7 @@ export default function MemeInvadersGame({
   const restartArmedRef = useRef(false);
   const restartArmTimerRef = useRef(0);
   const togglePauseRef = useRef(null);
+  const startRunRef = useRef(null);
   const [resuming, setResuming] = useState(false);
   const [restartArmed, setRestartArmed] = useState(false);
   const arenaRef = useRef(null);
@@ -610,6 +611,10 @@ export default function MemeInvadersGame({
     togglePauseRef.current = handleTogglePause;
   }, [handleTogglePause]);
 
+  useEffect(() => {
+    startRunRef.current = startRun;
+  }, [startRun]);
+
   // Auto-pause on tab hide / window blur per P2 spec
   useEffect(() => {
     const pauseIfPlaying = () => {
@@ -661,7 +666,10 @@ export default function MemeInvadersGame({
       } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
         inputRef.current.targetX = null;
         inputRef.current.right = true;
-      } else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'Enter') {
+      } else if (e.key === 'Enter') {
+        // Enter only starts from the attract screen; it never holds the trigger down
+        if (gameRef.current?.status === 'ready') startRun();
+      } else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
         if (gameRef.current?.status === 'ready') {
           if (e.key !== 'ArrowUp') startRun();
           return;
@@ -723,7 +731,8 @@ export default function MemeInvadersGame({
             if (Math.abs(axis) > 0.2) inp.moveAxis = axis;
             if (dLeft) inp.left = true;
             if (dRight) inp.right = true;
-            if (gpFire) inp.fire = true;
+            if (gpFire && st?.status === 'ready') startRunRef.current?.();
+            else if (gpFire) inp.fire = true;
             if (gpPause && pauseDebounce <= 0 && st && st.status !== 'gameover') {
               togglePauseRef.current?.();
               pauseDebounce = 0.35;

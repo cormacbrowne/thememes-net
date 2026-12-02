@@ -224,3 +224,9 @@ Format:
 - Worked: image-studio wrote 16 prompts in one pass from `scripts/seed-captions.json`; design-director caught template echoes (money-dive, white goose, laser eyes) and duplicate desk scenes by editing directly.
 - Note: README Progress table was stale (only B001/B002); check `assets/image-log.md` + work-board for real status before picking the next target.
 - Routing: prompts Claude (image-studio + design, 2 agents in sequence); generation Route A.
+
+## 2026-12-02 · Bigger cards in 21's and Poker
+- Worked: before/after screenshots plus a measured "Fold button bottom" check caught that the first poker sizes pushed the action buttons off a 1280×800 screen; scaled back and gave tall screens the larger size.
+- Worked: faking a 5-card row and a split hand in the page tested layouts that are hard to deal for real. QA's fake split found a pre-existing phone overflow (fixed with `min-width: 0` on the split grid columns).
+- Design note: new CSS font sizes should use `--tm-text-*` tokens or `em`, not raw px.
+- Routing: CSS-only size change, done directly; design + QA in parallel (2 agents).

@@ -388,7 +388,7 @@ function drawInvadersFrame(ctx, state, bossImg, opts = {}) {
   }
 
   // Wave/Saucer Banner
-  if (state.bannerTimer > 0 && state.bannerText) {
+  if (state.bannerTimer > 0 && state.bannerText && state.status !== 'ready') {
     ctx.save();
     ctx.fillStyle = 'rgba(7, 9, 19, 0.82)';
     ctx.fillRect(16, 10, INVADERS_WIDTH - 32, 30);
@@ -433,6 +433,7 @@ export default function MemeInvadersGame({
   const scaleRef = useRef(1);
   const duckRef = useRef(false);
   const konamiRef = useRef(0);
+  const airhornAtRef = useRef(-Infinity);
   const bestAtStartRef = useRef(readStoredBest());
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [endStats, setEndStats] = useState(null);
@@ -737,8 +738,11 @@ export default function MemeInvadersGame({
       if (st && st.status === 'playing') {
         stepInvadersState(st, inp, dt);
         let hitPlayed = false;
+        const flawlessNow = st.sfxEvents.includes('flawless');
         for (let e = 0; e < st.sfxEvents.length; e += 1) {
           const ev = st.sfxEvents[e];
+          // Audio sign-off: a flawless clear plays only the level-up, not jackpot on top
+          if (ev === 'waveClear' && flawlessNow) continue;
           if (ev === 'shoot') sfx.playPop?.(1);
           else if (ev === 'hit' && !hitPlayed) {
             hitPlayed = true;
@@ -754,7 +758,13 @@ export default function MemeInvadersGame({
           else if (ev === 'nuke') sfx.playSpecialBomb?.();
           else if (ev === 'bubblePop') sfx.playBubblePop?.(2);
           else if (ev === 'extraLife' || ev === 'flawless') sfx.playLevelUp?.();
-          else if (ev === 'comboBig') sfx.playAirhorn?.();
+          else if (ev === 'comboBig') {
+            // Airhorn is loud: at most once every 8 s
+            if (now - airhornAtRef.current > 8000) {
+              airhornAtRef.current = now;
+              sfx.playAirhorn?.();
+            }
+          }
           else if (ev === 'playerHit') sfx.playDamageGong?.();
           else if (ev === 'gameOver') sfx.playSadTrombone?.();
         }
@@ -1099,7 +1109,10 @@ export default function MemeInvadersGame({
         </div>
         </div>
 
-        <div className="tm-invaders-controls" aria-label="Touch Arcade Controls">
+        <div
+          className={`tm-invaders-controls${hud.status === 'playing' ? '' : ' is-idle'}`}
+          aria-label="Touch Arcade Controls"
+        >
           <button
             type="button"
             className="tm-invaders-pad-btn"

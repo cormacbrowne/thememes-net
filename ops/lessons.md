@@ -230,3 +230,8 @@ Format:
 - Worked: faking a 5-card row and a split hand in the page tested layouts that are hard to deal for real. QA's fake split found a pre-existing phone overflow (fixed with `min-width: 0` on the split grid columns).
 - Design note: new CSS font sizes should use `--tm-text-*` tokens or `em`, not raw px.
 - Routing: CSS-only size change, done directly; design + QA in parallel (2 agents).
+
+## 2026-12-02 · Bigger cards in multiplayer 21's and Poker
+- **Worked:** one CSS block appended to the end of `Multiplayer.css` covered both tables, because only MpCard uses `.tm-mp-card`. Live rooms need Supabase, so the check was a Playwright mock page with the real markup and CSS (scratchpad `mpmock.cjs`), measuring row widths and how many lines the cards wrap to. That was quick and enough for QA.
+- **Didn't:** the mock has no real fonts. One check in a live room is still worth doing.
+- **Routing:** small CSS-only change done directly, with one QA pass and one design check. Design's optional tweak (bigger own hand on a phone in 21's) was skipped because 3 cards would wrap.

@@ -838,3 +838,104 @@
 .tm-lite-perf .tm-mp-waiting {
   animation: none;
 }
+
+/* ---------- Bigger cards (Cormac, 2 Dec 2026) — multiplayer 21's + Poker ----------
+   Appended last so it wins the cascade. Only MpCard (21's + Poker tables) uses .tm-mp-card. */
+.tm-mp-card {
+  width: 64px;
+  height: 90px;
+  border-radius: 9px;
+}
+.tm-mp-card-rank {
+  font-size: 24px;
+}
+.tm-mp-card-suit {
+  font-size: 28px;
+  margin-top: 4px;
+}
+.tm-mp-card-back {
+  font-size: 14px;
+}
+.tm-mp-card.is-small {
+  width: 44px;
+  height: 62px;
+  border-radius: 7px;
+}
+.tm-mp-card.is-small .tm-mp-card-rank {
+  font-size: 17px;
+}
+.tm-mp-card.is-small .tm-mp-card-suit {
+  font-size: 19px;
+}
+.tm-mp-card.is-small .tm-mp-card-back {
+  font-size: 11px;
+}
+.tm-mp-pk-cards {
+  min-height: 92px;
+}
+.tm-mp-pk-seat.is-me .tm-mp-card {
+  width: 76px;
+  height: 106px;
+}
+.tm-mp-pk-seat.is-me .tm-mp-card-rank {
+  font-size: 28px;
+}
+.tm-mp-pk-seat.is-me .tm-mp-card-suit {
+  font-size: 32px;
+}
+.tm-mp-pk-seat.is-me .tm-mp-pk-cards {
+  min-height: 108px;
+}
+.tm-mp-pk-others .tm-mp-pk-cards {
+  min-height: 64px;
+}
+@media (max-width: 480px) {
+  .tm-mp-card {
+    width: 52px;
+    height: 72px;
+  }
+  .tm-mp-card-rank {
+    font-size: 19px;
+  }
+  .tm-mp-card-suit {
+    font-size: 22px;
+    margin-top: 2px;
+  }
+  .tm-mp-card.is-small {
+    width: 38px;
+    height: 54px;
+  }
+  .tm-mp-card.is-small .tm-mp-card-rank {
+    font-size: 14px;
+  }
+  .tm-mp-card.is-small .tm-mp-card-suit {
+    font-size: 16px;
+  }
+  .tm-mp-pk-cards {
+    min-height: 74px;
+  }
+  .tm-mp-pk-seat.is-me .tm-mp-card {
+    width: 62px;
+    height: 86px;
+  }
+  .tm-mp-pk-seat.is-me .tm-mp-card-rank {
+    font-size: 23px;
+  }
+  .tm-mp-pk-seat.is-me .tm-mp-card-suit {
+    font-size: 26px;
+  }
+  .tm-mp-pk-seat.is-me .tm-mp-pk-cards {
+    min-height: 88px;
+  }
+  .tm-mp-pk-others .tm-mp-pk-cards {
+    min-height: 56px;
+  }
+  /* 21's: two player boxes side by side on a phone — keep 3 cards on one line. */
+  .tm-mp-bj-players .tm-mp-card {
+    width: 48px;
+    height: 68px;
+  }
+  .tm-mp-bj-players .tm-mp-card-suit {
+    font-size: 20px;
+  }
+}

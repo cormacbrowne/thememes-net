@@ -93,7 +93,6 @@ function StationPicker({ stations, activeId, onPick, variant }) {
             key={s.id}
             type="button"
             className={`tm-jb-pick ${active ? 'is-active' : ''}`}
-            style={{ '--st': STATION_ACCENTS[s.id] || '#00f3ff' }}
             aria-pressed={active}
             onClick={() => onPick(s.id)}
           >
@@ -132,14 +131,40 @@ export default function JukeboxMode() {
   const favorited = isTrackFavorited(radio.currentTrack, radio.favorites);
 
   // Keyboard: Escape closes; focus lands on close when opened.
+  // Focus trap: Tab cycles inside the dialog; focus returns to the launcher on close.
   useEffect(() => {
     if (!open) return undefined;
+    const opener = document.activeElement;
     closeRef.current?.focus();
     const onKey = (e) => {
-      if (e.key === 'Escape') closeJukebox();
+      if (e.key === 'Escape') {
+        closeJukebox();
+        return;
+      }
+      if (e.key !== 'Tab' || !rootRef.current) return;
+      const items = [...rootRef.current.querySelectorAll('button:not([disabled]), input:not([disabled])')];
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !rootRef.current.contains(document.activeElement))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      const target =
+        opener && document.contains(opener) && opener.offsetParent !== null
+          ? opener
+          : [...document.querySelectorAll('[aria-label="Open radio station picker"], [aria-label^="More tools"]')].find(
+              (el) => el.offsetParent !== null
+            );
+      target?.focus?.();
+    };
   }, [open]);
 
   useEffect(

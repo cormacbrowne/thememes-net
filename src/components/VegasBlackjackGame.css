@@ -1295,3 +1295,8 @@ html.tm-game-fs .tm-bj-stage {
     font-size: 16px;
   }
 }
+
+/* Split hands on phones: let each column shrink so its card row scrolls inside instead of pushing hand 2 off-screen. */
+.tm-bj-player-hands-grid.split-mode > * {
+  min-width: 0;
+}

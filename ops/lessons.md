@@ -219,3 +219,8 @@ Format:
 - **Fix:** Map the flipped pad's buttons to the screen direction they point at from P2's side (UP↔DOWN, LEFT↔RIGHT). Commit e8cc906. QA and tech-lead signed off.
 - **Lesson:** Any control rotated for a face-to-face player must be tested from that player's seat. Add a "play it from the other side" step to 2P QA. Unit-testing the mapping would also help (QA note).
 - **Routing:** A small fix done directly by Max, one QA pass plus a short tech-lead check. The repo smoke suite can't launch in cloud sessions (Playwright browser mismatch); a manual check with the global Playwright worked.
+
+## 2026-12-02 · B006 seed-dank prompts
+- Worked: image-studio wrote 16 prompts in one pass from `scripts/seed-captions.json`; design-director caught template echoes (money-dive, white goose, laser eyes) and duplicate desk scenes by editing directly.
+- Note: README Progress table was stale (only B001/B002); check `assets/image-log.md` + work-board for real status before picking the next target.
+- Routing: prompts Claude (image-studio + design, 2 agents in sequence); generation Route A.

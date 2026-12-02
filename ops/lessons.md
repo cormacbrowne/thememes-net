@@ -240,3 +240,9 @@ Format:
 - **Worked:** pure-engine features (combo, power-ups, divers, golden invader, taunts, boss enrage, 1UP, flawless) with an injectable rng made unit tests easy (6 new). A JS ResizeObserver sizing the largest 4:5 box fixed the desktop cut-off (the ship was below the fold) and removed the 480px cap. HiDPI backing store keeps emoji crisp.
 - **Didn't:** colour emoji in canvas inherit fillStyle alpha in Chrome, so glow fills faded the sprites (it also hit the old saucer). Set fillStyle to opaque before fillText. The currency guard blocks 🪙 and coin wording in free games ("PRESS START", not "INSERT COIN"). QA caught Enter-as-fire with no keyup, which left the trigger stuck: every key that sets input needs a matching keyup.
 - **Routing:** built directly. Design and audio ran in parallel, then QA (one blocker), then a tech sign-off. Smoke tests need a temp Playwright config with executablePath /opt/pw-browsers/chromium in this container.
+
+## 2026-12-02 · Jukebox Mode (boombox / neon jukebox / car deck)
+- **Worked:** building on the existing radio (AnalyserNode + radioBus state) meant zero new audio, zero licences, one lazy 10KB chunk. One rAF loop writing CSS vars drove all beat-reactive visuals with no React re-renders, which tech approved first time.
+- **Didn't:** the first draft used per-station colours on every pick (red/green/amber) and broke the colour-role rule; the pixel font on a big title; raw z-index/!important. Design caught all of it. Check `design/` colour roles and tokens before styling, not after.
+- **Gotcha:** on phones the radio lives in the Extras drawer, so any radio launcher needs a drawer entry too. Desktop popover header was already full; put new launchers in a feature row, not the icon row.
+- **Routing:** design + audio in parallel, then tech + QA in parallel kept it to 2 agents at a time; held tech's optional tidy-ups until QA finished.

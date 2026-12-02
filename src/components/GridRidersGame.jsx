@@ -13,6 +13,11 @@ import {
 } from '../utils/gridRidersEngine';
 import './GridRidersGame.css';
 
+// The flipped P2 pad is rotated 180° to face the player across the table, so
+// their "up" points toward the bottom of the screen. Map each button to the
+// screen direction it visually points at from that player's side.
+const FLIPPED_DIR = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' };
+
 function readStoredBest() {
   try {
     return Math.max(0, Number(localStorage.getItem(RIDERS_BEST_SCORE_KEY) || 0));
@@ -483,9 +488,10 @@ export default function GridRidersGame({
     return () => cancelAnimationFrame(rafId);
   }, [recordRunIfNeeded, syncHudFromState]);
 
-  const handleTurnPress = (playerSlot, dir) => {
+  const handleTurnPress = (playerSlot, padDir, flipped = false) => {
     const st = stateRef.current;
     if (!st || st.status !== 'playing') return;
+    const dir = flipped ? FLIPPED_DIR[padDir] : padDir;
     const rider = playerSlot === 'p2' ? st.p2 : st.p1;
     if (enqueueRiderTurn(rider, dir)) {
       sfx.playToggle?.();
@@ -535,7 +541,7 @@ export default function GridRidersGame({
             aria-label={`${label} Up`}
             onPointerDown={(e) => {
               e.preventDefault();
-              handleTurnPress(playerSlot, 'UP');
+              handleTurnPress(playerSlot, 'UP', flipped);
             }}
           >
             ▲
@@ -546,7 +552,7 @@ export default function GridRidersGame({
             aria-label={`${label} Left`}
             onPointerDown={(e) => {
               e.preventDefault();
-              handleTurnPress(playerSlot, 'LEFT');
+              handleTurnPress(playerSlot, 'LEFT', flipped);
             }}
           >
             ◀
@@ -557,7 +563,7 @@ export default function GridRidersGame({
             aria-label={`${label} Down`}
             onPointerDown={(e) => {
               e.preventDefault();
-              handleTurnPress(playerSlot, 'DOWN');
+              handleTurnPress(playerSlot, 'DOWN', flipped);
             }}
           >
             ▼
@@ -568,7 +574,7 @@ export default function GridRidersGame({
             aria-label={`${label} Right`}
             onPointerDown={(e) => {
               e.preventDefault();
-              handleTurnPress(playerSlot, 'RIGHT');
+              handleTurnPress(playerSlot, 'RIGHT', flipped);
             }}
           >
             ▶

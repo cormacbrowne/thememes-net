@@ -235,3 +235,8 @@ Format:
 - **Worked:** one CSS block appended to the end of `Multiplayer.css` covered both tables, because only MpCard uses `.tm-mp-card`. Live rooms need Supabase, so the check was a Playwright mock page with the real markup and CSS (scratchpad `mpmock.cjs`), measuring row widths and how many lines the cards wrap to. That was quick and enough for QA.
 - **Didn't:** the mock has no real fonts. One check in a live room is still worth doing.
 - **Routing:** small CSS-only change done directly, with one QA pass and one design check. Design's optional tweak (bigger own hand on a phone in 21's) was skipped because 3 cards would wrap.
+
+## 2026-12-02 · Meme Invaders: bigger + more exciting
+- **Worked:** pure-engine features (combo, power-ups, divers, golden invader, taunts, boss enrage, 1UP, flawless) with an injectable rng made unit tests easy (6 new). A JS ResizeObserver sizing the largest 4:5 box fixed the desktop cut-off (the ship was below the fold) and removed the 480px cap. HiDPI backing store keeps emoji crisp.
+- **Didn't:** colour emoji in canvas inherit fillStyle alpha in Chrome, so glow fills faded the sprites (it also hit the old saucer). Set fillStyle to opaque before fillText. The currency guard blocks 🪙 and coin wording in free games ("PRESS START", not "INSERT COIN"). QA caught Enter-as-fire with no keyup, which left the trigger stuck: every key that sets input needs a matching keyup.
+- **Routing:** built directly. Design and audio ran in parallel, then QA (one blocker), then a tech sign-off. Smoke tests need a temp Playwright config with executablePath /opt/pw-browsers/chromium in this container.

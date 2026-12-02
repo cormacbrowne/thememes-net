@@ -6,6 +6,7 @@ import {
   getUnlockedStations,
   isTrackFavorited,
   prevRadioTrack,
+  setRadioDuck,
   setRadioOn,
   setRadioStation,
   setRadioVolume,
@@ -118,6 +119,8 @@ export default function JukeboxMode() {
   const machineRef = useRef(null);
   const closeRef = useRef(null);
   const thumpTimerRef = useRef(0);
+  const duckTimerRef = useRef(0);
+  const lastThumpRef = useRef(-Infinity);
 
   const still = open && isJuiceDisabled();
   const activeId = radio.activeStation || radio.station || 'synthwave';
@@ -139,7 +142,14 @@ export default function JukeboxMode() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  useEffect(() => () => window.clearTimeout(thumpTimerRef.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(thumpTimerRef.current);
+      window.clearTimeout(duckTimerRef.current);
+      setRadioDuck('thump', false);
+    },
+    []
+  );
 
   // Beat loop: writes CSS variables only (no React re-renders per frame).
   useEffect(() => {
@@ -191,7 +201,13 @@ export default function JukeboxMode() {
   };
 
   // The classic move: thump the machine and it picks something random.
-  const thump = () => {
+  const thump = (e) => {
+    const now = e.timeStamp;
+    if (now - lastThumpRef.current < 700) return;
+    lastThumpRef.current = now;
+    setRadioDuck('thump', true);
+    window.clearTimeout(duckTimerRef.current);
+    duckTimerRef.current = window.setTimeout(() => setRadioDuck('thump', false), 600);
     sfx.playVineBoom();
     if (machineRef.current) shake(machineRef.current, 3);
     const others = stations.filter((s) => s.id !== activeId && s.id !== 'mixtape');

@@ -152,8 +152,9 @@ export default function AdminBattlesPage() {
   const cancel = async (b) => {
     const label = `${b.battle_day}${b.title ? ` · ${b.title}` : ''}`;
     if (!window.confirm(`Remove the queued battle for ${label}?\n\nOK = remove it (the automatic template battle takes its place)\nCancel = keep it`)) return;
-    const { data } = await client.rpc('admin_cancel_battle', { p_battle_id: b.id });
-    setNote(data?.ok ? 'Cancelled. The automatic template battle takes its place.' : 'Only queued battles can be cancelled.');
+    const { data, error } = await client.rpc('admin_cancel_battle', { p_battle_id: b.id });
+    if (error) setNote('Could not cancel: the request failed. Check your connection and try again.');
+    else setNote(data?.ok ? 'Cancelled. The automatic template battle takes its place.' : 'Only queued battles can be cancelled.');
     await refresh();
   };
 

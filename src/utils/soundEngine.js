@@ -2139,6 +2139,32 @@ export class SoundEngine {
     }
   }
 
+  /**
+   * 👾 Meme Invaders march: the classic 4-note descending heartbeat (one short, quiet
+   * square-wave thump per formation step). Original synthesis, no samples.
+   */
+  playInvaderMarch(step = 0) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const notes = [196, 175, 156, 147];
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(notes[Math.abs(Math.floor(step)) % 4], now);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(this._getOutputNode());
+      osc.start(now);
+      osc.stop(now + 0.1);
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
   playPop(combo = 1) {
     if (!this.enabled) return;
     if (this.pack === 'goofy') {

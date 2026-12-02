@@ -1,33 +1,39 @@
+/* Meme Invaders '86 — big-screen cabinet layout (Cormac, 2 Dec 2026).
+   Phones: one-row HUD, slim boss line, screen as big as the width allows, thumb pads.
+   Desktop (>= 900px): score panel | screen fills the height | boss + power-ups. */
+
 .tm-invaders-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 480px);
-  justify-content: center;
-  gap: 12px;
-  padding: 6px 0 18px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 4px calc(6px + env(safe-area-inset-bottom, 0px));
 }
 
+/* ---------- HUD ---------- */
 .tm-invaders-hud {
+  order: 1;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
-  border-radius: 14px;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
   background: linear-gradient(145deg, rgba(17, 13, 34, 0.94), rgba(30, 27, 75, 0.88));
   border: 1px solid rgba(25, 240, 255, 0.35);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
 }
 
 .tm-invaders-stat {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 64px;
+  gap: 1px;
+  min-width: 0;
 }
 
 .tm-invaders-stat-label {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.8px;
@@ -36,9 +42,10 @@
 
 .tm-invaders-stat-val {
   font-family: var(--tm-font-display);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 900;
   color: var(--tm-text);
+  white-space: nowrap;
 }
 
 .tm-invaders-stat-val.cyan {
@@ -49,19 +56,120 @@
   color: var(--tm-amber);
 }
 
-.tm-invaders-canvas-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-  aspect-ratio: 4 / 5;
-  border-radius: 16px;
+.tm-invaders-hud-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.tm-invaders-hud-btns .tm-btn {
+  min-height: 38px;
+  min-width: 40px;
+  padding: 6px 10px;
+}
+
+.tm-invaders-btn-word {
+  display: none;
+}
+
+/* ---------- Boss line + power-up legend ---------- */
+.tm-invaders-side {
+  order: 2;
+  min-width: 0;
+}
+
+.tm-invaders-boss-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 10px;
+  background: rgba(17, 13, 34, 0.85);
+  border: 1px solid rgba(255, 184, 0, 0.35);
+  font-size: 11px;
+  color: var(--tm-text-soft);
+  min-width: 0;
+}
+
+.tm-invaders-boss-chip strong {
+  color: var(--tm-amber);
+}
+
+.tm-invaders-boss-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 184, 0, 0.6);
+  flex-shrink: 0;
+}
+
+.tm-invaders-boss-text {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
-  border: 2px solid rgba(25, 240, 255, 0.48);
-  background: #070913;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65), 0 0 28px rgba(25, 240, 255, 0.16);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tm-invaders-boss-kicker {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--tm-text-dim);
+}
+
+.tm-invaders-boss-hp {
+  flex-shrink: 0;
+}
+
+.tm-invaders-legend {
+  display: none;
+}
+
+/* ---------- Screen ---------- */
+.tm-invaders-arena {
+  order: 3;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 300px;
+}
+
+.tm-invaders-canvas-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgba(25, 240, 255, 0.55);
+  background: #05060f;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.65),
+    0 0 32px rgba(25, 240, 255, 0.2),
+    inset 0 0 0 1px rgba(244, 114, 182, 0.25);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* CRT scanlines + vignette (static, so fine for reduced motion) */
+.tm-invaders-canvas-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.035) 0,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
 }
 
 .tm-invaders-canvas {
@@ -75,7 +183,7 @@
 .tm-invaders-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(7, 9, 19, 0.84);
+  background: rgba(7, 9, 19, 0.86);
   backdrop-filter: blur(4px);
   display: flex;
   flex-direction: column;
@@ -89,7 +197,7 @@
 
 .tm-invaders-overlay h3 {
   margin: 0;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 900;
   color: var(--tm-cyan);
   text-shadow: 0 0 14px rgba(25, 240, 255, 0.55);
@@ -110,22 +218,158 @@
   gap: 10px;
 }
 
+/* Attract screen */
+.tm-invaders-attract {
+  cursor: pointer;
+  gap: 14px;
+}
+
+.tm-invaders-attract-title {
+  font-family: var(--tm-font-display);
+  font-size: clamp(30px, 8vw, 52px);
+  line-height: 0.95;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--tm-cyan);
+  text-shadow:
+    0 0 18px rgba(25, 240, 255, 0.6),
+    3px 3px 0 rgba(255, 46, 136, 0.75);
+}
+
+.tm-invaders-attract-title span {
+  color: var(--tm-amber);
+}
+
+.tm-invaders-score-table {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-family: var(--tm-font-display);
+  font-size: 13px;
+  color: var(--tm-text-soft);
+}
+
+.tm-invaders-score-table li {
+  display: grid;
+  grid-template-columns: 26px 58px 1fr;
+  align-items: center;
+  text-align: left;
+  gap: 6px;
+}
+
+.tm-invaders-score-table .pts {
+  color: var(--tm-amber);
+  font-weight: 900;
+}
+
+.tm-invaders-score-table .name {
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-size: 11px;
+}
+
+.tm-invaders-insert {
+  font-size: 16px;
+  padding: 12px 22px;
+}
+
+.tm-invaders-blink {
+  font-family: var(--tm-font-display);
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--tm-amber) !important;
+  animation: tm-invaders-blink 1.1s steps(2, start) infinite;
+}
+
+.tm-invaders-attract-hi {
+  font-family: var(--tm-font-display);
+  letter-spacing: 1px;
+}
+
+.tm-invaders-attract-hi strong {
+  color: var(--tm-cyan);
+}
+
+@keyframes tm-invaders-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-invaders-blink {
+    animation: none;
+  }
+}
+
+html[data-reduced-motion='on'] .tm-invaders-blink,
+html.tm-lite-perf .tm-invaders-blink {
+  animation: none;
+}
+
+/* Game over extras */
+.tm-invaders-newbest {
+  font-family: var(--tm-font-display);
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--tm-amber);
+  text-shadow: 0 0 12px rgba(255, 184, 0, 0.6);
+}
+
+.tm-invaders-endstats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: min(100%, 320px);
+}
+
+.tm-invaders-endstats div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1px solid rgba(25, 240, 255, 0.3);
+  background: rgba(17, 13, 34, 0.8);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--tm-text-dim);
+}
+
+.tm-invaders-endstats span {
+  font-family: var(--tm-font-display);
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--tm-cyan);
+  text-transform: none;
+}
+
+.tm-invaders-overlay p.tm-invaders-roast {
+  font-style: italic;
+  color: var(--tm-pink, #f472b6);
+}
+
+/* ---------- Touch pads ---------- */
 .tm-invaders-controls {
+  order: 4;
   display: grid;
   grid-template-columns: 1fr 1.35fr 1fr;
-  gap: 10px;
+  gap: 8px;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .tm-invaders-pad-btn {
-  min-height: 52px;
+  min-height: 46px;
   border-radius: 14px;
   border: 1.5px solid rgba(25, 240, 255, 0.45);
   background: linear-gradient(180deg, rgba(17, 13, 34, 0.95), rgba(27, 21, 54, 0.9));
   color: var(--tm-text);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 900;
   letter-spacing: 0.4px;
   cursor: pointer;
@@ -150,65 +394,118 @@
   background: linear-gradient(135deg, rgba(255, 46, 136, 0.65), rgba(168, 85, 247, 0.65));
 }
 
-.tm-invaders-boss-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: rgba(17, 13, 34, 0.85);
-  border: 1px solid rgba(255, 184, 0, 0.35);
-  font-size: 12px;
-  color: var(--tm-text-soft);
-}
-
-.tm-invaders-boss-chip strong {
-  color: var(--tm-amber);
-}
-
-.tm-invaders-boss-thumb {
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
-  object-fit: cover;
-  border: 1px solid rgba(255, 184, 0, 0.6);
-  flex-shrink: 0;
-}
-
-@media (max-width: 640px) {
+/* ---------- Desktop cabinet ---------- */
+@media (min-width: 900px) {
   .tm-invaders-stage {
-    gap: 6px;
-    padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: minmax(150px, 210px) minmax(0, 1fr) minmax(150px, 210px);
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'hud arena side'
+      'hud pads side';
+    gap: 14px;
+    padding: 6px 12px 10px;
   }
 
   .tm-invaders-hud {
-    padding: 6px 10px;
-    gap: 6px;
+    grid-area: hud;
+    align-self: center;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 16px;
   }
 
-  .tm-invaders-stat {
-    min-width: 52px;
-  }
-
-  .tm-invaders-stat-val {
-    font-size: 13.5px;
-  }
-
-  .tm-invaders-canvas-wrap {
-    max-height: calc(100dvh - 245px);
-    width: min(100%, calc((100dvh - 245px) * 0.8));
-    margin: 0 auto;
-  }
-
-  .tm-invaders-boss-chip {
-    padding: 5px 9px;
+  .tm-invaders-stat-label {
     font-size: 11px;
   }
 
-  .tm-invaders-pad-btn {
-    min-height: 44px;
-    font-size: 13px;
-    padding: 6px;
+  .tm-invaders-stat-val {
+    font-size: 24px;
+  }
+
+  .tm-invaders-hud-btns {
+    flex-direction: column;
+  }
+
+  .tm-invaders-btn-word {
+    display: inline;
+  }
+
+  .tm-invaders-side {
+    grid-area: side;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tm-invaders-boss-chip {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  .tm-invaders-boss-thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .tm-invaders-boss-text {
+    white-space: normal;
+  }
+
+  .tm-invaders-boss-kicker {
+    display: block;
+  }
+
+  .tm-invaders-legend {
+    display: grid;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(17, 13, 34, 0.85);
+    border: 1px solid rgba(25, 240, 255, 0.25);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--tm-text-soft);
+  }
+
+  .tm-invaders-legend-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--tm-text-dim);
+  }
+
+  .tm-invaders-legend-tip {
+    margin-top: 4px;
+    font-weight: 600;
+    color: var(--tm-pink, #f472b6);
+  }
+
+  .tm-invaders-arena {
+    grid-area: arena;
+    min-height: 420px;
+  }
+
+  .tm-invaders-controls {
+    grid-area: pads;
+  }
+}
+
+/* Mouse + keyboard desktops don't need the thumb pads */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .tm-invaders-controls {
+    display: none;
+  }
+
+  .tm-invaders-stage {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: 'hud arena side';
   }
 }

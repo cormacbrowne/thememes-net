@@ -208,3 +208,8 @@ Format:
 - Worked: inert-switch rollout (code merged dark, flip one secret, rollback = one command); copy script idempotent.
 - Didn't: Cloudflare's zone Browser Cache TTL silently overrode our Cache-Control (14400) — check zone cache settings before any CDN cutover. A .txt purge test proves nothing (not edge-cached); test purges with a cached file type and confirm a HIT first.
 - Routing: all Claude Code; Cormac only for dashboard secrets.
+
+## 2026-12-02: Accidental battle cancel + confirm step
+- Worked: undid an accidental admin cancel straight away in Supabase (status `cancelled` → `scheduled`, one row, checked no other battle that day). Then added a `window.confirm` before Cancel in `AdminBattlesPage.jsx`.
+- Learned: in a native confirm, the "Cancel" button is ambiguous when the action is also called Cancel, so say what OK and Cancel do. QA also noted that RPC errors are swallowed and show a misleading note (older than this change).
+- Routing: done directly by Max, plus one short QA pass. No dispatcher needed for a one-file fix.

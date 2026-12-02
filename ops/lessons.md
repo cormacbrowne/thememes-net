@@ -213,3 +213,9 @@ Format:
 - Worked: undid an accidental admin cancel straight away in Supabase (status `cancelled` → `scheduled`, one row, checked no other battle that day). Then added a `window.confirm` before Cancel in `AdminBattlesPage.jsx`.
 - Learned: in a native confirm, the "Cancel" button is ambiguous when the action is also called Cancel, so say what OK and Cancel do. QA also noted that RPC errors are swallowed and show a misleading note (older than this change).
 - Routing: done directly by Max, plus one short QA pass. No dispatcher needed for a one-file fix.
+
+## 2026-12-02 · Grid Riders 2P controls reversed for Player 2
+- **What happened:** The P2 touch d-pad is rotated 180° to face the player across the table, but its buttons still sent screen directions, so every P2 control felt reversed. Cormac found it by playing 2P.
+- **Fix:** Map the flipped pad's buttons to the screen direction they point at from P2's side (UP↔DOWN, LEFT↔RIGHT). Commit e8cc906. QA and tech-lead signed off.
+- **Lesson:** Any control rotated for a face-to-face player must be tested from that player's seat. Add a "play it from the other side" step to 2P QA. Unit-testing the mapping would also help (QA note).
+- **Routing:** A small fix done directly by Max, one QA pass plus a short tech-lead check. The repo smoke suite can't launch in cloud sessions (Playwright browser mismatch); a manual check with the global Playwright worked.

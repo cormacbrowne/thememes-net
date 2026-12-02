@@ -10,6 +10,7 @@ import {
   getUnlockedStations,
   isTrackFavorited,
   openFullscreenEq,
+  openJukebox,
   prevRadioTrack,
   setRadioEqBand,
   setRadioOn,
@@ -21,6 +22,7 @@ import {
   toggleShuffleAll
 } from '../utils/radioBus';
 import { sfx } from '../utils/soundEngine';
+import { STATION_ACCENTS } from '../utils/jukebox';
 import './MusicEqualizer.css';
 
 const EQ_VISUAL_MODES = [
@@ -30,24 +32,6 @@ const EQ_VISUAL_MODES = [
   { id: 'scope', label: '〰️ CRT Scope' }
 ];
 
-const STATION_ACCENTS = {
-  synthwave: '#00f3ff',
-  lofi: '#38bdf8',
-  chiptune: '#39ff14',
-  vaporwave: '#f472b6',
-  phonk: '#ef4444',
-  jungle: '#f59e0b',
-  casinojazz: '#facc15',
-  western: '#fb923c',
-  retrowave: '#ff00e6',
-  cyberpunk: '#a855f7',
-  yachtrock: '#2dd4bf',
-  italodisco: '#e879f9',
-  mixtape: '#fb7185',
-  spookysynth: '#f97316',
-  jinglesynth: '#22c55e',
-  sleighwave: '#f43f5e'
-};
 
 function useRadioSnapshot() {
   const [snap, setSnap] = useState(getRadioState);
@@ -327,6 +311,20 @@ export function GraphicEqPanel({ compact = false, showLaunchButton = true }) {
             📺 Fullscreen EQ
           </button>
         )}
+        {showLaunchButton && (
+          <button
+            type="button"
+            className="tm-eq-fullscreen-launch"
+            onClick={() => {
+              sfx.playToggle();
+              openJukebox({ autoStart: true });
+            }}
+            title="Jukebox Mode: boombox, jukebox & car deck"
+            data-testid="eq-jukebox-btn"
+          >
+            🪩 Jukebox
+          </button>
+        )}
       </div>
 
       <div className="tm-eq-mini-viz">
@@ -451,6 +449,18 @@ export function FullscreenMusicEqualizer() {
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            className="tm-eq-fs-icon-btn"
+            onClick={() => {
+              sfx.playClick();
+              openJukebox({ autoStart: true });
+            }}
+            title="Jukebox Mode: boombox, jukebox & car deck"
+          >
+            🪩 Jukebox
+          </button>
 
           {canFullscreenApi && (
             <button

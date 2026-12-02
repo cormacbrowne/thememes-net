@@ -154,6 +154,7 @@ let state = {
   eqGains: prefs.eqGains,
   eqPreset: prefs.eqPreset,
   fullscreenEqOpen: false,
+  jukeboxOpen: false,
   sleepMinutes: 0,
   sleepEndsAt: null,
   loading: false
@@ -482,7 +483,7 @@ export function applyRadioEqPreset(presetId) {
 }
 
 export function openFullscreenEq({ autoStart = true } = {}) {
-  setState({ fullscreenEqOpen: true });
+  setState({ fullscreenEqOpen: true, jukeboxOpen: false });
   if (autoStart && !state.on) {
     setRadioOn(true, { fadeInSec: 1.5 });
   }
@@ -498,6 +499,18 @@ export function toggleFullscreenEq() {
   } else {
     openFullscreenEq({ autoStart: true });
   }
+}
+
+/** Jukebox Mode: full-screen 80s sound-system skins for just listening. */
+export function openJukebox({ autoStart = true } = {}) {
+  setState({ jukeboxOpen: true, fullscreenEqOpen: false });
+  if (autoStart && !state.on) {
+    setRadioOn(true, { fadeInSec: 1.5 });
+  }
+}
+
+export function closeJukebox() {
+  setState({ jukeboxOpen: false });
 }
 
 export function getRadioAnalyserData(freqOut, timeOut) {

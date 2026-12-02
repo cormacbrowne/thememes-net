@@ -91,6 +91,7 @@ const FullscreenMusicEqualizer = lazyWithRetry(
   () => import('./components/MusicEqualizer'),
   (m) => ({ default: m.FullscreenMusicEqualizer })
 );
+const JukeboxMode = lazyWithRetry(() => import('./components/JukeboxMode'));
 const IphoneAppModal = lazyWithRetry(() => import('./components/IphoneAppModal'));
 // Plan 1.3: not needed for the first screen, so kept out of the main bundle.
 const WinCelebrationOverlay = lazyWithRetry(() => import('./components/WinCelebrationOverlay'));
@@ -558,9 +559,11 @@ export default function App() {
 
   // Automatically close overlapping drawers/modals when Fullscreen Equalizer is opened on mobile/app
   const prevFsEqRef = useRef(Boolean(getRadioState().fullscreenEqOpen));
+  const [jukeboxOpen, setJukeboxOpen] = useState(false);
   useEffect(() => {
     return subscribeRadio(() => {
-      const nextOpen = Boolean(getRadioState().fullscreenEqOpen);
+      setJukeboxOpen(Boolean(getRadioState().jukeboxOpen));
+      const nextOpen = Boolean(getRadioState().fullscreenEqOpen || getRadioState().jukeboxOpen);
       if (nextOpen && !prevFsEqRef.current) {
         setExtrasDrawerOpen(false);
         setExtrasFocus(null);
@@ -2527,6 +2530,11 @@ export default function App() {
       <Suspense fallback={null}>
         <FullscreenMusicEqualizer />
       </Suspense>
+      {jukeboxOpen && (
+        <Suspense fallback={null}>
+          <JukeboxMode />
+        </Suspense>
+      )}
     </div>
   );
 }

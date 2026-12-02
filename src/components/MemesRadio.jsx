@@ -14,6 +14,7 @@ import {
   setRadioSleepTimer,
   setRadioAllowContextOverride,
   openFullscreenEq,
+  openJukebox,
   cycleRadioStation
 } from '../utils/radioBus';
 import {
@@ -236,6 +237,20 @@ export function RadioToggleButton({ className = 'tm-btn', onOpenShop }) {
           </label>
 
           <div className="tm-radio-pop-features">
+            <div className="tm-radio-feat-row">
+              <button
+                type="button"
+                className="tm-radio-chip-btn"
+                onClick={() => {
+                  setOpen(false);
+                  openJukebox({ autoStart: true });
+                }}
+                title="Jukebox Mode: boombox, jukebox & car deck"
+                data-testid="radio-jukebox-btn"
+              >
+                🪩 Jukebox Mode
+              </button>
+            </div>
             <div className="tm-radio-feat-row">
               <button
                 type="button"

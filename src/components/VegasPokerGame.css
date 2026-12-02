@@ -594,3 +594,105 @@
     padding: 4px;
   }
 }
+
+/* Bigger cards (Cormac, 2 Dec 2026). Sized so the action buttons stay on screen at 1280x800; larger again on tall screens. */
+.tm-pk-card,
+.tm-pk-card-slot {
+  width: 62px;
+  height: 86px;
+  padding: 5px 6px;
+  border-radius: 10px;
+}
+.tm-pk-card-corner {
+  font-size: 14px;
+}
+.tm-pk-card-suit {
+  font-size: 26px;
+}
+.tm-pk-card-back-emblem {
+  font-size: 13px;
+}
+.tm-pk-cards-pair.player .tm-pk-card,
+.tm-pk-cards-pair.player .tm-pk-card-slot {
+  width: 72px;
+  height: 100px;
+}
+.tm-pk-cards-pair.player .tm-pk-card-suit {
+  font-size: 32px;
+}
+.tm-pk-seat.bot .tm-pk-card,
+.tm-pk-seat.bot .tm-pk-card-slot {
+  width: 42px;
+  height: 58px;
+  padding: 3px 4px;
+  border-radius: 8px;
+}
+.tm-pk-seat.bot .tm-pk-card-suit {
+  font-size: 17px;
+}
+.tm-pk-seat.bot .tm-pk-card-corner {
+  font-size: 11px;
+}
+
+@media (min-width: 861px) and (min-height: 940px) {
+  .tm-pk-card,
+  .tm-pk-card-slot {
+    width: 74px;
+    height: 104px;
+  }
+  .tm-pk-card-suit {
+    font-size: 30px;
+  }
+  .tm-pk-cards-pair.player .tm-pk-card,
+  .tm-pk-cards-pair.player .tm-pk-card-slot {
+    width: 86px;
+    height: 120px;
+  }
+  .tm-pk-cards-pair.player .tm-pk-card-suit {
+    font-size: 36px;
+  }
+  .tm-pk-seat.bot .tm-pk-card,
+  .tm-pk-seat.bot .tm-pk-card-slot {
+    width: 54px;
+    height: 76px;
+  }
+  .tm-pk-seat.bot .tm-pk-card-suit {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 860px) {
+  .tm-pk-card,
+  .tm-pk-card-slot {
+    width: 60px;
+    height: 84px;
+    padding: 4px 5px;
+    border-radius: 9px;
+  }
+  .tm-pk-card-corner {
+    font-size: 13px;
+  }
+  .tm-pk-card-suit {
+    font-size: 24px;
+  }
+  .tm-pk-cards-pair.player .tm-pk-card,
+  .tm-pk-cards-pair.player .tm-pk-card-slot {
+    width: 72px;
+    height: 100px;
+  }
+  .tm-pk-cards-pair.player .tm-pk-card-suit {
+    font-size: 30px;
+  }
+  .tm-pk-seat.bot .tm-pk-card,
+  .tm-pk-seat.bot .tm-pk-card-slot {
+    width: 44px;
+    height: 62px;
+    padding: 3px 4px;
+  }
+  .tm-pk-seat.bot .tm-pk-card-suit {
+    font-size: 17px;
+  }
+  .tm-pk-seat.bot .tm-pk-card-corner {
+    font-size: 11px;
+  }
+}

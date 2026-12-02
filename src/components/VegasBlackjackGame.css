@@ -1232,3 +1232,66 @@ html.tm-game-fs .tm-bj-stage {
     white-space: nowrap;
   }
 }
+
+/* Bigger cards (Cormac, 2 Dec 2026). Steps down for long or split hands so rows never overflow. */
+.tm-bj-cards-row {
+  min-height: 132px;
+}
+.tm-bj-card {
+  width: 92px;
+  height: 128px;
+  padding: 7px 8px;
+  border-radius: 13px;
+}
+.tm-bj-card-corner {
+  font-size: 16px;
+}
+.tm-bj-card-suit {
+  font-size: 32px;
+}
+.tm-bj-card-emblem {
+  font-size: 18px;
+}
+.tm-bj-hole-pattern span {
+  font-size: 26px;
+}
+.tm-bj-player-hands-grid.split-mode .tm-bj-card {
+  width: 76px;
+  height: 106px;
+}
+
+@media (max-width: 860px) {
+  .tm-bj-cards-row {
+    min-height: 104px;
+  }
+  .tm-bj-card {
+    width: 74px;
+    height: 102px;
+    padding: 5px 6px;
+    border-radius: 10px;
+  }
+  .tm-bj-card-corner {
+    font-size: 13px;
+  }
+  .tm-bj-card-suit {
+    font-size: 24px;
+  }
+  .tm-bj-card-emblem {
+    font-size: 14px;
+  }
+  .tm-bj-hole-pattern span {
+    font-size: 22px;
+  }
+  .tm-bj-cards-row:has(> .tm-bj-card:nth-child(4)) .tm-bj-card {
+    width: 62px;
+    height: 86px;
+  }
+  .tm-bj-player-hands-grid.split-mode .tm-bj-card {
+    width: 54px;
+    height: 74px;
+    padding: 3px 5px;
+  }
+  .tm-bj-player-hands-grid.split-mode .tm-bj-card-suit {
+    font-size: 16px;
+  }
+}

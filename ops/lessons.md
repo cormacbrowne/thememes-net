@@ -246,3 +246,8 @@ Format:
 - **Didn't:** the first draft used per-station colours on every pick (red/green/amber) and broke the colour-role rule; the pixel font on a big title; raw z-index/!important. Design caught all of it. Check `design/` colour roles and tokens before styling, not after.
 - **Gotcha:** on phones the radio lives in the Extras drawer, so any radio launcher needs a drawer entry too. Desktop popover header was already full; put new launchers in a feature row, not the icon row.
 - **Routing:** design + audio in parallel, then tech + QA in parallel kept it to 2 agents at a time; held tech's optional tidy-ups until QA finished.
+
+## 2026-12-03: Vercel Deployment Storage at 75% (Max)
+- Found: 100 deployments in 5 days (45 `main`, about 55 previews from `claude/…` branches), about 30 MB each. Assets in `public/` are all in use (thumbnails and OG names are built in code), so deleting files would have saved under 1 MB.
+- Did: `vercel.json` `git.deploymentEnabled` turns off auto-deploys for `claude/**` and `gemini/**`. That roughly halves new storage. QA runs locally, so it never used previews, and previews also used up Supabase egress (see the egress lesson above).
+- Routing note: storage limits come from how often we deploy, not from asset size. Check the deployment count first.

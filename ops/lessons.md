@@ -246,3 +246,8 @@ Format:
 - **Didn't:** the first draft used per-station colours on every pick (red/green/amber) and broke the colour-role rule; the pixel font on a big title; raw z-index/!important. Design caught all of it. Check `design/` colour roles and tokens before styling, not after.
 - **Gotcha:** on phones the radio lives in the Extras drawer, so any radio launcher needs a drawer entry too. Desktop popover header was already full; put new launchers in a feature row, not the icon row.
 - **Routing:** design + audio in parallel, then tech + QA in parallel kept it to 2 agents at a time; held tech's optional tidy-ups until QA finished.
+
+### 3 Dec 2026: Vercel deployment storage at 75%
+- **Worked:** the deployment list showed the cause in one call: agent-branch previews, not repo files (public/ is 17 MB). A config-only fix with tech + QA in parallel.
+- **Didn't:** the Vercel MCP can't delete deployments or set retention, so those steps are dashboard work for Cormac. QA compared against a stale local `main` and reported 22 phantom files: run `git fetch origin main` before any `main...HEAD` diff.
+- **Routing:** infra config is a small direct edit, then one tech + QA pass.

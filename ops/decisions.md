@@ -157,3 +157,8 @@ Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
 - **Uploads stay open** meanwhile (Cormac declined a pause). **No lawyer** (Cormac declined advice).
 - **Timing (Cormac, 30 November 2026):** Cormac first chose to wait for NCA approval, then chose to keep the Cloudflare tool on because traffic is very low. Legal's remaining conditions are being finished while it is on. He will not email the NCA again.
 - **Open:** the NCA was to confirm how to hold the material safely before long-term storage goes live. With no email going out, this comes back to Cormac with legal's view when T-042 is ready to deploy.
+
+## D-016: Cut Vercel deployment storage (Cormac, 3 Dec 2026)
+- Vercel warned that 75% of the 10 GB Hobby deployment storage was used. 53 of the last 100 deployments were previews of `claude/*` branches.
+- **Approved:** (1) Cormac deletes old preview deployments in the dashboard; (2) Cormac sets a Deployment Retention Policy (short for previews, about 1 month for production); (3) `vercel.json` `git.deploymentEnabled` turns off deployments for `claude/**` and `gemini/**`. Agent branches get no Vercel preview; QA uses local `npm run build && npm run preview`.
+- **Revert (3):** remove the `git` block from `vercel.json`.

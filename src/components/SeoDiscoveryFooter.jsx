@@ -235,6 +235,13 @@ export default function SeoDiscoveryFooter({
                 🏍️ Grid Riders (1P &amp; 2P Light-Trail Duel)
               </a>
               <a
+                href="/games/neon-wreckers"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('wreckers'))}
+              >
+                🏎️ Neon Wreckers &apos;86 (3D Car Combat)
+              </a>
+              <a
                 href="/games/pinball"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pinball'))}

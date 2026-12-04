@@ -99,6 +99,17 @@ export const ARCADE_GAMES_CATALOG = [
     path: '/games/grid-riders'
   },
   {
+    id: 'wreckers',
+    group: 'skill',
+    icon: '🏎️',
+    label: "Neon Wreckers '86",
+    pitch: '3D arena car combat: blast and grenade a rival driver, 1P vs CPU or 2P split-screen (free to play).',
+    badge: '3D · 1P / 2P',
+    isNew: true,
+    accent: '#ff2e88',
+    path: '/games/neon-wreckers'
+  },
+  {
     id: 'pinball',
     group: 'skill',
     icon: '🎱',

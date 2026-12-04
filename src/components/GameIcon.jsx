@@ -19,6 +19,7 @@ const NEON_PALETTES = {
   sunset: { main: '#ffb800', sec: '#ff2e88', hot: '#fff1c9' },
   void: { main: '#19f0ff', sec: '#8a3dff', hot: '#e2fdff' },
   riders: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' },
+  wreckers: { main: '#ff2e88', sec: '#ffb800', hot: '#ffd9ea' },
   pinball: { main: '#8a3dff', sec: '#19f0ff', hot: '#efe2ff' },
   crush: { main: '#ff2e88', sec: '#ffb800', hot: '#ffd9ea' },
   guess: { main: '#3dff9a', sec: '#ffb800', hot: '#d9ffec' },
@@ -205,6 +206,16 @@ function renderGameGlyph(id, p) {
           <TubePath d="M6 34 L20 34 L20 20 L31 20" color={p.sec} hot="#ffd9ea" width={2.2} />
           <TubePath d="M29 14 L38 14 L42 19 L38 23 L29 23 Z" color={p.main} hot={p.hot} width={2.1} />
           <TubePath d="M30 23 A3 3 0 1 1 29.9 23 Z M39 23 A3 3 0 1 1 38.9 23 Z" color={p.main} hot={p.hot} width={1.8} />
+        </>
+      );
+
+    case 'wreckers':
+      // Wedge battle car + lobbed grenade arc
+      return (
+        <>
+          <TubePath d="M6 34 L10 26 L22 24 L28 18 L36 18 L40 26 L42 34 Z" color={p.main} hot={p.hot} width={2.1} />
+          <TubePath d="M13 37 A3 3 0 1 1 12.9 37 Z M35 37 A3 3 0 1 1 34.9 37 Z" color={p.main} hot={p.hot} width={1.8} />
+          <TubePath d="M30 16 Q36 4 44 10 M44 10 A2.5 2.5 0 1 1 43.9 10 Z" color={p.sec} hot="#fff1c9" width={1.8} />
         </>
       );
 

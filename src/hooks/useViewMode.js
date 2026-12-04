@@ -33,6 +33,7 @@ const FIXED_ARCADE_GAMES = [
   'sunset',
   'void',
   'riders',
+  'wreckers',
   'crush',
   'pinball',
   'stocks',

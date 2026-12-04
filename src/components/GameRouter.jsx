@@ -31,6 +31,7 @@ const QUICK_ARCADE_PILLS = [
   { id: 'sunset', label: 'Sunset' },
   { id: 'void', label: 'Vector' },
   { id: 'riders', label: 'Riders' },
+  { id: 'wreckers', label: 'Wreckers' },
   { id: 'pinball', label: 'Pinball' },
   { id: 'crush', label: 'Crush' },
   { id: 'slots', label: 'Slots' },
@@ -61,6 +62,7 @@ const BrickBlasterGame = lazyWithRetry(() => import('./BrickBlasterGame'));
 const SunsetSprintGame = lazyWithRetry(() => import('./SunsetSprintGame'));
 const VectorVoidGame = lazyWithRetry(() => import('./VectorVoidGame'));
 const GridRidersGame = lazyWithRetry(() => import('./GridRidersGame'));
+const NeonWreckersGame = lazyWithRetry(() => import('./NeonWreckersGame'));
 const AgeGate = lazyWithRetry(() => import('./AgeGate'));
 const VegasPinballGame = lazyWithRetry(() => import('./VegasPinballGame'));
 const VegasSlotMachine = lazyWithRetry(() => import('./VegasSlotMachine'));
@@ -980,6 +982,25 @@ export default function GameRouter({
             onRecordHighScore={handleRecordHighScore}
             onRunRestart={handleRunRestart}
             onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('riders')}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
+      {viewMode === 'wreckers' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <NeonWreckersGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onRunRestart={handleRunRestart}
             onBackToFeed={() => {
               sfx.playToggle();
               setViewMode('feed');

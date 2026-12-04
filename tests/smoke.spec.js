@@ -3310,6 +3310,41 @@ test.describe('Phase 33.24 — Grid Riders 1P & 2P light-trail arena', () => {
       expect(pageErrors).toEqual([]);
     });
   }
+
+  for (const vp of [
+    { name: 'mobile', width: 390, height: 844 },
+    { name: 'desktop', width: 1280, height: 800 }
+  ]) {
+    test(`Neon Wreckers route picks a driver, starts, pauses on blur and switches to 2P on ${vp.name}`, async ({
+      page
+    }) => {
+      const pageErrors = [];
+      page.on('pageerror', (err) => pageErrors.push(err?.message || String(err)));
+
+      await page.setViewportSize(vp);
+      await page.goto('/games/neon-wreckers', { waitUntil: 'domcontentloaded' });
+      await expect(page).toHaveTitle(/Neon Wreckers/i);
+      await expect(page.getByTestId('neon-wreckers-cabinet')).toBeVisible({ timeout: 15000 });
+      await expect(page.getByTestId('wreckers-canvas')).toBeVisible();
+
+      await page.getByTestId('wreckers-p1-chrome').click();
+      await expect(page.getByTestId('wreckers-p1-chrome')).toHaveAttribute('aria-checked', 'true');
+      await page.getByTestId('wreckers-start-btn').click();
+      await expect(page.getByTestId('wreckers-title-overlay')).toBeHidden();
+
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+      await expect(page.getByTestId('wreckers-pause-overlay')).toBeVisible({ timeout: 5000 });
+      await page.getByRole('button', { name: 'CHANGE DRIVERS' }).click();
+      await page.getByTestId('wreckers-mode-2p').click();
+      await expect(page.getByTestId('wreckers-p2-rae')).toBeVisible();
+      await page.getByTestId('wreckers-start-btn').click();
+      await expect(page.getByTestId('wreckers-pause-btn')).toBeVisible();
+
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(2);
+      expect(pageErrors).toEqual([]);
+    });
+  }
 });
 
 // The shared fixture answers the age gate for every other test, so check here that it still blocks.

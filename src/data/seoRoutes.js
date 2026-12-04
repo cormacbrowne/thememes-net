@@ -51,7 +51,9 @@ export const MODE_ALIASES = {
   asteroids: 'void',
   riders: 'riders',
   'grid-riders': 'riders',
-  tron: 'riders'
+  tron: 'riders',
+  wreckers: 'wreckers',
+  'neon-wreckers': 'wreckers'
 };
 
 export const CATEGORY_SLUG_TO_ID = {
@@ -79,6 +81,7 @@ export const GAME_VIEW_MODE_TO_PATH = {
   sunset: '/games/sunset-sprint',
   void: '/games/vector-void',
   riders: '/games/grid-riders',
+  wreckers: '/games/neon-wreckers',
   bingo: '/games/neon-bingo',
   pusher: '/games/coin-pusher',
   pinball: '/games/pinball',
@@ -292,6 +295,19 @@ const ALL_SEO_ROUTES = [
     changefreq: 'daily',
     priority: '0.9',
     viewMode: 'riders',
+    category: 'all',
+  },
+  {
+    path: '/games/neon-wreckers',
+    title: "Neon Wreckers '86 — Free 3D Car Combat (1P & 2P) | THE MEMES.net",
+    description:
+      "Play Neon Wreckers '86 free online! Drive a neon battle car round a retro 3D arena, blast your rival and lob bouncing grenades. 1P vs CPU or 2-player split-screen.",
+    h1: "Neon Wreckers '86 — Free 3D Arena Car Combat",
+    kicker: 'Retro 3D Arena // 1P vs CPU & 2P Split-Screen — Free',
+    ogImage: 'https://www.thememes.net/og/games.png',
+    changefreq: 'daily',
+    priority: '0.9',
+    viewMode: 'wreckers',
     category: 'all',
   },
   {
@@ -1012,6 +1028,7 @@ function resolveRouteFromLocationRaw(pathname = '/', search = '') {
     'sunset',
     'void',
     'riders',
+    'wreckers',
     'crush',
     'pinball',
     'stocks',

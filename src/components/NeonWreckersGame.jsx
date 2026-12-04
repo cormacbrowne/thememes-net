@@ -81,6 +81,7 @@ function tone(freq, endFreq, dur, type = 'square', vol = 0.06, delay = 0) {
     gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
     osc.connect(gain);
     gain.connect(sfx._getOutputNode());
+    sfx._disconnectOnEnded?.(osc, [gain]);
     osc.start(t);
     osc.stop(t + dur + 0.02);
   } catch {
@@ -108,6 +109,7 @@ function crunch(dur, vol, cutoff) {
     src.connect(filter);
     filter.connect(gain);
     gain.connect(sfx._getOutputNode());
+    sfx._disconnectOnEnded?.(src, [filter, gain]);
     src.start(t);
     src.stop(t + dur + 0.02);
   } catch {
@@ -123,8 +125,8 @@ const SOUNDS = {
     crunch(0.5, 0.32, 1100);
     tone(110, 38, 0.4, 'sine', 0.22);
   },
-  ko: () => {
-    crunch(0.8, 0.38, 700);
+  ko: (withCrunch = true) => {
+    if (withCrunch) crunch(0.8, 0.38, 700);
     [523, 392, 330, 262].forEach((f, i) => tone(f, f * 0.98, 0.1, 'square', 0.05, i * 0.07));
   },
   jump: () => tone(200, 980, 0.28, 'square', 0.04),
@@ -213,7 +215,7 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
   const layoutRef = useRef('wide');
   const resumingRef = useRef(false);
   const restartTimerRef = useRef(0);
-  const sfxClockRef = useRef({ shoot: 0, bump: 0, hit: 0 });
+  const sfxClockRef = useRef({ shoot: 0, bump: 0, hit: 0, boom: 0 });
   const padStartRef = useRef([false, false]);
 
   const portraits = useMemo(() => {
@@ -483,6 +485,14 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
             clock.hit = now;
             SOUNDS.hit();
           }
+        } else if (ev.type === 'boom') {
+          if (now - clock.boom > 120) {
+            clock.boom = now;
+            SOUNDS.boom();
+          }
+        } else if (ev.type === 'ko') {
+          // A KO from a blast already has the boom's crunch: skip a second one to avoid clipping.
+          SOUNDS.ko(!events.some((e) => e.type === 'boom'));
         } else if (SOUNDS[ev.type]) {
           SOUNDS[ev.type]();
         }

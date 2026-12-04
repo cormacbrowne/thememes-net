@@ -64,3 +64,8 @@ Format:
 - Didn't: `preload="metadata"` isn't a size guard. Chrome downloads a short clip in full, so every home-page visit pulled the whole file, and the meme page pulled it twice.
 - Routing note: Claude, inline. With no service key in the container, a temporary Edge Function with the file list hard-coded and a hashed one-off token did the uploads and deletes. It was stubbed out straight after.
 - Suggest: tech-lead adds a weekly egress check (top storage paths by bytes) to /capacity.
+
+## 2026-12-04: T-013 follow-up (delete the rollback video)
+- Worked: checked the premise before deleting. The meme turned out to be curated off the site since 27 Nov, so "plays on the site" couldn't be tested. The compressed file was played directly instead, and the original was still unreferenced, so the delete stayed within what Cormac approved.
+- Didn't: the Supabase MCP can't delete Edge Functions, so one-off functions linger as stubs until Cormac clears them in the dashboard.
+- Routing note: Claude, inline, about 10 minutes. Egress is now near zero (2 video requests in 24 h).

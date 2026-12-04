@@ -69,3 +69,8 @@ Format:
 - Worked: checked the premise before deleting. The meme turned out to be curated off the site since 27 Nov, so "plays on the site" couldn't be tested. The compressed file was played directly instead, and the original was still unreferenced, so the delete stayed within what Cormac approved.
 - Didn't: the Supabase MCP can't delete Edge Functions, so one-off functions linger as stubs until Cormac clears them in the dashboard.
 - Routing note: Claude, inline, about 10 minutes. Egress is now near zero (2 video requests in 24 h).
+
+## 2026-12-04: T-015 B004 prompts (dank sample memes)
+- Worked: design review caught real problems before any generation spend: the face zone overlapped the bottom caption fade, and the shared block was still all-neon, the look Cormac had called samey. Fixing prompts is cheaper than regenerating.
+- Didn't: `design/ai-image-style.md` had drifted from the B002-v2 look Cormac approved. Style changes agreed in a batch must go back into the style file the same day.
+- Routing note: Claude for prompts and review (image-studio → design-director), Route A for generation. A paste sheet with each prompt already merged with the shared block saves Cormac 16 manual merges.

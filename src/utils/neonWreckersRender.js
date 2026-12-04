@@ -446,7 +446,7 @@ function buildScene(st, cam, viewerSlot, reduced) {
   for (const g of st.nades) {
     const c = toCam(cam, [g.x, g.y, g.z]);
     if (c[2] < NEAR) continue;
-    list.push({ kind: 'nade', depth: c[2], p: proj(cam, c), scale: cam.f / c[2], blink: g.fuse < 0.6 ? Math.floor(st.time * 20) % 2 === 0 : Math.floor(st.time * 6) % 2 === 0 });
+    list.push({ kind: 'nade', depth: c[2], p: proj(cam, c), scale: cam.f / c[2], blink: !reduced && (g.fuse < 0.6 ? Math.floor(st.time * 20) % 2 === 0 : Math.floor(st.time * 6) % 2 === 0) });
   }
   for (const p of st.particles) {
     const c = toCam(cam, [p.x, p.y, p.z]);
@@ -628,13 +628,13 @@ function drawHud(ctx, st, slot, w, h, reduced) {
   }
   let extraY = nadeY + 4 + s * 3;
   if (me.turbo > 0) {
-    drawPixelText(ctx, `TURBO ${Math.ceil(me.turbo)}`, tx, extraY, 1, '#19f0ff');
-    extraY += 7;
+    drawPixelText(ctx, `TURBO ${Math.ceil(me.turbo)}`, tx, extraY, s, '#19f0ff');
+    extraY += 6 * s + 1;
   }
-  if (me.triple > 0) drawPixelText(ctx, `TRIPLE ${Math.ceil(me.triple)}`, tx, extraY, 1, '#ff2e88');
+  if (me.triple > 0) drawPixelText(ctx, `TRIPLE ${Math.ceil(me.triple)}`, tx, extraY, s, '#ff2e88');
 
   // K.O. tally: mine (top row) vs theirs, top right.
-  const pip = 2 + s * 2;
+  const pip = h > w ? 8 : 2 + s * 2;
   const gap = pip + 2;
   const pips = (kos, colour, yy) => {
     for (let i = 0; i < KOS_TO_WIN; i += 1) {
@@ -651,7 +651,7 @@ function drawHud(ctx, st, slot, w, h, reduced) {
 
   // Quip bubble.
   if (me.quip) {
-    const qs = w >= 360 ? 2 : 1;
+    const qs = w >= 300 ? 2 : 1;
     const qy = pad + pSize + 6;
     const qw = pixelTextWidth(me.quip.text, qs) + 4 + qs * 2;
     ctx.fillStyle = 'rgba(255,255,255,0.92)';

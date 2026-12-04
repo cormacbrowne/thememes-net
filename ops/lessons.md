@@ -251,3 +251,8 @@ Format:
 - **Worked:** the deployment list showed the cause in one call: agent-branch previews, not repo files (public/ is 17 MB). A config-only fix with tech + QA in parallel.
 - **Didn't:** the Vercel MCP can't delete deployments or set retention, so those steps are dashboard work for Cormac. QA compared against a stale local `main` and reported 22 phantom files: run `git fetch origin main` before any `main...HEAD` diff.
 - **Routing:** infra config is a small direct edit, then one tech + QA pass.
+
+### 4 Dec 2026: Neon Wreckers '86 (3D car-combat game)
+- **Worked:** a hand-rolled flat-shaded 3D renderer on a low-res pixelated canvas gave a true 80s look with no new dependency (52 KB lazy chunk). A headless CPU-vs-CPU sim caught an AI "orbiting" stalemate before any screenshot (fix: brake into tight turns).
+- **Didn't:** the first screenshots showed both spawns facing a tower and HUD text too small. Screenshot early. The project's pinned Playwright browser is missing in cloud containers: use a temp config with `executablePath` pointing at /opt/pw-browsers.
+- **Routing:** built directly, then QA + design in parallel (2 agents). Audio sign-off still owed for the synth SFX. No legal pass, because the art is code-drawn original pixel art with no images or assets.

@@ -270,7 +270,7 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
       st.particleCap = st.lite ? 140 : 420;
       stateRef.current = st;
       viewRef.current = createViewState();
-      touchRef.current = { ...touchRef.current, left: false, right: false, rev: false, fire: false, nade: false };
+      touchRef.current = { left: false, right: false, rev: false, fire: false, nade: false, used: false };
       setStageInfo({ stage: nextStage, score: carryScore });
       setResult(null);
       goScreen('playing');
@@ -404,6 +404,8 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
     let raf = 0;
     let last = performance.now();
     const reduced = isReducedMotionActive();
+    const staticMenu = reduced || isJuiceDisabled();
+    let ctxCache = null;
     let attractDrawn = false;
 
     const readPad = (pad) => {
@@ -491,7 +493,8 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
       const canvas = canvasRef.current;
-      const ctx = canvas?.getContext('2d');
+      if (canvas && (!ctxCache || ctxCache.canvas !== canvas)) ctxCache = canvas.getContext('2d');
+      const ctx = ctxCache;
       const st = stateRef.current;
       const [w, h] = SIZES[layoutRef.current];
       if (canvas && (canvas.width !== w || canvas.height !== h)) {
@@ -510,8 +513,8 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
           buildInputs(st); // keep the Start button edge-detect fresh
         }
         if (ctx) renderWreckers(ctx, st, viewRef.current, { width: w, height: h, layout: layoutRef.current, dt: scr === 'playing' ? dt : 0, reduced });
-      } else if (ctx && (!reduced || !attractDrawn)) {
-        renderAttract(ctx, { width: w, height: h, time: reduced ? 2 : now / 1000 });
+      } else if (ctx && (!staticMenu || !attractDrawn)) {
+        renderAttract(ctx, { width: w, height: h, time: staticMenu ? 2 : now / 1000 });
         attractDrawn = true;
       }
       raf = requestAnimationFrame(tick);

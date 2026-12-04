@@ -37,8 +37,8 @@
 }
 
 .tm-nw-mini-btn {
-  min-height: 30px;
-  min-width: 34px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 2px 8px;
   font-size: 0.78rem;
 }
@@ -50,7 +50,7 @@
   overflow: hidden;
   border: 1px solid rgba(25, 240, 255, 0.35);
   box-shadow: 0 0 22px rgba(255, 46, 136, 0.18);
-  background: #05010f;
+  background: var(--tm-bg);
 }
 
 .tm-nw-canvas {
@@ -110,13 +110,13 @@
   background: linear-gradient(180deg, rgba(5, 1, 15, 0.35), rgba(5, 1, 15, 0.82) 45%);
 }
 
-.tm-nw-logo {
-  margin-top: 4px !important;
-  font-size: clamp(1.3rem, 5.5vw, 2.3rem) !important;
-  color: var(--tm-pink) !important;
+.tm-nw-overlay .tm-nw-logo {
+  margin-top: 4px;
+  font-size: clamp(1.3rem, 5.5vw, 2.3rem);
+  color: var(--tm-pink);
   text-shadow:
-    2px 2px 0 #19f0ff,
-    0 0 14px rgba(255, 46, 136, 0.6) !important;
+    2px 2px 0 var(--tm-cyan),
+    0 0 14px rgba(255, 46, 136, 0.6);
   letter-spacing: 0.06em;
 }
 
@@ -124,9 +124,9 @@
   color: var(--tm-amber);
 }
 
-.tm-nw-tagline {
+.tm-nw-overlay .tm-nw-tagline {
   font-family: var(--tm-font-arcade, monospace);
-  font-size: 0.72rem !important;
+  font-size: 0.72rem;
   letter-spacing: 0.05em;
 }
 
@@ -140,7 +140,8 @@
 }
 
 .tm-nw-seg button {
-  min-height: 36px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 4px 14px;
   border: 0;
   border-radius: 999px;
@@ -155,12 +156,13 @@
 
 .tm-nw-seg button.active {
   background: linear-gradient(135deg, rgba(25, 240, 255, 0.28), rgba(255, 46, 136, 0.24));
-  color: #ffffff;
+  color: var(--tm-text);
   box-shadow: 0 0 10px rgba(25, 240, 255, 0.3);
 }
 
 .tm-nw-seg-small button {
-  min-height: 32px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 3px 12px;
 }
 
@@ -205,9 +207,9 @@
 }
 
 .tm-nw-driver.is-picked {
-  border-color: var(--nw-driver);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--nw-driver) 45%, transparent);
-  color: #ffffff;
+  border-color: var(--tm-cyan);
+  box-shadow: 0 0 12px rgba(25, 240, 255, 0.4);
+  color: var(--tm-text);
   transform: translateY(-2px);
 }
 
@@ -237,8 +239,8 @@
   letter-spacing: 0.05em;
 }
 
-.tm-nw-note {
-  font-size: 0.74rem !important;
+.tm-nw-overlay .tm-nw-note {
+  font-size: 0.74rem;
 }
 
 .tm-nw-actions {
@@ -266,7 +268,7 @@
   image-rendering: pixelated;
   border: 2px solid rgba(255, 255, 255, 0.25);
   border-radius: 6px;
-  background: #07070f;
+  background: var(--tm-bg);
 }
 
 .tm-nw-touch {
@@ -346,8 +348,8 @@
     font-size: 0.62rem;
   }
 
-  .tm-nw-logo {
-    font-size: 1.15rem !important;
+  .tm-nw-overlay .tm-nw-logo {
+    font-size: 1.15rem;
   }
 
   .tm-nw-driver img {

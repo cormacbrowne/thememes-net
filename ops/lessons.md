@@ -255,4 +255,4 @@ Format:
 ### 4 Dec 2026: Neon Wreckers '86 (3D car-combat game)
 - **Worked:** a hand-rolled flat-shaded 3D renderer on a low-res pixelated canvas gave a true 80s look with no new dependency (52 KB lazy chunk). A headless CPU-vs-CPU sim caught an AI "orbiting" stalemate before any screenshot (fix: brake into tight turns).
 - **Didn't:** the first screenshots showed both spawns facing a tower and HUD text too small. Screenshot early. The project's pinned Playwright browser is missing in cloud containers: use a temp config with `executablePath` pointing at /opt/pw-browsers.
-- **Routing:** built directly, then QA + design in parallel (2 agents). Audio sign-off still owed for the synth SFX. No legal pass, because the art is code-drawn original pixel art with no images or assets.
+- **Routing:** built directly, then QA + design in parallel (2 agents). Audio sign-off given after one fix (boom throttle, no double crunch on blast KOs: stacked blasts can clip with no limiter). No legal pass, because the art is code-drawn original pixel art with no images or assets.

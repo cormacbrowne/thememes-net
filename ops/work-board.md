@@ -33,3 +33,4 @@ Statuses: `claimed` → `in progress` → `in review` → `done`
 |---|---|---|---|---|
 | T-000 | Agent team set up | Max | Claude | 2026-11-21 |
 | T-005/T-006 | Site polish and safety fixes (commit f65d82c) | team | Claude | 2026-11-22 |
+| T-015 | B004: unique AI pictures for the 16 dank sample memes (fixes '20 pictures repeating', T-011). Prompts → design-director OK → Cormac generates (Route A) → curate → design, legal, QA | image-studio, design-director | Claude (prompts) → Gemini app (Route A) | `claude/dreamy-volta-frpidb` | `assets/prompts/B004-seed-dank.md`, later `assets/inbox/B004/`, `public/seed/seed-dank-*.webp` | in progress: prompts being written | 2026-12-04 |

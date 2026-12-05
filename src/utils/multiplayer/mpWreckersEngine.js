@@ -14,11 +14,12 @@
  */
 
 import { WRECKERS_CAST } from '../../data/neonWreckersCast.js';
-import { NO_INPUT, wrapAngle } from '../neonWreckersEngine.js';
+import { NO_INPUT, PICKUP_TYPES, wrapAngle } from '../neonWreckersEngine.js';
 
 export const MP_WRECKERS = { minPlayers: 2, maxPlayers: 2 };
-export const NET_SEND_MS = 80; // ~12.5 messages a second each way
-export const INTERP_MS = 110; // how far behind live the remote car is drawn
+export const NET_SEND_MS = 100; // 10 messages a second each way
+export const IDLE_SEND_MS = 1000; // while waiting for the other machine, or after the match
+export const INTERP_MS = 140; // how far behind live the remote car is drawn
 export const STALE_MS = 1200; // no packets for this long = "waiting for …"
 const SNAP_LEAD_S = 0.05; // rough one-way delay used to lead the guest's reported pose
 const SNAP_DIST = 7; // corrections bigger than this snap instead of blending
@@ -186,11 +187,12 @@ export function packGuest(car, inp, nadeCount, seq) {
 
 /** Clamp anything a remote browser sends into sane ranges (never trust the other side). */
 export function sanitizeGuestPacket(raw) {
-  if (!raw || typeof raw !== 'object' || !raw.pose) return null;
+  if (!raw || typeof raw !== 'object' || !raw.pose || typeof raw.pose !== 'object') return null;
   const lim = (v, m) => Math.max(-m, Math.min(m, num(v)));
   const p = raw.pose;
   return {
-    seq: num(raw.seq),
+    seq: Math.max(0, Math.min(1e9, Math.floor(num(raw.seq)))),
+    sid: typeof raw.sid === 'string' ? raw.sid.slice(0, 16) : '',
     in: { throttle: lim(raw.in?.t, 1), steer: lim(raw.in?.s, 1), fire: Boolean(raw.in?.f), nade: false },
     nc: Math.max(0, Math.floor(num(raw.nc))),
     au: Math.max(0, Math.floor(num(raw.au))),
@@ -200,6 +202,63 @@ export function sanitizeGuestPacket(raw) {
       vx: lim(p.vx, 90), vy: lim(p.vy, 40), vz: lim(p.vz, 90),
       h: wrapAngle(num(p.h)), sp: lim(p.sp, 60)
     }
+  };
+}
+
+const MOODS = new Set(['normal', 'ouch', 'win']);
+const PICKUP_SET = new Set(PICKUP_TYPES);
+const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+const arr = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
+
+/**
+ * Guest: check a host snapshot before using it. Anything malformed is dropped or repaired so a
+ * bad packet (from a buggy or hostile browser in the room) can never stop the game loop.
+ */
+export function sanitizeSnapshot(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.cars) || raw.cars.length !== 2) return null;
+  const seq = num(raw.seq, NaN);
+  if (!Number.isFinite(seq)) return null;
+  const cars = raw.cars.map((c) => {
+    const o = c && typeof c === 'object' ? c : {};
+    const out = {};
+    for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'h', 'sp', 'spin', 'stun', 'hp', 'rs', 'inv', 'nd', 'tb', 'tr', 'ko', 'hf', 'qt', 'au', 'lf']) {
+      out[k] = num(o[k]);
+    }
+    out.x = Math.max(-95, Math.min(95, out.x));
+    out.z = Math.max(-95, Math.min(95, out.z));
+    out.y = Math.max(0, Math.min(60, out.y));
+    out.ko = Math.max(0, Math.min(99, Math.floor(out.ko)));
+    out.nd = Math.max(0, Math.min(20, Math.floor(out.nd)));
+    out.al = o.al ? 1 : 0;
+    out.md = MOODS.has(o.md) ? o.md : 'normal';
+    out.q = o.q ? str(o.q, 40) : null;
+    return out;
+  });
+  const nums = (row, n) => (Array.isArray(row) && row.length >= n ? row.slice(0, n).map((v) => num(v)) : null);
+  return {
+    seq: Math.min(1e9, Math.floor(seq)),
+    sid: str(raw.sid, 16),
+    t: num(raw.t),
+    cd: Math.max(0, Math.min(10, num(raw.cd))),
+    status: raw.status === 'over' ? 'over' : 'playing',
+    win: raw.win === 0 || raw.win === 1 ? raw.win : null,
+    end: num(raw.end),
+    shake: Math.max(0, Math.min(2, num(raw.shake))),
+    cars,
+    b: arr(raw.b, 120).map((r) => nums(r, 7)).filter(Boolean),
+    g: arr(raw.g, 30).map((r) => nums(r, 9)).filter(Boolean),
+    p: arr(raw.p, 32).map((v) => (PICKUP_SET.has(v) ? v : 0)),
+    an: arr(raw.an, 6)
+      .filter(Array.isArray)
+      .map(([text, colour, slot, ttl, max]) => [str(text, 24), /^#[0-9a-f]{3,8}$/i.test(colour) ? colour : '#ffffff', slot === 0 || slot === 1 ? slot : 'all', num(ttl), Math.max(0.1, num(max, 1))]),
+    ev: packEvents(arr(raw.ev, MAX_EVENTS).filter((e) => e && typeof e === 'object')).map((e) => ({
+      ...e,
+      slot: e.slot === 0 || e.slot === 1 ? e.slot : undefined,
+      victim: e.victim === 0 || e.victim === 1 ? e.victim : undefined,
+      by: e.by === 0 || e.by === 1 ? e.by : undefined,
+      x: e.x != null ? num(e.x) : undefined,
+      z: e.z != null ? num(e.z) : undefined
+    }))
   };
 }
 

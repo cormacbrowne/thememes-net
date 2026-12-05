@@ -9,6 +9,7 @@ import { WRECKERS_CAST, getCastMember, getPortraitDataUrl } from '../../data/neo
 import { SOUNDS, createEventPlayer } from '../../utils/neonWreckersAudio.js';
 import { KEYS_1P, readPad, useCoarsePointer } from '../../utils/neonWreckersInput.js';
 import {
+  IDLE_SEND_MS,
   INTERP_MS,
   NET_SEND_MS,
   STALE_MS,
@@ -21,7 +22,8 @@ import {
   packGuest,
   packSnapshot,
   projectilesFromSnapshot,
-  sanitizeGuestPacket
+  sanitizeGuestPacket,
+  sanitizeSnapshot
 } from '../../utils/multiplayer/mpWreckersEngine.js';
 import { TouchButton } from '../NeonWreckersControls.jsx';
 import { GameOverPanel } from './MpBits';
@@ -118,28 +120,42 @@ function LiveMatch({ roomCode, matchId, seats, mySlot, onOver, ended }) {
       }
     };
 
+    // A fresh id per mount: if either side reloads, its packet numbers restart and the other side
+    // must accept them instead of dropping them as old.
+    const sid = Math.random().toString(36).slice(2, 10);
     const net = { guest: null, guestAt: 0, appliedSeq: -1, lastNc: 0, snaps: [], snapAt: 0, events: [], appliedSnap: -1 };
     if (isSim) {
       channel.on('broadcast', { event: 'in' }, ({ payload }) => {
         const pkt = sanitizeGuestPacket(payload);
-        if (!pkt || (net.guest && pkt.seq <= net.guest.seq)) return;
+        if (!pkt) return;
+        if (net.guest && pkt.sid === net.guest.sid && pkt.seq <= net.guest.seq) return;
+        if (net.guest && pkt.sid !== net.guest.sid) net.appliedSeq = -1;
         net.guest = pkt;
         net.guestAt = performance.now();
       });
     } else {
       channel.on('broadcast', { event: 'snap' }, ({ payload }) => {
-        if (!payload || !Array.isArray(payload.cars) || payload.cars.length !== 2) return;
+        const snap = sanitizeSnapshot(payload);
+        if (!snap) return;
         const lastSnap = net.snaps[net.snaps.length - 1];
-        if (lastSnap && payload.seq <= lastSnap.snap.seq) return;
+        if (lastSnap && snap.sid === lastSnap.snap.sid && snap.seq <= lastSnap.snap.seq) return;
+        if (lastSnap && snap.sid !== lastSnap.snap.sid) {
+          net.snaps = [];
+          net.appliedSnap = -1;
+        }
         const rt = performance.now();
-        net.snaps.push({ rt, snap: payload });
+        net.snaps.push({ rt, snap });
         if (net.snaps.length > 12) net.snaps.shift();
-        if (Array.isArray(payload.ev)) net.events.push(...payload.ev.slice(0, 24));
+        net.events.push(...snap.ev);
+        if (net.events.length > 48) net.events.splice(0, net.events.length - 48);
         net.snapAt = rt;
       });
     }
     channel.subscribe((s) => {
-      if (s === 'SUBSCRIBED') subscribed = true;
+      if (s === 'SUBSCRIBED') {
+        subscribed = true;
+        setNetError(false);
+      }
       else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') setNetError(true);
       else if (s === 'CLOSED') subscribed = false;
     });
@@ -164,6 +180,7 @@ function LiveMatch({ roomCode, matchId, seats, mySlot, onOver, ended }) {
     let nadeHeld = false;
     let fireCd = 0;
     let ctx = null;
+    let endedAt = 0;
 
     const readInput = () => {
       const keys = keysRef.current;
@@ -240,10 +257,12 @@ function LiveMatch({ roomCode, matchId, seats, mySlot, onOver, ended }) {
           onOverRef.current?.({ winner: st.winner, kos: [st.cars[0].kos, st.cars[1].kos] });
         }
       }
-      if (now - sendAt >= NET_SEND_MS) {
+      // Full rate only while both machines are in the match; a trickle while waiting or after the end.
+      const every = started && guestFresh && !endedAt ? NET_SEND_MS : IDLE_SEND_MS;
+      if (now - sendAt >= every) {
         sendAt = now;
         seq += 1;
-        send('snap', packSnapshot(st, pending, seq));
+        send('snap', { ...packSnapshot(st, pending, seq), sid });
         pending = [];
       }
     };
@@ -315,10 +334,10 @@ function LiveMatch({ roomCode, matchId, seats, mySlot, onOver, ended }) {
         sendNow = true;
       }
       nadeHeld = input.nade;
-      if (sendNow || now - sendAt >= NET_SEND_MS) {
+      if (sendNow || now - sendAt >= (endedAt ? IDLE_SEND_MS : NET_SEND_MS)) {
         sendAt = now;
         seq += 1;
-        send('in', packGuest(me, input, nadeCount, seq));
+        send('in', { ...packGuest(me, input, nadeCount, seq), sid });
       }
     };
 
@@ -332,11 +351,18 @@ function LiveMatch({ roomCode, matchId, seats, mySlot, onOver, ended }) {
         canvas.width = w;
         canvas.height = h;
       }
-      const input = endedRef.current ? { ...NO_INPUT } : readInput();
-      if (isSim) hostFrame(now, dt, input);
-      else guestFrame(now, dt, input);
-      if (ctx) renderWreckers(ctx, st, view, { width: w, height: h, layout: layoutRef.current, dt, reduced, viewerSlot: mySlot });
+      if (endedRef.current && !endedAt) endedAt = now;
+      // A few seconds after the result, stop the loop: no more frames, no more packets.
+      if (endedAt && now - endedAt > 3000) return;
       raf = requestAnimationFrame(tick);
+      const input = endedAt ? { ...NO_INPUT } : readInput();
+      try {
+        if (isSim) hostFrame(now, dt, input);
+        else guestFrame(now, dt, input);
+        if (ctx) renderWreckers(ctx, st, view, { width: w, height: h, layout: layoutRef.current, dt, reduced, viewerSlot: mySlot });
+      } catch {
+        // A bad frame must never kill the match; the next snapshot or frame carries on.
+      }
     };
     raf = requestAnimationFrame(tick);
 

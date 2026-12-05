@@ -11,6 +11,7 @@ import {
   packSnapshot,
   projectilesFromSnapshot,
   sanitizeGuestPacket,
+  sanitizeSnapshot,
   wreckersReduce,
   wreckersStart,
   wreckersSyncPlayers
@@ -84,6 +85,35 @@ describe('online Wreckers net packets', () => {
     const b = guestInputFrom(pkt, a.nc, 120, 100);
     expect(b.input.nade).toBe(false);
     expect(guestInputFrom(pkt, 0, 5000, 100).input).toEqual({ ...NO_INPUT }); // stale = hands off
+  });
+
+  test('malformed or hostile snapshots are dropped or repaired, never thrown on', () => {
+    expect(sanitizeSnapshot(null)).toBeNull();
+    expect(sanitizeSnapshot({ seq: 1, cars: [{}] })).toBeNull();
+    expect(sanitizeSnapshot({ seq: 'x', cars: [{}, {}] })).toBeNull();
+    const snap = sanitizeSnapshot({
+      seq: 1e15,
+      cars: [{ x: 1e9, ko: 'lots', md: '<b>', q: 'x'.repeat(500) }, null],
+      b: 'nope',
+      g: [[1, 2], [1, 2, 3, 4, 5, 6, 7, 0, 1]],
+      p: ['turbo', '__proto__', 7],
+      an: [['HI', 'red;', 'all', 1, 1], 'junk'],
+      ev: [{ type: '__proto__' }, { type: 'boom', x: 'a', z: 3 }, null]
+    });
+    expect(snap.seq).toBe(1e9);
+    expect(snap.cars[0].x).toBe(95);
+    expect(snap.cars[0].ko).toBe(0);
+    expect(snap.cars[0].md).toBe('normal');
+    expect(snap.cars[0].q.length).toBe(40);
+    expect(snap.b).toEqual([]);
+    expect(snap.g).toHaveLength(1);
+    expect(snap.p).toEqual(['turbo', 0, 0]);
+    expect(snap.an).toEqual([['HI', '#ffffff', 'all', 1, 1]]);
+    expect(snap.ev.map((e) => e.type)).toEqual(['boom']);
+    // and it still applies cleanly to a local match
+    const local = createWreckersMatch({ mode: '2p', p1Char: 'rae', p2Char: 'chrome', rng: seeded(1) });
+    expect(() => applySnapshotStats(local, snap, 1)).not.toThrow();
+    expect(() => projectilesFromSnapshot(snap, 0.05, local.cars)).not.toThrow();
   });
 
   test('host ignores guest poses while it owns the car after a blast', () => {
@@ -176,7 +206,7 @@ describe('online Wreckers net packets', () => {
         c.respawn = rs[i];
       });
       guest.pickups = pk;
-      if (f % 5 === 0) toHost.push({ at: now + 60, p: JSON.parse(JSON.stringify(packGuest(guest.cars[1], gin, Math.floor(f / 90) + 1, (seq += 1)))) });
+      if (f % 6 === 0) toHost.push({ at: now + 60, p: JSON.parse(JSON.stringify(packGuest(guest.cars[1], gin, Math.floor(f / 90) + 1, (seq += 1)))) });
       // host simulates; its own car is a CPU-free sitting duck that fires back
       if (lastPkt) applyGuestPose(host.cars[1], lastPkt);
       const g = guestInputFrom(lastPkt, lastNc, now, now);
@@ -185,7 +215,7 @@ describe('online Wreckers net packets', () => {
       const ev = stepWreckers(host, [{ throttle: 0.6, steer: -0.3, fire: true, nade: f % 120 === 0 }, g.input], dt, rng);
       if (hostTookControl(ev, 1)) host.cars[1].auth = (host.cars[1].auth || 0) + 1;
       markRespawns(host, ev);
-      if (f % 5 === 0) toGuest.push({ at: now + 60, p: JSON.parse(JSON.stringify(packSnapshot(host, ev, f))) });
+      if (f % 6 === 0) toGuest.push({ at: now + 60, p: sanitizeSnapshot(JSON.parse(JSON.stringify(packSnapshot(host, ev, f)))) });
       if (host.cars[1].alive && guest.cars[1].alive && guest.cars[1].auth === host.cars[1].auth) {
         const d = Math.hypot(host.cars[1].x - guest.cars[1].x, host.cars[1].z - guest.cars[1].z);
         maxDrift = Math.max(maxDrift, d);

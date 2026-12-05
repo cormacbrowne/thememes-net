@@ -107,7 +107,7 @@ export function createEventPlayer() {
       } else if (ev.type === 'ko') {
         // A KO from a blast already has the boom's crunch: skip a second one to avoid clipping.
         SOUNDS.ko(!events.some((e) => e.type === 'boom'));
-      } else if (SOUNDS[ev.type]) {
+      } else if (Object.hasOwn(SOUNDS, ev.type)) {
         SOUNDS[ev.type]();
       }
     }

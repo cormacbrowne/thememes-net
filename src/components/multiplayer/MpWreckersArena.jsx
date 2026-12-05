@@ -460,7 +460,7 @@ function DriverPick({ state, me, mySlot, sendAction, portraits }) {
                     role="radio"
                     aria-checked={mine.charId === c.id}
                     disabled={taken}
-                    className={`tm-nw-driver ${mine.charId === c.id ? 'is-picked' : ''}`}
+                    className={`tm-nw-driver ${mine.charId === c.id ? 'is-picked' : ''} ${taken ? 'is-taken' : ''}`}
                     style={{ '--nw-driver': c.color }}
                     data-testid={`mp-wreckers-pick-${c.id}`}
                     onClick={() => {

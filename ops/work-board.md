@@ -62,3 +62,4 @@ Statuses: `claimed` → `in progress` → `in review` → `done`
 | T-000 | Agent team set up | Max | Claude | 2026-11-21 |
 | T-005/T-006 | Site polish and safety fixes (commit f65d82c) | team | Claude | 2026-11-22 |
 | T-wreckers | Neon Wreckers '86 3D car-combat game (branch claude/ecstatic-allen-suquq3; QA, design and audio signed off; live on main ff10377) | Max | Claude | 2026-12-04 |
+| T-wreckers-online | Neon Wreckers online 1v1 duel over a room link (QA, tech, design, audio signed off; merged to main) | Max | Claude | 2026-12-05 |

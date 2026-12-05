@@ -343,6 +343,23 @@
     display: none;
   }
 
+  .tm-nw-driver.is-taken .tm-nw-driver-perk {
+    display: block;
+  }
+
+  .tm-nw-touch,
+  .tm-nw-touch-group {
+    gap: 6px;
+  }
+
+  .tm-nw-steer {
+    min-width: 56px;
+  }
+
+  .tm-nw-fire {
+    min-width: 64px;
+  }
+
   .tm-nw-seg button {
     padding: 4px 10px;
     font-size: 0.62rem;
@@ -363,6 +380,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.tm-mp-wreckers .tm-nw-hud strong {
+  color: var(--tm-cyan);
 }
 
 .tm-mp-wreckers-pick {
@@ -411,7 +432,8 @@
 }
 
 .tm-nw-driver:disabled {
-  opacity: 0.4;
+  opacity: 0.55;
+  filter: grayscale(0.6);
   cursor: not-allowed;
 }
 

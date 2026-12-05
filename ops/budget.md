@@ -21,6 +21,7 @@
 ## Upgrade triggers (tech-lead watches these)
 - **Vercel → Pro:** before monetising (required), or when Hobby limits are hit.
 - **Supabase → Pro:** DB/storage/egress near 80% of the free limits, or pausing becomes a risk to users.
+- **Realtime (Neon Wreckers online, 5 Dec 2026):** a live duel sends ~20 packets/s (10 each way) while both players are in, 1/s while waiting, and stops 3 s after the result. Tech-lead's estimate, from memory and not yet checked against Supabase's limits page: Free ≈ 2M Realtime messages/month and ≈ 100 msgs/s per project, so ≈ 200–400 duels/month and only ~2–4 at the same moment before all rooms (poker, serpent…) get throttled. Trigger for Pro (~$25/mo): Realtime messages at 50% of the monthly quota, or any throttling reports. Set a Supabase usage alert at 50%.
 - **Anything else:** only with a cost/benefit note in `decisions.md`.
 
 ## Spend log

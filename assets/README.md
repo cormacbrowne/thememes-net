@@ -33,6 +33,6 @@ Today the starter feed (`src/data/starterMemes.js`) is 64 seed memes, `public/se
 ## Progress
 | Batch | Target | Prompts | In inbox | Curated | Published | Notes |
 |---|---|---|---|---|---|---|
-| B001 | seed-dank-01…04 (pilot) | 4 (design OK) | 0 | 0 | 0 | Route A sent to Cormac 21 Nov; prompts corrected for D-003 C3, use the current file; publish waits on D-003 C1-C7 |
+| B001 | seed-dank-01…04 (pilot) | 4 | 0 | 0 | 0 | Superseded by B006 (5 Dec) |
 | B002 | all 20 `tpl-*` templates (battles + house memes), priority | 20 (v2: `B002-v2.md`) | 20 final in `assets/inbox/B002/final/` | 20 staged, awaiting final design and human check | 0 | Route B in the built-in browser, Cormac clicks Save; originals are 2400×1792 JPEG; Media Watermark confirmed Off; publish waits on D-003 C2 and C4-C7 |
-| B006 | own pictures for seed-dank-01…16 (ends picture repeats, T-011) | 16 (`B006-seed-dank.md`, awaiting design OK) | 0 | 0 | 0 | Route A, one copy block for Cormac; photo-real only (B005 refusal lesson); placing needs new picture keys in `scripts/seed-captions.json` (tech-lead); publish waits on D-003 C1-C7 |
+| B006 | unique pictures for seed dank-01…16 (`feed-dank-*.webp`) | 16 (design OK 5 Dec) | 16 (1 variant each, JPEG) | 0 | 0 | Route B 5 Dec (Max typed prompts in Cormac's Gemini, Cormac saved); paste file `assets/prompts/B006-paste.txt`; 2 variants each; 4 of 16 neon accent |

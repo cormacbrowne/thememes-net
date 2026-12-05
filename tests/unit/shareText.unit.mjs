@@ -9,7 +9,8 @@ import {
   SITE_URL,
   canonicalShareUrl,
   ensureShareUrlInText,
-  linkSafeShareText
+  linkSafeShareText,
+  nativeSharePayload
 } from '../../src/utils/shareText.js';
 
 test('SITE_URL is the canonical https://www.thememes.net address', () => {
@@ -111,4 +112,37 @@ test('one-link rule handles full stops, case, line breaks and a trailing-slash h
     ensureShareUrlInText('Check THE MEMES.net', 'https://www.thememes.net/'),
     'Check https://www.thememes.net'
   );
+});
+
+// iOS makes a link preview for the url field AND for any URL in text, so the
+// card image showed twice. The link must travel in url only.
+test('nativeSharePayload carries the link once, in url only', () => {
+  const url = 'https://www.thememes.net/games/neon-wreckers?ref=game';
+  const p = nativeSharePayload({
+    title: 'Neon Wreckers 86 — Free Game on THE MEMES.net',
+    text: `Play Neon Wreckers 86 free online! 🎮 ${url}`,
+    url
+  });
+  assert.equal(p.url, url);
+  assert.equal(p.title, 'Neon Wreckers 86 — Free Game on THE MEMES');
+  assert.equal(p.text, 'Play Neon Wreckers 86 free online! 🎮');
+  for (const v of [p.title, p.text]) assert.doesNotMatch(v, /https?:|thememes\.net/i);
+});
+
+test('nativeSharePayload canonicalises the url and drops empty fields', () => {
+  const p = nativeSharePayload({ title: '', text: 'Visit thememes.net!', url: 'https://thememes.net/' });
+  assert.equal(p.url, 'https://www.thememes.net/');
+  assert.equal(p.text, 'Visit THE MEMES!');
+  assert.equal('title' in p, false);
+});
+
+test('nativeSharePayload only removes the exact target link, never part of a longer one', () => {
+  const home = nativeSharePayload({ text: 'try https://www.thememes.net/games/x now', url: '/' });
+  assert.equal(home.text, 'try THE MEMES now');
+  const a = nativeSharePayload({ text: 'see https://www.thememes.net/ab', url: '/a' });
+  assert.equal(a.text, 'see THE MEMES');
+  const ref = nativeSharePayload({ text: 'Go https://www.thememes.net/g?ref=game!', url: '/g?ref=game' });
+  assert.equal(ref.text, 'Go!');
+  const http = nativeSharePayload({ text: 'old http://www.thememes.net/z link', url: '/g' });
+  assert.equal(http.text, 'old THE MEMES link');
 });

@@ -53,7 +53,7 @@ const ArcadeInitialsModal = lazyWithRetry(() => import('./ArcadeInitialsModal'))
 const SwipeDeck = lazyWithRetry(() => import('./SwipeDeck'));
 const BattleArena = lazyWithRetry(() => import('./BattleArena'));
 import ArcadeLobby from './arcadeLobbyLazy';
-import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../utils/shareText.js';
+import { SITE_URL, nativeSharePayload } from '../utils/shareText.js';
 const NeonBingoGame = lazyWithRetry(() => import('./NeonBingoGame'));
 const MemeCrushGame = lazyWithRetry(() => import('./MemeCrushGame'));
 const MemeInvadersGame = lazyWithRetry(() => import('./MemeInvadersGame'));
@@ -153,11 +153,7 @@ export function FixedArcadeTopBar({
     navigator.clipboard?.writeText(shareUrl).catch(() => {});
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       navigator
-        .share({
-          title: linkSafeShareText(shareTitle),
-          text: ensureShareUrlInText(shareText, shareUrl),
-          url: shareUrl
-        })
+        .share(nativeSharePayload({ title: shareTitle, text: shareText, url: shareUrl }))
         .catch(() => {});
     }
     sfx.playPop?.(2);

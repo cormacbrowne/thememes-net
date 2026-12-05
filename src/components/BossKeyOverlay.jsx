@@ -4,7 +4,7 @@ import { sfx } from '../utils/soundEngine';
 import { PRANK_DISGUISE_TO_PATH, SITE_ORIGIN, getSeoRouteByPath } from '../data/seoRoutes';
 import CrackedScreenPrank from './CrackedScreenPrank';
 import './BossKeyOverlay.css';
-import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../utils/shareText.js';
+import { SITE_URL, nativeSharePayload } from '../utils/shareText.js';
 
 const DISGUISE_MODES = [
   { id: 'excel', label: '📊 1. Spreadsheet' },
@@ -147,11 +147,7 @@ export default function BossKeyOverlay({
     navigator.clipboard?.writeText(shareUrl).catch(() => {});
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       navigator
-        .share({
-          title: linkSafeShareText(shareTitle),
-          text: ensureShareUrlInText(shareText, shareUrl),
-          url: shareUrl
-        })
+        .share(nativeSharePayload({ title: shareTitle, text: shareText, url: shareUrl }))
         .catch(() => {});
     }
     sfx.playPop?.(2);

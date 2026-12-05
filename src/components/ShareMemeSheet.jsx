@@ -4,7 +4,7 @@ import { Share2, Download, Link2, X, Check } from 'lucide-react';
 import { exportMemeWithWatermark, triggerBlobDownload } from './forge/forgeEngine';
 import Sheet from './ui/Sheet';
 import './ShareMemeSheet.css';
-import { ensureShareUrlInText, linkSafeShareText } from '../utils/shareText.js';
+import { ensureShareUrlInText, linkSafeShareText, nativeSharePayload } from '../utils/shareText.js';
 
 /**
  * Share / save a posted meme with the thememes.net logo burned in (owner brief 17 Nov 2026).
@@ -45,7 +45,7 @@ export async function executeMemeNativeShare({
       return { status: 'shared', channel: 'native_file' };
     }
     if (typeof nav?.share === 'function') {
-      await nav.share({ title: shareTitle, text: ensureShareUrlInText(meme.title || '', shareUrl), url: shareUrl });
+      await nav.share(nativeSharePayload({ title: meme.title || 'Meme from THE MEMES.net', text: meme.title || '', url: shareUrl }));
       onTrack('meme_shared', { channel: 'native_link', meme_id: String(meme.id) });
       onShared?.('native_link');
       return { status: 'shared', channel: 'native_link' };

@@ -42,7 +42,7 @@ import PixelAvatar from './PixelAvatar';
 import PixelAvatarPicker from './PixelAvatarPicker';
 import HouseBadge from './HouseBadge';
 import './CreatorProfilePage.css';
-import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../utils/shareText.js';
+import { SITE_URL, ensureShareUrlInText, linkSafeShareText, nativeSharePayload } from '../utils/shareText.js';
 
 const NOTIF_PREFS_KEY = 'tm_notif_prefs_v1';
 const INITIAL_BADGE_COUNT = 4;
@@ -167,7 +167,7 @@ export default function CreatorProfilePage({
     const text = ensureShareUrlInText(`Check out @${cleanHandle} on THE MEMES.net`, url);
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.innerWidth <= 860) {
-        await navigator.share({ title, text, url });
+        await navigator.share(nativeSharePayload({ title, text, url }));
         track('meme_shared', { channel: 'profile_link' });
         return;
       }

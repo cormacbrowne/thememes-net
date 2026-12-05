@@ -5,7 +5,7 @@ import { VISIBLE_ARCADE_GAMES as ARCADE_GAMES_CATALOG } from '../data/arcadeGame
 import { FEATURE_CASINO_GAMES, CASINO_DISCLAIMER } from '../config/featureFlags';
 import NeonSign from './NeonSign';
 import SocialLinksBar from './SocialLinksBar';
-import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../utils/shareText.js';
+import { SITE_URL, ensureShareUrlInText, nativeSharePayload } from '../utils/shareText.js';
 
 export default function SeoDiscoveryFooter({
   onSelectCategory,
@@ -26,11 +26,13 @@ export default function SeoDiscoveryFooter({
     const shareMessage = ensureShareUrlInText(shareText, shareUrl);
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
-        await navigator.share({
-          title: linkSafeShareText('THE MEMES.net — Free Meme Generator, Soundboard & Retro Arcade Games'),
-          text: shareMessage,
-          url: shareUrl
-        });
+        await navigator.share(
+          nativeSharePayload({
+            title: 'THE MEMES.net — Free Meme Generator, Soundboard & Retro Arcade Games',
+            text: shareText,
+            url: shareUrl
+          })
+        );
         trackShareClicked(null, 'site_footer');
         sfx.playPop(2);
         setSharedSite(true);

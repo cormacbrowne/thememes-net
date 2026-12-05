@@ -5,7 +5,7 @@ import { useGameRoom, loadMpProfile, saveMpProfile } from '../../hooks/useGameRo
 import { MP_AVATARS, buildInviteUrl, sanitizePlayerName, splitSeats } from '../../utils/multiplayer/roomCore';
 import { MP_GAMES } from '../../utils/multiplayer/mpGames';
 import './Multiplayer.css';
-import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../../utils/shareText.js';
+import { SITE_URL, ensureShareUrlInText, nativeSharePayload } from '../../utils/shareText.js';
 
 const MpPokerTable = lazy(() => import('./MpPokerTable'));
 const MpTwentyOneTable = lazy(() => import('./MpTwentyOneTable'));
@@ -28,7 +28,7 @@ function InviteButton({ game, code, myName, compact = false }) {
     navigator.clipboard?.writeText(text).catch(() => {});
     if (typeof navigator.share === 'function') {
       pulse('share', { surface: 'mp_invite', method: 'native', game });
-      navigator.share({ title: linkSafeShareText(`${def.title} — THE MEMES.net`), text, url }).catch(() => {});
+      navigator.share(nativeSharePayload({ title: `${def.title} — THE MEMES.net`, text: def.invite(myName), url })).catch(() => {});
     } else {
       pulse('share', { surface: 'mp_invite', method: 'copy', game });
     }

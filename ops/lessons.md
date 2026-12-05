@@ -262,3 +262,8 @@ Format:
 - **Didn't:** the first version kept sending after the match ended (a quota leak) and trusted the host's packets. The tech lead and QA caught both, plus a double bump sound (audio) and a clipped FIRE button at 390 px (design). Lesson: any networked loop needs a stop condition and input validation on **both** sides from the start.
 - **Routing:** built directly. QA + tech-lead in parallel, then design + audio in parallel (2 agents at a time). The supabase.com docs are blocked from this sandbox, so the quota numbers are the tech lead's estimate: check them in the dashboard.
 
+
+### 5 Dec 2026: iPhone share showed the preview image twice
+- **Worked:** traced it to `navigator.share` getting the link in both `url` and `text`. iOS builds one preview for each. Fixed it once in a helper (`nativeSharePayload` in `src/utils/shareText.js`) and used it at all 10 share calls. Clipboard copies still carry the link.
+- **Didn't:** my first helper used split/join on the target URL, which cut longer site links apart (tech-lead caught it). Use exact-match callbacks for URL rewriting, never substring splits.
+- **Routing:** built directly. QA + tech-lead ran in parallel. No design, audio or legal step was needed (no visual, sound or content change). Screenshots n/a: share-sheet payload only.

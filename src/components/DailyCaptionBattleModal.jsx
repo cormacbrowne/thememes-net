@@ -19,7 +19,7 @@ import { track } from '../utils/analytics';
 import { triggerWinCelebration } from '../utils/winCelebration';
 import { AI_BATTLE_IMAGE_LABEL, isAiBattleImage } from '../utils/battleImages';
 import './DailyCaptionBattleModal.css';
-import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../utils/shareText.js';
+import { SITE_URL, nativeSharePayload } from '../utils/shareText.js';
 
 // Plan 2.1 — Daily Caption Battle v2: Enter / Vote / Ranking / Results.
 const TABS = [
@@ -316,11 +316,7 @@ export default function DailyCaptionBattleModal({
       });
     try {
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.innerWidth <= 860) {
-        await navigator.share({
-          title: linkSafeShareText(title),
-          text: ensureShareUrlInText(text, url),
-          url
-        });
+        await navigator.share(nativeSharePayload({ title, text, url }));
         recordShare();
         return;
       }

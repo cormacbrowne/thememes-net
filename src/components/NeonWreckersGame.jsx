@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import GameShell from './GameShell';
 import ResumeCountdown, { isReducedMotionActive } from './ui/ResumeCountdown';
 import { sfx } from '../utils/soundEngine';
+import { SOUNDS, createEventPlayer } from '../utils/neonWreckersAudio.js';
 import { isJuiceDisabled } from '../utils/juice';
 import {
   NW_BEST_SCORE_KEY,
@@ -12,19 +13,13 @@ import {
 } from '../utils/neonWreckersEngine.js';
 import { createViewState, renderAttract, renderWreckers } from '../utils/neonWreckersRender.js';
 import { WRECKERS_CAST, getCastMember, getPortraitDataUrl } from '../data/neonWreckersCast.js';
+import { TouchButton } from './NeonWreckersControls.jsx';
+import { KEYS_1P, useCoarsePointer } from '../utils/neonWreckersInput.js';
 import './NeonWreckersGame.css';
 
 const SIZES = { wide: [640, 360], tall: [400, 440] };
 
 // Keyboard map by KeyboardEvent.code so it works on any keyboard layout.
-const KEYS_1P = {
-  up: ['KeyW', 'ArrowUp'],
-  down: ['KeyS', 'ArrowDown'],
-  left: ['KeyA', 'ArrowLeft'],
-  right: ['KeyD', 'ArrowRight'],
-  fire: ['Space', 'KeyF', 'KeyJ', 'KeyL', 'Enter'],
-  nade: ['KeyG', 'KeyQ', 'KeyE', 'KeyK', 'ShiftLeft', 'ShiftRight']
-};
 const KEYS_2P = [
   {
     up: ['KeyW'],
@@ -64,134 +59,9 @@ function writeBest(score) {
   }
 }
 
-// ---------- tiny synth sounds through the site's sound engine (after a user gesture only) ----------
-function tone(freq, endFreq, dur, type = 'square', vol = 0.06, delay = 0) {
-  if (!sfx.enabled) return;
-  try {
-    sfx.init();
-    const ctx = sfx.ctx;
-    if (!ctx) return;
-    const t = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + dur);
-    gain.gain.setValueAtTime(vol, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(gain);
-    gain.connect(sfx._getOutputNode());
-    sfx._disconnectOnEnded?.(osc, [gain]);
-    osc.start(t);
-    osc.stop(t + dur + 0.02);
-  } catch {
-    // ignore audio errors
-  }
-}
 
-function crunch(dur, vol, cutoff) {
-  if (!sfx.enabled) return;
-  try {
-    sfx.init();
-    const ctx = sfx.ctx;
-    const buffer = sfx._getNoiseBuffer?.();
-    if (!ctx || !buffer) return;
-    const t = ctx.currentTime;
-    const src = ctx.createBufferSource();
-    src.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(cutoff, t);
-    filter.frequency.exponentialRampToValueAtTime(80, t + dur);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(vol, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(sfx._getOutputNode());
-    sfx._disconnectOnEnded?.(src, [filter, gain]);
-    src.start(t);
-    src.stop(t + dur + 0.02);
-  } catch {
-    // ignore audio errors
-  }
-}
 
-const SOUNDS = {
-  shoot: () => tone(920, 380, 0.07, 'square', 0.03),
-  hit: () => tone(260, 110, 0.09, 'square', 0.05),
-  throw: () => tone(260, 720, 0.16, 'triangle', 0.06),
-  boom: () => {
-    crunch(0.5, 0.32, 1100);
-    tone(110, 38, 0.4, 'sine', 0.22);
-  },
-  ko: (withCrunch = true) => {
-    if (withCrunch) crunch(0.8, 0.38, 700);
-    [523, 392, 330, 262].forEach((f, i) => tone(f, f * 0.98, 0.1, 'square', 0.05, i * 0.07));
-  },
-  jump: () => tone(200, 980, 0.28, 'square', 0.04),
-  land: () => crunch(0.12, 0.14, 500),
-  bump: () => crunch(0.07, 0.1, 380),
-  pickup: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.07, 'square', 0.045, i * 0.05)),
-  count: () => tone(440, 440, 0.12, 'square', 0.06),
-  go: () => tone(880, 880, 0.3, 'square', 0.07),
-  win: () => [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, f, 0.12, 'square', 0.05, i * 0.1)),
-  lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, f * 0.97, 0.18, 'triangle', 0.06, i * 0.16))
-};
-
-function useCoarsePointer() {
-  const [coarse, setCoarse] = useState(() => {
-    try {
-      return window.matchMedia('(pointer: coarse)').matches;
-    } catch {
-      return false;
-    }
-  });
-  useEffect(() => {
-    let mq;
-    try {
-      mq = window.matchMedia('(pointer: coarse)');
-    } catch {
-      return undefined;
-    }
-    const onChange = () => setCoarse(mq.matches);
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
-  return coarse;
-}
-
-function TouchButton({ touchRef, field, label, className, aria }) {
-  const set = (e, val) => {
-    if (val) {
-      e.preventDefault();
-      try {
-        e.currentTarget.setPointerCapture?.(e.pointerId);
-      } catch {
-        // ignore capture errors
-      }
-    }
-    const t = touchRef.current;
-    t[field] = val;
-    if (val) t.used = true;
-  };
-  return (
-    <button
-      type="button"
-      className={`tm-nw-touch-btn ${className}`}
-      aria-label={aria}
-      onPointerDown={(e) => set(e, true)}
-      onPointerUp={(e) => set(e, false)}
-      onPointerCancel={(e) => set(e, false)}
-      onLostPointerCapture={(e) => set(e, false)}
-      onContextMenu={(e) => e.preventDefault()}
-    >
-      {label}
-    </button>
-  );
-}
-
-export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunRestart, onBackToFeed }) {
+export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunRestart, onBackToFeed, onPlayWithFriends = null }) {
   const [screen, setScreen] = useState('title'); // title | playing | paused | over
   const [mode, setMode] = useState('1p');
   const [p1Char, setP1Char] = useState('rae');
@@ -215,7 +85,6 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
   const layoutRef = useRef('wide');
   const resumingRef = useRef(false);
   const restartTimerRef = useRef(0);
-  const sfxClockRef = useRef({ shoot: 0, bump: 0, hit: 0, boom: 0 });
   const padStartRef = useRef([false, false]);
 
   const portraits = useMemo(() => {
@@ -467,37 +336,7 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
       return inputs;
     };
 
-    const playEvents = (events, now) => {
-      const clock = sfxClockRef.current;
-      for (const ev of events) {
-        if (ev.type === 'shoot') {
-          if (now - clock.shoot > 70) {
-            clock.shoot = now;
-            SOUNDS.shoot();
-          }
-        } else if (ev.type === 'bump' || ev.type === 'land') {
-          if (now - clock.bump > 160) {
-            clock.bump = now;
-            SOUNDS[ev.type]();
-          }
-        } else if (ev.type === 'hit') {
-          if (now - clock.hit > 60) {
-            clock.hit = now;
-            SOUNDS.hit();
-          }
-        } else if (ev.type === 'boom') {
-          if (now - clock.boom > 120) {
-            clock.boom = now;
-            SOUNDS.boom();
-          }
-        } else if (ev.type === 'ko') {
-          // A KO from a blast already has the boom's crunch: skip a second one to avoid clipping.
-          SOUNDS.ko(!events.some((e) => e.type === 'boom'));
-        } else if (SOUNDS[ev.type]) {
-          SOUNDS[ev.type]();
-        }
-      }
-    };
+    const playEvents = createEventPlayer();
 
     const tick = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
@@ -574,11 +413,14 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
       onToggleSound={onToggleSound}
       onBack={onBackToFeed}
       sharePath="/games/neon-wreckers"
+      onPlayWithFriends={onPlayWithFriends}
+      friendsLabel="2"
       howToPlay={[
         'Drive round the neon arena, blast your rival with your twin blasters and lob bouncing grenades. First to 5 K.O.s wins.',
         '1P vs CPU: WASD or arrow keys to drive, Space/F to fire, G/Q/Shift for grenades. Beat every rival to climb the stages.',
         '2P split-screen on one keyboard: P1 = WASD + Space/F fire + G/Q grenade · P2 = Arrows + L or / fire + K or . grenade. Two gamepads work too (RT gas, LT reverse, A fire, B grenade).',
         'Hit the yellow jump pads for big air, grab pickups (G grenades, + repair, T turbo, 3 triple shot) and ram at speed for bonus damage.',
+        'Online duel: tap 👥 Play Friends, send your friend the link, both pick a driver and hit READY. One player per device.',
         'On phones the car accelerates on its own: steer with the arrows, hold FIRE, tap BOMB. Switching tabs pauses the match.'
       ]}
     >
@@ -685,7 +527,7 @@ export default function NeonWreckersGame({ soundOn = true, onToggleSound, onRunR
                 ▶ START {mode === '1p' ? `VS ${getCastMember(rivalId).name}` : 'DUEL'}
               </button>
               {mode === '2p' && coarse ? (
-                <p className="tm-nw-note">2P needs a keyboard or two gamepads. On a phone, try 1P vs CPU.</p>
+                <p className="tm-nw-note">Split-screen needs a keyboard or two gamepads. On phones, tap 👥 Play Friends at the top for an online duel.</p>
               ) : null}
             </div>
           )}

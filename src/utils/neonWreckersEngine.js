@@ -197,7 +197,7 @@ function setMood(car, mood, t) {
   car.moodT = t;
 }
 
-function spawnBurst(st, x, y, z, colours, count, speed, rng, size = 1) {
+export function spawnBurst(st, x, y, z, colours, count, speed, rng, size = 1) {
   const cap = st.particleCap || 420;
   for (let i = 0; i < count; i += 1) {
     if (st.particles.length >= cap) st.particles.shift();

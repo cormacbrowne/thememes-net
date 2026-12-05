@@ -737,7 +737,7 @@ function drawViewport(ctx, st, view, slot, vx, vy, vw, vh, dt, reduced) {
 /**
  * Renders a whole frame. layout: 'wide' (split left/right) or 'tall' (split top/bottom).
  */
-export function renderWreckers(ctx, st, view, { width, height, layout = 'wide', dt = 1 / 60, reduced = false } = {}) {
+export function renderWreckers(ctx, st, view, { width, height, layout = 'wide', dt = 1 / 60, reduced = false, viewerSlot = 0 } = {}) {
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#05010f';
   ctx.fillRect(0, 0, width, height);
@@ -757,7 +757,7 @@ export function renderWreckers(ctx, st, view, { width, height, layout = 'wide', 
       ctx.fillRect(hw - 1, 0, 2, height);
     }
   } else {
-    drawViewport(ctx, st, view, 0, 0, 0, width, height, dt, reduced);
+    drawViewport(ctx, st, view, viewerSlot, 0, 0, width, height, dt, reduced);
   }
 }
 

@@ -992,20 +992,25 @@ export default function GameRouter({
 
       {viewMode === 'wreckers' && (
         <Suspense fallback={<MemeSkeletonGrid count={3} />}>
-          <NeonWreckersGame
-            soundOn={soundOn}
-            onToggleSound={() => {
-              const nextState = !soundOn;
-              sfx.enabled = nextState;
-              setSoundOn(nextState);
-              if (nextState) sfx.playToggle();
-            }}
-            onRunRestart={handleRunRestart}
-            onBackToFeed={() => {
-              sfx.playToggle();
-              setViewMode('feed');
-            }}
-          />
+          {activeRoom ? (
+            <MultiplayerRoom key={activeRoom.code} game={activeRoom.game} code={activeRoom.code} onLeave={leaveMpRoom} />
+          ) : (
+            <NeonWreckersGame
+              onPlayWithFriends={() => openMpRoom('wreckers')}
+              soundOn={soundOn}
+              onToggleSound={() => {
+                const nextState = !soundOn;
+                sfx.enabled = nextState;
+                setSoundOn(nextState);
+                if (nextState) sfx.playToggle();
+              }}
+              onRunRestart={handleRunRestart}
+              onBackToFeed={() => {
+                sfx.playToggle();
+                setViewMode('feed');
+              }}
+            />
+          )}
         </Suspense>
       )}
 

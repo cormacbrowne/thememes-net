@@ -10,10 +10,11 @@ import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../../utils/s
 const MpPokerTable = lazy(() => import('./MpPokerTable'));
 const MpTwentyOneTable = lazy(() => import('./MpTwentyOneTable'));
 const MpSerpentArena = lazy(() => import('./MpSerpentArena'));
+const MpWreckersArena = lazy(() => import('./MpWreckersArena'));
 const MpThousandTable = lazy(() => import('./MpThousandTable'));
 const ThousandRules = lazy(() => import('../thousand/ThousandRules'));
 
-const BOARDS = { poker: MpPokerTable, blackjack: MpTwentyOneTable, serpent: MpSerpentArena, thousand: MpThousandTable };
+const BOARDS = { poker: MpPokerTable, blackjack: MpTwentyOneTable, serpent: MpSerpentArena, thousand: MpThousandTable, wreckers: MpWreckersArena };
 const RULES = { thousand: ThousandRules };
 const HEARTBEAT_MS = 4000;
 
@@ -333,6 +334,7 @@ export default function MultiplayerRoom({ game, code, onLeave }) {
             onRematch={startGame}
             onLobby={backToLobby}
             canRematch={isHost && tableSize >= def.minPlayers}
+            roomCode={code}
           />
         </Suspense>
       )}

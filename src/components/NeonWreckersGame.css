@@ -358,6 +358,77 @@
   }
 }
 
+/* ---------- online duel (multiplayer room) ---------- */
+.tm-mp-wreckers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tm-mp-wreckers-pick {
+  align-items: center;
+  padding: 10px 6px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(25, 240, 255, 0.35);
+  background: rgba(6, 11, 24, 0.9);
+}
+
+.tm-mp-wreckers-seats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.tm-mp-wreckers-seat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--tm-text-soft);
+}
+
+.tm-mp-wreckers-seat.is-me {
+  border-color: var(--tm-cyan);
+}
+
+.tm-mp-wreckers-seat img {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.tm-mp-wreckers-seats .tm-mp-waiting {
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+}
+
+.tm-nw-driver:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tm-nw-overlay.tm-nw-net-wait {
+  inset: auto 0 auto 0;
+  top: 38%;
+  padding: 10px;
+  background: rgba(5, 1, 15, 0.78);
+  pointer-events: none;
+}
+
+@media (max-width: 420px) {
+  .tm-mp-wreckers-seats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tm-nw-driver {
     transition: none;

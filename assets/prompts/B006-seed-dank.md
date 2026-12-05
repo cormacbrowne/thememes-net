@@ -1,3 +1,5 @@
+> **RETIRED 5 Dec 2026.** Superseded by `B004-seed-dank.md` / `B004-paste.md` (design-approved 4 Dec). Do not generate from this file.
+
 # Batch B006: own pictures for the 16 dank sample memes (seed-dank-01…16)
 
 **Status (2 Dec 2026):** prompts written by image-studio for Max. Needs design-director OK, then Cormac generates (Route A). Same D-003 C1-C7 conditions as B004/B005 (Media Watermark **Off**, SynthID test, AI label, one log row per image). Nothing is published until legal clears the batch.

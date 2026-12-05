@@ -281,3 +281,8 @@ Format:
 - **Fix:** one-link rule in `src/utils/shareText.js` — when the target is a deep link, homepage-only mentions become plain "THE MEMES" (doesn't auto-link). Fixed once in the helper, so every share button benefits. Battle copy now: `⚔️ Caption battle: "<title>". Think you can out-caption me? <link>`.
 - **Check that worked:** QA ran edge cases through the helper (full stops, upper case, blank lines, trailing slash) and caught 4 misses before ship.
 - **Routing note:** small copy/helper fix — Claude Code end to end, no Antigravity step needed.
+
+### 5 Dec 2026: Cloud-to-local sync
+- **Worked:** unshallow the clone first (`git fetch --unshallow`). In a shallow clone, every old branch looked like it had about 280 unmerged commits. After unshallowing, only 4 branches had real leftovers, and all of them were documents.
+- **Didn't:** two sessions wrote prompts for the same 16 dank pictures (B006 on 2 Dec, then B004 on 4 Dec, which reused a batch number). Check `assets/README.md` and the work board for an open batch on the same target before starting a new one.
+- **Routing:** Max, directly. The auto-mode permission check blocks pushes to `main` from the cloud session, even after Cormac says yes in chat.

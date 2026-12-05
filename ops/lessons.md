@@ -276,3 +276,8 @@ Format:
 - Worked: design review caught real problems before any generation spend: the face zone overlapped the bottom caption fade, and the shared block was still all-neon, the look Cormac had called samey. Fixing prompts is cheaper than regenerating.
 - Didn't: `design/ai-image-style.md` had drifted from the B002-v2 look Cormac approved. Style changes agreed in a batch must go back into the style file the same day.
 - Routing note: Claude for prompts and review (image-studio → design-director), Route A for generation. A paste sheet with each prompt already merged with the shared block saves Cormac 16 manual merges.
+## 2026-11-25 — Share messages carried two links (homepage + deep link)
+- **What broke:** battle share text said "on THE MEMES.net"; `linkSafeShareText` turned that into the homepage URL, then `ensureShareUrlInText` appended the battle URL, so iMessage showed two links.
+- **Fix:** one-link rule in `src/utils/shareText.js` — when the target is a deep link, homepage-only mentions become plain "THE MEMES" (doesn't auto-link). Fixed once in the helper, so every share button benefits. Battle copy now: `⚔️ Caption battle: "<title>". Think you can out-caption me? <link>`.
+- **Check that worked:** QA ran edge cases through the helper (full stops, upper case, blank lines, trailing slash) and caught 4 misses before ship.
+- **Routing note:** small copy/helper fix — Claude Code end to end, no Antigravity step needed.

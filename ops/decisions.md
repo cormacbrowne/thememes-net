@@ -157,3 +157,15 @@ Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
 - **Uploads stay open** meanwhile (Cormac declined a pause). **No lawyer** (Cormac declined advice).
 - **Timing (Cormac, 30 November 2026):** Cormac first chose to wait for NCA approval, then chose to keep the Cloudflare tool on because traffic is very low. Legal's remaining conditions are being finished while it is on. He will not email the NCA again.
 - **Open:** the NCA was to confirm how to hold the material safely before long-term storage goes live. With no email going out, this comes back to Cormac with legal's view when T-042 is ready to deploy.
+- **Follow-ups approved (Cormac, 30 Nov 2026), T-043:** legal's C1-C6 after T-042 deploys. Due dates count from that deploy.
+
+## D-016: Max keeps typing prompts into Gemini, Route B (Cormac, 5 Dec 2026)
+- **Risk raised:** legal-compliance said Google's Terms restrict automated access to its services. Max typing prompts into Gemini in the browser pane, in Cormac's signed-in account, counts as automated access. On 5 Dec Google's robot check (`google.com/sorry`) blocked downloads from the pane, then Gemini refused new images there. B004, B005 and 11 of the 16 B006 images were made this way.
+- **Decision:** Cormac chose to keep Route B, so he accepts the risk to his Google account. Max does not get past robot checks or CAPTCHAs. If one appears, Cormac saves the images or pastes the prompts himself in his own Chrome (Route A), as he did for 5 B006 re-rolls.
+- **To revisit:** if Google flags the account again or restricts it, or if legal's annual D-003 recheck (Feb 2027) finds the terms have tightened.
+
+## D-017: No per-batch SynthID test (Cormac, 5 Dec 2026)
+- **Change to D-003 C2:** Cormac decided we don't need to test one image per batch with Gemini's verification tool. Gemini puts SynthID in everything it makes. The 21 Nov test showed it survives our crop, WebP conversion and captions.
+- **Still in force:** never deliberately remove or attack SynthID, and keep the original downloads.
+- **Retest once** if the processing pipeline changes (new encoder, heavy filters or AI upscaling), or at the D-003 recheck (21 Feb 2027).
+- **C1, visible mark (5 Dec):** Max viewed the 8 re-roll originals and image-studio curated the first 8 at full size. None of the 16 has a visible Gemini mark, so the watermark setting is still Off in practice.

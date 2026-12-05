@@ -281,7 +281,7 @@ function LiveMatch({ roomCode, matchId, seats, mySlot, onOver, ended }) {
         net.events = [];
         evs.forEach(fxFor);
         // Our own shots, jumps and landings were already heard locally, without the delay.
-        playEvents(evs, now, (ev) => ev.slot === GUEST_SLOT && (ev.type === 'shoot' || ev.type === 'jump' || ev.type === 'land'));
+        playEvents(evs, now, (ev) => ev.slot === GUEST_SLOT && (ev.type === 'shoot' || ev.type === 'jump' || ev.type === 'land' || ev.type === 'bump'));
       }
 
       // Drive our own car locally. The host owns bolts, grenades, pickups, damage and respawns,
@@ -301,7 +301,7 @@ function LiveMatch({ roomCode, matchId, seats, mySlot, onOver, ended }) {
       st.cars.forEach((c, i) => {
         c.respawn = respawns[i];
       });
-      playEvents(local.filter((e) => (e.slot === GUEST_SLOT && (e.type === 'jump' || e.type === 'land')) || e.type === 'bump'), now);
+      playEvents(local.filter((e) => e.slot === GUEST_SLOT && (e.type === 'jump' || e.type === 'land' || e.type === 'bump')), now);
 
       // Host car (and our own wreck while it tumbles) drawn slightly in the past, smoothly.
       const renderAt = now - INTERP_MS;

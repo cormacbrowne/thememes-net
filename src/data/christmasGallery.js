@@ -5,7 +5,7 @@
 // Page text, shared by the prerender (via the SEO route copy file) and ChristmasMemesPage.jsx.
 export const CHRISTMAS_INTRO = [
   'Christmas memes on THE MEMES.net are original, made for the season, and a little bit unhinged. Think a tabby cat riding a toppling tree, a hamster who has opened every advent door at once, a golden retriever lost in a ball of fairy lights, a dog in a jumper so loud it has its own weather, and a squirrel defeated by one last mince pie. Every picture is a new AI-generated image, labelled as one, so you can caption and share it without worrying about whose photo it is.',
-  'All through December the Daily Caption Battle runs as an advent calendar: a new festive picture every day at midnight UTC, one caption each, and the community votes for the funniest. The winner takes the crown and a place in the Hall of Fame. Past advent pictures appear below, and today’s battle sits at the top of the feed.',
+  'All through December the Daily Caption Battle runs as an advent calendar: a new festive picture every day at midnight UTC, one caption each, and the community votes for the funniest. The winner takes the crown and a place in the Hall of Fame. This year’s advent pictures so far appear below, and today’s battle sits at the top of the feed.',
   'Want your own Christmas meme? Open the meme generator, pick a classic format like Two Buttons (one more mince pie or stop now), Trade Offer (I receive: the good chocolates; you receive: the coffee creams) or Always Has Been (wait, it’s all leftovers?), and add your text. Download it, post it to the feed, or send it to the family group chat. Works on phones, tablets and desktop, with no account needed to make one.'
 ];
 

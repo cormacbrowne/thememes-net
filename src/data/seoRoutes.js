@@ -629,6 +629,7 @@ const ALL_SEO_ROUTES = [
     viewMode: 'feed',
     category: 'all',
     prerenderChristmas: true,
+    schemaType: 'CollectionPage',
     ogImage: 'https://www.thememes.net/seed/battle-advent-tree-cat.webp',
   },
   {

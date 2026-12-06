@@ -289,9 +289,9 @@ export const SEO_ROUTE_FAQ = {
     { q: 'Does it help me learn basic strategy?', a: 'Yes. The Cyber-Visor hint at the bottom of the table shows the basic-strategy move for your hand against the dealer’s card.' }
   ],
   ['/games/speed-swipe']: [
-    { q: 'How does Meme Speed Swipe work?', a: 'Memes appear one at a time. Swipe right (or press the right arrow) for Dank, left for Cringe. Fast streaks build an XP multiplier.' },
-    { q: 'Do my swipes count for anything?', a: 'Yes. Swipes help push rising community memes up the Hot feed.' },
-    { q: 'Can I caption a meme I like?', a: 'Yes. Open any card in the meme editor and write your own top and bottom text.' }
+    { q: 'How does Meme Speed Swipe work?', a: 'Memes appear one at a time. Swipe right (or press →) to upvote, swipe up (↑) for a 2x Super vote, or swipe left (←) to skip. Fast streaks build an XP multiplier.' },
+    { q: 'Do my swipes count for anything?', a: 'Yes. Upvotes and Super votes help push rising community memes up the Hot feed.' },
+    { q: 'Can I make my own meme?', a: 'Yes. Open the meme generator, pick a template or upload a picture, and add your text.' }
   ],
   ['/prank-screens']: [
     { q: 'Are the prank screens safe?', a: 'Yes. They are web pages that only look like system screens. Nothing is installed, changed or deleted, and Escape or the close button ends the prank straight away.' },

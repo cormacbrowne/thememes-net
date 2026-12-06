@@ -96,7 +96,7 @@ export default function PrankScreensPage({ onOpen }) {
         <h1>Fake Prank Screens</h1>
         <p>
           Tap a prank, go fullscreen, hand over the phone or computer. Fake updates, crash screens, cracked
-          glass and more, all harmless and all free. Press Esc or tap ✕ to end the joke.
+          glass and more, all harmless, with nothing to install. Press Esc or tap ✕ to end the joke.
         </p>
       </header>
 

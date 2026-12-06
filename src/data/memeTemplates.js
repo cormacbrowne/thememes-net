@@ -993,7 +993,7 @@ const RAW_TEMPLATES = [
   {
     slug: 'yes-chad',
     name: 'Calm Yes',
-    aka: ['Nordic Gamer Meme', 'Yes Meme', 'Chad Yes', 'Average Enjoyer Yes'],
+    aka: ['Nordic Gamer Meme', 'Yes Meme'], // T-048 legal: no character names (D-009 / T-029 L2)
     category: 'dank',
     summary: 'A crude frowning cartoon man points accusingly at a calm, bearded blond man.',
     meaning:

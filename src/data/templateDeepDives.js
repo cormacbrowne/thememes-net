@@ -99,7 +99,7 @@ export const TEMPLATE_DEEP_DIVES = {
   },
   'yes-chad': {
     origin:
-      'The calm “Yes.” reply grew out of the bearded “Yes Chad” comic that spread around 2019: someone points out something embarrassing, and the bearded figure simply agrees, with zero shame.',
+      'The calm “Yes.” reply grew out of a bearded-figure comic that spread around 2019: someone points out something embarrassing, and the calm, bearded figure simply agrees, with zero shame.',
     whenToUse:
       'Use it to own a habit people make fun of. The accusation should sound like a gotcha; the reply is always just “Yes.”',
     examples: [
@@ -112,7 +112,7 @@ export const TEMPLATE_DEEP_DIVES = {
   },
   'absolute-cinema': {
     origin:
-      'Absolute Cinema went viral in 2024, built on a picture of a film director holding up both hands as if framing a masterpiece. People use it to declare something ordinary a work of art.',
+      'Absolute Cinema went viral in 2024 as a reaction picture of a man holding up both hands, eyes closed, as if he has just watched a masterpiece. People use it to declare something ordinary a work of art. Our version is an original AI-generated picture made for THE MEMES.net.',
     whenToUse:
       'Use it when something small goes perfectly: a perfect throw, a perfect bit of timing, a perfect plot twist in real life. The more mundane the moment, the funnier the praise.',
     examples: [

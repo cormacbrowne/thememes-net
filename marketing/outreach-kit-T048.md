@@ -14,6 +14,7 @@ Google needs other sites pointing at us before it trusts us for "meme generator"
 | 7 | Product Hunt / Indie Hackers "Show" post | "An 80s arcade meme site with a daily caption battle" | / |
 
 Rules: one post per community per week at most; read each sub's rules first; never fake votes or accounts (Reddit bans this, and it breaches ASA/CMA rules on fake reviews).
+Battle pictures are AI-generated: tick TikTok's "AI-generated content" label, skip subs that ban AI images, and credit the winning caption's handle. Don't submit casino-style games (Derby, slots, roulette, blackjack, poker) to game directories, and read each directory's developer terms (exclusivity, outbound links) before submitting.
 
 ## 2. Ready-to-post text
 **Reddit (r/WebGames):** "I made Neon Derby '86, a silly 80s neon horse race with eight joke horses, photo finishes and play money only. Runs in the browser, no sign-up. Feedback welcome." + link.
@@ -26,4 +27,4 @@ Rules: one post per community per week at most; read each sub's rules first; nev
 An "Embed this meme" button that gives a copy-paste snippet with a link back to the meme page. When bloggers or forums embed a meme, we get a real link.
 
 ## 4. New templates still to make (image pipeline, Gemini)
-GSC shows searches for formats we don't have: **Upper Text Bottom Text**, **Jenga Tower**, and a **"Stay thirsty"-style interesting-man** format (original character only, no real person or brand). Prompts go to image-studio as batch B007. Each needs legal's usual D-003 checks before publishing.
+GSC shows searches for formats we don't have: **Upper Text Bottom Text**, a **wobbly block tower** format (no Jenga name, logo or branded blocks), and an **"interesting man" quote** format (original character only: no real person, no beer, no ad slogan or brand). Prompts go to image-studio as batch B007. Each needs legal's usual D-003 checks before publishing.

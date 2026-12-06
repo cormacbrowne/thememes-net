@@ -22,13 +22,13 @@ export default function SeoDiscoveryFooter({
   const handleShareSite = async () => {
     const shareUrl = `${SITE_URL}/?ref=footer`;
     const shareText =
-      '🔥 Check out THE MEMES.net — Community Meme Feed, Free Meme Generator, Soundboard & Retro Arcade Games!';
+      '🔥 Check out THE MEMES.net — Community Meme Feed, Meme Generator, Soundboard & Retro Arcade Games!';
     const shareMessage = ensureShareUrlInText(shareText, shareUrl);
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share(
           nativeSharePayload({
-            title: 'THE MEMES.net — Free Meme Generator, Soundboard & Retro Arcade Games',
+            title: 'THE MEMES.net — Meme Generator, Soundboard & Retro Arcade Games',
             text: shareText,
             url: shareUrl
           })
@@ -158,14 +158,14 @@ export default function SeoDiscoveryFooter({
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, onOpenBlankStudio)}
               >
-                🎨 Free Online Meme Generator (Top &amp; Bottom Text)
+                🎨 Online Meme Generator (Top &amp; Bottom Text)
               </a>
               <a
                 href="/templates"
                 className="tm-seo-link"
                 onClick={(e) => (onOpenTemplates ? handleSpaLinkClick(e, onOpenTemplates) : undefined)}
               >
-                🖼️ Free Meme Templates (Two Buttons, Expanding Brain, IQ Bell Curve…)
+                🖼️ Meme Templates (Two Buttons, Expanding Brain, IQ Bell Curve…)
               </a>
               <a
                 href="/meme-soundboard"
@@ -363,7 +363,7 @@ export default function SeoDiscoveryFooter({
                     className="tm-seo-link"
                     onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pusher'))}
                   >
-                    🎰 Neon Coin Dozer &apos;86 (Coin Pusher Online Free)
+                    🎰 Neon Coin Dozer &apos;86 (Coin Pusher Online)
                   </a>
                   <a
                     href="/games/magic-8-ball"

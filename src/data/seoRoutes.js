@@ -128,10 +128,10 @@ export const PRANK_DISGUISE_TO_PATH = {
 const ALL_SEO_ROUTES = [
   {
     path: '/',
-    title: 'Meme Maker & Funny Memes — Free, No Sign-Up | THE MEMES.net',
+    title: 'Meme Maker & Funny Memes, 80s Arcade Style | THE MEMES.net',
     description:
-      'Scroll funny memes, vote in the Daily Caption Battle and make your own in seconds, with AI to help write the joke. Free, no sign-up to make one.',
-    h1: 'Free Meme & GIF Maker + Funny Community Memes',
+      'Scroll funny memes, vote in the Daily Caption Battle and make your own in seconds, with AI to help write the joke. No account, no app.',
+    h1: 'Meme & GIF Maker + Funny Community Memes',
     kicker: 'THE MEMES.net // Instant Memes, GIFs & Classic Captions',
     changefreq: 'hourly',
     priority: '1.0',
@@ -140,10 +140,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/meme-generator',
-    title: 'Free Meme & GIF Generator — No Sign-Up | THE MEMES.net',
+    title: 'Meme Generator with AI Captions & GIFs | THE MEMES.net',
     description:
-      'Free, no sign-up to make one: upload a photo or GIF or pick a template, add top/bottom text or AI captions, then download or share in seconds.',
-    h1: 'Free Meme Generator & GIF Maker',
+      'Make a meme in seconds: pick a template or drop in your own pic or GIF, let AI write the joke, then download or share. No account, no app.',
+    h1: 'Meme Generator & GIF Maker',
     kicker: 'THE MEMES.net // Simple Image & GIF Meme Maker',
     changefreq: 'daily',
     priority: '0.95',
@@ -155,9 +155,9 @@ const ALL_SEO_ROUTES = [
   {
     // D-012 (29 Nov 2026): own page again; 5 of the top 16 GSC queries are GIF variants.
     path: '/gif-meme-maker',
-    title: 'GIF Meme Maker — Add Text to a GIF, Free | THE MEMES.net',
+    title: 'GIF Meme Maker — Add Text to Any GIF | THE MEMES.net',
     description:
-      'Add top and bottom text to any animated GIF for free. Every frame keeps moving, no sign-up, no app. Download the GIF or share it in seconds.',
+      'Add top and bottom text to any animated GIF. Every frame keeps moving, no sign-up, no app. Download the GIF or share it in seconds.',
     h1: 'GIF Meme Maker: Add Text to Any GIF',
     kicker: 'THE MEMES.net // Animated GIF Caption Maker',
     changefreq: 'weekly',
@@ -170,9 +170,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/meme-soundboard',
-    title: 'Meme Soundboard: Vine Boom & 16 Free SFX | THE MEMES.net',
+    title: 'Meme Soundboard: Vine Boom, Airhorn & More | THE MEMES.net',
     description:
-      'Tap 16 free meme sound effects: Vine Boom, airhorn, clown honk, sad trombone, metal pipe and more. Instant, no download, works on your phone.',
+      'Tap 16 meme sound effects: Vine Boom, airhorn, clown honk, sad trombone, metal pipe and more. Instant, no download, works on your phone.',
     h1: 'Vine Boom Soundboard & 16-Pad Comedy SFX Player',
     kicker: 'Web Audio Synthesizer // Works Offline & On iOS',
     changefreq: 'daily',
@@ -185,7 +185,7 @@ const ALL_SEO_ROUTES = [
     path: '/reels',
     title: 'Meme Reels — Fullscreen Funny Memes | THE MEMES.net',
     description:
-      'Swipe through funny memes one fullscreen at a time. Double-tap to upvote, share the best with friends, or make your own. Free, no app needed.',
+      'Swipe through funny memes one fullscreen at a time. Double-tap to upvote, share the best with friends, or make your own. No app needed.',
     h1: 'Meme Reels — Swipe Funny Memes Fullscreen',
     kicker: 'THE MEMES.net // Fullscreen Vertical Memes',
     changefreq: 'daily',
@@ -197,10 +197,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games',
-    title: `${ARCADE_GAME_COUNT} Free Arcade Games, No Download | THE MEMES.net`,
+    title: `${ARCADE_GAME_COUNT} Retro Arcade Games to Play Online | THE MEMES.net`,
     description:
-      `Play ${ARCADE_GAME_COUNT} free retro arcade games in your browser: pinball, snake, space shooters, card games and daily meme puzzles. No download, works on your phone.`,
-    h1: `Cyber-Arcade Lobby — Play ${ARCADE_GAME_COUNT} Free Retro & Meme Games`,
+      `Play ${ARCADE_GAME_COUNT} retro arcade games in your browser: pinball, snake, space shooters, card games and daily meme puzzles. No download, works on your phone.`,
+    h1: `Cyber-Arcade Lobby — Play ${ARCADE_GAME_COUNT} Retro & Meme Games`,
     kicker: 'THE MEMES.net // Skill Cabinets, Daily Meme Games & Market Sim',
     changefreq: 'daily',
     priority: '0.95',
@@ -209,11 +209,11 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/coin-pusher',
-    title: 'Coin Pusher Game Online — Free 3D Neon Dozer | THE MEMES.net',
+    title: 'Coin Pusher Game Online — 3D Neon Dozer | THE MEMES.net',
     description:
-      'Drop coins, time the pusher and watch the ledge spill in this free 3D coin pusher. Hit the Skill Gate, trigger Bulldozer Fever. Free play, no real money.',
-    h1: "Neon Coin Dozer '86 — Play Coin Pusher Online Free",
-    kicker: '60fps HTML5 Arcade // Free Play & MemeDollarz Modes',
+      'Drop coins, time the pusher and watch the ledge spill in this 3D neon coin pusher. Hit the Skill Gate, trigger Bulldozer Fever. Play money only, no real cash.',
+    h1: "Neon Coin Dozer '86 — Play Coin Pusher Online",
+    kicker: '60fps HTML5 Arcade // Practice & MemeDollarz Modes',
     changefreq: 'daily',
     priority: '0.95',
     viewMode: 'pusher',
@@ -221,11 +221,11 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/meme-invaders',
-    title: "Meme Invaders '86 — Free 80s Retro Arcade Shooter | THE MEMES.net",
+    title: "Meme Invaders '86 — 80s Retro Arcade Shooter | THE MEMES.net",
     description:
-      "Play Meme Invaders '86 free online! Blast descending emoji waves, defend crumbling shields, shoot bonus saucers, and fight every 5th wave's Top Meme Boss at 60fps.",
-    h1: "Meme Invaders '86 — Free Retro Meme Space Shooter",
-    kicker: '60fps Skill Cabinet // Touch, Keyboard & Gamepad — Free to Play',
+      "Play Meme Invaders '86 online! Blast descending emoji waves, defend crumbling shields, shoot bonus saucers, and fight every 5th wave's Top Meme Boss at 60fps.",
+    h1: "Meme Invaders '86 — Retro Meme Space Shooter",
+    kicker: '60fps Skill Cabinet // Touch, Keyboard & Gamepad',
     ogImage: 'https://www.thememes.net/og/games.png',
     changefreq: 'daily',
     priority: '0.9',
@@ -234,11 +234,11 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/neon-serpent',
-    title: 'Neon Serpent — Free Synthwave Reaction Snake Arcade | THE MEMES.net',
+    title: 'Neon Serpent — Synthwave Snake Game Online | THE MEMES.net',
     description:
-      'Play Neon Serpent free online! Swipe through a 60fps neon grid eating reaction emojis: Fire speeds up & doubles points, Moai triggers slow-mo, and Skull shrinks your tail.',
-    h1: 'Neon Serpent — Free Synthwave Reaction Snake Game',
-    kicker: '60fps Skill Cabinet // Swipe, Keyboard & Gamepad — Free to Play',
+      'Play Neon Serpent online! Swipe through a 60fps neon grid eating reaction emojis: Fire speeds up & doubles points, Moai triggers slow-mo, and Skull shrinks your tail.',
+    h1: 'Neon Serpent — Synthwave Reaction Snake Game',
+    kicker: '60fps Skill Cabinet // Swipe, Keyboard & Gamepad',
     ogImage: 'https://www.thememes.net/og/games.png',
     changefreq: 'daily',
     priority: '0.9',
@@ -247,11 +247,11 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/brick-blaster',
-    title: 'Brick Blaster — Free Retro Word & Pixel Face Breaker | THE MEMES.net',
+    title: 'Brick Blaster — Retro Brick Breaker Online | THE MEMES.net',
     description:
-      'Play Brick Blaster free online! Smash word-art and pixel-face brick levels with Multi-Ball, Twin Laser, and Wide Paddle power-ups. Drag anywhere to steer at 60fps.',
-    h1: 'Brick Blaster — Free Retro Pixel-Face Brick Breaker',
-    kicker: '60fps Skill Cabinet // Drag, Keyboard & Gamepad — Free to Play',
+      'Play Brick Blaster online! Smash word-art and pixel-face brick levels with Multi-Ball, Twin Laser, and Wide Paddle power-ups. Drag anywhere to steer at 60fps.',
+    h1: 'Brick Blaster — Retro Pixel-Face Brick Breaker',
+    kicker: '60fps Skill Cabinet // Drag, Keyboard & Gamepad',
     ogImage: 'https://www.thememes.net/og/games.png',
     changefreq: 'daily',
     priority: '0.9',
@@ -260,11 +260,11 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/sunset-sprint',
-    title: 'Sunset Sprint — Free Synthwave Neon Highway Racer | THE MEMES.net',
+    title: 'Sunset Sprint — Synthwave Highway Racer | THE MEMES.net',
     description:
-      'Play Sunset Sprint free online! Race 80s garage cars down a pseudo-3D synthwave highway, dodge traffic, beat checkpoint timers & grab cassettes that switch THE MEMES FM.',
-    h1: 'Sunset Sprint — Free Retro Synthwave Highway Racer',
-    kicker: 'Pseudo-3D 80s Racer // Drag Steer, Keyboard & Gamepad — Free to Play',
+      'Play Sunset Sprint online! Race 80s garage cars down a pseudo-3D synthwave highway, dodge traffic, beat checkpoint timers & grab cassettes that switch THE MEMES FM.',
+    h1: 'Sunset Sprint — Retro Synthwave Highway Racer',
+    kicker: 'Pseudo-3D 80s Racer // Drag Steer, Keyboard & Gamepad',
     ogImage: 'https://www.thememes.net/og/games.png',
     changefreq: 'daily',
     priority: '0.9',
@@ -273,11 +273,11 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/vector-void',
-    title: 'Vector Void — Free Twin-Stick Vector Space Shooter | THE MEMES.net',
+    title: 'Vector Void — Twin-Stick Space Shooter | THE MEMES.net',
     description:
-      'Play Vector Void free online! Blast splitting phosphor vector rocks across a wrap-around cyber-space grid with touch twin-sticks, WASD + Arrows, or gamepad.',
-    h1: 'Vector Void — Free Twin-Stick Vector Space Shooter',
-    kicker: '60fps Phosphor Shooter // Twin-Stick Touch, Keyboard & Gamepad — Free',
+      'Play Vector Void online! Blast splitting phosphor vector rocks across a wrap-around cyber-space grid with touch twin-sticks, WASD + Arrows, or gamepad.',
+    h1: 'Vector Void — Twin-Stick Vector Space Shooter',
+    kicker: '60fps Phosphor Shooter // Twin-Stick Touch, Keyboard & Gamepad',
     ogImage: 'https://www.thememes.net/og/games.png',
     changefreq: 'daily',
     priority: '0.9',
@@ -286,11 +286,11 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/grid-riders',
-    title: 'Grid Riders — Free Light-Trail Arena Duel (1P & 2P) | THE MEMES.net',
+    title: 'Grid Riders — Light-Trail Arena Duel (1P & 2P) | THE MEMES.net',
     description:
-      'Play Grid Riders free online! Battle smart arena AI or challenge a friend in 2-player local light-trail duels on one keyboard or split phone touch controls.',
-    h1: 'Grid Riders — Free 1P & 2P Light-Trail Arena Duel',
-    kicker: '60fps Neon Grid // 1P AI Challenge & 2P Same-Device Duel — Free',
+      'Play Grid Riders online! Battle smart arena AI or challenge a friend in 2-player local light-trail duels on one keyboard or split phone touch controls.',
+    h1: 'Grid Riders — 1P & 2P Light-Trail Arena Duel',
+    kicker: '60fps Neon Grid // 1P AI Challenge & 2P Same-Device Duel',
     ogImage: 'https://www.thememes.net/og/games.png',
     changefreq: 'daily',
     priority: '0.9',
@@ -299,11 +299,11 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/neon-wreckers',
-    title: "Neon Wreckers '86 — Free 3D Car Combat (1P & 2P) | THE MEMES.net",
+    title: "Neon Wreckers '86 — 3D Car Combat (1P & 2P) | THE MEMES.net",
     description:
-      "Play Neon Wreckers '86 free online! Drive a neon battle car round a retro 3D arena, blast your rival and lob bouncing grenades. 1P vs CPU or 2-player split-screen.",
-    h1: "Neon Wreckers '86 — Free 3D Arena Car Combat",
-    kicker: 'Retro 3D Arena // 1P vs CPU & 2P Split-Screen — Free',
+      "Play Neon Wreckers '86 online! Drive a neon battle car round a retro 3D arena, blast your rival and lob bouncing grenades. 1P vs CPU or 2-player split-screen.",
+    h1: "Neon Wreckers '86 — 3D Arena Car Combat",
+    kicker: 'Retro 3D Arena // 1P vs CPU & 2P Split-Screen',
     ogImage: 'https://www.thememes.net/og/games.png',
     changefreq: 'daily',
     priority: '0.9',
@@ -312,10 +312,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/pinball',
-    title: 'Pinball Online Free — 5 Neon Tables | THE MEMES.net',
+    title: 'Pinball Online — 5 Neon 80s Tables | THE MEMES.net',
     description:
-      'Play free pinball in your browser on 5 neon 80s tables: flipper physics, 3-ball multiball, drop targets and high scores. No download, works on phone.',
-    h1: "Neon Pinball '86 — 5 Free Retro Arcade Tables",
+      'Play pinball in your browser on 5 neon 80s tables: flipper physics, 3-ball multiball, drop targets and high scores. No download, works on phone.',
+    h1: "Neon Pinball '86 — 5 Retro Arcade Tables",
     kicker: '60fps Physics Pinball // Keyboard & Touch Flippers',
     changefreq: 'daily',
     priority: '0.9',
@@ -327,8 +327,8 @@ const ALL_SEO_ROUTES = [
     title: "Neon Slots '86 — Play-Money Slot Machine | THE MEMES.net",
     description:
       'Spin a retro neon one-arm bandit just for fun: HOLD and NUDGE the reels, chase jackpot drumrolls. Play-money MemeDollarz only, never bought or cashed.',
-    h1: "Neon Slots '86 — Free Retro Slot Machine (Just for Fun)",
-    kicker: '3-Reel Mechanical Drums // Free Pretend MemeDollarz — Just for Fun',
+    h1: "Neon Slots '86 — Retro Slot Machine (Just for Fun)",
+    kicker: '3-Reel Mechanical Drums // Pretend MemeDollarz — Just for Fun',
     changefreq: 'daily',
     priority: '0.9',
     viewMode: 'slots',
@@ -336,11 +336,11 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/blackjack',
-    title: 'Blackjack Online Free — Play-Money 21 | THE MEMES.net',
+    title: 'Neon Blackjack Online — Play-Money 21 | THE MEMES.net',
     description:
-      "Play free blackjack against Dealer Bot '86: hit, stand, double down and split, with a strategy hint when you're stuck. Play money only, no real cash.",
-    h1: "Neon 21's Blackjack — Play Free 21 Card Game Online",
-    kicker: 'Classic 21 Card Rules // Free Practice & MemeDollarz Modes',
+      "Play blackjack against Dealer Bot '86: hit, stand, double down and split, with a strategy hint when you're stuck. Play money only, no real cash.",
+    h1: "Neon 21's Blackjack — Play-Money 21 Card Game Online",
+    kicker: 'Classic 21 Card Rules // Practice & MemeDollarz Modes',
     changefreq: 'daily',
     priority: '0.85',
     viewMode: 'blackjack',
@@ -348,10 +348,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/horse-racing',
-    title: "Free Horse Racing Game — Neon Derby '86 | THE MEMES.net",
+    title: "Horse Racing Game — Neon Derby '86 | THE MEMES.net",
     description:
-      "Pick Win, Place, Show or Exacta on 8 meme horses in Neon Derby '86: live odds, glitch tracks, photo finishes. Free, play money only.",
-    h1: "NEON DERBY '86 — Free Retro Meme Horse Racing",
+      "Pick Win, Place, Show or Exacta on 8 meme horses in Neon Derby '86: live odds, glitch tracks, photo finishes. Play money only.",
+    h1: "NEON DERBY '86 — Retro Meme Horse Racing",
     kicker: '8 Meme Runners // Win, Place, Show & Exacta Odds',
     changefreq: 'daily',
     priority: '0.9',
@@ -362,9 +362,9 @@ const ALL_SEO_ROUTES = [
     path: '/games/guess-the-meme',
     title: 'Guess the Meme — Daily Pixel Meme Quiz | THE MEMES.net',
     description:
-      '5 pixelated memes a day: name each one before it comes into focus. Keep your daily streak alive and share your score grid with friends. Free, no app.',
-    h1: 'Guess The Meme: Daily — Free Pixelated Format Trivia',
-    kicker: 'Daily Pixel Puzzle // 100% Free to Play',
+      '5 pixelated memes a day: name each one before it comes into focus. Keep your daily streak alive and share your score grid with friends. No app.',
+    h1: 'Guess The Meme: Daily — Pixelated Format Trivia',
+    kicker: 'Daily Pixel Puzzle // New Puzzle Every Day',
     changefreq: 'daily',
     priority: '0.9',
     viewMode: 'guess',
@@ -374,7 +374,7 @@ const ALL_SEO_ROUTES = [
     path: '/games/magic-8-ball',
     title: 'Neon Oracle Ball — 80s Fortune Teller | THE MEMES.net',
     description:
-      'Ask the Neon Oracle Ball anything, give it a shake and watch a synthwave prophecy float up. Free, just for fun, and it works on your phone.',
+      'Ask the Neon Oracle Ball anything, give it a shake and watch a synthwave prophecy float up. Just for fun, and it works on your phone.',
     h1: "Neon Oracle Ball '86 — 80s Fortune Teller",
     kicker: '1986 Synthwave Oracle // Shake Physics & 80s Audio',
     changefreq: 'daily',
@@ -385,9 +385,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/higher-or-lower',
-    title: 'Higher or Lower: Meme Edition — Free Upvote Streak Game | THE MEMES.net',
+    title: 'Higher or Lower: Meme Edition | THE MEMES.net',
     description:
-      'Play Higher or Lower: Meme Edition free online! Guess which meme has more community upvotes, build an endless streak, share your streak card, and discover new memes.',
+      'Play Higher or Lower: Meme Edition online! Guess which meme has more community upvotes, build an endless streak, share your streak card, and discover new memes.',
     h1: 'Higher or Lower: Meme Edition — Endless Upvote Game',
     kicker: 'Live Community Memes // Endless Streak & Share Card',
     changefreq: 'daily',
@@ -397,10 +397,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/poker',
-    title: "Free Texas Hold'em Poker — Play-Money Chips | THE MEMES.net",
+    title: "Texas Hold'em Poker Online — Play-Money Chips | THE MEMES.net",
     description:
-      "Play free Texas Hold'em against AI sharks: buy in with free play-money chips and bet from pre-flop to river. No real money, ever. Shuffle up and deal.",
-    h1: "Neon Hold'em '86 — Free Texas Hold'em Poker With Chips",
+      "Play Texas Hold'em against AI sharks: buy in with play-money chips and bet from pre-flop to river. No real money, ever. Shuffle up and deal.",
+    h1: "Neon Hold'em '86 — Texas Hold'em Poker With Play-Money Chips",
     kicker: 'No-Limit Texas Hold’em // Stacked Chips & MemeDollarz Buy-Ins',
     changefreq: 'daily',
     priority: '0.9',
@@ -409,10 +409,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/1000-card-game',
-    title: '1000 Card Game Online (Tysiąc) — Free vs AI or Friends',
+    title: '1000 Card Game Online (Tysiąc) — vs AI or Friends',
     description:
-      'Play 1000 (Tysiąc), the classic bidding card game, free online: 2–4 players vs a smart computer or friends via invite link, with a hint coach.',
-    h1: '1000 (Tysiąc) — Free Online Card Game for 2–4 Players',
+      'Play 1000 (Tysiąc), the classic bidding card game, online: 2–4 players vs a smart computer or friends via invite link, with a hint coach.',
+    h1: '1000 (Tysiąc) — Online Card Game for 2–4 Players',
     kicker: 'Bid • Musik • Marriages • Race to 1000',
     changefreq: 'weekly',
     priority: '0.85',
@@ -422,10 +422,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/roulette',
-    title: 'Roulette Online Free — Play-Money Wheel | THE MEMES.net',
+    title: 'Roulette Online — Play-Money Neon Wheel | THE MEMES.net',
     description:
-      'Spin a free 37-pocket European roulette wheel with inside and outside bets, quick presets and neon Strike numbers. Play money only, nothing to cash.',
-    h1: "Neon Strike Roulette '86 — Free Online European Wheel",
+      'Spin a 37-pocket European roulette wheel with inside and outside bets, quick presets and neon Strike numbers. Play money only, nothing to cash.',
+    h1: "Neon Strike Roulette '86 — Play-Money European Wheel",
     kicker: '37-Pocket Single Zero // Play Money Only',
     changefreq: 'daily',
     priority: '0.85',
@@ -434,10 +434,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/meme-crush',
-    title: 'Neon Meme Match — Free Online Match-3 Neon Puzzle Game | THE MEMES.net',
+    title: 'Neon Meme Match — Match-3 Puzzle Game Online | THE MEMES.net',
     description:
-      'Play Neon Meme Match free online! Swap glossy 3D meme candies across 10 carved neon levels with 2x2 Seeking Rockets, Laser Blasters, Rainbow Supernovas and Crystal Jelly.',
-    h1: 'Neon Meme Match — Free 10-Level Match-3 Puzzle Game',
+      'Play Neon Meme Match online! Swap glossy 3D meme candies across 10 carved neon levels with 2x2 Seeking Rockets, Laser Blasters, Rainbow Supernovas and Crystal Jelly.',
+    h1: 'Neon Meme Match — 10-Level Match-3 Puzzle Game',
     kicker: 'Glossy 3D Jelly Candies // Carved Arcade Levels',
     changefreq: 'daily',
     priority: '0.9',
@@ -446,10 +446,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/meme-stock-market',
-    title: "MEMEDAQ '86 — Free Meme Stock Market Simulator Game | THE MEMES.net",
+    title: "MEMEDAQ '86 — Meme Stock Market Simulator Game | THE MEMES.net",
     description:
       'Trade 10 made-up meme tickers ($BORK, $CHAD, $FROG, $MOON, $AI) in a retro 1986 CRT stock market simulator with live candlestick charts, breaking news shocks, and insider rumors.',
-    h1: "MEMEDAQ '86 — Free Retro Meme Stock Market Simulator",
+    h1: "MEMEDAQ '86 — Retro Meme Stock Market Simulator",
     kicker: '1986 Wall Street CRT Desk // Fictional Arcade Tickers',
     changefreq: 'daily',
     priority: '0.9',
@@ -460,7 +460,7 @@ const ALL_SEO_ROUTES = [
     path: '/prank-screens',
     title: 'Prank Screens: Fake Update, Blue Screen & Cracked Phone',
     description:
-      'Prank a friend in one tap: fake system update, blue screen crash, cracked phone glass or hacker terminal. Full screen, nothing installed, free.',
+      'Prank a friend in one tap: fake system update, blue screen crash, cracked phone glass or hacker terminal. Full screen, nothing installed.',
     h1: 'Fake Prank Screens — Fullscreen Pranks for Any Device',
     kicker: 'Prank Screens // Tap, Go Fullscreen, Hand It Over',
     changefreq: 'weekly',
@@ -472,9 +472,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-windows-update-screen',
-    title: 'Fake Windows Update Screen — Free Fullscreen Prank',
+    title: 'Fake Windows Update Screen — Fullscreen Prank',
     description:
-      "Put a friend's PC on a fake update screen, go fullscreen, walk away and watch them wait. Tap to bump the %. Free, no download. Press Esc to exit.",
+      "Put a friend's PC on a fake update screen, go fullscreen, walk away and watch them wait. Tap to bump the %. No download. Press Esc to exit.",
     h1: 'Fake Windows Update Screen — Interactive Fullscreen Prank',
     kicker: 'Prank & Boss Screen Suite // Press F11 For Fullscreen',
     changefreq: 'weekly',
@@ -485,9 +485,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-blue-screen-prank',
-    title: 'Fake Blue Screen of Death Prank — Free Fullscreen BSOD',
+    title: 'Fake Blue Screen of Death Prank — Fullscreen BSOD',
     description:
-      'A fake blue screen crash with the sad :( face and a recovery counter. Go fullscreen, watch them panic. Free, nothing installed. Esc exits.',
+      'A fake blue screen crash with the sad :( face and a recovery counter. Go fullscreen, watch them panic. Nothing installed. Esc exits.',
     h1: 'Fake Blue Screen Prank (BSOD) — Fullscreen Simulator',
     kicker: 'Prank & Boss Screen Suite // Press F11 For Fullscreen',
     changefreq: 'weekly',
@@ -500,7 +500,7 @@ const ALL_SEO_ROUTES = [
     path: '/fake-cracked-iphone-screen',
     title: 'Fake Cracked iPhone Screen Prank — Tap to Crack More',
     description:
-      'Make your phone look smashed: shattered glass, dead pixel lines and live sparks. Tap to crack it more, then hand it over. Free, no app needed.',
+      'Make your phone look smashed: shattered glass, dead pixel lines and live sparks. Tap to crack it more, then hand it over. No app needed.',
     h1: 'Fake Cracked iPhone Screen Prank — Broken Glass With Sparks',
     kicker: 'Prank Screens // Tap To Crack It More',
     changefreq: 'weekly',
@@ -511,7 +511,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-cracked-ipad-screen',
-    title: 'Fake Cracked iPad Screen Prank (Shattered Tablet With Sparks) | THE MEMES.net',
+    title: 'Fake Cracked iPad Screen Prank | THE MEMES.net',
     description:
       'A full-screen fake shattered tablet: spider-web cracks, ink bleed, dead pixel lines and electric sparks. Tap to crack it more. Works in any browser.',
     h1: 'Fake Cracked iPad Screen Prank — Shattered Tablet Simulator',
@@ -524,7 +524,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-secret-santa-prank',
-    title: 'Office Secret Santa Prank — Assigned Your Boss Parody | THE MEMES.net',
+    title: 'Secret Santa Prank: You Got Your Boss | THE MEMES.net',
     description:
       'A playful browser-based Office Secret Santa parody draw that insists you got assigned your own boss — complete with redraw excuses and a wishlist.',
     h1: 'Office Secret Santa Prank — HR Holiday Gift Draw Parody',
@@ -537,7 +537,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-excel-boss-screen',
-    title: 'Fake Excel Boss Key Screen — Interactive Spreadsheet Disguise | THE MEMES.net',
+    title: 'Fake Excel Screen — Boss Key Disguise | THE MEMES.net',
     description:
       'Open a realistic fake Excel Q4 financial forecast spreadsheet with clickable cells, formula bar, and Monte Carlo audit button. Press F11 for fullscreen or Esc anytime to exit.',
     h1: 'Fake Excel Boss Screen — Interactive Q4 Spreadsheet Disguise',
@@ -552,7 +552,7 @@ const ALL_SEO_ROUTES = [
     path: '/memes/dank',
     title: 'Dank Memes — Pure Chaos, Zero Context | THE MEMES.net',
     description:
-      'Scroll dank memes and unhinged reaction pics. Double-tap to upvote, send the best to the group chat, or make your own in seconds. Free, no app.',
+      'Scroll dank memes and unhinged reaction pics. Double-tap to upvote, send the best to the group chat, or make your own in seconds. No app.',
     h1: 'Dank Memes & Chaotic Community Humor',
     kicker: '#DANK Category // Instant Community Feed',
     changefreq: 'hourly',
@@ -578,7 +578,7 @@ const ALL_SEO_ROUTES = [
     path: '/memes/gaming',
     title: 'Gaming Memes — Boss Fights & Side Quests | THE MEMES.net',
     description:
-      'Gaming memes for every rage quit: surprise boss phases, fall damage, reloads and late-night squad lobbies. Vote, share, then play free arcade games.',
+      'Gaming memes for every rage quit: surprise boss phases, fall damage, reloads and late-night squad lobbies. Vote, share, then play retro arcade games.',
     h1: 'Gaming, RPG & Squad Lobby Memes',
     kicker: '#GAMING Category // Boss Phases & Side Quests',
     changefreq: 'hourly',
@@ -604,7 +604,7 @@ const ALL_SEO_ROUTES = [
     path: '/memes/wholesome',
     title: 'Wholesome Memes — Cute, Kind & Feel-Good | THE MEMES.net',
     description:
-      'Need a break from the internet? Wholesome memes, cute pets and kind jokes that make you smile. Upvote favourites or make your own wholesome meme free.',
+      'Need a break from the internet? Wholesome memes, cute pets and kind jokes that make you smile. Upvote favourites or make your own wholesome meme.',
     h1: 'Wholesome & Feel-Good Community Memes',
     kicker: '#WHOLESOME Category // Uplifting & Friendly Humor',
     changefreq: 'hourly',
@@ -615,10 +615,10 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/neon-bingo',
-    title: "80s Neon Bingo Game Online — Free Retro Bingo Caller & Virtual Dabber | THE MEMES.net",
+    title: "80s Neon Bingo Online — Comedy Caller & Dabber | THE MEMES.net",
     description:
-      "Play Neon Bingo '86 free online! Features all 90 classic comedy bingo callouts (Two Little Ducks Quack Quack 22!), interactive UV Neon Dabber pen, cheers vs tomato boos, Ceefax 888 mode, and MemeDollarz jackpots.",
-    h1: "Neon Bingo '86 — Free 80s Bingo Hall & Comedy Caller Online",
+      "Play Neon Bingo '86 online! Features all 90 classic comedy bingo callouts (Two Little Ducks Quack Quack 22!), interactive UV Neon Dabber pen, cheers vs tomato boos, Ceefax 888 mode, and MemeDollarz jackpots.",
+    h1: "Neon Bingo '86 — 80s Bingo Hall & Comedy Caller Online",
     kicker: '1986 Electric Bingo Hall // All 90 Comedy Calls & UV Dabber Pen',
     changefreq: 'daily',
     priority: '0.95',
@@ -628,9 +628,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/speed-swipe',
-    title: 'Meme Speed Swipe — Fast Dank or Cringe Rating Arcade Game | THE MEMES.net',
+    title: 'Meme Speed Swipe: Dank or Cringe? | THE MEMES.net',
     description:
-      'Play Meme Speed Swipe free online! Rapid-fire swipe through fresh community memes, crown Dank hits, combo your XP multiplier, and jump straight into the free meme generator.',
+      'Play Meme Speed Swipe online! Rapid-fire swipe through fresh community memes, crown Dank hits, combo your XP multiplier, and jump straight into the meme generator.',
     h1: 'Meme Speed Swipe — Fast-Paced Community Meme Judge Game',
     kicker: 'THE MEMES.net // Lightning Card Rating & XP Combos',
     changefreq: 'daily',
@@ -641,9 +641,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/meme-battle-arena',
-    title: 'Meme Battle Arena — Live 1v1 Head-to-Head Meme Voting Showdown | THE MEMES.net',
+    title: 'Meme Battle Arena — 1v1 Meme Voting | THE MEMES.net',
     description:
-      'Play the 1v1 King of the Hill Meme Battle Arena free online! Pit viral memes head-to-head, vote for crowd champions, track win streaks, and share direct arena matchups.',
+      'Play the 1v1 King of the Hill Meme Battle Arena online! Pit viral memes head-to-head, vote for crowd champions, track win streaks, and share direct arena matchups.',
     h1: '1v1 Meme Battle Arena — King of the Hill Showdown',
     kicker: 'THE MEMES.net // Head-To-Head Meme Bracket Battles',
     changefreq: 'daily',
@@ -654,7 +654,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-teams-zoom-call-screen',
-    title: 'Fake Video Call Screen (Teams & Zoom Style) — Boss Key Meeting Prank | THE MEMES.net',
+    title: 'Fake Teams & Zoom Call Screen Prank | THE MEMES.net',
     description:
       'Open a realistic fake Teams- or Zoom-style standup video call screen with 4 coworkers, live corporate transcript captions, incoming Boss Call ringtone prank, and Wi-Fi freeze button.',
     h1: 'Fake Video Call Screen (Teams & Zoom Style) — Boss Key Meeting Prank',
@@ -667,7 +667,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-hacker-terminal-screen',
-    title: 'Fake Hacker Terminal & Linux DevOps Compiler Screen — Boss Key Prank | THE MEMES.net',
+    title: 'Fake Hacker Terminal Screen Prank | THE MEMES.net',
     description:
       'Launch a convincing fullscreen fake Linux DevOps terminal & hacker console screen. Mash any key to compile fake Kubernetes & Rust microservices while earning Stealth XP.',
     h1: 'Fake Hacker Terminal & DevOps Linux Screen — Fullscreen Simulator',
@@ -680,7 +680,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-ai-workspace-boss-screen',
-    title: 'Fake Enterprise AI Workspace & Prompt Dashboard — Boss Key Screen | THE MEMES.net',
+    title: 'Fake AI Dashboard — Boss Key Screen | THE MEMES.net',
     description:
       'Open a realistic fake Enterprise AI Copilot Q4 strategic planning dashboard generating boardroom architecture memos. Great Boss Key disguise or coworker prank.',
     h1: 'Fake Enterprise AI Copilot Workspace — Boss Key Screen Disguise',
@@ -708,7 +708,7 @@ const ALL_SEO_ROUTES = [
     path: '/terms',
     title: 'Terms of Use | THE MEMES.net',
     description:
-      'Terms of Use for creating memes, browsing community feeds, and playing free arcade games on THE MEMES.net.',
+      'Terms of Use for creating memes, browsing community feeds, and playing arcade games on THE MEMES.net.',
     h1: 'Terms of Use',
     kicker: 'Legal Terms & Pretend MemeDollarz',
     changefreq: 'monthly',
@@ -761,7 +761,7 @@ const ALL_SEO_ROUTES = [
     category: null,
     tag: null,
     sortBy: 'top',
-    title: 'Caption Battle Hall of Fame — Daily Winners Archive | THE MEMES.net',
+    title: 'Caption Battle Hall of Fame | THE MEMES.net',
     kicker: 'Daily Caption Battle // Winners Archive',
     changefreq: 'daily',
     priority: '0.6',
@@ -775,7 +775,7 @@ const ALL_SEO_ROUTES = [
     category: null,
     tag: null,
     sortBy: 'top',
-    title: 'Year in Memes — Top Community Memes & Battle Champions | THE MEMES.net',
+    title: 'Year in Memes: Top Memes & Champions | THE MEMES.net',
     kicker: 'Annual Retrospective // Best of the Year',
     changefreq: 'weekly',
     priority: '0.7',

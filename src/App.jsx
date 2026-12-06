@@ -1266,7 +1266,7 @@ export default function App() {
         <div className="tm-home-layout" data-testid="home-layout">
           {/* One real <h1> per feed route after hydration (SEO review 29 Nov). */}
           <h1 className="sr-only">
-            {SEO_ROUTES.find((r) => r.path === router.canonicalPath)?.h1 || 'Free Meme & GIF Maker + Funny Community Memes'}
+            {SEO_ROUTES.find((r) => r.path === router.canonicalPath)?.h1 || 'Meme & GIF Maker + Funny Community Memes'}
           </h1>
           <div className="tm-home-daily">
             <HomeDailyHub

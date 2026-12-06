@@ -8,14 +8,14 @@ import { MEME_TEMPLATES, TEMPLATES_INDEX_PATH, getTemplateBySlug } from '../data
 
 /** The meme generator is the hub: template pages and /templates link here (T-027). */
 export const MEME_GENERATOR_PATH = '/meme-generator';
-export const MEME_GENERATOR_LINK_TEXT = 'Open the free meme generator';
+export const MEME_GENERATOR_LINK_TEXT = 'Open the meme generator';
 
 export const TEMPLATES_INDEX_META = {
   path: TEMPLATES_INDEX_PATH,
-  title: `Meme Templates — ${MEME_TEMPLATES.length} Free Meme Templates & Generator | THE MEMES.net`,
+  title: `Meme Templates — ${MEME_TEMPLATES.length} Formats to Caption Online | THE MEMES.net`,
   description:
-    `Browse ${MEME_TEMPLATES.length} free, high-quality meme templates: Two Buttons, Expanding Brain, IQ Bell Curve, Trade Offer and more. Caption them online, let AI write the joke, and share.`,
-  h1: 'Free Meme Templates',
+    `Browse ${MEME_TEMPLATES.length} high-quality meme templates: Two Buttons, Expanding Brain, IQ Bell Curve, Trade Offer and more. Caption them online, let AI write the joke, and share.`,
+  h1: 'Meme Templates',
   intro:
     'Pick a meme template, type your text (or let the AI Caption Writer suggest a joke), then download or share it in seconds. Every template here is a new AI-generated image of a classic meme format, not the original photo, and it is free to caption, download and share. No sign-up needed to make one.'
 };
@@ -50,8 +50,8 @@ export const MEME_GENERATOR_FAQ = [
     a: 'Upload or paste an animated GIF, type your top and bottom text, then press Download. Your captions are added to every frame right in your browser, so the GIF stays animated. To post a GIF to the feed it must be under 8 MB.'
   },
   {
-    q: 'Is the meme generator free?',
-    a: 'Yes. Making, downloading and sharing memes is free, and downloads carry a small www.thememes.net watermark. AI captions are free too: 3 a month without an account, or 25 a month when you sign in.'
+    q: 'Does the meme generator cost anything?',
+    a: 'No. Making, downloading and sharing memes costs nothing, and downloads carry a small www.thememes.net watermark. AI captions are free too: 3 a month without an account, or 25 a month when you sign in.'
   },
   {
     q: 'Do I need an account?',

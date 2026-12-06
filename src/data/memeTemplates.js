@@ -1123,8 +1123,8 @@ function buildFaq(t) {
       a: `${t.howTo} Tap “Use this template”, type your text in the boxes (or let the AI Caption Writer suggest some), then download, share or post it. You don’t need an account to make one; AI captions are free 3 times a month without an account, or 25 times a month when you sign in.`
     },
     {
-      q: `Is this ${t.name} meme generator free?`,
-      a: `Yes. Making, downloading and sharing memes with this ${t.name} template is free. The picture is a new AI-generated image made for THE MEMES.net, not the original meme photo. Downloads carry a small www.thememes.net watermark.`
+      q: `Does this ${t.name} meme generator cost anything?`,
+      a: `No. Making, downloading and sharing memes with this ${t.name} template costs nothing. The picture is a new AI-generated image made for THE MEMES.net, not the original meme photo. Downloads carry a small www.thememes.net watermark.`
     },
     {
       q: 'Why does it look different from the version I know?',
@@ -1145,14 +1145,13 @@ export function templateSearchName(name) {
 }
 
 /**
- * "<Name> Meme Generator — Free Template | THE MEMES.net", ≤60 characters where possible.
+ * "<Name> Meme Generator & Template | THE MEMES.net", ≤60 characters where possible.
  * Long names drop the suffix step by step; the keyword itself is never cut.
  */
 export function buildTemplateTitle(name) {
   const n = templateSearchName(name);
   const options = [
-    `${n} Meme Generator — Free Template | ${TEMPLATE_TITLE_BRAND}`,
-    `${n} Meme Generator — Free | ${TEMPLATE_TITLE_BRAND}`,
+    `${n} Meme Generator & Template | ${TEMPLATE_TITLE_BRAND}`,
     `${n} Meme Generator | ${TEMPLATE_TITLE_BRAND}`
   ];
   return options.find((o) => o.length <= TEMPLATE_TITLE_MAX) || `${n} Meme Generator`;
@@ -1163,7 +1162,7 @@ const TEMPLATE_DESCRIPTION_MAX = 160;
 
 export function buildTemplateDescription(t) {
   const n = templateSearchName(t.name);
-  const head = `Free ${n} meme generator.`;
+  const head = `${n} meme generator and template.`;
   const candidates = [
     `${head} ${t.summary} Add your text, try AI captions, then download or share. No sign-up to make one.`,
     `${head} ${t.summary} Add your text, then download or share. No sign-up to make one.`,

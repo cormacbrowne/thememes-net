@@ -146,13 +146,13 @@ export function updateDynamicSeo({
     'meta[property="og:image:alt"]',
     'property',
     'og:image:alt',
-    activeMeme ? shareCardAlt(activeMeme) : 'THE MEMES.net — Free Meme Generator, Soundboard & Retro Arcade Games'
+    activeMeme ? shareCardAlt(activeMeme) : 'THE MEMES.net — Meme Generator, Soundboard & Retro Arcade Games'
   );
   upsertMeta(
     'meta[name="twitter:image:alt"]',
     'name',
     'twitter:image:alt',
-    activeMeme ? shareCardAlt(activeMeme) : 'THE MEMES.net — Free Meme & GIF Maker & Funny Memes'
+    activeMeme ? shareCardAlt(activeMeme) : 'THE MEMES.net — Meme & GIF Maker & Funny Memes'
   );
 
   if (activeMeme?.media_type === 'video') {

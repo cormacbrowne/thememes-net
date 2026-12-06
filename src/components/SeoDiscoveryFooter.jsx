@@ -454,7 +454,7 @@ export default function SeoDiscoveryFooter({
 
         <div className="tm-seo-copyright">
           <span>© 2026 THE MEMES.net // Community Memes &amp; 80s Cyber-Arcade</span>
-          <span>💵 MemeDollarz (M$) &amp; MemeCentz (¢) are pretend tokens, just for fun — cannot be bought or cashed out.</span>
+          <span>💵 MemeDollarz (M$) &amp; MemeCentz (¢) are pretend tokens, just for fun — cannot be bought, transferred or cashed out.</span>
           <span style={{ display: 'inline-flex', gap: '10px', flexWrap: 'wrap' }}>
             <a href="/hall-of-fame" style={{ color: 'var(--tm-amber)', textDecoration: 'none' }}>👑 Hall of Fame</a>
             <a href="/year-in-memes" style={{ color: '#fde047', textDecoration: 'none' }}>✨ Year in Memes</a>

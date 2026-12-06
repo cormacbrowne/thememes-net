@@ -18,6 +18,7 @@ const CRUMB_NAMES = {
   '/memes/gaming': 'Gaming Memes',
   '/memes/relatable': 'Relatable Memes',
   '/memes/wholesome': 'Wholesome Memes',
+  '/memes/christmas': 'Christmas Memes',
   '/hall-of-fame': 'Caption Battle Hall of Fame'
 };
 

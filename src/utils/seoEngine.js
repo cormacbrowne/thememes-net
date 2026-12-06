@@ -210,7 +210,7 @@ export function buildRoutePageJsonLd(routeMeta, canonicalUrl, ogImageUrl) {
   return withGraph(
     buildRouteJsonLd(routeMeta, canonicalUrl, ogImageUrl),
     buildBreadcrumbLd(routeTrail(routeMeta)),
-    routeMeta.path === MEME_GENERATOR_PATH ? buildFaqLd(MEME_GENERATOR_FAQ) : null
+    routeMeta.path === MEME_GENERATOR_PATH ? buildFaqLd(MEME_GENERATOR_FAQ) : buildFaqLd(routeMeta.faq || [])
   );
 }
 
@@ -233,7 +233,7 @@ export function buildRouteJsonLd(routeMeta = {}, canonicalUrl = SITE_ORIGIN, ogI
       }
     };
   }
-  return {
+  const base = {
     '@context': 'https://schema.org',
     '@type': schemaType,
     name: routeMeta.h1 || routeMeta.title || 'THE MEMES.net',
@@ -241,4 +241,17 @@ export function buildRouteJsonLd(routeMeta = {}, canonicalUrl = SITE_ORIGIN, ogI
     url: canonicalUrl,
     image: ogImageUrl
   };
+  // T-048: fuller VideoGame markup for the arcade pages.
+  if (schemaType === 'VideoGame') {
+    return {
+      ...base,
+      gamePlatform: ['Web browser', 'iOS', 'Android', 'Desktop'],
+      applicationCategory: 'Game',
+      operatingSystem: 'Any (runs in the browser)',
+      playMode: 'SinglePlayer',
+      publisher: { '@type': 'Organization', name: 'THE MEMES.net', url: SITE_ORIGIN },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+    };
+  }
+  return base;
 }

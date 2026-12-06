@@ -344,6 +344,7 @@ const ALL_SEO_ROUTES = [
     changefreq: 'daily',
     priority: '0.85',
     viewMode: 'blackjack',
+    schemaType: 'VideoGame',
     category: 'all',
   },
   {
@@ -356,6 +357,7 @@ const ALL_SEO_ROUTES = [
     changefreq: 'daily',
     priority: '0.9',
     viewMode: 'derby',
+    schemaType: 'VideoGame',
     category: 'all',
   },
   {
@@ -393,6 +395,7 @@ const ALL_SEO_ROUTES = [
     changefreq: 'daily',
     priority: '0.9',
     viewMode: 'hilow',
+    schemaType: 'VideoGame',
     category: 'all',
   },
   {
@@ -612,6 +615,21 @@ const ALL_SEO_ROUTES = [
     viewMode: 'feed',
     category: 'wholesome',
     ogImage: 'https://www.thememes.net/og-card.png',
+  },
+  {
+    // T-048: seasonal page. Christmas searches peak in December; the page stays up all year.
+    path: '/memes/christmas',
+    title: 'Christmas Memes — Funny Festive Memes | THE MEMES.net',
+    description:
+      'Funny Christmas memes: chaotic tree cats, jumper-proud dogs and mince-pie meltdowns. Caption the daily advent battle or make your own festive meme.',
+    h1: 'Christmas Memes',
+    kicker: 'Festive Season // Advent Caption Battles & Holiday Memes',
+    changefreq: 'daily',
+    priority: '0.9',
+    viewMode: 'feed',
+    category: 'all',
+    prerenderChristmas: true,
+    ogImage: 'https://www.thememes.net/seed/battle-advent-tree-cat.webp',
   },
   {
     path: '/games/neon-bingo',

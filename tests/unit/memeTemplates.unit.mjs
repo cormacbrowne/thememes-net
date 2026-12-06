@@ -40,7 +40,7 @@ test('templates have unique slugs, sane caption boxes and examples that fit them
     }
     for (const ex of t.examples) assert.equal(ex.length, t.slots.length, `${t.slug} example length`);
     assert.ok(t.description.length <= 300 && t.meaning.length > 80, t.slug);
-    assert.equal(t.faq.length, 4);
+    assert.equal(t.faq.length, t.origin ? 5 : 4); // T-048: deep-dive templates add "Where does it come from?"
   }
 });
 

@@ -20,6 +20,7 @@ import { buildBreadcrumbLd, creatorTrail, memeTrail, withGraph } from '../src/ut
 import { buildMemeJsonLd, memeSeoDescription, shareCardUrl, shareCardAlt } from '../src/utils/memeSeo.js';
 import { extractUniqueCreatorHandles } from '../src/utils/creatorProfiles.js';
 import { buildChromeSignSvg } from '../src/components/chromeBrandSvg.js';
+import { christmasGalleryUpTo } from '../src/data/christmasGallery.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -85,6 +86,22 @@ function buildPrerenderMainHtml(route) {
           ${itemsHtml}
         </div>
       </section>`;
+  } else if (route.prerenderChristmas) {
+    const cards = christmasGalleryUpTo(new Date().toISOString().slice(0, 10))
+      .map(
+        (g, idx) => `
+          <figure style="margin:0;background:#110d22;border:1px solid #2c2452;border-radius:12px;overflow:hidden;">
+            <img src="${escapeHtml(g.src)}" alt="${escapeHtml(g.alt)} (AI-generated image)" width="${g.width}" height="${g.height}" loading="${idx < 4 ? 'eager' : 'lazy'}" style="display:block;width:100%;height:auto;background:#07060f;" />
+            <figcaption style="padding:10px 12px;font-size:14px;line-height:1.4;color:#e2e8f0;">${escapeHtml(g.caption)}</figcaption>
+          </figure>`
+      )
+      .join('');
+    showcaseHtml = `
+      <section aria-label="Christmas meme pictures" style="margin-top:24px;">
+        <h2 style="font-size:20px;margin:0 0 14px;color:#ffb800;">This year’s advent battle pictures</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;">${cards}</div>
+        <p style="margin:14px 0 0;"><a href="/hall-of-fame" style="color:#19f0ff;font-weight:700;text-decoration:none;">See the winning captions in the Hall of Fame →</a> · <a href="/meme-generator" style="color:#19f0ff;font-weight:700;text-decoration:none;">Make a Christmas meme →</a></p>
+      </section>`;
   } else if (route.prerenderPranks) {
     const cards = BOSS_SCREENS_CATALOG.map(
       (p) => `
@@ -117,7 +134,7 @@ function buildPrerenderMainHtml(route) {
       <section aria-label="Popular meme templates" style="margin-top:24px;">
         <h2 style="font-size:20px;margin:0 0 14px;color:#ffb800;">Popular meme templates</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;">${tplCards}</div>
-        <p style="margin:14px 0 0;"><a href="${TEMPLATES_INDEX_PATH}" style="color:#19f0ff;font-weight:700;text-decoration:none;">Browse all ${MEME_TEMPLATES.length} free meme templates →</a></p>
+        <p style="margin:14px 0 0;"><a href="${TEMPLATES_INDEX_PATH}" style="color:#19f0ff;font-weight:700;text-decoration:none;">Browse all ${MEME_TEMPLATES.length} meme templates →</a></p>
       </section>
       <section aria-label="Meme generator FAQ" style="margin-top:28px;">
         <h2 style="font-size:20px;margin:0 0 6px;color:#ffb800;">Meme generator FAQ</h2>
@@ -163,6 +180,7 @@ function buildPrerenderMainHtml(route) {
         <h1 style="margin:0 0 16px;font-size:32px;line-height:1.2;color:#ffffff;">${escapeHtml(route.h1)}</h1>
         ${paragraphsHtml}
         ${showcaseHtml}
+        ${route.faq?.length ? `<section aria-label="FAQ" style="margin-top:28px;"><h2 style="font-size:20px;margin:0 0 6px;color:#ffb800;">${escapeHtml(route.h1)}: questions</h2>${route.faq.map((f) => `<h3 style="font-size:17px;color:#fff;margin:16px 0 6px;">${escapeHtml(f.q)}</h3><p style="margin:0 0 10px;line-height:1.65;color:#cbd5e1;font-size:16px;">${escapeHtml(f.a)}</p>`).join('')}</section>` : ''}
         <nav aria-label="Explore THE MEMES.net Routes" style="margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;">
           ${navLinksHtml}
         </nav>
@@ -573,7 +591,7 @@ function renderTemplatesIndexHtml(baseHtml) {
   });
   const inner = `<h1>${escapeHtml(TEMPLATES_INDEX_META.h1)}</h1>
         <p>${escapeHtml(TEMPLATES_INDEX_META.intro)}</p>
-        <p><a href="${MEME_GENERATOR_PATH}" style="color:#19f0ff;font-weight:700">Got your own picture or GIF? Caption it in the free meme generator →</a></p>
+        <p><a href="${MEME_GENERATOR_PATH}" style="color:#19f0ff;font-weight:700">Got your own picture or GIF? Caption it in the meme generator →</a></p>
         <div class="grid">${MEME_TEMPLATES.map((t, i) => templateCardHtml(t, i < 6)).join('')}</div>`;
   return replaceOrThrow(html, /<div\s+id="root"><\/div>/i, `<div id="root">${preTplShell(inner, TEMPLATES_INDEX_PATH)}</div>`, 'root on /templates');
 }
@@ -602,11 +620,15 @@ function renderTemplateHtml(baseHtml, t) {
             <p>${escapeHtml(t.summary)}</p>
             ${t.aka?.length ? `<p style="font-size:13px;color:#94a3b8">Also known as: ${escapeHtml(t.aka.join(', '))}</p>` : ''}
             <a class="cta" href="${escapeHtml(t.path)}">✏️ Use this template</a>
-            <p style="font-size:13px;color:#94a3b8">Free, no sign-up to make one. Type your own text or try AI captions.</p>
+            <p style="font-size:13px;color:#94a3b8">No sign-up to make one. Type your own text or try AI captions.</p>
           </div>
         </div>
         <h2>What the ${escapeHtml(t.name)} meme means</h2>
         <p>${escapeHtml(t.meaning)}</p>
+        ${t.origin ? `<h2>Where the ${escapeHtml(t.name)} meme comes from</h2>
+        <p>${escapeHtml(t.origin)}</p>` : ''}
+        ${t.whenToUse ? `<h2>When to use the ${escapeHtml(t.name)} meme</h2>
+        <p>${escapeHtml(t.whenToUse)}</p>` : ''}
         <h2>How to make a ${escapeHtml(t.name)} meme</h2>
         <p>${escapeHtml(t.howTo)}</p>
         <h2>${escapeHtml(t.name)} meme examples</h2>
@@ -616,7 +638,7 @@ function renderTemplateHtml(baseHtml, t) {
         <h2>More meme templates</h2>
         <div class="grid">${relatedTemplates(t, 6).map((r) => templateCardHtml(r, false)).join('')}</div>
         <p><a href="${TEMPLATES_INDEX_PATH}" style="color:#19f0ff;font-weight:700">See all ${MEME_TEMPLATES.length} meme templates →</a></p>
-        <p><a href="${MEME_GENERATOR_PATH}" style="color:#19f0ff;font-weight:700">Free meme generator: caption your own picture or GIF →</a></p>`;
+        <p><a href="${MEME_GENERATOR_PATH}" style="color:#19f0ff;font-weight:700">Meme generator: caption your own picture or GIF →</a></p>`;
   return replaceOrThrow(html, /<div\s+id="root"><\/div>/i, `<div id="root">${preTplShell(inner, t.path)}</div>`, `root on ${t.path}`);
 }
 

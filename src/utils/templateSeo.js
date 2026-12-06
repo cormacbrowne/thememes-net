@@ -17,7 +17,7 @@ export const TEMPLATES_INDEX_META = {
     `Browse ${MEME_TEMPLATES.length} high-quality meme templates: Two Buttons, Expanding Brain, IQ Bell Curve, Trade Offer and more. Caption them online, let AI write the joke, and share.`,
   h1: 'Meme Templates',
   intro:
-    'Pick a meme template, type your text (or let the AI Caption Writer suggest a joke), then download or share it in seconds. Every template here is a new AI-generated image of a classic meme format, not the original photo, and it is free to caption, download and share. No sign-up needed to make one.'
+    'Pick a meme template, type your text (or let the AI Caption Writer suggest a joke), then download or share it in seconds. Every template here is a new AI-generated image of a classic meme format, not the original photo, and you can caption, download and share it. No sign-up needed to make one.'
 };
 
 /** Templates the /meme-generator hub links to first (popular formats in search). */
@@ -51,7 +51,7 @@ export const MEME_GENERATOR_FAQ = [
   },
   {
     q: 'Does the meme generator cost anything?',
-    a: 'No. Making, downloading and sharing memes costs nothing, and downloads carry a small www.thememes.net watermark. AI captions are free too: 3 a month without an account, or 25 a month when you sign in.'
+    a: 'No. Making, downloading and sharing memes costs nothing, and downloads carry a small www.thememes.net watermark. AI captions are included too: 3 a month without an account, or 25 a month when you sign in.'
   },
   {
     q: 'Do I need an account?',

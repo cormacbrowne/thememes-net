@@ -12,6 +12,8 @@
 //   style 'sign'   = bold white text without outline (road signs, dark plates)
 // ==========================================
 
+import { TEMPLATE_DEEP_DIVES } from './templateDeepDives.js';
+
 export const TEMPLATE_IMAGE_DIR = '/meme-templates';
 
 const SLOT_STYLES = {
@@ -1118,9 +1120,10 @@ function buildFaq(t) {
       q: `What does the ${t.name} meme mean?`,
       a: t.meaning
     },
+    ...(t.origin ? [{ q: `Where does the ${t.name} meme come from?`, a: t.origin }] : []),
     {
       q: `How do I make a ${t.name} meme?`,
-      a: `${t.howTo} Tap “Use this template”, type your text in the boxes (or let the AI Caption Writer suggest some), then download, share or post it. You don’t need an account to make one; AI captions are free 3 times a month without an account, or 25 times a month when you sign in.`
+      a: `${t.howTo} Tap “Use this template”, type your text in the boxes (or let the AI Caption Writer suggest some), then download, share or post it. You don’t need an account to make one; you get 3 AI captions a month without an account, or 25 a month when you sign in.`
     },
     {
       q: `Does this ${t.name} meme generator cost anything?`,
@@ -1173,7 +1176,13 @@ export function buildTemplateDescription(t) {
   return fit || candidates[candidates.length - 1].slice(0, TEMPLATE_DESCRIPTION_MAX);
 }
 
-export const MEME_TEMPLATES = RAW_TEMPLATES.filter((t) => !t.hidden).map((t) => ({
+// T-048: merge the deep dives (origin, when to use, extra examples) into their templates.
+const withDeepDive = (t) => {
+  const d = TEMPLATE_DEEP_DIVES[t.slug];
+  return d ? { ...t, origin: d.origin, whenToUse: d.whenToUse, examples: [...t.examples, ...d.examples] } : t;
+};
+
+export const MEME_TEMPLATES = RAW_TEMPLATES.filter((t) => !t.hidden).map(withDeepDive).map((t) => ({
   ...t,
   id: `mt-${t.slug}`,
   path: `/templates/${t.slug}-meme-template`,

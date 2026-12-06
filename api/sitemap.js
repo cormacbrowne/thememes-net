@@ -4,6 +4,7 @@ import { STARTER_MEMES } from '../src/data/starterMemes.js';
 import { MEME_TEMPLATES, TEMPLATES_INDEX_PATH } from '../src/data/memeTemplates.js';
 import { extractUniqueCreatorHandles } from '../src/utils/creatorProfiles.js';
 import { memePath } from '../src/utils/memeSeo.js';
+import { christmasGalleryUpTo } from '../src/data/christmasGallery.js';
 
 function escapeXml(value = '') {
   return String(value)
@@ -87,12 +88,23 @@ export default async function handler(req, res) {
     return `\n    <image:image>\n      <image:loc>${escapeXml(abs)}</image:loc>\n    </image:image>`;
   };
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const routeImagesXml = (route) =>
+    route.prerenderChristmas
+      ? christmasGalleryUpTo(todayIso)
+          .map((g) => `
+    <image:image>
+      <image:loc>${escapeXml(`${SITE_ORIGIN}${g.src}`)}</image:loc>
+    </image:image>`)
+          .join('')
+      : '';
+
   const staticRouteXml = SEO_ROUTES.map((route) => {
     const loc = `${SITE_ORIGIN}${route.path === '/' ? '/' : route.path}`;
     return `  <url>
     <loc>${escapeXml(loc)}</loc>${lastmodTag(route.path === '/' ? newestMemeIso : '')}
     <changefreq>${escapeXml(route.changefreq || 'daily')}</changefreq>
-    <priority>${escapeXml(route.priority || '0.8')}</priority>
+    <priority>${escapeXml(route.priority || '0.8')}</priority>${routeImagesXml(route)}
   </url>`;
   });
 

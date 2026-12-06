@@ -26,6 +26,8 @@ const LegalInfoPage = lazy(() => import('./components/LegalInfoPage.jsx'))
 const HallOfFamePage = lazy(() => import('./components/HallOfFamePage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
 const YearInMemesPage = lazy(() => import('./components/YearInMemesPage.jsx'))
+// eslint-disable-next-line react-refresh/only-export-components
+const ChristmasMemesPage = lazy(() => import('./components/ChristmasMemesPage.jsx'))
 const UiKitPage = import.meta.env.DEV ? lazy(() => import('./components/UiKitPage.jsx')) : null
 const pathname = typeof window !== 'undefined' ? window.location.pathname : '/'
 // Owner-friendly aliases: /admin, /administrator, /moderator, /moderation, /administrator/moderator …
@@ -38,6 +40,7 @@ const isHouseAdminRoute = /^\/admin\/house\/?$/i.test(pathname)
 const isLegalRoute = /^\/(?:rules|terms|privacy|takedown|contact)\/?$/i.test(pathname)
 const isHallOfFameRoute = /^\/hall-of-fame\/?$/i.test(pathname)
 const isYearInMemesRoute = /^\/year-in-memes\/?$/i.test(pathname)
+const isChristmasRoute = /^\/memes\/christmas\/?$/i.test(pathname)
 const isUiKitRoute = Boolean(import.meta.env.DEV && UiKitPage && /^\/__ui\/?$/i.test(pathname))
 
 // Plan 1.3: the home page's static HTML portal is already lit when React takes over, so the
@@ -84,6 +87,10 @@ createRoot(document.getElementById('root')).render(
     ) : isYearInMemesRoute ? (
       <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--tm-night-0)' }} />}>
         <YearInMemesPage />
+      </Suspense>
+    ) : isChristmasRoute ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--tm-night-0)' }} />}>
+        <ChristmasMemesPage />
       </Suspense>
     ) : (
       <App />

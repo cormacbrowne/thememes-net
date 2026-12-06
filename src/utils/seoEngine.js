@@ -245,7 +245,7 @@ export function buildRouteJsonLd(routeMeta = {}, canonicalUrl = SITE_ORIGIN, ogI
   if (schemaType === 'VideoGame') {
     return {
       ...base,
-      gamePlatform: ['Web browser', 'iOS', 'Android', 'Desktop'],
+      gamePlatform: 'Web browser',
       applicationCategory: 'Game',
       operatingSystem: 'Any (runs in the browser)',
       playMode: 'SinglePlayer',

@@ -11,7 +11,7 @@ export default function ChristmasMemesPage() {
 
   return (
     <div className="tm-hof-page">
-      <div className="tm-hof-shell">
+      <main className="tm-hof-shell">
         <div className="tm-hof-topbar">
           <a href="/" className="tm-hof-back">
             ← Back to Memes &amp; Arcade
@@ -38,8 +38,8 @@ export default function ChristmasMemesPage() {
           ))}
         </header>
 
-        <h2 style={{ color: 'var(--tm-amber)', margin: '8px 0 14px' }}>This year&apos;s advent battle pictures</h2>
-        <main className="tm-hof-grid" data-testid="christmas-gallery">
+        <h2 style={{ color: 'var(--tm-cyan)', margin: '8px 0 14px' }}>This year&apos;s advent battle pictures</h2>
+        <div className="tm-hof-grid" data-testid="christmas-gallery">
           {gallery.map((g, i) => (
             <article key={g.src} className="tm-hof-card">
               <div className="tm-hof-media">
@@ -57,12 +57,12 @@ export default function ChristmasMemesPage() {
               </div>
             </article>
           ))}
-        </main>
+        </div>
         <p className="tm-hof-ai-note">All pictures are original AI-generated images made for THE MEMES.net.</p>
 
         {faq.length > 0 && (
           <section style={{ marginTop: '28px' }}>
-            <h2 style={{ color: 'var(--tm-amber)', margin: '0 0 6px' }}>Christmas memes: questions</h2>
+            <h2 style={{ color: 'var(--tm-cyan)', margin: '0 0 6px' }}>Christmas memes: questions</h2>
             {faq.map((f) => (
               <div key={f.q}>
                 <h3 style={{ margin: '16px 0 6px' }}>{f.q}</h3>
@@ -71,7 +71,7 @@ export default function ChristmasMemesPage() {
             ))}
           </section>
         )}
-      </div>
+      </main>
     </div>
   );
 }

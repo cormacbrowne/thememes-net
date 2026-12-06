@@ -6,6 +6,7 @@ import { FEATURE_CASINO_GAMES, CASINO_DISCLAIMER } from '../config/featureFlags'
 import NeonSign from './NeonSign';
 import SocialLinksBar from './SocialLinksBar';
 import { SITE_URL, ensureShareUrlInText, nativeSharePayload } from '../utils/shareText.js';
+import { SEO_ROUTE_FAQ } from '../data/routeFaq.js';
 
 export default function SeoDiscoveryFooter({
   onSelectCategory,
@@ -15,8 +16,11 @@ export default function SeoDiscoveryFooter({
   onOpenPrankDisguise,
   onSelectViewMode,
   onOpenRewards,
-  onOpenInstallModal
+  onOpenInstallModal,
+  canonicalPath
 }) {
+  // T-049: the page's own FAQ (same text as the prerendered HTML), so it stays visible after load.
+  const routeFaq = SEO_ROUTE_FAQ[canonicalPath] || [];
   const [sharedSite, setSharedSite] = useState(false);
 
   const handleShareSite = async () => {
@@ -199,7 +203,7 @@ export default function SeoDiscoveryFooter({
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('invaders'))}
               >
-                👾 Meme Invaders &apos;86 (Free Space Shooter)
+                👾 Meme Invaders &apos;86 (Space Shooter)
               </a>
               <a
                 href="/games/neon-serpent"
@@ -416,11 +420,17 @@ export default function SeoDiscoveryFooter({
         {/* Crawlable FAQ Accordion for Google Rich Snippets */}
         <div className="tm-seo-faq">
           <h3 className="tm-seo-heading" style={{ marginBottom: '10px' }}>
-            ❓ Frequently Asked Questions (Memes, Slots, Meme Match &amp; Soundboard Guide)
+            ❓ Frequently asked questions
           </h3>
           <div className="tm-seo-faq-grid">
+            {routeFaq.map((f) => (
+              <details key={f.q} className="tm-faq-item">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
             <details className="tm-faq-item">
-              <summary>How do I make a meme for free on THE MEMES.net?</summary>
+              <summary>How do I make a meme on THE MEMES.net?</summary>
               <p>
                 Open the <a href="/meme-generator" onClick={(e) => handleSpaLinkClick(e, onOpenBlankStudio)} style={{ color: 'var(--tm-cyan)' }}>Meme Generator</a> to launch
                 the HTML5 Meme Forge 3.0 studio. Pick a meme template, paste from clipboard (Ctrl+V),
@@ -428,10 +438,10 @@ export default function SeoDiscoveryFooter({
               </p>
             </details>
             <details className="tm-faq-item">
-              <summary>Are the Coin Pusher, Slots, Blackjack, and Roulette games free?</summary>
+              <summary>Is there real money in the Coin Pusher, Slots, Blackjack or Roulette games?</summary>
               <p>
-                Yes! Every arcade game on THE MEMES.net uses 100% free Practice Chips and earned in-site
-                Meme Tokens—zero real-money deposits, betting, or cashouts. Play{' '}
+                No. Every arcade game on THE MEMES.net runs on Practice Chips and Meme Tokens you earn on the
+                site: no real-money deposits, betting or cashouts. Play{' '}
                 <a href="/games/coin-pusher" onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pusher'))} style={{ color: 'var(--tm-cyan)' }}>Coin Dozer</a>,{' '}
                 <a href="/games/pinball" onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pinball'))} style={{ color: 'var(--tm-cyan)' }}>Pinball</a>, or{' '}
                 <a href="/games/meme-crush" onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('crush'))} style={{ color: 'var(--tm-cyan)' }}>Neon Meme Match</a> right in your browser.
@@ -444,7 +454,7 @@ export default function SeoDiscoveryFooter({
 
         <div className="tm-seo-copyright">
           <span>© 2026 THE MEMES.net // Community Memes &amp; 80s Cyber-Arcade</span>
-          <span>💵 MemeDollarz (M$) &amp; MemeCentz (¢) are free pretend tokens, just for fun — cannot be bought or cashed out.</span>
+          <span>💵 MemeDollarz (M$) &amp; MemeCentz (¢) are pretend tokens, just for fun — cannot be bought or cashed out.</span>
           <span style={{ display: 'inline-flex', gap: '10px', flexWrap: 'wrap' }}>
             <a href="/hall-of-fame" style={{ color: 'var(--tm-amber)', textDecoration: 'none' }}>👑 Hall of Fame</a>
             <a href="/year-in-memes" style={{ color: '#fde047', textDecoration: 'none' }}>✨ Year in Memes</a>

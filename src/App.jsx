@@ -2473,6 +2473,7 @@ export default function App() {
       {!isFixedArcadeGame && (
         <Suspense fallback={null}>
         <SeoDiscoveryFooter
+          canonicalPath={router.canonicalPath}
           onOpenInstallModal={() => {
             sfx.playToggle();
             closeAllModals();

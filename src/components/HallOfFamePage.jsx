@@ -28,7 +28,7 @@ export default function HallOfFamePage() {
 
   return (
     <div className="tm-hof-page">
-      <div className="tm-hof-shell">
+      <main className="tm-hof-shell">
         <div className="tm-hof-topbar">
           <a href="/" className="tm-hof-back">
             ← Back to Memes &amp; Arcade
@@ -71,7 +71,7 @@ export default function HallOfFamePage() {
             </a>
           </div>
         ) : (
-          <main className="tm-hof-grid" data-testid="hof-winners-grid">
+          <div className="tm-hof-grid" data-testid="hof-winners-grid">
             {state.winners.map((w) => {
               const tpl = getTemplateById(w.template_id);
               const isReigning = isActiveCaptionKing(w.author_name, state.activeKings);
@@ -115,9 +115,9 @@ export default function HallOfFamePage() {
                 </article>
               );
             })}
-          </main>
+          </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

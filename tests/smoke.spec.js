@@ -997,7 +997,7 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
 
     // Fake video-call boss screen (brand names removed from the UI; only the page title says "style")
     await page.goto('/fake-teams-zoom-call-screen', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveTitle(/Fake Teams & Zoom Call Screen/i);
+    await expect(page).toHaveTitle(/Fake Teams & Zoom-Style Call Screen/i);
     await expect(page.locator('.tm-boss-overlay')).toBeVisible();
     await expect(page.getByRole('button', { name: /Share Screen/i })).toBeVisible();
     await expect(page.getByText('Team Call', { exact: true }).first()).toBeVisible();

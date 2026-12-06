@@ -617,7 +617,7 @@ const ALL_SEO_ROUTES = [
     path: '/games/neon-bingo',
     title: "80s Neon Bingo Online — Comedy Caller & Dabber | THE MEMES.net",
     description:
-      "Play Neon Bingo '86 online! Features all 90 classic comedy bingo callouts (Two Little Ducks Quack Quack 22!), interactive UV Neon Dabber pen, cheers vs tomato boos, Ceefax 888 mode, and MemeDollarz jackpots.",
+      "Play Neon Bingo '86 online! Features all 90 classic comedy bingo callouts (Two Little Ducks Quack Quack 22!), interactive UV Neon Dabber pen, cheers vs tomato boos, Ceefax 888 mode, and play-money MemeDollarz jackpots, no real cash.",
     h1: "Neon Bingo '86 — 80s Bingo Hall & Comedy Caller Online",
     kicker: '1986 Electric Bingo Hall // All 90 Comedy Calls & UV Dabber Pen',
     changefreq: 'daily',
@@ -654,7 +654,7 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-teams-zoom-call-screen',
-    title: 'Fake Teams & Zoom Call Screen Prank | THE MEMES.net',
+    title: 'Fake Teams & Zoom-Style Call Screen Prank | THE MEMES.net',
     description:
       'Open a realistic fake Teams- or Zoom-style standup video call screen with 4 coworkers, live corporate transcript captions, incoming Boss Call ringtone prank, and Wi-Fi freeze button.',
     h1: 'Fake Video Call Screen (Teams & Zoom Style) — Boss Key Meeting Prank',

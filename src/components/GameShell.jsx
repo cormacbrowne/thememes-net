@@ -146,7 +146,7 @@ export default function GameShell({
         .share(
           nativeSharePayload({
             title: `${title} — Play it on THE MEMES.net`,
-            text: `Play ${title} free online! 🎮`,
+            text: `Play ${title} online! 🎮`,
             url: targetUrl
           })
         )

@@ -152,7 +152,7 @@ export function updateDynamicSeo({
     'meta[name="twitter:image:alt"]',
     'name',
     'twitter:image:alt',
-    activeMeme ? shareCardAlt(activeMeme) : 'THE MEMES.net — Meme & GIF Maker & Funny Memes'
+    activeMeme ? shareCardAlt(activeMeme) : 'THE MEMES.net — Meme & GIF Maker + Funny Memes'
   );
 
   if (activeMeme?.media_type === 'video') {

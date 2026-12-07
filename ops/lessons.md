@@ -267,3 +267,8 @@ Format:
 - **Worked:** traced it to `navigator.share` getting the link in both `url` and `text`. iOS builds one preview for each. Fixed it once in a helper (`nativeSharePayload` in `src/utils/shareText.js`) and used it at all 10 share calls. Clipboard copies still carry the link.
 - **Didn't:** my first helper used split/join on the target URL, which cut longer site links apart (tech-lead caught it). Use exact-match callbacks for URL rewriting, never substring splits.
 - **Routing:** built directly. QA + tech-lead ran in parallel. No design, audio or legal step was needed (no visual, sound or content change). Screenshots n/a: share-sheet payload only.
+
+### 7 Dec 2026: name prompt, battle links, 1000 fun pass (T-051, T-052)
+- **Worked:** frozen git worktree for QA let me build the next task while QA ran. A throwaway harness (CPU-vs-CPU table at fast clock, then at real speed) was the only way to see rare events (marriages) and catch timing bugs.
+- **Didn't:** effect timers keyed on whole engine state get cleared on every move (the engine clones state each move); the wedding overlay and quips stuck. Key effects on a string id, keep hide timers with the event. My fast harness hid this; the real-speed one proved the fix. New Pulse event names are dropped by the server allowlist — use `feature_use` with a `feature` prop.
+- **Routing:** built directly by Max; design, audio, legal, tech and QA as reviewers, max 2 at once. Legal changed "never your real name" → "no real name needed" (a user can type their real name).

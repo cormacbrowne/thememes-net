@@ -323,7 +323,7 @@ const ALL_SEO_ROUTES = [
     path: '/games/meme-defense',
     title: "Meme Defense – Free Neon Arcade Game: Pop the Cringe, Save the Feed | THE MEMES.net",
     description:
-      "Tap the sky to fire neon bursts, set off chain reactions and protect six meme servers from falling cringe. Free browser arcade game with a Daily Run and leaderboard.",
+      "Tap the sky to fire neon bursts, set off chain reactions and protect six meme servers from falling cringe. Free browser arcade game with a Daily Run and endless mode.",
     h1: "Meme Defense — Pop the Cringe, Save the Feed",
     kicker: "Tap to Burst // Chain Reactions, Daily Run & Endless",
     ogImage: 'https://www.thememes.net/og/games.png',
@@ -336,7 +336,7 @@ const ALL_SEO_ROUTES = [
     path: '/games/meme-crossing',
     title: "Meme Crossing: Free Neon Road Crossing Game Online | THE MEMES.net",
     description:
-      "Hop a neon robot across glowing traffic and a synthwave river. Free road crossing game in your browser, no download. Daily Run, endless mode and a leaderboard.",
+      "Hop a neon robot across glowing traffic and a synthwave river. Free road crossing game in your browser, no download. Daily Run and endless mode.",
     h1: "Meme Crossing — Neon Road Crossing Arcade Game",
     kicker: "Tap to Hop // Daily Run, Endless & Share Line",
     ogImage: 'https://www.thememes.net/og/games.png',

@@ -3743,7 +3743,8 @@ test('Blackjack, poker and Invaders show a Caption Battle link', async ({ page }
 test.describe('T-055 new arcade games', () => {
   const games = [
     { path: '/games/meme-crossing', title: /Meme Crossing/i, cabinet: 'meme-crossing-cabinet', canvas: 'meme-crossing-canvas', start: 'crossing-start-btn' },
-    { path: '/games/meme-defense', title: /Meme Defense/i, cabinet: 'meme-defense-cabinet', canvas: 'meme-defense-canvas', start: 'defense-start-endless-btn' }
+    { path: '/games/meme-defense', title: /Meme Defense/i, cabinet: 'meme-defense-cabinet', canvas: 'meme-defense-canvas', start: 'defense-start-endless-btn' },
+    { path: '/games/ghost-lap', title: /Ghost Lap/i, cabinet: 'ghost-lap-cabinet', canvas: 'ghost-lap-canvas', start: 'ghostlap-start-endless-btn' }
   ];
   for (const vp of [{ name: 'phone', width: 390, height: 844 }, { name: 'desktop', width: 1280, height: 800 }]) {
     for (const g of games) {

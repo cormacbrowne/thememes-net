@@ -19,6 +19,7 @@ const NEON_PALETTES = {
   sunset: { main: '#ffb800', sec: '#ff2e88', hot: '#fff1c9' },
   void: { main: '#19f0ff', sec: '#8a3dff', hot: '#e2fdff' },
   riders: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' },
+  ghostlap: { main: '#ff2e88', sec: '#19f0ff', hot: '#e2fdff' },
   defense: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' },
   crossing: { main: '#39ff88', sec: '#ff2e88', hot: '#e2fdff' },
   wreckers: { main: '#ff2e88', sec: '#ffb800', hot: '#ffd9ea' },
@@ -229,6 +230,16 @@ function renderGameGlyph(id, p) {
           <TubePath d="M8 40 L8 30 L14 30 L14 40 M20 40 L20 26 L28 26 L28 40 M34 40 L34 30 L40 30 L40 40" color={p.main} hot={p.hot} width={2} />
           <TubePath d="M24 4 A8 8 0 1 1 23.9 4 Z" color={p.sec} hot={p.hot} width={2} />
           <TubePath d="M24 20 L24 26" color={p.sec} hot={p.hot} width={2} />
+        </>
+      );
+
+    case 'ghostlap':
+      // Magenta wedge racer + cyan ghost behind it
+      return (
+        <>
+          <TubePath d="M8 30 L20 22 L20 38 Z" color={p.sec} hot={p.hot} width={2} />
+          <TubePath d="M22 24 L42 30 L22 36 Z" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M6 14 A16 16 0 0 1 42 14" color={p.sec} hot={p.hot} width={2} />
         </>
       );
 

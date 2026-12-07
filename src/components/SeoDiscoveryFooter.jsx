@@ -241,6 +241,13 @@ export default function SeoDiscoveryFooter({
                 🏍️ Grid Riders (1P &amp; 2P Light-Trail Duel)
               </a>
               <a
+                href="/games/ghost-lap"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('ghostlap'))}
+              >
+                👻 Ghost Lap (Dodge Your Own Ghost Laps)
+              </a>
+              <a
                 href="/games/meme-defense"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('defense'))}

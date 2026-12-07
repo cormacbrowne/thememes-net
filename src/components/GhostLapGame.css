@@ -1,0 +1,205 @@
+.tm-ghostlap-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 4px 6px 14px;
+  box-sizing: border-box;
+}
+
+.tm-ghostlap-lb-badge {
+  cursor: pointer;
+  border-color: rgba(250, 204, 21, 0.5);
+  color: var(--tm-amber);
+}
+
+.tm-ghostlap-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(6, 11, 24, 0.9);
+  border: 1px solid rgba(25, 240, 255, 0.26);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--tm-text-soft);
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-ghostlap-hud strong {
+  color: var(--tm-text);
+}
+
+.tm-ghostlap-hud-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.tm-ghostlap-mini-btn {
+  padding: 2px 8px;
+  min-height: 30px;
+  min-width: 34px;
+  font-size: 0.75rem;
+}
+
+.tm-ghostlap-stage {
+  position: relative;
+  width: min(100%, 420px, calc(60dvh * 360 / 560));
+  aspect-ratio: 360 / 560;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 46, 136, 0.42);
+  box-shadow:
+    0 0 24px rgba(255, 46, 136, 0.16),
+    inset 0 0 20px rgba(25, 240, 255, 0.06);
+  background: #05060f;
+}
+
+@supports not (height: 1dvh) {
+  .tm-ghostlap-stage {
+    width: min(100%, 420px, calc(60vh * 360 / 560));
+  }
+}
+
+.tm-ghostlap-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tm-ghostlap-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  text-align: center;
+  background: rgba(5, 6, 15, 0.74);
+  color: var(--tm-text);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.tm-ghostlap-overlay.is-title {
+  background: linear-gradient(180deg, rgba(5, 6, 15, 0.25), rgba(5, 6, 15, 0.72) 35%, rgba(5, 6, 15, 0.72) 65%, rgba(5, 6, 15, 0.25));
+}
+
+.tm-ghostlap-overlay h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--tm-pink);
+  text-shadow: 0 0 12px rgba(255, 46, 136, 0.55);
+}
+
+.tm-ghostlap-overlay p {
+  margin: 0;
+  max-width: 300px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--tm-text-soft);
+}
+
+.tm-ghostlap-overlay p strong {
+  color: var(--tm-text);
+}
+
+.tm-ghostlap-note {
+  font-size: 0.8rem;
+}
+
+.tm-ghostlap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tm-ghostlap-start {
+  animation: tm-ghostlap-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes tm-ghostlap-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(255, 46, 136, 0);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(255, 46, 136, 0.55);
+  }
+}
+
+.tm-ghostlap-pad {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.tm-ghostlap-pad-btn {
+  min-height: 56px;
+  border-radius: 12px;
+  border: 1px solid rgba(25, 240, 255, 0.35);
+  background: rgba(17, 13, 34, 0.9);
+  color: var(--tm-cyan);
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tm-ghostlap-pad-btn:active {
+  background: rgba(25, 240, 255, 0.16);
+}
+
+.tm-ghostlap-controls-note {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--tm-text-soft);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-ghostlap-start {
+    animation: none;
+  }
+}
+
+:root[data-reduced-motion='on'] .tm-ghostlap-start,
+:root[data-calm='on'] .tm-ghostlap-start,
+.tm-calm .tm-ghostlap-start,
+.tm-lite-perf .tm-ghostlap-start {
+  animation: none;
+}
+
+.tm-lite-perf .tm-ghostlap-stage {
+  box-shadow: none;
+}
+
+.tm-ghostlap-overlay strong.is-ghost {
+  color: var(--tm-cyan);
+}
+
+.tm-ghostlap-hud {
+  gap: 6px;
+  padding: 7px 10px;
+}

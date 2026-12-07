@@ -61,9 +61,9 @@ AS $function$
       ('sunset',     8000, 1800,  600000),
       ('void',       6000, 1500,  500000),
       ('riders',     5000, 1200,  300000),
-      ('crossing',   3000,  400,  150000),
-      ('defense',    6000, 1500,  500000),
-      ('ghostlap',   3000,  500,  150000)
+      ('crossing',    400,   40,   50000),
+      ('defense',    5000,  800,  500000),
+      ('ghostlap',    800,   20,   60000)
   ) as l(game, base_score, per_sec, hard_max)
   where l.game = p_game;
 $function$;

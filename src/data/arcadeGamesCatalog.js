@@ -99,6 +99,17 @@ export const ARCADE_GAMES_CATALOG = [
     path: '/games/grid-riders'
   },
   {
+    id: 'ghostlap',
+    group: 'skill',
+    icon: "👻",
+    label: "Ghost Lap",
+    pitch: "Every lap you drive comes back as a ghost car. How many of yourself can you survive? (free to play)",
+    badge: "Daily Run",
+    isNew: true,
+    accent: '#ff2e88',
+    path: '/games/ghost-lap'
+  },
+  {
     id: 'defense',
     group: 'skill',
     icon: "🛡️",

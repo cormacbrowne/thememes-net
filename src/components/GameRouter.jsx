@@ -83,6 +83,7 @@ const BrickBlasterGame = lazyWithRetry(() => import('./BrickBlasterGame'));
 const SunsetSprintGame = lazyWithRetry(() => import('./SunsetSprintGame'));
 const VectorVoidGame = lazyWithRetry(() => import('./VectorVoidGame'));
 const GridRidersGame = lazyWithRetry(() => import('./GridRidersGame'));
+const GhostLapGame = lazyWithRetry(() => import('./GhostLapGame'));
 const MemeDefenseGame = lazyWithRetry(() => import('./MemeDefenseGame'));
 const MemeCrossingGame = lazyWithRetry(() => import('./MemeCrossingGame'));
 const NeonWreckersGame = lazyWithRetry(() => import('./NeonWreckersGame'));
@@ -1021,6 +1022,27 @@ export default function GameRouter({
             onRecordHighScore={handleRecordHighScore}
             onRunRestart={handleRunRestart}
             onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('riders')}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
+      {viewMode === 'ghostlap' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <GhostLapGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onRecordHighScore={handleRecordHighScore}
+            onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('ghostlap')}
             onBackToFeed={() => {
               sfx.playToggle();
               setViewMode('feed');

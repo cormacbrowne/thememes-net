@@ -60,6 +60,7 @@ export const LEGAL_PAGES = {
         bullets: [
           'You keep ownership of what you post, and you remain responsible for it. Only upload images, GIFs or videos you created or have permission to share.',
           'By posting a meme you grant THE MEMES.net a non-exclusive, worldwide, royalty-free licence to host, re-encode, display and promote it, and to add the thememes.net name and logo to copies of it.',
+          'This includes showing your meme on other websites through our embed code and link previews, always with your @handle, a link back to THE MEMES.net and a Report link. If your meme is removed here, those embeds stop showing it.',
           'Memes are made to be shared. By posting, you agree that THE MEMES.net and its visitors may share, download and repost your meme on other websites, apps and social media, with the thememes.net logo and link left on. Your @handle is shown with it on this site; your real name never is.',
           'Once a meme is posted it cannot be edited. You can ask us to remove it at any time through /takedown or /contact, and we will take it off THE MEMES.net. Copies that people have already shared elsewhere are outside our control.',
           'We may remove or hide any upload, comment, or account at any time to enforce safety, copyright, or UK Online Safety obligations.'

@@ -5,6 +5,7 @@ import { exportMemeWithWatermark, triggerBlobDownload } from './forge/forgeEngin
 import Sheet from './ui/Sheet';
 import './ShareMemeSheet.css';
 import { ensureShareUrlInText, linkSafeShareText, nativeSharePayload } from '../utils/shareText.js';
+import { canEmbedMeme, memeEmbedSnippet } from '../utils/memeEmbed.js';
 
 /**
  * Share / save a posted meme with the thememes.net logo burned in (owner brief 17 Nov 2026).
@@ -252,6 +253,28 @@ export default function ShareMemeSheet({ meme, initialAction = 'share', onClose,
               {q.label}
             </button>
           )
+        )}
+        {/* T-050: copy-paste <iframe> for blogs and forums; every embed links back to the meme. */}
+        {canEmbedMeme(meme) && (
+          <button
+            type="button"
+            className="tm-share-quick-btn is-embed"
+            onClick={async () => {
+              const snippet = memeEmbedSnippet(meme);
+              try {
+                if (typeof navigator?.clipboard?.writeText !== 'function') throw new Error('clipboard_unavailable');
+                await navigator.clipboard.writeText(snippet);
+                setNote('Embed code copied. Paste it into your blog or website’s HTML.');
+              } catch {
+                setNote(snippet);
+                return;
+              }
+              track('meme_shared', { channel: 'embed', meme_id: String(meme.id) });
+              onShared?.('embed');
+            }}
+          >
+            &lt;/&gt; Embed on your site
+          </button>
         )}
       </div>
       {note && (

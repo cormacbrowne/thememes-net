@@ -490,13 +490,21 @@
       "destination": "/"
     },
     {
+      "source": "/embed/meme/:id",
+      "destination": "/api/meme-embed?id=:id"
+    },
+    {
+      "source": "/oembed",
+      "destination": "/api/oembed"
+    },
+    {
       "source": "/((?!_vercel/|api/|assets/|seed/|favicon|logo-|apple-touch-icon|manifest\\.webmanifest|BingSiteAuth\\.xml|5eed15f774c2bb475174d8b3153e9496\\.txt).*)",
       "destination": "/api/not-found"
     }
   ],
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/((?!embed/meme/[^/]+$).*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
@@ -521,6 +529,23 @@
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' https://cloud.umami.is https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://otvvphmjojqyjaznjzyo.supabase.co https://img.thememes.net; media-src 'self' data: blob: https://otvvphmjojqyjaznjzyo.supabase.co https://img.thememes.net; frame-src 'self' https://challenges.cloudflare.com; connect-src 'self' https://gateway.umami.is https://otvvphmjojqyjaznjzyo.supabase.co https://img.thememes.net wss://otvvphmjojqyjaznjzyo.supabase.co; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none';"
+        }
+      ]
+    },
+    {
+      "source": "/embed/meme/:id",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
         }
       ]
     },

@@ -406,7 +406,7 @@ export default function GameRouter({
 }) {
   const [initialsPrompt, setInitialsPrompt] = useState(null);
   const [deferredSave, setDeferredSave] = useState(null);
-  // Engagement 1: anonymous players get a "Save your score — pick a name" card when a run ends.
+  // Engagement 1: anonymous players get a "Save your score" card (pick a name) when a run ends.
   const [namePrompt, setNamePrompt] = useState(null);
   const namePromptShownRef = useRef(new Set());
   const isAnonymousPlayer = !currentUser?.verified;

@@ -9,7 +9,7 @@ export default function GameOverNamePrompt({ score = 0, unit = 'pts', anonHandle
   return (
     <aside
       className="tm-gonp"
-      role="dialog"
+      role="region"
       aria-labelledby="tm-gonp-title"
       data-testid="game-over-name-prompt"
     >
@@ -19,13 +19,16 @@ export default function GameOverNamePrompt({ score = 0, unit = 'pts', anonHandle
       </div>
       <div className="tm-gonp-copy">
         <h2 id="tm-gonp-title" className="tm-gonp-title">
-          Save your score — pick a name
+          Save your score
         </h2>
         <p className="tm-gonp-body">
+          Pick a name to keep it.{' '}
           {anonHandle ? (
-            <>Right now you&apos;re <strong>@{anonHandle}</strong>. </>
+            <>
+              You&apos;re <strong>@{anonHandle}</strong> for now.{' '}
+            </>
           ) : null}
-          It&apos;s free. Your @handle goes on your scores, never your real name.
+          Free, and never your real name.
         </p>
       </div>
       <div className="tm-gonp-actions">

@@ -1836,7 +1836,7 @@ export default function App() {
         currentUser={user}
         anonHandle={anonHandle}
         onRequireAuth={(mode) => {
-          if (mode === 'signup') setAuthMode('signup');
+          setAuthMode(mode === 'signup' ? 'signup' : 'login');
           setShowAuthModal(true);
         }}
         onOpenBattle={() => {

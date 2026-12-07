@@ -426,6 +426,7 @@ export default function GameRouter({
     setMpPrevView(viewMode);
     setMpRoom(roomFromUrl(viewMode));
     setDeferredSave(null);
+    setNamePrompt(null);
   }
   const activeRoom = mpRoom && mpRoom.viewMode === viewMode ? mpRoom : null;
   useEffect(() => {

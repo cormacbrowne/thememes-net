@@ -11,9 +11,9 @@
   gap: 10px 14px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgba(10, 6, 24, 0.96), rgba(28, 8, 40, 0.96));
-  border: 1px solid var(--tm-cyan, #19f0ff);
-  box-shadow: 0 0 22px rgba(25, 240, 255, 0.28), var(--tm-shadow-2, 0 8px 24px rgba(0, 0, 0, 0.5));
+  background: color-mix(in srgb, var(--tm-night-0) 96%, transparent);
+  border: 1px solid var(--tm-cyan);
+  box-shadow: var(--tm-shadow-2);
   animation: tm-gonp-in 260ms var(--tm-ease-out, ease-out) both;
 }
 
@@ -23,20 +23,20 @@
   align-items: center;
   min-width: 64px;
   font-family: var(--tm-font-display, monospace);
-  color: var(--tm-amber, #ffc53d);
+  color: var(--tm-cyan);
   line-height: 1.05;
 }
 
 .tm-gonp-score-num {
-  font-size: 20px;
+  font-size: var(--tm-text-xl);
   font-weight: 900;
 }
 
 .tm-gonp-score-unit {
-  font-size: 10px;
+  font-size: var(--tm-text-xs);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--tm-text-dim, #9aa);
+  color: var(--tm-text-dim);
 }
 
 .tm-gonp-copy {
@@ -46,16 +46,16 @@
 
 .tm-gonp-title {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--tm-text-md);
   font-weight: 900;
-  color: #fff;
+  color: var(--tm-text);
 }
 
 .tm-gonp-body {
   margin: 3px 0 0;
-  font-size: 12px;
+  font-size: var(--tm-text-sm);
   line-height: 1.4;
-  color: var(--tm-text-soft, #cfd);
+  color: var(--tm-text-soft);
 }
 
 .tm-gonp-actions {

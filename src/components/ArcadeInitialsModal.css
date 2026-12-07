@@ -151,11 +151,11 @@
   margin-top: 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--tm-cyan, #19f0ff);
-  background: rgba(25, 240, 255, 0.08);
-  font-size: 13px;
+  border: 1px solid var(--tm-cyan);
+  background: color-mix(in srgb, var(--tm-cyan) 8%, transparent);
+  font-size: var(--tm-text-base);
   font-weight: 700;
-  color: #fff;
+  color: var(--tm-text);
 }
 
 .tm-initials-name-nudge .tm-btn {

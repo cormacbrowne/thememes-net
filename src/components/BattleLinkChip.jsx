@@ -25,7 +25,7 @@ export default function BattleLinkChip({
           onOpenBattle();
         }}
       >
-        ⚔️ Vote in Caption Battle →
+        ⚔️ Caption Battle →
       </button>
     );
   }

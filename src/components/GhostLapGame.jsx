@@ -3,7 +3,7 @@ import GameShell from './GameShell';
 import ResumeCountdown, { isReducedMotionActive } from './ui/ResumeCountdown';
 import { sfx } from '../utils/soundEngine';
 import { isJuiceDisabled, haptic } from '../utils/juice';
-import { dailySeed, randomSeed, dailyRunNumber, loadDailyRun, recordDailyAttempt } from '../utils/dailySeed';
+import { dailySeed, randomSeed, dailyRunNumber, loadDailyRun, recordDailyAttempt, startDailyAttempt } from '../utils/dailySeed';
 import { ensureShareUrlInText, nativeSharePayload } from '../utils/shareText';
 import {
   GHOSTLAP_GAME_ID,
@@ -464,6 +464,7 @@ export default function GhostLapGame({
         const info = loadDailyRun(GHOSTLAP_GAME_ID);
         setDaily(info);
         if (info.left <= 0) return;
+        startDailyAttempt(GHOSTLAP_GAME_ID); // counts now: a reload mid-run can't refund it
       }
       onRunRestart?.(GHOSTLAP_GAME_ID);
       recordedRef.current = false;

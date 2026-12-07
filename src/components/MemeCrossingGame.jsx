@@ -3,7 +3,7 @@ import GameShell from './GameShell';
 import ResumeCountdown, { isReducedMotionActive } from './ui/ResumeCountdown';
 import { sfx } from '../utils/soundEngine';
 import { isJuiceDisabled, haptic } from '../utils/juice';
-import { dailySeed, randomSeed, dailyRunNumber, loadDailyRun, recordDailyAttempt } from '../utils/dailySeed';
+import { dailySeed, randomSeed, dailyRunNumber, loadDailyRun, recordDailyAttempt, startDailyAttempt } from '../utils/dailySeed';
 import { ensureShareUrlInText, nativeSharePayload } from '../utils/shareText';
 import {
   CROSSING_GAME_ID,
@@ -397,6 +397,7 @@ export default function MemeCrossingGame({
           syncHud(stateRef.current);
           return;
         }
+        startDailyAttempt(CROSSING_GAME_ID); // counts now: a reload mid-run can't refund it
       }
       onRunRestart?.(CROSSING_GAME_ID);
       recordedRef.current = false;

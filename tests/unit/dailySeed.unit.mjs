@@ -31,3 +31,18 @@ test('daily attempts cap at 3 and keep best, even with storage blocked', () => {
   assert.equal(loadDailyRun('t1', new Date('2026-12-08T10:00:00Z')).left, 3);
   delete globalThis.localStorage;
 });
+
+test('a started Daily Run counts even if it never finishes (reload mid-run)', async () => {
+  const { startDailyAttempt } = await import('../../src/utils/dailySeed.js');
+  const store = {};
+  globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } };
+  const d = new Date('2026-12-07T10:00:00Z');
+  startDailyAttempt('t2', d); // reload: never recorded
+  startDailyAttempt('t2', d);
+  const done = recordDailyAttempt('t2', 40, d); // normal finish: no double count
+  assert.equal(done.attempts, 2);
+  assert.equal(done.best, 40);
+  startDailyAttempt('t2', d);
+  assert.equal(loadDailyRun('t2', d).left, 0);
+  delete globalThis.localStorage;
+});

@@ -78,13 +78,7 @@ export function loadDailyRun(gameId, date = new Date()) {
   return { ...rec, left: Math.max(0, DAILY_ATTEMPTS - rec.attempts) };
 }
 
-export function recordDailyAttempt(gameId, score, date = new Date()) {
-  const cur = loadDailyRun(gameId, date);
-  const next = {
-    day: cur.day,
-    attempts: Math.min(DAILY_ATTEMPTS, cur.attempts + 1),
-    best: Math.max(cur.best, Math.floor(Number(score) || 0))
-  };
+function saveDaily(gameId, next) {
   memDaily.set(gameId, next);
   try {
     localStorage.setItem(dailyKey(gameId), JSON.stringify(next));
@@ -92,4 +86,30 @@ export function recordDailyAttempt(gameId, score, date = new Date()) {
     // storage blocked: memory fallback keeps the limit for this tab
   }
   return { ...next, left: Math.max(0, DAILY_ATTEMPTS - next.attempts) };
+}
+
+/**
+ * Call when a Daily Run starts: the attempt counts straight away, so reloading or
+ * closing the tab mid-run can't give extra attempts. The end-of-run
+ * recordDailyAttempt() then only saves the score.
+ */
+export function startDailyAttempt(gameId, date = new Date()) {
+  const cur = loadDailyRun(gameId, date);
+  return saveDaily(gameId, {
+    day: cur.day,
+    attempts: Math.min(DAILY_ATTEMPTS, cur.attempts + 1),
+    best: cur.best,
+    pending: true
+  });
+}
+
+/** Call when a Daily Run ends. Counts the attempt only if startDailyAttempt() didn't. */
+export function recordDailyAttempt(gameId, score, date = new Date()) {
+  const cur = loadDailyRun(gameId, date);
+  return saveDaily(gameId, {
+    day: cur.day,
+    attempts: cur.pending ? cur.attempts : Math.min(DAILY_ATTEMPTS, cur.attempts + 1),
+    best: Math.max(cur.best, Math.floor(Number(score) || 0)),
+    pending: false
+  });
 }

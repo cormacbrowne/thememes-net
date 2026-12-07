@@ -9,7 +9,8 @@ import {
   dailySeed,
   loadDailyRun,
   randomSeed,
-  recordDailyAttempt
+  recordDailyAttempt,
+  startDailyAttempt
 } from '../utils/dailySeed';
 import { ensureShareUrlInText, nativeSharePayload } from '../utils/shareText';
 import {
@@ -524,6 +525,7 @@ export default function MemeDefenseGame({
         const today = loadDailyRun(DEFENSE_GAME_ID);
         setDaily(today);
         if (today.left <= 0) return;
+        startDailyAttempt(DEFENSE_GAME_ID); // counts now: a reload mid-run can't refund it
         dayNumberRef.current = dailyRunNumber();
         setDayNumber(dayNumberRef.current);
         seed = dailySeed(DEFENSE_GAME_ID);

@@ -174,3 +174,8 @@ Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
 - **Still in force:** never deliberately remove or attack SynthID, and keep the original downloads.
 - **Retest once** if the processing pipeline changes (new encoder, heavy filters or AI upscaling), or at the D-003 recheck (21 Feb 2027).
 - **C1, visible mark (5 Dec):** Max viewed the 8 re-roll originals and image-studio curated the first 8 at full size. None of the 16 has a visible Gemini mark, so the watermark setting is still Off in practice.
+
+## D-019: Build Meme Crossing, Meme Defense and Ghost Lap (Cormac, 7 Dec 2026)
+- **Go:** Cormac said "yes, please do it all" to the 7 Dec recommendation: build Meme Crossing, Ghost Lap and Meme Defense (T-055). No spending; art drawn in code.
+- **Conditions carried from the concept cards:** original mascot (no Pepe); never use "Frogger", "Crossy Road" or "Missile Command" in copy, meta or code; no military/bombing wording; SEO targets generic terms only.
+- **Leaderboards:** global boards need migration `20261207120000_t055_new_arcade_leaderboards.sql` (not applied; needs Cormac's OK). Until then each game keeps a local best.

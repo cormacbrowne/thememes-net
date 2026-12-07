@@ -16,6 +16,8 @@ import { T1000, maxContractFor } from '../../utils/thousand/thousandEngine';
 import { aiHint } from '../../utils/thousand/thousandAI';
 import { PlayingCard, CardBacks } from './ThousandCards';
 import ThousandModal from './ThousandModal';
+import { MarriageCelebration, TrickPoints } from './ThousandFx';
+import { useBotQuips, useMarriageEvent } from './useThousandFx';
 import './ThousandGame.css';
 
 const ThousandRules = lazy(() => import('./ThousandRules'));
@@ -45,6 +47,9 @@ function SeatChip({ seat, idx, state, isMe }) {
         </span>
       )}
       {seat.away && <span className="tk-chip-tag is-away">away</span>}
+      <span className="tk-chip-meter" aria-hidden="true">
+        <span style={{ width: `${Math.max(0, Math.min(100, seat.score / 10))}%` }} />
+      </span>
     </div>
   );
 }
@@ -108,8 +113,14 @@ function TurnBar({ state, now }) {
 
 function HandResult({ state, meIdx }) {
   const r = state.handResult || [];
+  const decl = r.find((row) => row.declarer);
   return (
     <div className="tk-result" data-testid="tk-hand-result">
+      {decl && (
+        <span className={`tk-stamp ${decl.delta > 0 ? 'is-made' : 'is-bust'}`} aria-hidden="true">
+          {decl.delta > 0 ? 'MADE IT!' : 'BUST!'}
+        </span>
+      )}
       <table className="tk-result-table">
         <thead>
           <tr>
@@ -217,6 +228,8 @@ export default function ThousandTable({ state, meIdx, onAction, now = 0, showHin
   const [sheetOpen, setSheetOpen] = useState(false);
   const [lastOpen, setLastOpen] = useState(false);
   const [showPts, setShowPts] = useState(true);
+  const [wedding, endWedding] = useMarriageEvent(state);
+  const quips = useBotQuips(state, meIdx);
 
   // Reset local picks whenever the table moves on.
   const stepKey = `${state.handNo}:${state.phase}:${state.turn}:${state.trickNo}:${state.trick.length}`;
@@ -553,6 +566,11 @@ export default function ThousandTable({ state, meIdx, onAction, now = 0, showHin
                 <span className="tk-opp-name">{x.name}</span>
                 {x.bot && <span className="tk-chip-tag">CPU</span>}
               </div>
+              {quips[i] && (
+                <span className="tk-quip" key={quips[i]}>
+                  {quips[i]}
+                </span>
+              )}
               {state.active.includes(i) && <CardBacks count={x.hand.length} />}
               <OppStatus seat={x} idx={i} state={state} />
             </div>
@@ -560,7 +578,17 @@ export default function ThousandTable({ state, meIdx, onAction, now = 0, showHin
         })}
       </div>
 
-      <div className="tk-felt">
+      <div className={`tk-felt ${state.trump ? 'has-trump' : ''}`}>
+        {state.trump && (
+          <span
+            key={state.trump}
+            className={`tk-felt-trump ${state.trump === '♥' || state.trump === '♦' ? 'is-red' : ''}`}
+            aria-hidden="true"
+          >
+            {`${state.trump}\uFE0E`}
+          </span>
+        )}
+        <MarriageCelebration event={wedding} state={state} meIdx={meIdx} onDone={endWedding} />
         <div className="tk-contract">
           <span>Hand {state.handNo}</span>
           {declarer && state.phase !== 'bidding' ? (
@@ -605,14 +633,18 @@ export default function ThousandTable({ state, meIdx, onAction, now = 0, showHin
         )}
 
         {showTrick && (
-          <div className="tk-trick" data-testid="tk-trick">
+          <div className={`tk-trick ${state.phase === 'trickDone' ? 'is-done' : ''}`} data-testid="tk-trick">
             {state.trick.length === 0 && (
               <span className="tk-dim tk-trick-empty">
                 Trick {state.trickNo + 1} of {state.active.length === 3 ? 8 : 10}
               </span>
             )}
             {state.trick.map((t, i) => (
-              <div key={t.card} className={`tk-trick-slot ${i === winIdx ? 'is-winning' : ''}`}>
+              <div
+                key={t.card}
+                className={`tk-trick-slot ${i === winIdx ? 'is-winning' : ''} ${t.marriage ? 'is-wed' : ''}`}
+              >
+                {i === winIdx && <TrickPoints state={state} />}
                 <PlayingCard id={t.card} size="lg" glow={i === winIdx} showPts={showPts} />
                 <span className="tk-trick-name">
                   {t.marriage ? '💍 ' : ''}
@@ -642,7 +674,9 @@ export default function ThousandTable({ state, meIdx, onAction, now = 0, showHin
 
       {me && state.active.includes(meIdx) && (
         <div
-          className={`tk-hand ${hand.length > 10 ? 'is-tight is-tighter' : hand.length > 8 ? 'is-tight' : ''}`}
+          className={`tk-hand ${hand.length > 10 ? 'is-tight is-tighter' : hand.length > 8 ? 'is-tight' : ''} ${
+            myTurn ? 'is-my-turn' : ''
+          }`}
           data-testid="tk-hand"
         >
           {hand.map((id) => {

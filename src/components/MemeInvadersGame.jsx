@@ -879,7 +879,7 @@ export default function MemeInvadersGame({
 
   return (
     <GameShell
-      footer={<BattleLinkChip game="invaders" onOpenBattle={onOpenBattle} hint="Between waves, pick the funniest caption. One tap to vote." />}
+      footer={<BattleLinkChip game="invaders" onOpenBattle={onOpenBattle} hint="Between waves, pick the funniest caption and vote." />}
       title="Meme Invaders '86"
       eyebrow="WAVE BLASTER CABINET • FREE TO PLAY"
       titleBadge={

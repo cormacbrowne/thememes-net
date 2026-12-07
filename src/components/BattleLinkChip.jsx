@@ -8,7 +8,7 @@ import './BattleLinkChip.css';
 export default function BattleLinkChip({
   game,
   onOpenBattle,
-  hint = 'Pick the funniest caption. One tap to vote.',
+  hint = 'Pick the funniest caption and vote.',
   compact = false,
   className = ''
 }) {

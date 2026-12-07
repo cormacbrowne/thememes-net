@@ -28,7 +28,7 @@ export default function GameOverNamePrompt({ score = 0, unit = 'pts', anonHandle
               You&apos;re <strong>@{anonHandle}</strong> for now.{' '}
             </>
           ) : null}
-          Free, and never your real name.
+          Free, and no real name needed.
         </p>
       </div>
       <div className="tm-gonp-actions">

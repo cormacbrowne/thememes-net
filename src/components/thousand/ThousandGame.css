@@ -817,3 +817,396 @@
 .tk-hand.is-tighter .tk-card + .tk-card {
   margin-left: -20px;
 }
+
+/* ── Visual fun (7 Dec 2026): race meter, trump watermark, wedding, quips, stamps ── */
+.tk-chip {
+  position: relative;
+  overflow: hidden;
+}
+.tk-chip-meter {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 1px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.tk-chip-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--tm-cyan), var(--tm-amber));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--tm-cyan) 60%, transparent);
+  transition: width 0.8s var(--tm-ease-out, ease-out);
+}
+
+.tk-felt {
+  overflow: hidden;
+  border-color: rgba(61, 255, 154, 0.38);
+  box-shadow:
+    inset 0 0 40px rgba(0, 0, 0, 0.55),
+    0 0 0 3px rgba(8, 4, 20, 0.9),
+    0 0 0 4px rgba(61, 255, 154, 0.22),
+    0 0 26px rgba(61, 255, 154, 0.12);
+}
+.tk-felt > * {
+  position: relative;
+  z-index: 1;
+}
+.tk-felt > .tk-felt-trump {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  font-size: 190px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.07);
+  text-shadow: 0 0 30px rgba(61, 255, 154, 0.12);
+  pointer-events: none;
+  animation: tk-trump-in 0.7s var(--tm-ease-out, ease-out);
+}
+.tk-felt > .tk-felt-trump.is-red {
+  color: rgba(255, 60, 110, 0.08);
+  text-shadow: 0 0 30px rgba(255, 60, 110, 0.18);
+}
+@keyframes tk-trump-in {
+  from {
+    transform: translate(-50%, -50%) scale(1.8) rotate(-20deg);
+    opacity: 0;
+  }
+}
+
+/* trick: winner glows, the rest fade while the trick is collected */
+.tk-trick-slot {
+  position: relative;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.tk-trick.is-done .tk-trick-slot:not(.is-winning) {
+  opacity: 0.45;
+  transform: scale(0.9) translateY(4px);
+}
+.tk-trick.is-done .tk-trick-slot.is-winning {
+  transform: translateY(-6px) scale(1.06);
+}
+.tk-trick-slot.is-wed .tk-card {
+  box-shadow: 0 0 0 2px #ffd1e6, 0 0 18px rgba(255, 120, 190, 0.7);
+}
+.tk-trick-pts {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 900 15px/1 var(--tm-font-display, system-ui, sans-serif);
+  color: var(--tm-amber);
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+  animation: tk-float-up 1s ease-out both;
+  white-space: nowrap;
+  z-index: 2;
+}
+@keyframes tk-float-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1);
+  }
+}
+
+/* your turn: the hand lifts a little and glows */
+.tk-hand.is-my-turn {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tm-cyan) 45%, transparent));
+}
+.tk-hand.is-my-turn .tk-card.is-tappable:not(.is-dim):hover {
+  transform: translateY(-8px);
+}
+
+/* CPU speech bubbles */
+.tk-opp {
+  position: relative;
+}
+.tk-quip {
+  position: absolute;
+  z-index: 3;
+  top: -10px;
+  left: 50%;
+  max-width: 150px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #fff;
+  color: #1a1030;
+  font: 800 11px/1.25 var(--tm-font-body, system-ui, sans-serif);
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  transform: translate(-50%, -100%);
+  animation: tk-quip 2.2s ease both;
+  pointer-events: none;
+}
+.tk-quip::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  margin-left: -5px;
+  border: 5px solid transparent;
+  border-bottom: 0;
+  border-top-color: #fff;
+}
+@keyframes tk-quip {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(0.6);
+  }
+  12%,
+  85% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -110%) scale(0.95);
+  }
+}
+
+/* ── the wedding ── */
+.tk-felt:has(.tk-wed) {
+  min-height: 240px;
+}
+.tk-wed {
+  position: absolute !important;
+  inset: 0;
+  z-index: 5 !important;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, rgba(46, 8, 36, 0.94), rgba(8, 4, 20, 0.96));
+  cursor: pointer;
+  animation: tk-wed-fade 3.4s ease both;
+}
+.tk-wed.is-calm {
+  animation: none;
+}
+.tk-wed-card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  text-align: center;
+}
+.tk-wed-title {
+  font: 900 24px/1 var(--tm-font-title, var(--tm-font-display, system-ui));
+  letter-spacing: 0.04em;
+  color: #fff;
+  text-shadow: 0 0 10px #ff4fa8, 0 0 24px #ff4fa8;
+  animation: tk-wed-pop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.tk-wed-couple {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tk-wed-k {
+  display: inline-block;
+  animation: tk-wed-k 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.tk-wed-q {
+  display: inline-block;
+  animation: tk-wed-q 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.tk-wed-ring {
+  font-size: 30px;
+  filter: drop-shadow(0 0 8px #fff7b0);
+  animation: tk-wed-ring 0.9s 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) both;
+}
+.tk-wed-vow {
+  max-width: 300px;
+  font: 700 14px/1.35 var(--tm-font-body, system-ui, sans-serif);
+  color: #ffe4f1;
+  animation: tk-wed-up 0.4s 0.6s ease-out both;
+}
+.tk-wed-pts {
+  font: 900 13px/1 var(--tm-font-display, system-ui, sans-serif);
+  color: var(--tm-amber);
+  animation: tk-wed-up 0.4s 0.8s ease-out both;
+}
+.tk-wed-cans {
+  font-size: 15px;
+  letter-spacing: 6px;
+  animation: tk-wed-cans 1.6s 1s ease-in both;
+}
+.tk-wed-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tk-wed-confetti span,
+.tk-win-confetti span {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  font-size: 18px;
+  color: #ff7ab8;
+  animation: tk-confetti 2.4s calc(var(--i) * 70ms) ease-in both;
+}
+.tk-wed.is-red .tk-wed-confetti span:nth-child(3n + 1) {
+  color: #ff3d6e;
+}
+.tk-wed:not(.is-red) .tk-wed-confetti span:nth-child(3n + 1) {
+  color: #e9e6ff;
+}
+.tk-wed-confetti span:nth-child(3n) {
+  color: #ffe08a;
+}
+@keyframes tk-wed-fade {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes tk-wed-pop {
+  from {
+    transform: scale(0.3) rotate(-8deg);
+    opacity: 0;
+  }
+}
+@keyframes tk-wed-k {
+  from {
+    transform: translateX(-90px) rotate(-25deg);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes tk-wed-q {
+  from {
+    transform: translateX(90px) rotate(25deg);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes tk-wed-ring {
+  from {
+    transform: scale(0) rotate(-180deg);
+    opacity: 0;
+  }
+}
+@keyframes tk-wed-up {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes tk-wed-cans {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(160px) rotate(10deg);
+    opacity: 0;
+  }
+}
+@keyframes tk-confetti {
+  from {
+    transform: translateY(0) rotate(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(320px) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+/* hand result stamp */
+.tk-result {
+  position: relative;
+}
+.tk-stamp {
+  display: block;
+  width: max-content;
+  margin: 2px auto 8px;
+  padding: 3px 10px;
+  border: 3px solid currentColor;
+  border-radius: 8px;
+  font: 900 18px/1 var(--tm-font-title, var(--tm-font-display, system-ui));
+  letter-spacing: 0.06em;
+  transform: rotate(-12deg);
+  animation: tk-stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  pointer-events: none;
+}
+.tk-stamp.is-made {
+  color: #3dff9a;
+  text-shadow: 0 0 10px rgba(61, 255, 154, 0.6);
+}
+.tk-stamp.is-bust {
+  color: #ff4d6d;
+  text-shadow: 0 0 10px rgba(255, 77, 109, 0.6);
+}
+@keyframes tk-stamp {
+  from {
+    transform: rotate(-12deg) scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* game won */
+.tk-over {
+  position: relative;
+}
+.tk-win-confetti {
+  position: absolute;
+  inset: -40px 0 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tk-win-confetti span {
+  animation-duration: 3s;
+  animation-iteration-count: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-felt > .tk-felt-trump,
+  .tk-trick-pts,
+  .tk-quip,
+  .tk-wed,
+  .tk-wed *,
+  .tk-stamp,
+  .tk-chip-meter span {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tk-wed-confetti,
+  .tk-wed-cans,
+  .tk-win-confetti {
+    display: none;
+  }
+}
+.tm-lite-perf .tk-felt > .tk-felt-trump,
+.tm-lite-perf .tk-trick-pts,
+.tm-lite-perf .tk-quip,
+.tm-lite-perf .tk-wed *,
+.tm-lite-perf .tk-stamp {
+  animation: none !important;
+}
+.tm-lite-perf .tk-hand.is-my-turn {
+  filter: none;
+}

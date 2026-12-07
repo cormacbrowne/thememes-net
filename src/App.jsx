@@ -270,7 +270,7 @@ export default function App() {
   const economy = useTokenEconomy({
     spawnParticles,
     setGoblinFortuneToast,
-    refillAllowed: viewMode === 'feed' || viewMode === 'lobby' // never mid-game
+    refillAllowed: (viewMode === 'feed' || viewMode === 'lobby') && !showRewardsModal // never mid-game or mid-spin
   });
   const {
     xp,

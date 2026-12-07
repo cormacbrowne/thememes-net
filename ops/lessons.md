@@ -272,3 +272,8 @@ Format:
 - **Worked:** frozen git worktree for QA let me build the next task while QA ran. A throwaway harness (CPU-vs-CPU table at fast clock, then at real speed) was the only way to see rare events (marriages) and catch timing bugs.
 - **Didn't:** effect timers keyed on whole engine state get cleared on every move (the engine clones state each move); the wedding overlay and quips stuck. Key effects on a string id, keep hide timers with the event. My fast harness hid this; the real-speed one proved the fix. New Pulse event names are dropped by the server allowlist — use `feature_use` with a `feature` prop.
 - **Routing:** built directly by Max; design, audio, legal, tech and QA as reviewers, max 2 at once. Legal changed "never your real name" → "no real name needed" (a user can type their real name).
+
+### 7 Dec 2026: MemeDollarz boost (T-053), game concepts (T-054)
+- **Worked:** legal before QA caught the 'Next one tomorrow' return hook early; pure `dailyRefillAmount` helper made the rule unit-testable.
+- **Didn't:** a balance-triggered effect fired mid-hand because casino games take the stake at deal and pay much later; a 1.5 s delay is not a guard. Gate economy side effects on *where* the player is (feed/lobby, no Rewards slot open), not on timing. Storage-backed once-a-day flags need an in-memory fallback.
+- **Routing:** built directly by Max; innovation-lead in parallel for the concept cards; QA took 3 passes (2 real bugs).

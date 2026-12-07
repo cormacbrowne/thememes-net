@@ -179,3 +179,6 @@ Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
 - **Go:** Cormac said "yes, please do it all" to the 7 Dec recommendation: build Meme Crossing, Ghost Lap and Meme Defense (T-055). No spending; art drawn in code.
 - **Conditions carried from the concept cards:** original mascot (no Pepe); never use "Frogger", "Crossy Road" or "Missile Command" in copy, meta or code; no military/bombing wording; SEO targets generic terms only.
 - **Leaderboards:** global boards need migration `20261207120000_t055_new_arcade_leaderboards.sql` (not applied; needs Cormac's OK). Until then each game keeps a local best.
+
+## D-020: Global leaderboards for Meme Crossing, Meme Defense and Ghost Lap (Cormac, 7 Dec 2026)
+Cormac: "yes, turn on global leaderboards of course!" Production migration `20261207120000_t055_new_arcade_leaderboards.sql` applied 7 Dec (adds crossing/defense/ghostlap to `scores_game_check` and `arcade_game_limits`). Client limits and board list updated to match; leaderboard buttons and copy restored. QA ship. Score caps are estimates: revisit after real play.

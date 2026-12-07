@@ -282,3 +282,5 @@ Format:
 - **Worked:** shared `dailySeed.js` built first, then 2 producers in parallel, each owning only its own new files, while Max did all shared wiring with one reusable script (`wire.py` pattern: GameRouter, seoRoutes, copy, catalog, viewMode, dock, icon, footer). Third game reused the same script in minutes. Design + legal reviewed all 3 in one pass each.
 - **Didn't:** producers can't fix lint in files they don't own; they reported it, Max fixed (dailySeed `let rec`). Daily attempts counted only at run end → reload refunded attempts (QA caught). Rule: count a limited attempt when it starts, not when it ends.
 - **Routing note:** new global leaderboards always need a `scores` migration (Cormac's OK); ship games with local best first, and keep copy free of "leaderboard" until the board is live (legal).
+
+- **T-055 leaderboards (7 Dec):** checked the live constraint and function matched the migration's baseline before applying, then verified limits with a query; this made the production change safe and quick. Keeping legal's temporary copy edits in one commit meant restoring them was a single `git apply -R`. One QA pass, ship.

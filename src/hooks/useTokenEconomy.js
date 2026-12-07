@@ -217,6 +217,7 @@ export function useTokenEconomy({ spawnParticles, setGoblinFortuneToast }) {
     saveTokenBalance(tokens);
   }, [tokens]);
   // Free daily top-up (7 Dec 2026): if a player goes broke, top them back up to 50 once a day.
+  // Legal (7 Dec): no return hooks tied to going broke (no countdown/nudge), never sold or ad-gated.
   // Waits 1.5 s and re-checks so a hand that is still being settled can pay out first.
   useEffect(() => {
     if (dailyRefillAmount(tokens, loadLastDailyRefill(), getTodayDateString()) <= 0) return undefined;
@@ -227,7 +228,7 @@ export function useTokenEconomy({ spawnParticles, setGoblinFortuneToast }) {
       saveLastDailyRefill(today);
       tokensRef.current += add;
       setTokens(tokensRef.current);
-      setGoblinFortuneToast(`🪙 Daily top-up: ${formatMoney(add, { sign: true })}! Back to ${formatMoney(tokensRef.current)}. Next one tomorrow.`);
+      setGoblinFortuneToast(`🪙 Free daily play money: ${formatMoney(add, { sign: true })}. Balance ${formatMoney(tokensRef.current)}. Play money only, no real value.`);
       setTimeout(() => setGoblinFortuneToast(''), 5500);
     }, 1500);
     return () => clearTimeout(t);

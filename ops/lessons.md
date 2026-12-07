@@ -277,3 +277,8 @@ Format:
 - **Worked:** legal before QA caught the 'Next one tomorrow' return hook early; pure `dailyRefillAmount` helper made the rule unit-testable.
 - **Didn't:** a balance-triggered effect fired mid-hand because casino games take the stake at deal and pay much later; a 1.5 s delay is not a guard. Gate economy side effects on *where* the player is (feed/lobby, no Rewards slot open), not on timing. Storage-backed once-a-day flags need an in-memory fallback.
 - **Routing:** built directly by Max; innovation-lead in parallel for the concept cards; QA took 3 passes (2 real bugs).
+
+## 7 Dec 2026: T-055 three new games (Meme Crossing, Meme Defense, Ghost Lap)
+- **Worked:** shared `dailySeed.js` built first, then 2 producers in parallel, each owning only its own new files, while Max did all shared wiring with one reusable script (`wire.py` pattern: GameRouter, seoRoutes, copy, catalog, viewMode, dock, icon, footer). Third game reused the same script in minutes. Design + legal reviewed all 3 in one pass each.
+- **Didn't:** producers can't fix lint in files they don't own; they reported it, Max fixed (dailySeed `let rec`). Daily attempts counted only at run end → reload refunded attempts (QA caught). Rule: count a limited attempt when it starts, not when it ends.
+- **Routing note:** new global leaderboards always need a `scores` migration (Cormac's OK); ship games with local best first, and keep copy free of "leaderboard" until the board is live (legal).

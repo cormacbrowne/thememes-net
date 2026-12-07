@@ -24,9 +24,12 @@ export function useMarriageEvent(state) {
     // A fresh event object per marriage; the overlay keys off it.
     setEvent({ ...latest, calm, title: pick(WEDDING_TITLES), vow: Math.random() });
     sfx.playSlotDingDing?.();
-    if (!calm) setTimeout(() => sfx.playPop?.(3), 380);
+    const pop = calm ? null : setTimeout(() => sfx.playPop?.(3), 380);
     const id = setTimeout(() => setEvent(null), calm ? 2200 : 3400);
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+      if (pop) clearTimeout(pop);
+    };
   }, [latest]);
   return [event, () => setEvent(null)];
 }

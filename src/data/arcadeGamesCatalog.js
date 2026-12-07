@@ -117,7 +117,7 @@ export const ARCADE_GAMES_CATALOG = [
     pitch: "Tap the sky to pop falling cringe before it hits the meme servers. Chain reactions, Daily Run (free to play).",
     badge: "Daily Run",
     isNew: true,
-    accent: '#facc15',
+    accent: '#19f0ff',
     path: '/games/meme-defense'
   },
   {

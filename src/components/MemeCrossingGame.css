@@ -19,7 +19,7 @@
 }
 
 .tm-crossing-mode-btn {
-  min-height: 36px;
+  min-height: 44px;
   border: 1px solid rgba(25, 240, 255, 0.35);
   background: rgba(17, 13, 34, 0.85);
   color: var(--tm-text-soft);
@@ -35,7 +35,7 @@
 .tm-crossing-mode-btn.active {
   background: linear-gradient(135deg, rgba(57, 255, 136, 0.18), rgba(255, 46, 136, 0.16));
   border-color: var(--tm-cyan);
-  color: #ffffff;
+  color: var(--tm-text);
   box-shadow: 0 0 14px rgba(25, 240, 255, 0.28);
 }
 
@@ -85,8 +85,8 @@
 
 .tm-crossing-mini-btn {
   padding: 2px 8px;
-  min-height: 30px;
-  min-width: 34px;
+  min-height: 44px;
+  min-width: 44px;
   font-size: 0.75rem;
 }
 
@@ -100,7 +100,7 @@
   box-shadow:
     0 0 24px rgba(57, 255, 136, 0.14),
     inset 0 0 20px rgba(255, 46, 136, 0.08);
-  background: #05060f;
+  background: var(--tm-night-0);
 }
 
 @supports not (height: 1dvh) {
@@ -143,7 +143,7 @@
   font-size: 1.35rem;
   font-weight: 900;
   letter-spacing: 0.06em;
-  color: #39ff88;
+  color: var(--tm-ok);
   text-shadow: 0 0 12px rgba(57, 255, 136, 0.55);
 }
 
@@ -208,7 +208,7 @@
 
 .tm-crossing-pad-btn.is-up {
   border-color: rgba(57, 255, 136, 0.55);
-  color: #39ff88;
+  color: var(--tm-ok);
 }
 
 .tm-crossing-pad-btn:active {

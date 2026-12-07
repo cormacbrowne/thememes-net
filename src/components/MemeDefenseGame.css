@@ -37,7 +37,7 @@
 .tm-defense-hud-cell strong {
   font-size: 0.95rem;
   font-weight: 900;
-  color: #ffffff;
+  color: var(--tm-text);
 }
 
 .tm-defense-label {
@@ -54,8 +54,8 @@
 
 .tm-defense-mini-btn {
   padding: 2px 10px;
-  min-height: 32px;
-  min-width: 36px;
+  min-height: 44px;
+  min-width: 44px;
   font-size: 0.78rem;
 }
 
@@ -68,7 +68,7 @@
   overflow: hidden;
   border: 2px solid rgba(25, 240, 255, 0.4);
   box-shadow: 0 0 22px rgba(25, 240, 255, 0.14);
-  background: #05030c;
+  background: var(--tm-night-0);
 }
 
 .tm-defense-canvas {
@@ -116,7 +116,7 @@
 }
 
 .tm-defense-overlay p strong {
-  color: #ffffff;
+  color: var(--tm-text);
 }
 
 .tm-defense-overlay .tm-defense-small {
@@ -147,7 +147,7 @@
   border: 1px dashed rgba(250, 204, 21, 0.4);
   font-size: 0.8rem;
   font-weight: 700;
-  color: #fef08a;
+  color: var(--tm-cyan-hot);
   word-break: break-word;
 }
 

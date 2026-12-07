@@ -140,3 +140,24 @@
   flex: 1 1 130px;
   min-height: 44px;
 }
+
+/* Engagement 1: anonymous players are asked to pick a name after posting a score. */
+.tm-initials-name-nudge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--tm-cyan, #19f0ff);
+  background: rgba(25, 240, 255, 0.08);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.tm-initials-name-nudge .tm-btn {
+  min-height: 44px;
+}

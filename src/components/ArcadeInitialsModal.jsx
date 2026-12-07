@@ -26,7 +26,9 @@ export default function ArcadeInitialsModal({
   sessionId,
   onClose,
   onSubmitted,
-  onOpenLeaderboard
+  onOpenLeaderboard,
+  isAnonymous = false,
+  onPickName
 }) {
   const [chars, setChars] = useState(() => sanitizeInitials(loadSavedInitials()).split(''));
   const [activeSlot, setActiveSlot] = useState(0);
@@ -271,6 +273,15 @@ export default function ArcadeInitialsModal({
             </div>
 
             <div className="tm-initials-for-fun">ℹ️ {LEADERBOARD_FOR_FUN_COPY}</div>
+
+            {isAnonymous && typeof onPickName === 'function' && (
+              <div className="tm-initials-name-nudge" data-testid="initials-pick-name">
+                <span>Save your score — pick a name so it stays yours on every device.</span>
+                <button type="button" className="tm-btn tm-btn-primary" onClick={onPickName}>
+                  Pick a name
+                </button>
+              </div>
+            )}
 
             <div className="tm-initials-actions">
               <button type="button" className="tm-btn" onClick={onClose}>

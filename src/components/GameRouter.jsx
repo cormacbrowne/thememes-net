@@ -10,6 +10,7 @@ import {
   getActiveGameSession,
   isContinuousLeaderboardGame,
   isLeaderboardGame,
+  LEADERBOARD_GAMES,
   qualifiesForTop10,
   startGameSession
 } from '../utils/arcadeLeaderboards';
@@ -49,6 +50,26 @@ const QUICK_ARCADE_PILLS = [
 ];
 
 const ArcadeInitialsModal = lazyWithRetry(() => import('./ArcadeInitialsModal'));
+const GameOverNamePrompt = lazyWithRetry(() => import('./GameOverNamePrompt'));
+
+const NAME_PROMPT_DISMISS_KEY = 'tm_name_prompt_dismissed';
+function namePromptDismissed() {
+  try {
+    return sessionStorage.getItem(NAME_PROMPT_DISMISS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function rememberNamePromptDismissed() {
+  try {
+    sessionStorage.setItem(NAME_PROMPT_DISMISS_KEY, '1');
+  } catch {
+    // Private mode: the card just shows again next run.
+  }
+}
+function getLeaderboardUnit(gameId) {
+  return LEADERBOARD_GAMES.find((g) => g.id === gameId)?.unit || 'pts';
+}
 
 const SwipeDeck = lazyWithRetry(() => import('./SwipeDeck'));
 const BattleArena = lazyWithRetry(() => import('./BattleArena'));
@@ -378,12 +399,21 @@ export default function GameRouter({
   onTriggerDeLoreanWarp,
   onOpenPrankDisguise,
   currentUser = null,
+  anonHandle = '',
   onRequireAuth,
   onOpenBattle,
   onDailyPuzzleCompleted
 }) {
   const [initialsPrompt, setInitialsPrompt] = useState(null);
   const [deferredSave, setDeferredSave] = useState(null);
+  // Engagement 1: anonymous players get a "Save your score — pick a name" card when a run ends.
+  const [namePrompt, setNamePrompt] = useState(null);
+  const namePromptShownRef = useRef(new Set());
+  const isAnonymousPlayer = !currentUser?.verified;
+  const openBattleFromGame = useCallback(() => {
+    sfx.playToggle();
+    onOpenBattle?.();
+  }, [onOpenBattle]);
   const viewModeRef = useRef(viewMode);
   useEffect(() => {
     viewModeRef.current = viewMode;
@@ -498,6 +528,7 @@ export default function GameRouter({
       if (decision.action === 'open') {
         sessionLoggedPeakRef.current[gameId] = cleanScore;
         setDeferredSave(null);
+        setNamePrompt(null);
         setInitialsPrompt(decision.payload);
       } else if (decision.action === 'defer') {
         sessionLoggedPeakRef.current[gameId] = cleanScore;
@@ -521,10 +552,16 @@ export default function GameRouter({
         return;
       }
 
+      if (isAnonymousPlayer && !namePromptDismissed() && !namePromptShownRef.current.has(gameId)) {
+        namePromptShownRef.current.add(gameId);
+        setNamePrompt({ gameId, score: cleanScore });
+        pulse('feature_use', { feature: 'name_prompt_shown', game: gameId });
+      }
+
       if (cleanScore <= (sessionLoggedPeakRef.current[gameId] || 0)) return;
       await openInitialsForScore(gameId, cleanScore);
     },
-    [openInitialsForScore]
+    [isAnonymousPlayer, openInitialsForScore]
   );
 
   // T-030 (D-010 D3): the Vegas Room (casino-style games) is behind an 18+ self-declaration,
@@ -609,6 +646,7 @@ export default function GameRouter({
           ) : (
             <VegasBlackjackGame
               onPlayWithFriends={() => openMpRoom('blackjack')}
+              onOpenBattle={openBattleFromGame}
               tokens={tokens}
               centz={memeCentz}
               onSpendTokens={handleSpendTokens}
@@ -635,6 +673,7 @@ export default function GameRouter({
           ) : (
             <VegasPokerGame
               onPlayWithFriends={() => openMpRoom('poker')}
+              onOpenBattle={openBattleFromGame}
               tokens={tokens}
               centz={memeCentz}
               soundOn={soundOn}
@@ -866,6 +905,7 @@ export default function GameRouter({
             onRecordHighScore={handleRecordHighScore}
             onRunRestart={handleRunRestart}
             onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('invaders')}
+            onOpenBattle={openBattleFromGame}
             onBackToFeed={() => {
               sfx.playToggle();
               setViewMode('feed');
@@ -1110,9 +1150,39 @@ export default function GameRouter({
         </div>
       )}
 
+      {namePrompt &&
+        namePrompt.gameId === viewMode &&
+        isAnonymousPlayer &&
+        !initialsPrompt &&
+        !deferredSave && (
+          <Suspense fallback={null}>
+            <GameOverNamePrompt
+              score={namePrompt.score}
+              unit={getLeaderboardUnit(namePrompt.gameId)}
+              anonHandle={anonHandle}
+              onPickName={() => {
+                pulse('feature_use', { feature: 'name_prompt_click', game: namePrompt.gameId });
+                sfx.playToggle();
+                setNamePrompt(null);
+                onRequireAuth?.('signup');
+              }}
+              onDismiss={() => {
+                rememberNamePromptDismissed();
+                setNamePrompt(null);
+              }}
+            />
+          </Suspense>
+        )}
+
       {initialsPrompt && (
         <Suspense fallback={null}>
           <ArcadeInitialsModal
+            isAnonymous={isAnonymousPlayer}
+            onPickName={() => {
+              pulse('feature_use', { feature: 'name_prompt_click', game: initialsPrompt.gameId });
+              setInitialsPrompt(null);
+              onRequireAuth?.('signup');
+            }}
             gameId={initialsPrompt.gameId}
             score={initialsPrompt.score}
             sessionId={initialsPrompt.sessionId}

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import BattleLinkChip from './BattleLinkChip';
 import { sfx } from '../utils/soundEngine';
 import { ARCADE_ECONOMY_RULES, formatMoney, validateStakedGamePayout } from '../utils/tokenEconomy';
 import { checkDailyPerk, consumeDailyPerk } from '../utils/memeFeedBridge';
@@ -237,6 +238,7 @@ export default function VegasBlackjackGame({
   onSpendTokens,
   onPayoutTokens,
   onRecordHighScore,
+  onOpenBattle,
   onOpenUpload,
   onBackToFeed,
   onPlayWithFriends
@@ -970,6 +972,7 @@ export default function VegasBlackjackGame({
             >
               🥽 Visor AI: {visorOn ? 'ON' : 'OFF'}
             </button>
+            <BattleLinkChip game="blackjack" onOpenBattle={onOpenBattle} compact />
           </div>
         </header>
 

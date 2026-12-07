@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import GameShell from './GameShell';
+import BattleLinkChip from './BattleLinkChip';
 import ResumeCountdown from './ui/ResumeCountdown';
 import { sfx } from '../utils/soundEngine';
 import {
@@ -414,6 +415,7 @@ export default function MemeInvadersGame({
   soundOn = true,
   onToggleSound,
   onRecordHighScore,
+  onOpenBattle,
   onRunRestart,
   onOpenLeaderboard,
   onBackToFeed
@@ -877,6 +879,7 @@ export default function MemeInvadersGame({
 
   return (
     <GameShell
+      footer={<BattleLinkChip game="invaders" onOpenBattle={onOpenBattle} hint="Between waves, pick the funniest caption. One tap to vote." />}
       title="Meme Invaders '86"
       eyebrow="WAVE BLASTER CABINET • FREE TO PLAY"
       titleBadge={

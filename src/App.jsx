@@ -1834,7 +1834,11 @@ export default function App() {
           setBossKeyActive(true);
         }}
         currentUser={user}
-        onRequireAuth={() => setShowAuthModal(true)}
+        anonHandle={anonHandle}
+        onRequireAuth={(mode) => {
+          if (mode === 'signup') setAuthMode('signup');
+          setShowAuthModal(true);
+        }}
         onOpenBattle={() => {
           closeAllModals();
           setBattleModalOpen(true);

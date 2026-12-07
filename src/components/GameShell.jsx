@@ -33,6 +33,7 @@ export default function GameShell({
   howToPlay = [],
   statusBanner = null,
   fitToScreen = true,
+  footer = null,
   children
 }) {
   const [howToOpen, setHowToOpen] = useState(false);
@@ -304,6 +305,8 @@ export default function GameShell({
           {children}
         </div>
       </div>
+
+      {footer}
 
       <p className="tm-gs-compliance">
         Tokens are free, just for fun, can&apos;t be bought or cashed out.

@@ -3723,3 +3723,16 @@ test.describe('T-046 home, Reels and report fixes', () => {
     await expect(theater).toContainText('Meme Beta Stay Open');
   });
 });
+
+// Engagement 2 (7 Dec 2026): blackjack, poker and Invaders link to the Daily Caption Battle.
+test('Blackjack, poker and Invaders show a Caption Battle link', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [path, id] of [
+    ['/games/blackjack', 'blackjack'],
+    ['/games/poker', 'poker'],
+    ['/games/meme-invaders', 'invaders']
+  ]) {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId(`battle-link-${id}`)).toBeVisible({ timeout: 20000 });
+  }
+});

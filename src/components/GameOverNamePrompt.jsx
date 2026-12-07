@@ -25,7 +25,7 @@ export default function GameOverNamePrompt({ score = 0, unit = 'pts', anonHandle
           {anonHandle ? (
             <>Right now you&apos;re <strong>@{anonHandle}</strong>. </>
           ) : null}
-          It          Free, takes 20 seconds. Your @handle goes on your scores, never your real name.apos;s free. Your @handle goes on your scores, never your real name.
+          It&apos;s free. Your @handle goes on your scores, never your real name.
         </p>
       </div>
       <div className="tm-gonp-actions">

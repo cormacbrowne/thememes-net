@@ -198,19 +198,22 @@ export function loadTokenBalance() {
 const DAILY_REFILL_KEY = 'tm_daily_refill_v1';
 
 /** Date (YYYY-MM-DD) of the last free daily top-up, or '' if never. */
+let lastDailyRefillMem = ''; // fallback when storage is blocked, so the top-up can't repeat within a session
+
 export function loadLastDailyRefill() {
   try {
-    return localStorage.getItem(DAILY_REFILL_KEY) || '';
+    return localStorage.getItem(DAILY_REFILL_KEY) || lastDailyRefillMem;
   } catch {
-    return '';
+    return lastDailyRefillMem;
   }
 }
 
 export function saveLastDailyRefill(day) {
+  lastDailyRefillMem = day;
   try {
     localStorage.setItem(DAILY_REFILL_KEY, day);
   } catch {
-    // Ignore storage restrictions
+    // Ignore storage restrictions (in-memory fallback above still holds)
   }
 }
 

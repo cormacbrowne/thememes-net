@@ -267,7 +267,11 @@ export default function App() {
     [litePerfMode]
   );
 
-  const economy = useTokenEconomy({ spawnParticles, setGoblinFortuneToast });
+  const economy = useTokenEconomy({
+    spawnParticles,
+    setGoblinFortuneToast,
+    refillAllowed: viewMode === 'feed' || viewMode === 'lobby' // never mid-game
+  });
   const {
     xp,
     xpAutoConvert,

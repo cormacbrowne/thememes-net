@@ -585,6 +585,8 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
     });
 
     await page.setViewportSize({ width: 1280, height: 800 });
+    // Start from a small balance so the 12 pulls still run out and test the Demo auto-switch (welcome is 200 since 7 Dec 2026)
+    await page.addInitScript(() => localStorage.setItem('tm_tokens_balance_v2', '20'));
     await page.goto('/games/slots', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.tm-slot-switcher-bar');
 

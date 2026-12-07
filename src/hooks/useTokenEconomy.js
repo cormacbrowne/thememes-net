@@ -51,7 +51,7 @@ import {
 /**
  * Manages Arcade tokens, ledger, XP, Rank, XP Reactor, cosmetics, quests, wheel, streak, and Konami rewards.
  */
-export function useTokenEconomy({ spawnParticles, setGoblinFortuneToast }) {
+export function useTokenEconomy({ spawnParticles, setGoblinFortuneToast, refillAllowed = false }) {
   const [xp, setXp] = useState(() => Number(localStorage.getItem('tm_xp') || 75));
   const [xpConverted, setXpConverted] = useState(() => {
     const saved = localStorage.getItem('tm_xp_converted_v1');
@@ -218,8 +218,10 @@ export function useTokenEconomy({ spawnParticles, setGoblinFortuneToast }) {
   }, [tokens]);
   // Free daily top-up (7 Dec 2026): if a player goes broke, top them back up to 50 once a day.
   // Legal (7 Dec): no return hooks tied to going broke (no countdown/nudge), never sold or ad-gated.
-  // Waits 1.5 s and re-checks so a hand that is still being settled can pay out first.
+  // Only on the feed or lobby (refillAllowed), never inside a game, so a live stake always settles first.
+  // Waits 1.5 s and re-checks the latest balance.
   useEffect(() => {
+    if (!refillAllowed) return undefined;
     if (dailyRefillAmount(tokens, loadLastDailyRefill(), getTodayDateString()) <= 0) return undefined;
     const t = setTimeout(() => {
       const today = getTodayDateString();
@@ -232,7 +234,7 @@ export function useTokenEconomy({ spawnParticles, setGoblinFortuneToast }) {
       setTimeout(() => setGoblinFortuneToast(''), 5500);
     }, 1500);
     return () => clearTimeout(t);
-  }, [tokens, setGoblinFortuneToast]);
+  }, [tokens, refillAllowed, setGoblinFortuneToast]);
   useEffect(() => {
     memeCentzRef.current = memeCentz;
     saveMemeCentzBalance(memeCentz);

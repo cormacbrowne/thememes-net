@@ -13,3 +13,19 @@ test('daily top-up brings a broke player back to 50, once a day', () => {
   assert.equal(dailyRefillAmount(5, '', '2026-12-07'), 0, 'not broke');
   assert.equal(dailyRefillAmount(120, '', '2026-12-07'), 0);
 });
+
+test('top-up date is remembered in memory when storage is blocked', async () => {
+  const prev = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem() { throw new Error('blocked'); },
+    setItem() { throw new Error('blocked'); }
+  };
+  try {
+    const { loadLastDailyRefill, saveLastDailyRefill } = await import('../../src/utils/tokenEconomy.js');
+    saveLastDailyRefill('2026-12-07');
+    assert.equal(loadLastDailyRefill(), '2026-12-07');
+    assert.equal(dailyRefillAmount(0, loadLastDailyRefill(), '2026-12-07'), 0, 'no second top-up same day');
+  } finally {
+    globalThis.localStorage = prev;
+  }
+});

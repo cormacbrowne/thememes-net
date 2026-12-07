@@ -40,8 +40,11 @@ export const MEMEDOLLARZ_RULES = Object.freeze({
 });
 
 export const ARCADE_ECONOMY_RULES = {
-  STARTER_WELCOME_TOKENS: 20,
+  STARTER_WELCOME_TOKENS: 200, // 7 Dec 2026: was 20 (about 6 blackjack hands); 200 lets a new player enjoy the casino for a while
   STARTER_FIRST_PLAY_BONUS: 10,
+  // Free daily top-up for broke players: once per day, if the balance drops below FLOOR it is topped back up to TOPUP_TO.
+  // Free play money only (no purchase, no cash-out). Outside the daily earning caps, like the battle prize.
+  DAILY_REFILL: { FLOOR: 5, TOPUP_TO: 50 },
   MAX_BATTLE_PRIZE: 100, // Plan 2.1: Caption Battle podium prize (server-awarded once per battle; outside daily caps)
   MAX_DAILY_EARNED_TOKENS: 65, // Exact sum of category caps: 35 upload + 10 engagement + 10 quests + 10 xpConversion
   CATEGORY_DAILY_CAPS: {
@@ -190,6 +193,33 @@ export function loadTokenBalance() {
   } catch {
     return ARCADE_ECONOMY_RULES.STARTER_WELCOME_TOKENS;
   }
+}
+
+const DAILY_REFILL_KEY = 'tm_daily_refill_v1';
+
+/** Date (YYYY-MM-DD) of the last free daily top-up, or '' if never. */
+export function loadLastDailyRefill() {
+  try {
+    return localStorage.getItem(DAILY_REFILL_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveLastDailyRefill(day) {
+  try {
+    localStorage.setItem(DAILY_REFILL_KEY, day);
+  } catch {
+    // Ignore storage restrictions
+  }
+}
+
+/** How much the daily top-up would add right now (0 if not due). */
+export function dailyRefillAmount(balance, lastRefillDay, today) {
+  const { FLOOR, TOPUP_TO } = ARCADE_ECONOMY_RULES.DAILY_REFILL;
+  if (lastRefillDay === today) return 0;
+  const bal = Math.max(0, Math.floor(Number(balance) || 0));
+  return bal < FLOOR ? TOPUP_TO - bal : 0;
 }
 
 export function saveTokenBalance(tokens) {

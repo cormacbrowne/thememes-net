@@ -14,6 +14,9 @@ import {
   loadTokenLedger,
   saveTokenLedger,
   loadTokenBalance,
+  loadLastDailyRefill,
+  saveLastDailyRefill,
+  dailyRefillAmount,
   saveTokenBalance,
   loadMemeCentzBalance,
   saveMemeCentzBalance,
@@ -213,6 +216,22 @@ export function useTokenEconomy({ spawnParticles, setGoblinFortuneToast }) {
     tokensRef.current = tokens;
     saveTokenBalance(tokens);
   }, [tokens]);
+  // Free daily top-up (7 Dec 2026): if a player goes broke, top them back up to 50 once a day.
+  // Waits 1.5 s and re-checks so a hand that is still being settled can pay out first.
+  useEffect(() => {
+    if (dailyRefillAmount(tokens, loadLastDailyRefill(), getTodayDateString()) <= 0) return undefined;
+    const t = setTimeout(() => {
+      const today = getTodayDateString();
+      const add = dailyRefillAmount(tokensRef.current, loadLastDailyRefill(), today);
+      if (add <= 0) return;
+      saveLastDailyRefill(today);
+      tokensRef.current += add;
+      setTokens(tokensRef.current);
+      setGoblinFortuneToast(`🪙 Daily top-up: ${formatMoney(add, { sign: true })}! Back to ${formatMoney(tokensRef.current)}. Next one tomorrow.`);
+      setTimeout(() => setGoblinFortuneToast(''), 5500);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, [tokens, setGoblinFortuneToast]);
   useEffect(() => {
     memeCentzRef.current = memeCentz;
     saveMemeCentzBalance(memeCentz);

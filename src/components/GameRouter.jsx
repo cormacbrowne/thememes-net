@@ -1042,6 +1042,7 @@ export default function GameRouter({
             }}
             onRecordHighScore={handleRecordHighScore}
             onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('ghostlap')}
             onBackToFeed={() => {
               sfx.playToggle();
               setViewMode('feed');
@@ -1062,6 +1063,7 @@ export default function GameRouter({
             }}
             onRecordHighScore={handleRecordHighScore}
             onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('defense')}
             onBackToFeed={() => {
               sfx.playToggle();
               setViewMode('feed');
@@ -1082,6 +1084,7 @@ export default function GameRouter({
             }}
             onRecordHighScore={handleRecordHighScore}
             onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('crossing')}
             onBackToFeed={() => {
               sfx.playToggle();
               setViewMode('feed');

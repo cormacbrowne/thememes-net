@@ -2,7 +2,7 @@
 -- Migration 20261207120000 — T-055
 -- Register Meme Crossing ('crossing'), Meme Defense ('defense') and Ghost Lap
 -- ('ghostlap') on public.scores and arcade_game_limits() so they get real
--- cabinet leaderboards. NOT YET APPLIED: production migration needs Cormac's OK.
+-- cabinet leaderboards. Applied to production 7 Dec 2026 with Cormac's OK (D-020).
 -- Keep limits in step with ARCADE_SCORE_LIMITS in src/utils/arcadeLeaderboards.js.
 -- ============================================================================
 

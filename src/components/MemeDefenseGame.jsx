@@ -964,7 +964,7 @@ export default function MemeDefenseGame({
         'Spam envelopes split into three part-way down, bot cubes zig-zag, and mega-cringe needs two bursts.',
         'Each relay has limited charge per wave. Surviving servers and spare charge pay a bonus. Every 4th wave reboots a server.',
         'Keyboard: arrows/WASD aim, Space fires, Z/X/C pick a relay, P pauses. Gamepad: stick aims, A fires.',
-        'Daily Run: the same waves for everyone today, 3 attempts, best counts. Endless saves your best score on this device.'
+        'Daily Run: the same waves for everyone today, 3 attempts, best counts. Endless goes on the leaderboard.'
       ]}
     >
       <div className="tm-defense-wrap" data-testid="meme-defense-cabinet">

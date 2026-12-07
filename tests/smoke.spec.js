@@ -3738,3 +3738,31 @@ test('Blackjack, poker and Invaders show a Caption Battle link', async ({ page }
     await expect(page.getByTestId(`battle-link-${id}`)).toBeVisible({ timeout: 20000 });
   }
 });
+
+// T-055: new Daily Run arcade games load, start and don't overflow on phone + desktop.
+test.describe('T-055 new arcade games', () => {
+  const games = [
+    { path: '/games/meme-crossing', title: /Meme Crossing/i, cabinet: 'meme-crossing-cabinet', canvas: 'meme-crossing-canvas', start: 'crossing-start-btn' },
+    { path: '/games/meme-defense', title: /Meme Defense/i, cabinet: 'meme-defense-cabinet', canvas: 'meme-defense-canvas', start: 'defense-start-endless-btn' }
+  ];
+  for (const vp of [{ name: 'phone', width: 390, height: 844 }, { name: 'desktop', width: 1280, height: 800 }]) {
+    for (const g of games) {
+      test(`${g.path} loads and starts on ${vp.name}`, async ({ page }) => {
+        const pageErrors = [];
+        page.on('pageerror', (err) => pageErrors.push(err?.message || String(err)));
+        await page.setViewportSize(vp);
+        await page.goto(g.path, { waitUntil: 'domcontentloaded' });
+        await expect(page).toHaveTitle(g.title);
+        await expect(page.getByTestId(g.cabinet)).toBeVisible({ timeout: 15000 });
+        const canvas = page.getByTestId(g.canvas);
+        await expect(canvas).toBeVisible();
+        expect(await canvas.evaluate((el) => getComputedStyle(el).touchAction)).toBe('none');
+        await page.getByTestId(g.start).click();
+        await page.waitForTimeout(800);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow).toBeLessThanOrEqual(1);
+        expect(pageErrors).toEqual([]);
+      });
+    }
+  }
+});

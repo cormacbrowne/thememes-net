@@ -99,6 +99,28 @@ export const ARCADE_GAMES_CATALOG = [
     path: '/games/grid-riders'
   },
   {
+    id: 'defense',
+    group: 'skill',
+    icon: "🛡️",
+    label: "Meme Defense",
+    pitch: "Tap the sky to pop falling cringe before it hits the meme servers. Chain reactions, Daily Run (free to play).",
+    badge: "Daily Run",
+    isNew: true,
+    accent: '#facc15',
+    path: '/games/meme-defense'
+  },
+  {
+    id: 'crossing',
+    group: 'skill',
+    icon: "🤖",
+    label: "Meme Crossing",
+    pitch: "Hop Hopbot across neon traffic and a synthwave river. Same course for everyone each day (free to play).",
+    badge: "Daily Run",
+    isNew: true,
+    accent: '#39ff88',
+    path: '/games/meme-crossing'
+  },
+  {
     id: 'wreckers',
     group: 'skill',
     icon: '🏎️',

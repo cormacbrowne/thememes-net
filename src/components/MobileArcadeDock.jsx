@@ -19,6 +19,8 @@ export default function MobileArcadeDock({
     'sunset',
     'void',
     'riders',
+    'defense',
+    'crossing',
     'wreckers',
     'bingo',
     'pusher',

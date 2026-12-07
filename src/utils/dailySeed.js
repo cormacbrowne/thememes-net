@@ -67,7 +67,7 @@ function dailyKey(gameId) {
 
 export function loadDailyRun(gameId, date = new Date()) {
   const day = utcDayKey(date);
-  let rec = null;
+  let rec;
   try {
     rec = JSON.parse(localStorage.getItem(dailyKey(gameId)) || 'null');
   } catch {

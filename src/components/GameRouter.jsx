@@ -83,6 +83,8 @@ const BrickBlasterGame = lazyWithRetry(() => import('./BrickBlasterGame'));
 const SunsetSprintGame = lazyWithRetry(() => import('./SunsetSprintGame'));
 const VectorVoidGame = lazyWithRetry(() => import('./VectorVoidGame'));
 const GridRidersGame = lazyWithRetry(() => import('./GridRidersGame'));
+const MemeDefenseGame = lazyWithRetry(() => import('./MemeDefenseGame'));
+const MemeCrossingGame = lazyWithRetry(() => import('./MemeCrossingGame'));
 const NeonWreckersGame = lazyWithRetry(() => import('./NeonWreckersGame'));
 const AgeGate = lazyWithRetry(() => import('./AgeGate'));
 const VegasPinballGame = lazyWithRetry(() => import('./VegasPinballGame'));
@@ -1019,6 +1021,48 @@ export default function GameRouter({
             onRecordHighScore={handleRecordHighScore}
             onRunRestart={handleRunRestart}
             onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('riders')}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
+      {viewMode === 'defense' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <MemeDefenseGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onRecordHighScore={handleRecordHighScore}
+            onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('defense')}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
+      {viewMode === 'crossing' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <MemeCrossingGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onRecordHighScore={handleRecordHighScore}
+            onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('crossing')}
             onBackToFeed={() => {
               sfx.playToggle();
               setViewMode('feed');

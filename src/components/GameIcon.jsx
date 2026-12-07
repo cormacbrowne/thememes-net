@@ -19,6 +19,8 @@ const NEON_PALETTES = {
   sunset: { main: '#ffb800', sec: '#ff2e88', hot: '#fff1c9' },
   void: { main: '#19f0ff', sec: '#8a3dff', hot: '#e2fdff' },
   riders: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' },
+  defense: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' },
+  crossing: { main: '#39ff88', sec: '#ff2e88', hot: '#e2fdff' },
   wreckers: { main: '#ff2e88', sec: '#ffb800', hot: '#ffd9ea' },
   pinball: { main: '#8a3dff', sec: '#19f0ff', hot: '#efe2ff' },
   crush: { main: '#ff2e88', sec: '#ffb800', hot: '#ffd9ea' },
@@ -206,6 +208,27 @@ function renderGameGlyph(id, p) {
           <TubePath d="M6 34 L20 34 L20 20 L31 20" color={p.sec} hot="#ffd9ea" width={2.2} />
           <TubePath d="M29 14 L38 14 L42 19 L38 23 L29 23 Z" color={p.main} hot={p.hot} width={2.1} />
           <TubePath d="M30 23 A3 3 0 1 1 29.9 23 Z M39 23 A3 3 0 1 1 38.9 23 Z" color={p.main} hot={p.hot} width={1.8} />
+        </>
+      );
+
+    case 'crossing':
+      // Hop-bot head + lane dashes
+      return (
+        <>
+          <TubePath d="M16 14 L32 14 L32 28 L16 28 Z" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M20 20 L22 20 M26 20 L28 20" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M24 8 L24 14" color={p.sec} hot={p.hot} width={2} />
+          <TubePath d="M6 36 L14 36 M20 36 L28 36 M34 36 L42 36" color={p.sec} hot={p.hot} width={2} />
+        </>
+      );
+
+    case 'defense':
+      // Server towers + burst ring
+      return (
+        <>
+          <TubePath d="M8 40 L8 30 L14 30 L14 40 M20 40 L20 26 L28 26 L28 40 M34 40 L34 30 L40 30 L40 40" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M24 4 A8 8 0 1 1 23.9 4 Z" color={p.sec} hot={p.hot} width={2} />
+          <TubePath d="M24 20 L24 26" color={p.sec} hot={p.hot} width={2} />
         </>
       );
 

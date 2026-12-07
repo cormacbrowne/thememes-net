@@ -241,6 +241,20 @@ export default function SeoDiscoveryFooter({
                 🏍️ Grid Riders (1P &amp; 2P Light-Trail Duel)
               </a>
               <a
+                href="/games/meme-defense"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('defense'))}
+              >
+                🛡️ Meme Defense (Pop the Cringe Arcade Game)
+              </a>
+              <a
+                href="/games/meme-crossing"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('crossing'))}
+              >
+                🤖 Meme Crossing (Neon Road Crossing Game)
+              </a>
+              <a
                 href="/games/neon-wreckers"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('wreckers'))}

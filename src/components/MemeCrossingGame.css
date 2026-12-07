@@ -1,0 +1,240 @@
+.tm-crossing-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 4px 6px 14px;
+  box-sizing: border-box;
+}
+
+.tm-crossing-mode-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.tm-crossing-mode-btn {
+  min-height: 36px;
+  border: 1px solid rgba(25, 240, 255, 0.35);
+  background: rgba(17, 13, 34, 0.85);
+  color: var(--tm-text-soft);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tm-crossing-mode-btn.active {
+  background: linear-gradient(135deg, rgba(57, 255, 136, 0.18), rgba(255, 46, 136, 0.16));
+  border-color: var(--tm-cyan);
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(25, 240, 255, 0.28);
+}
+
+.tm-crossing-mode-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.tm-crossing-mode-btn:focus-visible,
+.tm-crossing-pad-btn:focus-visible {
+  outline: 2px solid var(--tm-cyan);
+  outline-offset: 2px;
+}
+
+.tm-crossing-lb-badge {
+  cursor: pointer;
+  border-color: rgba(250, 204, 21, 0.5);
+  color: var(--tm-amber);
+}
+
+.tm-crossing-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(6, 11, 24, 0.9);
+  border: 1px solid rgba(25, 240, 255, 0.26);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--tm-text-soft);
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-crossing-hud strong {
+  color: var(--tm-text);
+}
+
+.tm-crossing-hud-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.tm-crossing-mini-btn {
+  padding: 2px 8px;
+  min-height: 30px;
+  min-width: 34px;
+  font-size: 0.75rem;
+}
+
+.tm-crossing-stage {
+  position: relative;
+  width: min(100%, 420px, calc(60dvh * 360 / 560));
+  aspect-ratio: 360 / 560;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid rgba(57, 255, 136, 0.4);
+  box-shadow:
+    0 0 24px rgba(57, 255, 136, 0.14),
+    inset 0 0 20px rgba(255, 46, 136, 0.08);
+  background: #05060f;
+}
+
+@supports not (height: 1dvh) {
+  .tm-crossing-stage {
+    width: min(100%, 420px, calc(60vh * 360 / 560));
+  }
+}
+
+.tm-crossing-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.tm-crossing-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  text-align: center;
+  background: rgba(5, 6, 15, 0.74);
+  color: var(--tm-text);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.tm-crossing-overlay.is-title {
+  background: linear-gradient(180deg, rgba(5, 6, 15, 0.25), rgba(5, 6, 15, 0.72) 35%, rgba(5, 6, 15, 0.72) 65%, rgba(5, 6, 15, 0.25));
+}
+
+.tm-crossing-overlay h3 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #39ff88;
+  text-shadow: 0 0 12px rgba(57, 255, 136, 0.55);
+}
+
+.tm-crossing-overlay p {
+  margin: 0;
+  max-width: 300px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--tm-text-soft);
+}
+
+.tm-crossing-overlay p strong {
+  color: var(--tm-text);
+}
+
+.tm-crossing-note {
+  font-size: 0.8rem;
+}
+
+.tm-crossing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tm-crossing-start {
+  animation: tm-crossing-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes tm-crossing-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(57, 255, 136, 0);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(57, 255, 136, 0.55);
+  }
+}
+
+.tm-crossing-pad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+}
+
+.tm-crossing-pad-btn {
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(25, 240, 255, 0.35);
+  background: rgba(17, 13, 34, 0.9);
+  color: var(--tm-cyan);
+  font-size: 1.1rem;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tm-crossing-pad-btn.is-up {
+  border-color: rgba(57, 255, 136, 0.55);
+  color: #39ff88;
+}
+
+.tm-crossing-pad-btn:active {
+  background: rgba(25, 240, 255, 0.16);
+}
+
+.tm-crossing-controls-note {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--tm-text-soft);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-crossing-start {
+    animation: none;
+  }
+}
+
+:root[data-reduced-motion='on'] .tm-crossing-start,
+:root[data-calm='on'] .tm-crossing-start,
+.tm-calm .tm-crossing-start,
+.tm-lite-perf .tm-crossing-start {
+  animation: none;
+}
+
+.tm-lite-perf .tm-crossing-stage {
+  box-shadow: none;
+}

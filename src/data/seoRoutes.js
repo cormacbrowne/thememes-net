@@ -52,6 +52,10 @@ export const MODE_ALIASES = {
   riders: 'riders',
   'grid-riders': 'riders',
   tron: 'riders',
+  defense: 'defense',
+  'meme-defense': 'defense',
+  crossing: 'crossing',
+  'meme-crossing': 'crossing',
   wreckers: 'wreckers',
   'neon-wreckers': 'wreckers'
 };
@@ -81,6 +85,8 @@ export const GAME_VIEW_MODE_TO_PATH = {
   sunset: '/games/sunset-sprint',
   void: '/games/vector-void',
   riders: '/games/grid-riders',
+  defense: '/games/meme-defense',
+  crossing: '/games/meme-crossing',
   wreckers: '/games/neon-wreckers',
   bingo: '/games/neon-bingo',
   pusher: '/games/coin-pusher',
@@ -295,6 +301,32 @@ const ALL_SEO_ROUTES = [
     changefreq: 'daily',
     priority: '0.9',
     viewMode: 'riders',
+    category: 'all',
+  },
+  {
+    path: '/games/meme-defense',
+    title: "Meme Defense – Free Neon Arcade Game: Pop the Cringe, Save the Feed | THE MEMES.net",
+    description:
+      "Tap the sky to fire neon bursts, set off chain reactions and protect six meme servers from falling cringe. Free browser arcade game with a Daily Run and leaderboard.",
+    h1: "Meme Defense — Pop the Cringe, Save the Feed",
+    kicker: "Tap to Burst // Chain Reactions, Daily Run & Endless",
+    ogImage: 'https://www.thememes.net/og/games.png',
+    changefreq: 'daily',
+    priority: '0.9',
+    viewMode: 'defense',
+    category: 'all',
+  },
+  {
+    path: '/games/meme-crossing',
+    title: "Meme Crossing: Free Neon Road Crossing Game Online | THE MEMES.net",
+    description:
+      "Hop a neon robot across glowing traffic and a synthwave river. Free road crossing game in your browser, no download. Daily Run, endless mode and a leaderboard.",
+    h1: "Meme Crossing — Neon Road Crossing Arcade Game",
+    kicker: "Tap to Hop // Daily Run, Endless & Share Line",
+    ogImage: 'https://www.thememes.net/og/games.png',
+    changefreq: 'daily',
+    priority: '0.9',
+    viewMode: 'crossing',
     category: 'all',
   },
   {

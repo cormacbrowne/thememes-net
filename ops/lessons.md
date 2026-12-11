@@ -81,3 +81,8 @@ Older lessons: `ops/archive/lessons-to-2026-12-05.md`.
 - Didn't: my first header split opened all of /embed/* to framing; any unknown path fell to the app shell with no anti-framing headers. QA caught it. Rule: when loosening a security header, scope it to the exact route that is rewritten, never a folder.
 - Legal caught that `stale-while-revalidate = 12×` turns a 5-minute takedown into about an hour. Anything a takedown must remove gets a stale window of 60 s at most.
 - Routing: Claude only, legal + design in parallel, then one QA pass (plus one re-check of the fix).
+
+## 11 Dec 2026: T-056 sync, reels crop, GSC fixes, Xmas Cardz, slim CLAUDE.md
+- Worked: card-in-the-link design needed no DB, migration or storage; legal + design in parallel, then one QA pass.
+- Didn't: my CLAUDE.md rewrite briefly softened the tech-lead gate ("risky code"); QA spotted the missing sign-off. Diff gates word by word when slimming docs.
+- Note: Gemini suggested "No Watermark" titles, but downloads are stamped, so that claim would be false. Check claims against code.

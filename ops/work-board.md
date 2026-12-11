@@ -26,6 +26,6 @@ Statuses: `claimed` → `in progress` → `in review` → `done`
 | T-028 | Online Safety Act records (Cormac OK, 28 Nov): illegal-content risk assessment (check/update), children's access assessment, children's risk assessment, all based on the real code | legal-compliance → community-manager, tech-lead for gaps | Claude | `claude/relaxed-darwin-0xfjgh` | `docs/compliance/` (new) | drafts done (CLEARED WITH CONDITIONS); waiting on Cormac: sign as accountable person, D1–D3, lawyer Qs | 2026-11-28 |
 
 
-| T-056 | Repo sync, reels caption crop fix, GSC title/redirect/sitemap fixes, Meme Xmas Cardz, slim CLAUDE.md | Max → legal, design, QA | Claude | `claude/t056-sync` | see commits | in review: QA | 2026-12-11 |
+| T-056 | Repo sync, reels caption crop fix, GSC title/redirect/sitemap fixes, Meme Xmas Cardz, slim CLAUDE.md | Max → legal, design, QA | Claude | `claude/t056-sync` | see commits | done: legal cleared w/ 4 conditions (applied), design approved w/ fixes (applied), tech signed off, QA ship with notes; deployed to main 11 Dec (D-007) | 2026-12-11 |
 
 Finished rows: `ops/archive/work-board-done-2026.md`.

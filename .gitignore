@@ -37,3 +37,8 @@ supabase/.temp
 
 # Private legal and compliance drafts. Never commit while the repo is public.
 legal-private/
+
+# local-only: agent worktrees and raw video clips
+.claude/worktrees/
+marketing/tiktok/*
+!marketing/tiktok/README.md

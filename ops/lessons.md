@@ -86,3 +86,8 @@ Older lessons: `ops/archive/lessons-to-2026-12-05.md`.
 - Worked: card-in-the-link design needed no DB, migration or storage; legal + design in parallel, then one QA pass.
 - Didn't: my CLAUDE.md rewrite briefly softened the tech-lead gate ("risky code"); QA spotted the missing sign-off. Diff gates word by word when slimming docs.
 - Note: Gemini suggested "No Watermark" titles, but downloads are stamped, so that claim would be false. Check claims against code.
+
+## 11 Dec 2026: T-058 B007 card pictures (Route B, Gemini web)
+- Worked: Gemini keeps generating after you navigate away, so queue all prompts back to back (wait ~3s after load before clicking the box); 25 images in ~10 min.
+- Didn't: downloads need Cormac to click Save per file, and a dialog left open over a break was lost (P06). Match files to prompts by eye, not by download order.
+- Note: card links store picture indexes, so card pictures are an append-only list frozen by a test.

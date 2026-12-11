@@ -30,6 +30,8 @@ const YearInMemesPage = lazy(() => import('./components/YearInMemesPage.jsx'))
 const ChristmasMemesPage = lazy(() => import('./components/ChristmasMemesPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
 const XmasCardsPage = lazy(() => import('./components/XmasCardsPage.jsx'))
+// Card links (/c/<code>) carry the card text, so analytics only ever sees /c/:id.
+const redactCardUrl = (e) => ({ ...e, url: e.url.replace(/^(https?:\/\/[^/]+)?\/c\/[^?#]*/, '$1/c/:id') })
 const UiKitPage = import.meta.env.DEV ? lazy(() => import('./components/UiKitPage.jsx')) : null
 const pathname = typeof window !== 'undefined' ? window.location.pathname : '/'
 // Owner-friendly aliases: /admin, /administrator, /moderator, /moderation, /administrator/moderator …
@@ -106,9 +108,7 @@ createRoot(document.getElementById('root')).render(
     {/* Vercel Web Analytics (page views, incl. SPA route changes) + Speed Insights. Production
         builds only: there they load same-origin from /_vercel/*, so the CSP needs no extra host.
         In dev they would load debug scripts from va.vercel-scripts.com instead. */}
-    {import.meta.env.PROD && (
-      <Analytics beforeSend={(e) => ({ ...e, url: e.url.replace(/\/c\/[^?#]*/, '/c/:id') })} />
-    )}
+    {import.meta.env.PROD && <Analytics beforeSend={redactCardUrl} />}
     {import.meta.env.PROD && <SpeedInsights sampleRate={0.5} />}
   </StrictMode>,
 )

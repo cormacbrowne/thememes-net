@@ -141,6 +141,12 @@
 }
 .tm-xc-fine a {
   color: var(--tm-cyan);
+  display: inline-block;
+  min-height: 44px;
+  padding-block: 12px;
+}
+.tm-xc-status.is-bad {
+  color: var(--tm-danger);
 }
 
 .tm-xc-actions {
@@ -165,6 +171,12 @@
   cursor: pointer;
 }
 .tm-xc-btn.is-main {
+  background: var(--tm-pink);
+  border-color: var(--tm-pink);
+  color: var(--tm-night-0);
+}
+/* Amber is for money only: the M$ claim button. */
+.tm-xc-btn.is-claim {
   background: var(--tm-amber);
   border-color: var(--tm-amber);
   color: var(--tm-night-0);
@@ -186,7 +198,7 @@
   text-align: center;
   border-radius: 18px;
   background: var(--tm-night-1);
-  border: 1.5px solid var(--tm-amber);
+  border: 1px solid var(--tm-night-3);
 }
 .tm-xc-envelope h1 {
   margin: 6px 0 18px;
@@ -222,6 +234,10 @@
     animation: none;
   }
 }
+.tm-calm .tm-xc-reveal.is-anim .tm-xc-card,
+.tm-lite-perf .tm-xc-reveal.is-anim .tm-xc-card {
+  animation: none;
+}
 .tm-xc-claim {
   display: flex;
   flex-direction: column;
@@ -249,5 +265,7 @@
   cursor: pointer;
   color: var(--tm-text);
   font-weight: 700;
-  min-height: 32px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }

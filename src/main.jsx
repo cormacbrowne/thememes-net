@@ -106,7 +106,9 @@ createRoot(document.getElementById('root')).render(
     {/* Vercel Web Analytics (page views, incl. SPA route changes) + Speed Insights. Production
         builds only: there they load same-origin from /_vercel/*, so the CSP needs no extra host.
         In dev they would load debug scripts from va.vercel-scripts.com instead. */}
-    {import.meta.env.PROD && <Analytics />}
+    {import.meta.env.PROD && (
+      <Analytics beforeSend={(e) => ({ ...e, url: e.url.replace(/\/c\/[^?#]*/, '/c/:id') })} />
+    )}
     {import.meta.env.PROD && <SpeedInsights sampleRate={0.5} />}
   </StrictMode>,
 )

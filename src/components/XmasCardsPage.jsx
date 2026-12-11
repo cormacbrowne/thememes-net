@@ -11,6 +11,7 @@ import {
   CARD_PICTURES,
   cardBonusBlock,
   cardPath,
+  cardTextProblem,
   decodeCard,
   newCardId,
   recordCardClaim,
@@ -132,6 +133,7 @@ function Creator() {
   const [status, setStatus] = useState('');
 
   const card = { id, p, to, from, top, bottom };
+  const problem = cardTextProblem(card);
   const path = cardPath(card);
   const link = `${SITE}${path}`;
   const shareText = `🎄 I made you a meme Christmas card${to ? `, ${to}` : ''}! Open it:`;
@@ -207,7 +209,12 @@ function Creator() {
             doesn&apos;t come out of your balance. MemeDollarz are never bought, have no cash value and can&apos;t be
             cashed out. Links, emails and phone numbers are removed from card text.
           </p>
-          <div className="tm-xc-actions">
+          {problem && (
+            <p className="tm-xc-status is-bad" role="alert">
+              Some of that wording isn't allowed on cards (House Rules). Change it to send your card.
+            </p>
+          )}
+          <div className="tm-xc-actions" hidden={Boolean(problem)}>
             <button type="button" className="tm-xc-btn is-main" onClick={share}>
               📨 Send card
             </button>
@@ -317,7 +324,7 @@ function Recipient({ code }) {
               This card comes with <strong>M${CARD_BONUS}</strong> from the arcade. MemeDollarz are free play-money: never
               bought, no cash value, can&apos;t be cashed out.
             </p>
-            <button type="button" className="tm-xc-btn is-main" onClick={claim}>
+            <button type="button" className="tm-xc-btn is-claim" onClick={claim}>
               🎁 Claim your free MemeDollarz &amp; play
             </button>
           </>

@@ -40,7 +40,7 @@ export default async function handler(req, res) {
 
   const pic = CARD_PICTURES[card.p];
   const title = `🎄 A meme Christmas card${card.to ? ` for ${card.to}` : ''}${card.from ? ` from ${card.from}` : ''}`;
-  const desc = 'Tap to open your card. It comes with free play-money MemeDollarz for the arcade on THE MEMES.net.';
+  const desc = 'AI-generated picture. Tap to open your card. It comes with free play-money MemeDollarz for the arcade on THE MEMES.net.';
   const url = `${SITE_ORIGIN}/c/${code}`;
   const img = `${SITE_ORIGIN}${pic.src}`;
   const t = escapeHtml(title);
@@ -65,6 +65,6 @@ export default async function handler(req, res) {
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('X-Robots-Tag', 'noindex');
-  res.setHeader('Cache-Control', 'public, s-maxage=86400, stale-while-revalidate=604800');
+  res.setHeader('Cache-Control', 'public, s-maxage=3600');
   res.end(html);
 }

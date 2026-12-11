@@ -4,11 +4,22 @@
 // their own browser. It is never taken from the sender, so nothing moves between players.
 import { sanitizeUserText } from '../utils/securityGuard.js';
 import { CHRISTMAS_GALLERY } from './christmasGallery.js';
+import { checkTexts } from '../../supabase/functions/_shared/textFilter.js';
 
 export const CARDS_PATH = '/cards/christmas';
 export const CARD_BONUS = 250; // free play-money MemeDollarz, house-funded
 export const CARD_BONUS_MAX_PER_DAY = 2;
 export const CARD_LIMITS = { name: 24, line: 70 };
+
+// Takedown list (Online Safety Act): add a reported card's id here and redeploy. Blocked cards
+// show the broken-link screen in the app and a 404 at /c/<code> (edge cache is 1 hour).
+export const BLOCKED_CARD_IDS = Object.freeze([]);
+
+/** '' if the card's words pass the site's text filter (slurs, threats, doxxing, spam), else the category. */
+export function cardTextProblem(card) {
+  const r = checkTexts([card.to, card.from, card.top, card.bottom]);
+  return r.decision === 'reject' ? r.category || 'blocked' : '';
+}
 
 // The advent pictures, with a default joke each. Indexes are part of card links: append only.
 // The picker shows a picture only once its battle has run (`from`), so battles aren't spoiled.
@@ -67,8 +78,8 @@ export function normalizeCard(raw) {
   const p = Number(raw.p);
   if (!Number.isInteger(p) || !CARD_PICTURES[p]) return null;
   const id = String(raw.id || '');
-  if (!/^[a-z0-9]{8}$/.test(id)) return null;
-  return {
+  if (!/^[a-z0-9]{8}$/.test(id) || BLOCKED_CARD_IDS.includes(id)) return null;
+  const card = {
     v: 1,
     id,
     p,
@@ -77,6 +88,7 @@ export function normalizeCard(raw) {
     top: cleanCardText(raw.top, CARD_LIMITS.line),
     bottom: cleanCardText(raw.bottom, CARD_LIMITS.line)
   };
+  return cardTextProblem(card) ? null : card;
 }
 
 export function encodeCard(card) {
@@ -153,11 +165,11 @@ export function recordCardClaim(id, today) {
 export const CARDS_INTRO = [
   'Send a meme Christmas card in under a minute. Pick one of our festive pictures, like the tabby cat riding a toppling tree, the hamster who opened every advent door at once or the octopus losing a fight with the sticky tape. Write your own top and bottom text, add who it is for and who it is from, and you get a link to send on WhatsApp, iMessage, email or anywhere else. No account, no app and no sign-up needed to make one.',
   'When your friend opens the link, the card opens with a little reveal and shows your meme with their name on it. Every card also comes with a bonus of 250 MemeDollarz from the arcade. MemeDollarz are free play-money for the games on THE MEMES.net: they are never bought, have no cash value and can’t be cashed out or passed between players. The bonus comes from the arcade, not from you, so sending a card costs you nothing.',
-  'You can also download your card as a picture to post or print. All the pictures are original AI-generated images made for THE MEMES.net and labelled as AI-generated, so there are no real people or famous characters in them. Cards live only in their link: we don’t store your message, and the card pages are kept out of search results.'
+  'You can also download your card as a picture to post or print. All the pictures are original AI-generated images made for THE MEMES.net and labelled as AI-generated, so there are no real people or famous characters in them. Cards live only in their link: we don’t save your message (like any website, our hosting may briefly log the link), and the card pages are kept out of search results.'
 ];
 
 export const CARDS_FAQ = [
   { q: 'How do I send a meme Christmas card?', a: 'Pick a picture, write your top and bottom text, add the names, then tap Send to share the link or Download to save the picture. No account is needed.' },
   { q: 'What are the bonus MemeDollarz?', a: 'Each card comes with 250 MemeDollarz from the arcade, claimed once by whoever opens it. MemeDollarz are free play-money for the site’s games: never bought, no cash value, and they can’t be cashed out or passed between players.' },
-  { q: 'Do you keep my message?', a: 'No. The card is written into its own link, so nothing is saved on our side. Anyone with the link can see the card, so only send it to people you want to read it.' }
+  { q: 'Do you keep my message?', a: 'We don’t save your message: the card is written into its own link. Like any website, our hosting may briefly log the link. Anyone with the link can see the card, so only send it to people you want to read it.' }
 ];

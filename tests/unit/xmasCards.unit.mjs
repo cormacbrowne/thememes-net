@@ -52,3 +52,11 @@ test('bonus: fixed house amount, once per card, daily cap, never on your own car
   assert.equal(cardBonusBlock('bbbb3333', today, { claims: full, made: [] }), 'daily');
   assert.equal(cardBonusBlock('bbbb3333', '2026-12-12', { claims: full, made: [] }), '');
 });
+
+test('cards with blocked wording never open, and the maker is told why (legal T-056 C3)', async () => {
+  const { cardTextProblem } = await import('../../src/data/xmasCards.js');
+  const bad = { id: 'cccc4444', p: 0, to: 'Sam', from: 'Jo', top: 'free robux here', bottom: '' };
+  assert.equal(cardTextProblem(bad), 'spam');
+  assert.equal(decodeCard(encodeCard(bad)), null);
+  assert.equal(cardTextProblem({ id: 'cccc4444', p: 0, to: 'Sam', from: 'Jo', top: 'Merry Christmas', bottom: '' }), '');
+});

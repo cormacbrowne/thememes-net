@@ -27,5 +27,6 @@ Statuses: `claimed` → `in progress` → `in review` → `done`
 
 
 | T-056 | Repo sync, reels caption crop fix, GSC title/redirect/sitemap fixes, Meme Xmas Cardz, slim CLAUDE.md | Max → legal, design, QA | Claude | `claude/t056-sync` | see commits | done: legal cleared w/ 4 conditions (applied), design approved w/ fixes (applied), tech signed off, QA ship with notes; deployed to main 11 Dec (D-007) | 2026-12-11 |
+| T-057 | Home page Christmas card tile (December only) linking to /cards/christmas | Max → design, tech, QA | Claude | `claude/t057-xmas-tile` | `src/components/HomeDailyHub.jsx`, `HomeDailyHub.css`, `src/utils/cardSeason.js`, `tests/unit/cardSeason.unit.mjs` | done: design changes applied, QA ship, tech signed off; deployed to main 11 Dec (D-007) | 2026-12-11 |
 
 Finished rows: `ops/archive/work-board-done-2026.md`.

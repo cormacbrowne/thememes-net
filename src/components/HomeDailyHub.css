@@ -150,3 +150,24 @@
   padding: 0 14px;
   font-size: 13px;
 }
+
+/* T-057: Christmas card tile (pink, the cards page colour; amber stays for money) */
+.tm-xmas-card-tile {
+  border-color: color-mix(in srgb, var(--tm-pink) 45%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tm-pink) 14%, transparent), color-mix(in srgb, var(--tm-uv) 10%, transparent) 60%, color-mix(in srgb, var(--tm-night-0) 85%, transparent));
+  text-decoration: none;
+}
+
+.tm-xmas-card-tile:hover {
+  border-color: var(--tm-pink);
+}
+
+.tm-xmas-card-tile .tm-daily-guess-badge {
+  color: var(--tm-pink);
+}
+
+.tm-xmas-card-cta {
+  border: 1px solid var(--tm-pink);
+  background: var(--tm-night-1);
+  color: var(--tm-text);
+}

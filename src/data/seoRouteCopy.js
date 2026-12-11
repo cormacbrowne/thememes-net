@@ -8,6 +8,7 @@
 import { SEO_ROUTES, ARCADE_GAME_COUNT } from './seoRoutes.js';
 import { MEME_TEMPLATES } from './memeTemplates.js';
 import { CHRISTMAS_INTRO } from './christmasGallery.js';
+import { CARDS_INTRO } from './xmasCards.js';
 import { SEO_ROUTE_FAQ } from './routeFaq.js';
 
 export const SEO_ROUTE_INTRO_PARAGRAPHS = {
@@ -219,6 +220,7 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
     'Want to make your own wholesome meme in seconds? Open the Meme & GIF Maker right from any card or the Create button, pick a template or drop in a photo of your pet, add classic white captions with the small thememes.net badge, and download crisp PNGs or animated GIFs with no account required. You can also post directly to the feed or join Today’s Caption Battle.'
   ],
   ['/memes/christmas']: CHRISTMAS_INTRO,
+  ['/cards/christmas']: CARDS_INTRO,
   ['/games/neon-bingo']: [
     "Step inside the neon-soaked 1986 Electric Bingo Hall with Neon Bingo '86—play directly in your browser on desktop, iPad, and iPhone with zero downloads or deposits. Watch the animated rotary air-blower cage spin and fire glowing balls while DJ Flashman calls out every classic British and 80s comedy bingo rhyme from 1 to 90, including Two Little Ducks Quack Quack 22, Legs Eleven, Heinz Varieties 57, Clickety Click 66, and Two Fat Ladies 88.",
     'Pick your favorite UV ink Neon Dabber pen in Laser Pink, Electric Cyan, Acid Lime, Solar Gold, or UV Violet and stamp numbers across 1, 2, or 4 authentic retro 90-Ball tickets or 75-Ball Vegas 5x5 cards. Stamping manually earns bonus MemeCentz skill rewards, or switch seamlessly to a Page 888 teletext view and preview all 90 funny sound callouts.',

@@ -681,6 +681,22 @@ const ALL_SEO_ROUTES = [
     ogImage: 'https://www.thememes.net/seed/battle-advent-tree-cat.webp',
   },
   {
+    // T-056: Meme Xmas Cardz creator (standalone page, like /memes/christmas). Cards are /c/<code>, noindex.
+    path: '/cards/christmas',
+    title: 'Meme Christmas Cards: Funny Xmas eCards | THE MEMES.net',
+    description:
+      'Make a funny meme Christmas card in a minute: pick a festive picture, add your joke and names, then send the link. Comes with M$250 free play-money.',
+    h1: 'Meme Christmas Cards',
+    kicker: 'Festive Season // Funny Meme eCards to Send',
+    changefreq: 'weekly',
+    priority: '0.9',
+    viewMode: 'feed',
+    category: 'all',
+    prerenderCards: true,
+    schemaType: 'WebApplication',
+    ogImage: 'https://www.thememes.net/seed/battle-advent-tape-octopus.webp',
+  },
+  {
     path: '/games/neon-bingo',
     title: "80s Neon Bingo Online — Comedy Caller & Dabber | THE MEMES.net",
     description:

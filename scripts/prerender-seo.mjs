@@ -101,7 +101,7 @@ function buildPrerenderMainHtml(route) {
         <h2 style="font-size:20px;margin:0 0 14px;color:#ffb800;">This year’s advent battle pictures</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;">${cards}</div>
         <p style="margin:14px 0 0;font-size:13px;color:#cbd5e1;">All pictures are original AI-generated images made for THE MEMES.net.</p>
-        <p style="margin:14px 0 0;"><a href="/hall-of-fame" style="color:#19f0ff;font-weight:700;text-decoration:none;">See the winning captions in the Hall of Fame →</a> · <a href="/meme-generator" style="color:#19f0ff;font-weight:700;text-decoration:none;">Make a Christmas meme →</a></p>
+        <p style="margin:14px 0 0;"><a href="/hall-of-fame" style="color:#19f0ff;font-weight:700;text-decoration:none;">See the winning captions in the Hall of Fame →</a> · <a href="/meme-generator" style="color:#19f0ff;font-weight:700;text-decoration:none;">Make a Christmas meme →</a> · <a href="/cards/christmas" style="color:#19f0ff;font-weight:700;text-decoration:none;">Send a meme Christmas card →</a></p>
       </section>`;
   } else if (route.prerenderPranks) {
     const cards = BOSS_SCREENS_CATALOG.map(

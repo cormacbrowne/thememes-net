@@ -450,6 +450,9 @@
     "api/creator-og.js": {
       "includeFiles": "dist/index.html"
     },
+    "api/card-og.js": {
+      "includeFiles": "dist/index.html"
+    },
     "api/profile-og-image.js": {
       "memory": 512,
       "maxDuration": 10
@@ -470,6 +473,10 @@
     {
       "source": "/m/:id",
       "destination": "/api/meme-og?id=:id"
+    },
+    {
+      "source": "/c/:code",
+      "destination": "/api/card-og?code=:code"
     },
     {
       "source": "/u/:handle",

@@ -20,6 +20,9 @@ export default function ChristmasMemesPage() {
             <a href="/" className="tm-hof-back">
               ⚔️ Today&apos;s Caption Battle
             </a>
+            <a href="/cards/christmas" className="tm-hof-back">
+              💌 Send a meme card
+            </a>
             <a href="/meme-generator" className="tm-hof-back">
               ✏️ Make a Christmas meme
             </a>

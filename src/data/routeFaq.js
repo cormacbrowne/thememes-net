@@ -1,4 +1,5 @@
 import { CHRISTMAS_FAQ } from './christmasGallery.js';
+import { CARDS_FAQ } from './xmasCards.js';
 
 // T-048: short FAQs for pages already ranking in Google's top 20 (GSC, Dec 2026).
 // Shown in the prerendered page (marked up as FAQPage) and, after load, in the lazy
@@ -37,5 +38,6 @@ export const SEO_ROUTE_FAQ = {
     { q: 'What kind of programming memes are here?', a: 'Developer life: production deploys on a Friday, merge conflicts, CSS centring, dependency trees and too many open tabs.' },
     { q: 'Can I share programming memes to Slack or Teams?', a: 'Yes. Every meme has its own link, and downloads are PNGs you can paste into any chat.' }
   ],
-  ['/memes/christmas']: CHRISTMAS_FAQ
+  ['/memes/christmas']: CHRISTMAS_FAQ,
+  ['/cards/christmas']: CARDS_FAQ
 };

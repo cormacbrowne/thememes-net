@@ -9,6 +9,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/christmas-memes", "destination": "/memes/christmas", "statusCode": 301 },
+    { "source": "/xmas-memes", "destination": "/memes/christmas", "statusCode": 301 },
     {
       "source": "/",
       "has": [{ "type": "query", "key": "mode", "value": "reels" }],

@@ -149,9 +149,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/meme-generator',
-    title: 'Meme Generator with AI Captions & GIFs | THE MEMES.net',
+    title: 'Meme Generator: AI Writes the Joke, GIFs Too | THE MEMES.net',
     description:
-      'Make a meme in seconds: pick a template or drop in your own pic or GIF, let AI write the joke, then download or share. No account, no app.',
+      'Pick a template or drop in your own pic or GIF, tap AI for a punchline, then download or share. No account, no app, done in seconds.',
     h1: 'Meme Generator & GIF Maker',
     kicker: 'THE MEMES.net // Simple Image & GIF Meme Maker',
     changefreq: 'daily',
@@ -164,7 +164,7 @@ const ALL_SEO_ROUTES = [
   {
     // D-012 (29 Nov 2026): own page again; 5 of the top 16 GSC queries are GIF variants.
     path: '/gif-meme-maker',
-    title: 'GIF Meme Maker — Add Text to Any GIF | THE MEMES.net',
+    title: 'GIF Meme Maker: Add Text to Any GIF Online | THE MEMES.net',
     description:
       'Add top and bottom text to any animated GIF. Every frame keeps moving, no sign-up, no app. Download the GIF or share it in seconds.',
     h1: 'GIF Meme Maker: Add Text to Any GIF',
@@ -308,9 +308,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/ghost-lap',
-    title: "Ghost Lap: Free Neon Racing Game Where You Dodge Your Own Ghosts | THE MEMES.net",
+    title: "Ghost Lap: Neon Racing vs Your Own Ghosts | THE MEMES.net",
     description:
-      "Race a neon hover-racer round a glowing loop. Every lap you drive comes back as a ghost car, so dodge your past selves. Free to play on phone or desktop, with a Daily Run.",
+      "Race a neon hover-racer round a glowing loop. Every lap you drive comes back as a ghost car, so dodge your past selves. Play on phone or desktop, with a Daily Run.",
     h1: "Ghost Lap — Dodge Every Lap You Already Drove",
     kicker: "One-Thumb Racer // Your Past Laps Are the Traffic",
     ogImage: 'https://www.thememes.net/og/games.png',
@@ -321,9 +321,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/meme-defense',
-    title: "Meme Defense – Free Neon Arcade Game: Pop the Cringe, Save the Feed | THE MEMES.net",
+    title: "Meme Defense: Pop the Cringe, Save the Feed | THE MEMES.net",
     description:
-      "Tap the sky to fire neon bursts, set off chain reactions and protect six meme servers from falling cringe. Free browser arcade game with a Daily Run and leaderboard.",
+      "Tap the sky to fire neon bursts, set off chain reactions and protect six meme servers from falling cringe. Browser arcade game with a Daily Run and leaderboard.",
     h1: "Meme Defense — Pop the Cringe, Save the Feed",
     kicker: "Tap to Burst // Chain Reactions, Daily Run & Endless",
     ogImage: 'https://www.thememes.net/og/games.png',
@@ -334,9 +334,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/games/meme-crossing',
-    title: "Meme Crossing: Free Neon Road Crossing Game Online | THE MEMES.net",
+    title: "Meme Crossing: Neon Road Crossing Game | THE MEMES.net",
     description:
-      "Hop a neon robot across glowing traffic and a synthwave river. Free road crossing game in your browser, no download. Daily Run, endless mode and a leaderboard.",
+      "Hop a neon robot across glowing traffic and a synthwave river. Road crossing game in your browser, no download. Daily Run, endless mode and a leaderboard.",
     h1: "Meme Crossing — Neon Road Crossing Arcade Game",
     kicker: "Tap to Hop // Daily Run, Endless & Share Line",
     ogImage: 'https://www.thememes.net/og/games.png',

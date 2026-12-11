@@ -12,7 +12,7 @@ export const MEME_GENERATOR_LINK_TEXT = 'Open the meme generator';
 
 export const TEMPLATES_INDEX_META = {
   path: TEMPLATES_INDEX_PATH,
-  title: `Meme Templates — ${MEME_TEMPLATES.length} Formats to Caption Online | THE MEMES.net`,
+  title: `Blank Meme Templates: ${MEME_TEMPLATES.length} to Caption Online | THE MEMES.net`,
   description:
     `Browse ${MEME_TEMPLATES.length} high-quality meme templates: Two Buttons, Expanding Brain, IQ Bell Curve, Trade Offer and more. Caption them online, let AI write the joke, and share.`,
   h1: 'Meme Templates',

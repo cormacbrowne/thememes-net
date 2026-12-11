@@ -54,8 +54,8 @@ test('template titles lead with "<Name> Meme Generator" and keep the old URLs (T
     assert.equal(t.path, `/templates/${t.slug}-meme-template`);
     assert.ok(t.description.startsWith(`${name} meme generator and template.`), `${t.slug}: ${t.description}`);
   }
-  assert.equal(buildTemplateTitle('Two Buttons'), 'Two Buttons Meme Generator & Template | THE MEMES.net');
-  assert.equal(buildTemplateTitle('This Is Fine (Everything Is Fine)'), 'This Is Fine Meme Generator & Template | THE MEMES.net');
+  assert.equal(buildTemplateTitle('Two Buttons'), 'Two Buttons Meme Generator & Blank Template | THE MEMES.net');
+  assert.equal(buildTemplateTitle('This Is Fine (Everything Is Fine)'), 'This Is Fine Meme Generator & Blank Template | THE MEMES.net');
   assert.equal(buildTemplateTitle('Boardroom Meeting Suggestion'), 'Boardroom Meeting Suggestion Meme Generator | THE MEMES.net');
   // A name too long for any suffix keeps the whole keyword instead of being cut.
   const long = 'An Extremely Long Meme Format Name That Goes On';

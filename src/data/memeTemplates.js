@@ -1154,6 +1154,7 @@ export function templateSearchName(name) {
 export function buildTemplateTitle(name) {
   const n = templateSearchName(name);
   const options = [
+    `${n} Meme Generator & Blank Template | ${TEMPLATE_TITLE_BRAND}`,
     `${n} Meme Generator & Template | ${TEMPLATE_TITLE_BRAND}`,
     `${n} Meme Generator | ${TEMPLATE_TITLE_BRAND}`
   ];

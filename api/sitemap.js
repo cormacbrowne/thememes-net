@@ -67,8 +67,8 @@ async function fetchBattleEntries(limit = 100) {
 
 export default async function handler(req, res) {
   const [liveRows, battleRows] = await Promise.all([
-    fetchLiveMemeEntries(500),
-    fetchBattleEntries(100)
+    fetchLiveMemeEntries(200), // T-056: fewer UGC URLs so Google spends crawl on tool, template and game pages
+    fetchBattleEntries(14)
   ]);
   // Google only trusts <lastmod> when it is accurate, so never stamp "today" on everything:
   // memes use their own date, the home feed uses the newest meme's date, other pages omit it.
@@ -138,7 +138,7 @@ export default async function handler(req, res) {
     memeUrlXml.push(`  <url>
     <loc>${escapeXml(`${SITE_ORIGIN}${memePath(row)}`)}</loc>${lastmodTag(mod)}
     <changefreq>weekly</changefreq>
-    <priority>0.75</priority>${imageTag(row)}
+    <priority>0.5</priority>${imageTag(row)}
   </url>`);
   }
 
@@ -176,7 +176,7 @@ export default async function handler(req, res) {
       return `  <url>
     <loc>${escapeXml(`${SITE_ORIGIN}/battle/${encodeURIComponent(String(b.id))}`)}</loc>${lastmodTag(mod)}
     <changefreq>daily</changefreq>
-    <priority>0.75</priority>${imageTag({ image_url: b.image_url })}
+    <priority>0.5</priority>${imageTag({ image_url: b.image_url })}
   </url>`;
     });
 

@@ -21,18 +21,62 @@ export function cardTextProblem(card) {
   return r.decision === 'reject' ? r.category || 'blocked' : '';
 }
 
-// The advent pictures, with a default joke each. Indexes are part of card links: append only.
-// The picker shows a picture only once its battle has run (`from`), so battles aren't spoiled.
-export const CARD_PICTURES = CHRISTMAS_GALLERY.map((g, i) => ({
-  id: i,
-  from: g.from,
-  src: g.src,
-  alt: g.alt,
-  width: g.width,
-  height: g.height,
-  top: '',
-  bottom: g.caption
-}));
+// Card pictures. Each picture's index is stored in every card link, so this list is append-only:
+// never reorder, remove or insert. Indexes 0-12 are the 13 advent pictures (batch B005), frozen here
+// so later additions to the /memes/christmas gallery can't shift them. 13+ are card-only pictures.
+// The picker shows a picture only once its date (`from`) has passed, so advent battles aren't spoiled.
+export const ADVENT_CARD_COUNT = 13;
+
+// T-058: card-only pictures, batch B007 (assets/image-log.md), cleared by legal 11 Dec 2026.
+const CARD_ONLY_FROM = '2026-12-11';
+const CARD_ONLY = [
+  { slug: 'sprouts-beagle', top: "", bottom: "Mum said I have to eat one sprout. ONE.", alt: "A beagle in a paper crown holds a single speared sprout at arm's length in front of a full plate of sprouts" },
+  { slug: 'box-cat', top: "", bottom: "Spent a fortune on her present. She chose the box.", alt: "A grey cat squeezed blissfully into a small cardboard box next to an ignored fluffy cat bed" },
+  { slug: 'tall-tree-bear', top: "", bottom: "It looked smaller in the shop", alt: "A proud bear beside a Christmas tree so tall its top is bent flat along the living-room ceiling" },
+  { slug: 'arcade-penguin', top: "", bottom: "Christmas morning. Presents can wait. High score cannot.", alt: "A wide-eyed penguin in a bobble hat plays a glowing arcade machine while wrapped presents sit untouched behind it" },
+  { slug: 'bike-beaver', top: "", bottom: "I wonder what it could be", alt: "A grinning beaver holds out a present wrapped so tightly it is obviously a bicycle" },
+  { slug: 'sheep-jumper', top: "", bottom: "Wait. Is this jumper made of Gary?", alt: "A sheep in a knitted Christmas jumper looks down at it uneasily" },
+  { slug: 'workshop-mice', top: "", bottom: "Wrapped it myself. You'll need scissors. And a day off.", alt: "A proud mouse at a workbench holds up a lumpy present smothered in sticky tape" },
+  { slug: 'potato-raccoons', top: "", bottom: "One roast potato left. Nobody move.", alt: "A raccoon family in paper crowns all lunge their forks at the last roast potato on the dish" },
+  { slug: 'drizzle-pigeon', top: "", bottom: "Dreaming of a white Christmas. Got drizzle.", alt: "A pigeon in a bobble hat and scarf with a tiny sledge stares up at grey drizzle on a wet street" },
+  { slug: 'present-dog', top: "", bottom: "Opened everyone's presents for you. You're welcome.", alt: "A proud terrier with a bow on its head sits on a mountain of shredded wrapping paper" },
+  { slug: 'fox-presents', top: "Christmas Eve, 5.59pm", bottom: "Totally under control", alt: "A fox in a scarf sprints along a snowy path at night with a wobbling tower of presents, one flying off the top" },
+  { slug: 'cracker-hamsters', top: "", bottom: "Cracker hats are one size fits all. Apparently.", alt: "A clay hamster swallowed by a giant paper cracker crown, only its feet showing, while a second hamster laughs" },
+  { slug: 'courier-tortoise', top: "", bottom: "Your present is on its way. ETA: March.", alt: "A tortoise in a courier cap carries a wrapped present on its shell through a snowy lane, a snail following" },
+  { slug: 'goat-tree', top: "", bottom: "We're going minimalist this year", alt: "A goat with tinsel on its horns chews calmly beside a Christmas tree eaten down to a bare trunk" },
+  { slug: 'robot-lights', top: "Untangling the fairy lights", bottom: "Hour four. Send help.", alt: "A small tin robot hopelessly knotted in a giant tangle of fairy lights, only its flickering eyes peeping out" },
+  { slug: 'nose-rabbit', top: "", bottom: "He said he'd only have a nibble", alt: "A felted snowman looks down cross-eyed in horror as a rabbit eats its carrot nose" },
+  { slug: 'carol-geese', top: "", bottom: "They know one verse. They've sung it eleven times.", alt: "Three geese in scarves honk carols at a front door as a suffering cat peeks out through the letterbox" },
+  { slug: 'sofa-otters', top: "", bottom: "They're all asleep. The remote is mine now.", alt: "A heap of sleeping otters in paper crowns on a sofa, one wide awake guarding the remote" },
+  { slug: 'duck-photo', top: "", bottom: "The family Christmas photo. Attempt 47.", alt: "A family of ducks in matching jumpers poses for a photo while one duckling faces the wrong way squawking" },
+  { slug: 'flatpack-beaver', top: "", bottom: "Christmas Eve, 1am. Why is there a spare bit?", alt: "A tired beaver in pyjamas holds up a mystery spare part beside a half-built toy kitchen" },
+  { slug: 'two-snowmen', top: "", bottom: "The neighbour's snowman vs. mine", alt: "A perfect neat snowman next to a lumpy, collapsing snowman with a sock for a scarf" },
+  { slug: 'blanket-pets', top: "", bottom: "We're sharing the blanket. I'm sharing it with me.", alt: "A cat rolled up in a whole tartan blanket by the fire while a dog shivers under one tiny corner" },
+  { slug: 'turkey-cat', top: "", bottom: "Turkey? What turkey? Ask the dog.", alt: "A black cat licks its lips by an empty roasting tin while a labrador with gravy on its nose takes the blame" },
+  { slug: 'meerkat-satsuma', top: "Office gift swap: £10 limit", bottom: "Got a satsuma", alt: "A meerkat in a paper crown stares flatly at its gift, a single satsuma with a big bow, while colleagues hold huge parcels" },
+  { slug: 'jumper-alpaca', top: "", bottom: "Dress code said festive. I took it seriously.", alt: "An alpaca in a blazing light-up Christmas jumper while two other alpacas shield their eyes" },
+];
+
+export const CARD_PICTURES = [
+  ...CHRISTMAS_GALLERY.slice(0, ADVENT_CARD_COUNT).map((g) => ({
+    from: g.from,
+    src: g.src,
+    alt: g.alt,
+    width: g.width,
+    height: g.height,
+    top: '',
+    bottom: g.caption
+  })),
+  ...CARD_ONLY.map((c) => ({
+    from: CARD_ONLY_FROM,
+    src: `/seed/card-xmas-${c.slug}.webp`,
+    alt: c.alt,
+    width: 1080,
+    height: 960,
+    top: c.top,
+    bottom: c.bottom
+  }))
+].map((pic, id) => ({ id, ...pic }));
 
 const LINK_OR_CONTACT_RE = [
   /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,

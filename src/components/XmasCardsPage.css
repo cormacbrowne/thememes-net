@@ -110,6 +110,18 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: 8px;
+  /* T-058: 38 pictures; cap the list (half a row peeks out) so the joke fields stay close */
+  max-height: 20rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 4px; /* keeps focus rings from being clipped */
+  margin: -4px;
+}
+@media (min-width: 820px) {
+  .tm-xc-picks {
+    max-height: 26rem;
+  }
 }
 .tm-xc-pick {
   padding: 0;

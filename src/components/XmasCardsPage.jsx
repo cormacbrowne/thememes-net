@@ -127,7 +127,7 @@ function Creator() {
   const [p, setP] = useState(pictures[pictures.length - 1]?.id ?? 0);
   const [to, setTo] = useState('');
   const [from, setFrom] = useState('');
-  const [top, setTop] = useState('');
+  const [top, setTop] = useState(CARD_PICTURES[p]?.top || '');
   const [bottom, setBottom] = useState(CARD_PICTURES[p]?.bottom || '');
   const [id] = useState(newCardId);
   const [status, setStatus] = useState('');
@@ -139,6 +139,7 @@ function Creator() {
   const shareText = `🎄 I made you a meme Christmas card${to ? `, ${to}` : ''}! Open it:`;
 
   const pick = (pic) => {
+    if (top === (CARD_PICTURES[p]?.top || '')) setTop(pic.top);
     if (bottom === (CARD_PICTURES[p]?.bottom || '')) setBottom(pic.bottom);
     setP(pic.id);
   };

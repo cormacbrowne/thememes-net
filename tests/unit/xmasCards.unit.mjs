@@ -1,9 +1,11 @@
 // T-056: Meme Xmas Cardz: link encoding, text cleaning and bonus claim rules.
+import { existsSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CARD_BONUS,
   CARD_BONUS_MAX_PER_DAY,
+  CARD_LIMITS,
   CARD_PICTURES,
   cardBonusBlock,
   cardPath,
@@ -39,7 +41,31 @@ test('broken or hostile links decode to null', () => {
 test('ids are 8 safe characters and every picture is a published AI seed image', () => {
   assert.match(newCardId(), /^[a-z0-9]{8}$/);
   assert.ok(CARD_PICTURES.length >= 12);
-  for (const p of CARD_PICTURES) assert.match(p.src, /^\/seed\/battle-advent-[a-z-]+\.webp$/);
+  for (const p of CARD_PICTURES) assert.match(p.src, /^\/seed\/(battle-advent|card-xmas)-[a-z-]+\.webp$/);
+  for (const p of CARD_PICTURES) assert.ok(existsSync(new URL(`../../public${p.src}`, import.meta.url)), p.src);
+});
+
+test('card picture indexes are append-only (every sent card link stores one)', () => {
+  CARD_PICTURES.forEach((p, i) => assert.equal(p.id, i));
+  // Frozen: the 13 advent pictures, then the 25 B007 card-only pictures. Only ever add to the end.
+  const frozen = [
+    'battle-advent-house-lights', 'battle-advent-advent-hamster', 'battle-advent-tree-cat', 'battle-advent-light-dog',
+    'battle-advent-sock-owl', 'battle-advent-jumper-dogs', 'battle-advent-mince-squirrel', 'battle-advent-tape-octopus',
+    'battle-advent-beach-snowman', 'battle-advent-turkey-disguise', 'battle-advent-badger-dash', 'battle-advent-antler-pug',
+    'battle-advent-gingerbread-heist',
+    'card-xmas-sprouts-beagle', 'card-xmas-box-cat', 'card-xmas-tall-tree-bear', 'card-xmas-arcade-penguin',
+    'card-xmas-bike-beaver', 'card-xmas-sheep-jumper', 'card-xmas-workshop-mice', 'card-xmas-potato-raccoons',
+    'card-xmas-drizzle-pigeon', 'card-xmas-present-dog', 'card-xmas-fox-presents', 'card-xmas-cracker-hamsters',
+    'card-xmas-courier-tortoise', 'card-xmas-goat-tree', 'card-xmas-robot-lights', 'card-xmas-nose-rabbit',
+    'card-xmas-carol-geese', 'card-xmas-sofa-otters', 'card-xmas-duck-photo', 'card-xmas-flatpack-beaver',
+    'card-xmas-two-snowmen', 'card-xmas-blanket-pets', 'card-xmas-turkey-cat', 'card-xmas-meerkat-satsuma',
+    'card-xmas-jumper-alpaca'
+  ];
+  frozen.forEach((slug, i) => assert.equal(CARD_PICTURES[i].src, `/seed/${slug}.webp`, `index ${i} moved`));
+  for (const p of CARD_PICTURES) {
+    assert.ok(p.top.length <= CARD_LIMITS.line && p.bottom.length <= CARD_LIMITS.line, p.src);
+    assert.ok(p.alt.length > 20, p.src);
+  }
 });
 
 test('bonus: fixed house amount, once per card, daily cap, never on your own card', () => {

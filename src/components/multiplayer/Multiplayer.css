@@ -939,3 +939,160 @@
     font-size: 20px;
   }
 }
+
+/* ---------- 8-Player Oval Poker Layout (leaves 21's & Worm Wars untouched) ---------- */
+.tm-mp-pk-oval {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+
+.tm-mp-pk-pot-splits {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.tm-mp-pk-split-pill {
+  padding: 2px 8px;
+  border-radius: var(--tm-radius-pill);
+  background: rgba(255, 184, 0, 0.14);
+  border: 1px solid rgba(255, 184, 0, 0.42);
+  color: var(--tm-amber-hot);
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+}
+
+.tm-mp-pk.is-crowded .tm-mp-pk-others {
+  grid-template-columns: repeat(auto-fit, minmax(106px, 1fr));
+  gap: 6px;
+}
+
+.tm-mp-pk.is-crowded .tm-mp-pk-seat:not(.is-me) {
+  padding: 6px 8px;
+}
+
+.tm-mp-pk.is-crowded .tm-mp-pk-others .tm-mp-pk-cards {
+  min-height: 46px;
+  margin: 4px 0;
+}
+
+.tm-mp-pk.is-crowded .tm-mp-pk-others .tm-mp-card.is-small {
+  width: 30px;
+  height: 44px;
+}
+
+@media (min-width: 780px) {
+  .tm-mp-pk-oval {
+    display: block;
+    min-height: 615px;
+    max-width: 980px;
+    width: 100%;
+    margin: 0 auto 8px;
+  }
+
+  .tm-mp-pk-oval .tm-mp-pk-others {
+    display: contents;
+  }
+
+  .tm-mp-pk-oval .tm-mp-pk-felt {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    transform: translate(-50%, -50%);
+    width: min(490px, 56%);
+    padding: 18px 14px;
+    border-radius: 140px / 95px;
+    z-index: 1;
+  }
+
+  .tm-mp-pk-oval .tm-mp-pk-seat {
+    position: absolute;
+    left: var(--pk-x, 50%);
+    top: var(--pk-y, 50%);
+    transform: translate(-50%, -50%);
+    width: 158px;
+    z-index: 2;
+  }
+
+  .tm-mp-pk-oval .tm-mp-pk-seat.is-me {
+    width: 244px;
+    top: 83%;
+    padding: 8px 10px;
+    z-index: 3;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-oval .tm-mp-pk-seat.is-me .tm-mp-card {
+    width: 60px;
+    height: 84px;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-oval .tm-mp-pk-seat.is-me .tm-mp-pk-cards {
+    min-height: 86px;
+    margin: 4px 0;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-oval .tm-mp-pk-seat:not(.is-me) {
+    width: 148px;
+    padding: 7px 9px;
+  }
+}
+
+@media (max-width: 480px) {
+  .tm-mp-pk.is-crowded .tm-mp-pk-others {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-seat:not(.is-me) {
+    padding: 4px 5px;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-name {
+    font-size: var(--tm-text-xs);
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-meta {
+    font-size: var(--tm-text-xs);
+    gap: 3px;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-others .tm-mp-card.is-small {
+    width: 22px;
+    height: 32px;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-others .tm-mp-pk-cards {
+    min-height: 34px;
+    margin: 2px 0;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-seat.is-me .tm-mp-card {
+    width: 52px;
+    height: 72px;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-seat.is-me .tm-mp-pk-cards {
+    min-height: 74px;
+    margin: 4px 0;
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-pk-board .tm-mp-card {
+    width: 44px;
+    height: 62px;
+  }
+}
+
+.tm-lite-perf .tm-mp-pk-felt,
+.tm-lite-perf .tm-mp-pk-seat.is-turn,
+.tm-lite-perf .tm-mp-pk-seat.is-winner {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-mp-pk-seat {
+    transition: none;
+  }
+}

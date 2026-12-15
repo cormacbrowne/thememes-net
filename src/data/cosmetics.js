@@ -145,7 +145,7 @@ export const COSMETIC_CATALOG = [
     unlockXp: 1400
   },
 
-  // Bonus Radio Stations (8 base stations free + seasonal; 4 bonus unlockable in Shop!)
+  // Bonus Radio Stations (8 base stations + Italo Disco free + seasonal; 3 bonus unlockable in Shop)
   {
     id: 'station-retrowave',
     type: 'station',
@@ -182,9 +182,10 @@ export const COSMETIC_CATALOG = [
     value: 'italodisco',
     name: "Italo Disco '84",
     icon: '🪩',
-    desc: 'Unlockable 122 BPM Milanese octave-bass & laser-synth club.',
-    tokenCost: 30,
-    unlockXp: 1300
+    desc: 'Free default station: 122 BPM Milanese octave-bass & laser-synth club.',
+    tokenCost: 0,
+    unlockXp: 0,
+    freeDefault: true
   },
 
   // Cassette Deck Skins (THE MEMES FM)

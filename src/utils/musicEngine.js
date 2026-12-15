@@ -282,15 +282,24 @@ export function generateStationBars(stationId = 'italodisco', trackIndex = 0, ba
   const isHoliday = stationId === 'jinglesynth' || stationId === 'sleighwave';
 
   const bars = [];
-  let leadDeg = 2 + (tr.seed % 4);
+  const leadStart = 2 + (tr.seed % 4);
+  let leadDeg = leadStart;
   for (let b = 0; b < barCount; b += 1) {
     const cycle = Math.floor(b / 16);
     const barInCycle = b % 16;
     const section = FORM_SECTIONS[Math.floor(barInCycle / 4)];
     const barInSection = barInCycle % 4;
     const rnd = mulberry32((tr.seed * 7919 + keyShift * 131 + b * 1009 + cycle * 313 + tIdx * 37) >>> 0);
+    // Hooks: A and A' share one motif seed so the tune comes back every 16 bars; A' varies only its
+    // last bar. The per-bar rnd above is kept for ghost hats, bass octaves and keys (texture only).
+    const sectionKey = section === "A'" ? "A" : section;
+    const sectionIdx = FORM_SECTIONS.indexOf(sectionKey);
+    const motifSeed = tr.seed * 7919 + keyShift * 131 + tIdx * 37 + sectionIdx * 4051;
+    const varyA = section === "A'" && barInSection === 3;
+    const mrnd = varyA ? rnd : mulberry32((motifSeed + barInSection * 1009) >>> 0);
+    if (barInSection === 0) leadDeg = leadStart + (sectionKey === "B" ? 2 : sectionKey === "C" ? -1 : 0);
 
-    const sectionProg = deriveSectionProg(tr.prog, section, cycle, rnd);
+    const sectionProg = deriveSectionProg(tr.prog, sectionKey, cycle, mulberry32((motifSeed + cycle * 313) >>> 0));
     const [offset, quality] = sectionProg[barInSection % sectionProg.length];
     const root = tr.root + offset + keyShift;
     const tones = CHORD_TONES[quality] || CHORD_TONES.min;
@@ -300,12 +309,12 @@ export function generateStationBars(stationId = 'italodisco', trackIndex = 0, ba
     const breakdown = section === 'C' && barInSection < 2;
 
     // Varied arpeggio contour per bar (ascending, descending, inside-out, or syncopated)
-    const arpMode = (b + cycle + Math.floor(rnd() * 3)) % 4;
+    const arpMode = (sectionIdx + barInSection + Math.floor(mrnd() * 3)) % 4;
     const arpOrder = Array.from({ length: stepsPerBar }, (_, i) => {
-      if (arpMode === 0) return rnd() < 0.78 ? i % 4 : Math.floor(rnd() * 4);
-      if (arpMode === 1) return (3 - (i % 4) + (rnd() < 0.2 ? 1 : 0)) % 4;
+      if (arpMode === 0) return mrnd() < 0.78 ? i % 4 : Math.floor(mrnd() * 4);
+      if (arpMode === 1) return (3 - (i % 4) + (mrnd() < 0.2 ? 1 : 0)) % 4;
       if (arpMode === 2) return [0, 2, 1, 3][i % 4];
-      return Math.floor(rnd() * 4);
+      return Math.floor(mrnd() * 4);
     });
 
     const ghostHats = Array.from({ length: stepsPerBar }, (_, i) =>
@@ -320,8 +329,8 @@ export function generateStationBars(stationId = 'italodisco', trackIndex = 0, ba
     const melody = Array.from({ length: stepsPerBar }, (_, i) => {
       const density = section === 'C' ? 0.24 : section === 'B' ? 0.44 : 0.32;
       const anchor = stepsPerBar === 12 ? i % 3 === 0 : i % 4 === 0;
-      if (anchor && rnd() < density + 0.25) return Math.floor(rnd() * 4);
-      return rnd() < density * 0.7 ? Math.floor(rnd() * 4) : -1;
+      if (anchor && mrnd() < density + 0.25) return Math.floor(mrnd() * 4);
+      return mrnd() < density * 0.7 ? Math.floor(mrnd() * 4) : -1;
     });
 
     // Original seeded celesta/glockenspiel lead for holiday/seasonal stations (zero quoted carols)
@@ -329,8 +338,8 @@ export function generateStationBars(stationId = 'italodisco', trackIndex = 0, ba
       const beatAnchor = stepsPerBar === 12 ? i % 3 === 0 : i % 4 === 0;
       const offAnchor = stepsPerBar === 12 ? i % 3 === 2 : i % 2 === 0;
       const p = beatAnchor ? (isHoliday ? 0.78 : 0.68) : offAnchor ? 0.38 : 0.14;
-      if (rnd() >= p) return -1;
-      const stepDelta = Math.floor(rnd() * 5) - 2 + (section === 'B' && i === 0 ? 1 : 0);
+      if (mrnd() >= p) return -1;
+      const stepDelta = Math.floor(mrnd() * 5) - 2 + (section === 'B' && i === 0 ? 1 : 0);
       leadDeg = Math.max(0, Math.min(9, leadDeg + stepDelta));
       return leadDeg;
     });
@@ -884,7 +893,8 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       });
       crash(t + 0.38, 0.18);
     }
-    if (s === 0 && drumFill === '16bar' && !breakdown) {
+    // Crash on the downbeat after the 16-bar fill (start of the next phrase), not mid-phrase.
+    if (s === 0 && bar % 16 === 0 && bar > 0 && !breakdown) {
       crash(t, 0.14);
     }
 
@@ -1053,7 +1063,7 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       arp.connect(nodes.echoIn);
       if (s === 0) {
         tones.forEach((iv, i) => {
-          tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 15, type: 'sawtooth', gain: 0.02, attack: 0.35, release: 0.5, detune: i % 2 ? 8 : -8 });
+          tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 15, type: 'sawtooth', gain: 0.014, attack: 0.35, release: 0.5, detune: i % 2 ? 8 : -8 });
         });
       }
       if (isFill && s >= 12) {
@@ -1082,8 +1092,8 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       }
       if (s === 0) {
         tones.forEach((iv, i) => {
-          tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 15, type: 'triangle', gain: 0.032, attack: 0.3, release: 0.7, detune: i % 2 ? 7 : -7 });
-          tone({ time: t, freq: midiToHz(root + 24 + iv), dur: sixteenth * 14, type: 'sine', gain: 0.018, attack: 0.4, release: 0.6 });
+          tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 15, type: 'triangle', gain: 0.026, attack: 0.3, release: 0.7, detune: i % 2 ? 7 : -7 });
+          tone({ time: t, freq: midiToHz(root + 24 + iv), dur: sixteenth * 14, type: 'sine', gain: 0.012, attack: 0.4, release: 0.6 });
         });
       }
       if (s % 2 === 0) {
@@ -1102,14 +1112,14 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       if (isFill && s >= 8) snare(t, 0.1 + (s - 8) * 0.025, 0.08);
       if (s % 2 === 0) sleighBell(t, s === 0 || s === 6 ? 0.068 : 0.034);
       else if (pattern.ghostHats[s]) sleighBell(t, 0.02);
-      if (!breakdown && (s === 0 || s === 4 || s === 6 || s === 10)) {
-        const bassOffset = s === 4 || s === 10 ? tones[1 % tones.length] : 0;
+      if (!breakdown && (s === 0 || s === 3 || s === 6 || s === 9)) {
+        const bassOffset = s === 3 || s === 9 ? tones[1 % tones.length] : 0;
         tone({ time: t, freq: midiToHz(root + bassOffset), dur: sixteenth * 1.8, type: 'triangle', gain: 0.18, release: 0.06 });
       }
       if (s === 0) {
         tones.forEach((iv, i) => {
           tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 11, type: 'triangle', gain: 0.034, attack: 0.32, release: 0.75, detune: i % 2 ? 8 : -8 });
-          tone({ time: t, freq: midiToHz(root + 24 + iv), dur: sixteenth * 10, type: 'sine', gain: 0.018, attack: 0.4, release: 0.65 });
+          tone({ time: t, freq: midiToHz(root + 24 + iv), dur: sixteenth * 10, type: 'sine', gain: 0.012, attack: 0.4, release: 0.65 });
         });
       }
       if (s % 2 === 0) {

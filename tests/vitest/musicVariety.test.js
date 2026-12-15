@@ -78,4 +78,18 @@ describe('Wave 3: radio defaults & 64-bar musical variety', () => {
       expect(JSON.stringify(generateStationBars(id, 1, 64, 2))).toBe(JSON.stringify(generateStationBars(id, 1, 64, 2)));
     }
   });
+  it("brings the A hook back: A and A' share melody and lead except A' last bar, every cycle", () => {
+    for (const id of STATION_IDS_LIST) {
+      const bars = generateStationBars(id, 0, 64, 0);
+      for (let c = 0; c < 4; c += 1) {
+        for (let k = 0; k < 3; k += 1) {
+          const a = bars[c * 16 + k];
+          const a2 = bars[c * 16 + 8 + k];
+          expect(a2.section).toBe("A'");
+          expect(JSON.stringify([a2.melody, a2.lead])).toBe(JSON.stringify([a.melody, a.lead]));
+          expect(JSON.stringify(bars[k].melody)).toBe(JSON.stringify(a.melody));
+        }
+      }
+    }
+  });
 });

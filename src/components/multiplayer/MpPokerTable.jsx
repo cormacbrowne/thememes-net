@@ -27,7 +27,7 @@ function Seat({ seat, isMe, isTurn, isDealer, reveal, winner, bestIds, now, dead
     >
       <div className="tm-mp-pk-seat-head">
         <span className="tm-mp-avatar">{seat.avatar}</span>
-        <span className="tm-mp-pk-name">
+        <span className="tm-mp-pk-name" title={seat.name}>
           {seat.name}
           {isMe && <span className="tm-mp-tag is-you">YOU</span>}
         </span>
@@ -177,7 +177,15 @@ export default function MpPokerTable({ state, me, isHost, hostName, clockOffset,
                   .join(' • ')}
             </div>
           ) : (
-            <div className="tm-mp-pk-log">{state.log?.[state.log.length - 1] || ''}</div>
+            <div className="tm-mp-pk-log">
+              {state.turn != null && state.seats[state.turn] && (
+                <strong className="tm-mp-pk-turn-cue">
+                  {state.turn === myIdx ? 'Your turn' : `${state.seats[state.turn].name}'s turn`}
+                </strong>
+              )}
+              {state.turn != null && state.seats[state.turn] && state.log?.length ? ' · ' : ''}
+              {state.log?.[state.log.length - 1] || ''}
+            </div>
           )}
         </div>
 

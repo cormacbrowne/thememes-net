@@ -215,7 +215,7 @@
   box-shadow: none;
 }
 .tm-mp-chip-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 12px;
   border-radius: var(--tm-radius-pill);
   border: 1px solid var(--tm-night-3);
@@ -452,7 +452,7 @@
   font-family: var(--tm-font-display);
 }
 .tm-mp-pk-chips {
-  color: var(--tm-amber-hot);
+  color: var(--tm-text-soft);
 }
 .tm-mp-pk-bet {
   color: var(--tm-cyan-hot);
@@ -984,7 +984,8 @@
   height: 44px;
 }
 
-@media (min-width: 780px) {
+/* 960px: below this the 158px oval seats at 8%/92% spill past the table edges. */
+@media (min-width: 960px) {
   .tm-mp-pk-oval {
     display: block;
     min-height: 615px;
@@ -1005,7 +1006,7 @@
     width: min(490px, 56%);
     padding: 18px 14px;
     border-radius: 140px / 95px;
-    z-index: 1;
+    z-index: var(--pk-z-felt, 1);
   }
 
   .tm-mp-pk-oval .tm-mp-pk-seat {
@@ -1014,14 +1015,14 @@
     top: var(--pk-y, 50%);
     transform: translate(-50%, -50%);
     width: 158px;
-    z-index: 2;
+    z-index: var(--pk-z-seat, 2);
   }
 
   .tm-mp-pk-oval .tm-mp-pk-seat.is-me {
     width: 244px;
     top: 83%;
     padding: 8px 10px;
-    z-index: 3;
+    z-index: var(--pk-z-me, 3);
   }
 
   .tm-mp-pk.is-crowded .tm-mp-pk-oval .tm-mp-pk-seat.is-me .tm-mp-card {
@@ -1052,6 +1053,10 @@
 
   .tm-mp-pk.is-crowded .tm-mp-pk-name {
     font-size: var(--tm-text-xs);
+  }
+
+  .tm-mp-pk.is-crowded .tm-mp-avatar {
+    display: none;
   }
 
   .tm-mp-pk.is-crowded .tm-mp-pk-meta {
@@ -1095,4 +1100,8 @@
   .tm-mp-pk-seat {
     transition: none;
   }
+}
+
+.tm-mp-pk-turn-cue {
+  color: var(--tm-cyan-hot);
 }

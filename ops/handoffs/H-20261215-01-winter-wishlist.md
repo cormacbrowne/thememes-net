@@ -122,8 +122,8 @@ Claude-side follow-ups Gemini flagged (each branch's `docs/ui/<slug>/integration
 Questions for Max: none on any wave.
 
 ## Review
-- tech-lead: blocked: no `gemini/*` branch is on GitHub yet (checked 2026-12-15).
-- design-director:
-- audio-director (wave 3):
-- legal-compliance (waves 1, 5, 6):
-- qa-reviewer:
+- tech-lead: wave 1 approved (card-og theme/label change applied). Wave 3 changes needed → fixed (6/8 fill bar, keep italodisco cosmeticId, determinism test).
+- design-director: wave 1 fix-first → fixed (cyan hero over HoF amber, one glow, 44px rotate). Wave 3 SOUND ON pill → fixed (cyan, one ring, 44px, "▶ SOUND" on phones).
+- audio-director (wave 3): fix-first → fixed (A/A' hooks return, crash timing, pads trimmed, 6/8 bass) → approved.
+- legal-compliance (waves 1, 5, 6): wave 1 cleared with conditions → met (server filter covers message, takedown list, 44px report, reused images already logged, privacy note).
+- qa-reviewer: wave 1 (+ Italo free, air-walk GIF) SHIP 2026-12-15.

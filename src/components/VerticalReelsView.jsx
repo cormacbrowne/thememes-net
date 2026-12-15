@@ -328,10 +328,10 @@ export default function VerticalReelsView({
             className="tm-reels-hud-btn"
             onClick={() => setCleanView((prev) => !prev)}
             aria-pressed={cleanView}
-            aria-label={cleanView ? 'Show captions and buttons' : 'Hide captions overlay'}
-            title={cleanView ? 'Show captions' : 'Clean view'}
+            aria-label={cleanView ? 'Show meme info and buttons' : 'Hide meme info and buttons'}
+            title={cleanView ? 'Show info' : 'Clean view: picture only'}
           >
-            {cleanView ? 'Show HUD' : 'Clean'}
+            {cleanView ? 'Show info' : 'Clean'}
           </button>
           {/* T-037: the header already has + Create and, from 1241px, the radio. */}
           <RadioToggleButton className="tm-reels-pill-btn tm-reels-radio" />

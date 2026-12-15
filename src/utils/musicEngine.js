@@ -1343,7 +1343,7 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       if (!playing || !nodes) return;
       if (type === 'combo') {
         const c = Math.max(1, Number(payload) || 1);
-        const bar = Math.floor(step / 16);
+        const bar = Math.floor(step / (station().stepsPerBar || 16));
         if (c > lastCombo) {
           if (c >= 5) dropQueued = true;
           else if (c >= 3) riserQueued = true;

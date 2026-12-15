@@ -73,4 +73,9 @@ describe('Wave 3: radio defaults & 64-bar musical variety', () => {
     expect(jingleBars.some((b) => b.lead.some((n) => n >= 0))).toBe(true);
     expect(sleighBars.some((b) => b.lead.some((n) => n >= 0))).toBe(true);
   });
+  it("is deterministic: same station, track and key give identical bars", () => {
+    for (const id of STATION_IDS_LIST) {
+      expect(JSON.stringify(generateStationBars(id, 1, 64, 2))).toBe(JSON.stringify(generateStationBars(id, 1, 64, 2)));
+    }
+  });
 });

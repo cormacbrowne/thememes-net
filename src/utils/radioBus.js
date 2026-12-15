@@ -27,7 +27,7 @@ const BASE_RADIO_STATIONS = [
   { id: 'retrowave', icon: '🌅', name: 'Sunset Drive FM', cosmeticId: 'station-retrowave' },
   { id: 'cyberpunk', icon: '⚡', name: 'Dark Cyberbass FM', cosmeticId: 'station-cyberpunk' },
   { id: 'yachtrock', icon: '🏝️', name: 'Yacht Rock Sunset', cosmeticId: 'station-yachtrock' },
-  { id: 'italodisco', icon: '🪩', name: "Italo Disco '84" },
+  { id: 'italodisco', icon: '🪩', name: "Italo Disco '84", cosmeticId: 'station-italodisco' },
   { id: 'mixtape', icon: '♥', name: 'My Mixtape' }
 ];
 

@@ -409,6 +409,8 @@ export function createPokerBroadcastThrottle(onEmit, minIntervalMs = 120) {
       return true;
     },
     reset() {
+      // Send any pending state first so a reset never swallows the latest table state.
+      if (pendingState) emitNow(pendingState, Date.now());
       if (timerId !== null) {
         clearTimeout(timerId);
         timerId = null;

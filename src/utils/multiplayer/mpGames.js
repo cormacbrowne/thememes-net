@@ -37,7 +37,7 @@ export const MP_GAMES = {
     maxPlayers: MP_POKER.maxPlayers,
     tickMs: 400,
     publishOnAction: true,
-    blurb: "Texas Hold'em for 2–4 players. Everyone starts with 1,000 table chips, blinds 10/20. Last player with chips wins.",
+    blurb: "Texas Hold'em for 2–8 players. Everyone starts with 1,000 table chips, blinds 10/20. Last player with chips wins.",
     invite: (name) => `🃏 ${name} saved you a seat at the poker table on THE MEMES.net — tap to sit down!`,
     start: pokerStart,
     reduce: pokerReduce,

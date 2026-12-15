@@ -94,4 +94,13 @@ describe('8-player Texas Holdem engine', () => {
     expect(sent).toHaveLength(3);
     throttle.reset();
   });
+
+  it('reset sends a pending state instead of dropping it', () => {
+    const sent = [];
+    const throttle = createPokerBroadcastThrottle((st) => sent.push(st), 120);
+    throttle.push({ phase: 'hand', handNo: 2, seq: 1 }, 2000);
+    throttle.push({ phase: 'hand', handNo: 2, seq: 2 }, 2030);
+    throttle.reset();
+    expect(sent.map((x) => x.seq)).toEqual([1, 2]);
+  });
 });

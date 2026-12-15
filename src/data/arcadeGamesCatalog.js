@@ -88,6 +88,17 @@ export const ARCADE_GAMES_CATALOG = [
     path: '/games/vector-void'
   },
   {
+    id: 'forehead',
+    group: 'meme',
+    icon: '🤳',
+    label: 'Forehead Flash',
+    pitch: 'Party guessing game: hold the phone to your forehead while friends shout clues. Tilt or tap.',
+    badge: 'Party',
+    isNew: true,
+    accent: '#ff3ea5',
+    path: '/games/forehead-flash'
+  },
+  {
     id: 'riders',
     group: 'skill',
     icon: '🏍️',

@@ -39,7 +39,8 @@ const NEON_PALETTES = {
   ai: { main: '#8a3dff', sec: '#ff2e88', hot: '#efe2ff' },
   crackphone: { main: '#19f0ff', sec: '#ffb800', hot: '#e2fdff' },
   crackpad: { main: '#8a3dff', sec: '#ffb800', hot: '#efe2ff' },
-  secretsanta: { main: '#ff3b5c', sec: '#ffb800', hot: '#ffe4e6' }
+  secretsanta: { main: '#ff3b5c', sec: '#ffb800', hot: '#ffe4e6' },
+  forehead: { main: '#ff2e88', sec: '#19f0ff', hot: '#ffd9ea' }
 };
 
 function TubePath({ d, color, hot = '#ffffff', width = 2.4 }) {
@@ -189,6 +190,16 @@ function renderGameGlyph(id, p) {
           <TubePath d="M12 27 A12 12 0 0 1 36 27" color={p.main} hot={p.hot} width={2.4} />
           <TubePath d="M14 23 L34 23 M17 19 L31 19" color={p.main} hot={p.hot} width={1.6} />
           <TubePath d="M5 27 L43 27 M21 27 L9 41 M27 27 L39 41 M24 30 L24 41" color={p.sec} hot="#ffd9ea" width={2} />
+        </>
+      );
+
+    case 'forehead':
+      // Phone held up with a card and two motion arcs
+      return (
+        <>
+          <TubePath d="M17 9 L31 9 L31 39 L17 39 Z" color={p.main} hot={p.hot} width={2.1} />
+          <TubePath d="M20 18 L28 18 M20 23 L28 23" color={p.sec} hot="#ffd9ea" width={1.7} />
+          <TubePath d="M10 16 Q6 24 10 32 M38 16 Q42 24 38 32" color={p.sec} hot="#ffd9ea" width={1.6} />
         </>
       );
 

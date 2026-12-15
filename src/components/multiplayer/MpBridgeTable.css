@@ -1,0 +1,326 @@
+.tm-br-wrap {
+  display: grid;
+  gap: var(--tm-space-2, 10px);
+  max-width: 920px;
+  margin: 0 auto;
+  color: var(--tm-text);
+}
+
+.tm-br-scorebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--tm-radius-card);
+  border: 1px solid rgba(25, 240, 255, 0.36);
+  background: var(--tm-night-1);
+  font-size: var(--tm-text-xs);
+}
+
+.tm-br-score-pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tm-br-pair-name {
+  font-weight: 900;
+  color: var(--tm-cyan);
+}
+
+.tm-br-contract-pill {
+  padding: 3px 10px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid var(--tm-pink);
+  background: rgba(255, 62, 165, 0.16);
+  color: var(--tm-text);
+  font-family: var(--tm-font-display);
+  font-weight: 900;
+}
+
+.tm-br-help-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid rgba(25, 240, 255, 0.45);
+  background: var(--tm-night-2);
+  color: var(--tm-cyan);
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tm-br-helper {
+  padding: 10px 12px;
+  border-radius: var(--tm-radius-btn);
+  border: 1px dashed rgba(25, 240, 255, 0.5);
+  background: rgba(7, 14, 30, 0.92);
+  font-size: var(--tm-text-xs);
+  line-height: 1.45;
+  color: var(--tm-text-soft);
+}
+
+.tm-br-compass {
+  display: grid;
+  gap: 8px;
+}
+
+.tm-br-mid-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 150px;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.tm-br-partner,
+.tm-br-seat,
+.tm-br-hero {
+  padding: 8px 10px;
+  border-radius: var(--tm-radius-card);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-1);
+}
+
+.tm-br-partner.is-turn,
+.tm-br-seat.is-turn,
+.tm-br-hero.is-turn {
+  border-color: var(--tm-cyan);
+  box-shadow: 0 0 14px -4px var(--tm-cyan);
+}
+
+.tm-br-seat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+}
+
+.tm-br-seat-sub {
+  margin-top: 4px;
+  font-size: var(--tm-text-xs);
+  color: var(--tm-text-dim);
+}
+
+.tm-br-dealer {
+  padding: 1px 6px;
+  border-radius: var(--tm-radius-pill);
+  background: var(--tm-pink);
+  color: var(--tm-night-0);
+  font-weight: 900;
+}
+
+.tm-br-hcp {
+  color: var(--tm-cyan);
+  font-family: var(--tm-font-display);
+}
+
+.tm-br-felt {
+  padding: 12px;
+  border-radius: var(--tm-radius-card);
+  border: 2px solid rgba(25, 240, 255, 0.36);
+  background: radial-gradient(circle at center, #0e3440 0%, #071924 72%, #050c15 100%);
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.tm-br-trick-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tm-br-trick-slot {
+  min-width: 44px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.tm-br-trick-dir,
+.tm-br-trick-empty {
+  font-size: var(--tm-text-xs);
+  color: var(--tm-text-soft);
+}
+
+.tm-br-tricks-tally {
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-xs);
+  color: var(--tm-cyan);
+}
+
+.tm-br-banner {
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+  text-align: center;
+}
+
+.tm-br-hand {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+}
+
+.tm-br-card {
+  width: 40px;
+  height: 58px;
+  border-radius: 6px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--tm-font-display);
+  font-weight: 900;
+  padding: 0;
+  cursor: default;
+}
+
+.tm-br-card.is-red {
+  color: #dc2626;
+}
+
+.tm-br-card.is-black {
+  color: #0f172a;
+}
+
+.tm-br-card.is-compact {
+  width: 34px;
+  height: 48px;
+}
+
+.tm-br-card.is-playable {
+  border-color: var(--tm-cyan);
+  box-shadow: 0 0 10px rgba(25, 240, 255, 0.5);
+  transform: translateY(-2px);
+  cursor: pointer;
+}
+
+.tm-br-card:disabled {
+  opacity: 0.72;
+}
+
+.tm-br-rank {
+  font-size: var(--tm-text-sm);
+  line-height: 1;
+}
+
+.tm-br-suit {
+  font-size: var(--tm-text-base);
+  line-height: 1;
+}
+
+.tm-br-bidbox {
+  padding: 10px;
+  border-radius: var(--tm-radius-card);
+  border: 1px solid rgba(25, 240, 255, 0.35);
+  background: var(--tm-night-1);
+  display: grid;
+  gap: 8px;
+}
+
+.tm-br-bid-history {
+  font-size: var(--tm-text-xs);
+  color: var(--tm-text-soft);
+}
+
+.tm-br-bid-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.tm-br-bid-btn {
+  flex: 1;
+  min-height: 36px;
+  border-radius: var(--tm-radius-btn);
+  border: 1px solid var(--tm-pink);
+  background: var(--tm-night-2);
+  color: var(--tm-text);
+  font-size: var(--tm-text-xs);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.tm-br-bid-btn.is-pass {
+  border-color: var(--tm-cyan);
+  color: var(--tm-cyan);
+}
+
+.tm-br-bid-btn:disabled,
+.tm-br-bid-cell:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tm-br-bid-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.tm-br-bid-cell {
+  min-height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-0);
+  color: var(--tm-text);
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tm-br-bid-cell.is-legal:hover {
+  border-color: var(--tm-cyan);
+}
+
+.tm-br-handover {
+  padding: 12px;
+  border-radius: var(--tm-radius-card);
+  border: 1px solid var(--tm-cyan);
+  background: var(--tm-night-1);
+  text-align: center;
+  display: grid;
+  gap: 8px;
+}
+
+.tm-br-deal-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--tm-radius-pill);
+  border: 1.5px solid var(--tm-cyan);
+  background: rgba(25, 240, 255, 0.16);
+  color: var(--tm-text);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.tm-lite-perf .tm-br-card.is-playable,
+.tm-lite-perf .tm-br-partner.is-turn,
+.tm-lite-perf .tm-br-seat.is-turn,
+.tm-lite-perf .tm-br-hero.is-turn {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-br-card.is-playable {
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .tm-br-mid-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tm-br-felt {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

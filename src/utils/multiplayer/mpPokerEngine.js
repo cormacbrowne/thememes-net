@@ -1,12 +1,12 @@
 /**
- * Multiplayer Texas Hold'em (2–4 players), run by the room host. Pure functions:
+ * Multiplayer Texas Hold'em (2–8 players), run by the room host. Pure functions:
  * every call returns a new state (or null when nothing changed). Table chips only.
  */
 import { createShuffledDeck, evaluateBestHoldemHand, compareHandScores } from '../pokerEngine';
 
 export const MP_POKER = {
   minPlayers: 2,
-  maxPlayers: 4,
+  maxPlayers: 8,
   startChips: 1000,
   smallBlind: 10,
   bigBlind: 20,
@@ -365,7 +365,61 @@ export function pokerTick(prev, now = Date.now()) {
   return pokerReduce(prev, { from: x.id, type }, now);
 }
 
-/** Presence changed: mark seats away / back, give empty seats to newcomers (dealt next hand). */
+/** Throttle host full-state broadcasts on busy 8-player tables while flushing phase/hand transitions immediately. */
+export function createPokerBroadcastThrottle(onEmit, minIntervalMs = 120) {
+  let lastSentAt = -Infinity;
+  let lastPhase = null;
+  let lastHandNo = -1;
+  let pendingState = null;
+  let timerId = null;
+
+  const emitNow = (state, now) => {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+    pendingState = null;
+    lastSentAt = now;
+    lastPhase = state?.phase ?? null;
+    lastHandNo = state?.handNo ?? -1;
+    onEmit?.(state);
+  };
+
+  return {
+    push(state, now = Date.now(), force = false) {
+      if (!state) return false;
+      const isTransition = state.phase !== lastPhase || state.handNo !== lastHandNo;
+      if (force || isTransition || now - lastSentAt >= minIntervalMs) {
+        emitNow(state, now);
+        return true;
+      }
+      pendingState = state;
+      if (timerId === null && typeof setTimeout === 'function') {
+        const waitMs = Math.max(0, minIntervalMs - (now - lastSentAt));
+        timerId = setTimeout(() => {
+          timerId = null;
+          if (pendingState) emitNow(pendingState, Date.now());
+        }, waitMs);
+      }
+      return false;
+    },
+    flush(now = Date.now()) {
+      if (!pendingState) return false;
+      emitNow(pendingState, now);
+      return true;
+    },
+    reset() {
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      pendingState = null;
+      lastSentAt = -Infinity;
+      lastPhase = null;
+      lastHandNo = -1;
+    }
+  };
+}
 export function pokerSyncPlayers(prev, players) {
   const present = new Map(players.map((p) => [p.id, p]));
   let changed = false;

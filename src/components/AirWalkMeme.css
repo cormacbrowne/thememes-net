@@ -1,0 +1,157 @@
+.tm-aw-card {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 440px;
+  border-radius: var(--tm-radius-card, 16px);
+  border: 2px solid color-mix(in srgb, var(--tm-cyan) 58%, transparent);
+  background: var(--tm-night-0, #040610);
+  overflow: hidden;
+  display: grid;
+  color: var(--tm-text);
+  box-shadow: var(--tm-shadow-3);
+}
+
+.tm-aw-card.is-compact {
+  max-width: 300px;
+}
+
+.tm-aw-bar {
+  padding: 10px 14px;
+  text-align: center;
+  font-family: var(--tm-font-display);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  background: var(--tm-night-1, #0b0e1e);
+}
+
+.tm-aw-top {
+  font-size: var(--tm-text-base);
+  line-height: 1.25;
+  color: var(--tm-text);
+  border-bottom: 1px solid rgba(25, 240, 255, 0.35);
+}
+
+.tm-aw-bottom {
+  font-size: var(--tm-text-xs);
+  color: var(--tm-cyan);
+  border-top: 1px solid rgba(25, 240, 255, 0.35);
+}
+
+.tm-aw-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 8;
+}
+
+.tm-aw-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tm-aw-walker {
+  animation: tmAwBob 680ms ease-in-out infinite;
+}
+
+.tm-aw-leg-front {
+  transform-origin: 4px 22px;
+  animation: tmAwStrideA 680ms ease-in-out infinite;
+}
+
+.tm-aw-leg-back {
+  transform-origin: -3px 22px;
+  animation: tmAwStrideB 680ms ease-in-out infinite;
+}
+
+.tm-aw-arm {
+  transform-origin: 4px -9px;
+  animation: tmAwArm 680ms ease-in-out infinite;
+}
+
+.tm-aw-scarf {
+  transform-origin: -8px -7px;
+  animation: tmAwScarf 680ms ease-in-out infinite;
+}
+
+.tm-aw-step-a {
+  animation: tmAwStepFlash 680ms ease-in-out infinite;
+}
+
+.tm-aw-step-b {
+  animation: tmAwStepFlash 680ms ease-in-out 340ms infinite;
+}
+
+.tm-aw-stars {
+  animation: tmAwStarsDrift 2800ms linear infinite;
+}
+
+@keyframes tmAwBob {
+  0%, 50%, 100% { transform: translate(178px, 152px); }
+  25%, 75% { transform: translate(178px, 144px); }
+}
+
+@keyframes tmAwStrideA {
+  0%, 100% { transform: rotate(-24deg); }
+  50% { transform: rotate(24deg); }
+}
+
+@keyframes tmAwStrideB {
+  0%, 100% { transform: rotate(24deg); }
+  50% { transform: rotate(-24deg); }
+}
+
+@keyframes tmAwArm {
+  0%, 100% { transform: rotate(20deg); }
+  50% { transform: rotate(-20deg); }
+}
+
+@keyframes tmAwScarf {
+  0%, 100% { transform: skewY(-4deg); }
+  50% { transform: skewY(5deg); }
+}
+
+@keyframes tmAwStepFlash {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes tmAwStarsDrift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(-24px, 18px); }
+}
+
+.tm-lite-perf .tm-aw-card {
+  box-shadow: none;
+}
+
+.tm-lite-perf .tm-aw-walker,
+.tm-lite-perf .tm-aw-leg-front,
+.tm-lite-perf .tm-aw-leg-back,
+.tm-lite-perf .tm-aw-arm,
+.tm-lite-perf .tm-aw-scarf,
+.tm-lite-perf .tm-aw-step-a,
+.tm-lite-perf .tm-aw-step-b,
+.tm-lite-perf .tm-aw-stars,
+.tm-calm .tm-aw-walker,
+.tm-calm .tm-aw-leg-front,
+.tm-calm .tm-aw-leg-back,
+.tm-calm .tm-aw-arm,
+.tm-calm .tm-aw-scarf,
+.tm-calm .tm-aw-step-a,
+.tm-calm .tm-aw-step-b,
+.tm-calm .tm-aw-stars {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-aw-walker,
+  .tm-aw-leg-front,
+  .tm-aw-leg-back,
+  .tm-aw-arm,
+  .tm-aw-scarf,
+  .tm-aw-step-a,
+  .tm-aw-step-b,
+  .tm-aw-stars {
+    animation: none;
+  }
+}

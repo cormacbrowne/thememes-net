@@ -61,7 +61,7 @@
   flex-direction: column;
   justify-content: flex-end;
   background: transparent;
-  z-index: 10;
+  z-index: calc(var(--tm-z-base) + 9); /* above the picture, below the rail (20) */
 }
 .tm-reels-viewport .tm-reels-title {
   margin: 4px 0 2px;
@@ -166,7 +166,7 @@
   position: absolute;
   left: max(12px, env(safe-area-inset-left, 0px));
   bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-  z-index: 26;
+  z-index: calc(var(--tm-z-base) + 25);
   min-width: 44px;
   min-height: 44px;
   padding: 8px 14px;
@@ -177,6 +177,21 @@
   font-size: var(--tm-text-sm);
   font-weight: 700;
   cursor: pointer;
+}
+
+.tm-reels-clean-report-fab:focus-visible {
+  outline: 2px solid var(--tm-cyan);
+  outline-offset: 2px;
+}
+
+/* Very narrow phones (360px and below): tighter action row so Report stays on the same line. */
+@media (max-width: 370px) {
+  .tm-reels-viewport .tm-reels-action-bar {
+    gap: 4px;
+  }
+  .tm-reels-viewport .tm-reels-action-btn {
+    width: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

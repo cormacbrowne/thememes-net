@@ -59,7 +59,9 @@ export default function MpPokerTable({ state, me, isHost, hostName, clockOffset,
   const opts = myIdx >= 0 ? pokerOptions(state, myIdx) : null;
   const now = useHostNow(clockOffset, state.phase === 'hand');
   const pot = potTotal(state);
-  const sidePots = useMemo(() => buildSidePots(state.seats), [state.seats]);
+  // Side pots only exist once a live player is all-in; unequal bets mid-round are not side pots.
+  const anyAllIn = state.seats.some((x) => x.inHand && !x.folded && x.allIn);
+  const sidePots = useMemo(() => (anyAllIn ? buildSidePots(state.seats) : []), [anyAllIn, state.seats]);
   const [raiseTo, setRaiseTo] = useState(0);
 
   const minTo = opts?.minTo ?? 0;

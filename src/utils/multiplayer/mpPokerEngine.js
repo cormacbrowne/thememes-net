@@ -422,6 +422,8 @@ export function createPokerBroadcastThrottle(onEmit, minIntervalMs = 120) {
     }
   };
 }
+
+/** Presence changed: mark seats away / back, give empty seats to newcomers (dealt next hand). */
 export function pokerSyncPlayers(prev, players) {
   const present = new Map(players.map((p) => [p.id, p]));
   let changed = false;

@@ -17,6 +17,12 @@ export const CAMERA_HEIGHT = 1200;
 export const CAMERA_DEPTH = 0.84;
 export const DRAW_DISTANCE = 200;
 export const DRAW_DISTANCE_LITE = 140;
+
+export function computeDynamicCameraDepth(speedMph = 0, isBoosting = false) {
+  const over = Math.max(0, Number(speedMph || 0) - 85) / 560;
+  const boostDrop = isBoosting ? 0.03 : 0;
+  return Math.max(0.7, CAMERA_DEPTH - Math.min(0.11, over) - boostDrop);
+}
 export const RUMBLE_LENGTH = 3;
 export const MAX_PARTICLES = 64;
 
@@ -507,6 +513,10 @@ export function createInitialSunsetSprintState({
     spinOutAngle: 0,
     cassettesCollected: 0,
     carsDodged: 0,
+    nearMissCount: 0,
+    nearMissBannerTimer: 0,
+    boostCharge: 100,
+    isDrifting: false,
     turboTimer: 0,
     invulnTimer: 0,
     crashShake: 0,
@@ -621,13 +631,17 @@ export function stepSunsetSprintState(state, input = {}, dt = 0.016, rngOverride
   if (state.checkpointBannerTimer > 0) {
     state.checkpointBannerTimer = Math.max(0, state.checkpointBannerTimer - clampedDt);
   }
+  if (state.nearMissBannerTimer > 0) {
+    state.nearMissBannerTimer = Math.max(0, state.nearMissBannerTimer - clampedDt);
+  }
 
   const baseSeg = getSegmentAtDistance(state.distance);
   state.currentCurve = baseSeg.curve;
   state.curveOffset = baseSeg.curve;
 
-  // Spin-out physics vs normal steering
+  // Spin-out physics vs normal eased steering + drift
   if (state.spinOutTimer > 0) {
+    state.isDrifting = false;
     state.spinOutTimer = Math.max(0, state.spinOutTimer - clampedDt);
     const spinProgress = 1 - state.spinOutTimer / 0.85;
     state.spinOutAngle = state.spinOutTimer > 0 ? spinProgress * Math.PI * 2 * state.spinOutDir : 0;
@@ -645,6 +659,7 @@ export function stepSunsetSprintState(state, input = {}, dt = 0.016, rngOverride
     }
   } else {
     state.spinOutAngle = 0;
+    let targetDir = 0;
 
     if (typeof input.targetRoadX === 'number' && !Number.isNaN(input.targetRoadX)) {
       const clampedTarget = Math.max(-1.08, Math.min(1.08, input.targetRoadX));
@@ -652,36 +667,65 @@ export function stepSunsetSprintState(state, input = {}, dt = 0.016, rngOverride
       const step = 4.2 * clampedDt;
       if (Math.abs(diff) <= step) state.playerX = clampedTarget;
       else state.playerX += Math.sign(diff) * step;
-      state.steerVel = Math.abs(diff) > 0.01 ? Math.sign(diff) : 0;
+      targetDir = Math.abs(diff) > 0.01 ? Math.sign(diff) : 0;
+      state.steerVel += (targetDir - (state.steerVel || 0)) * Math.min(1, 16 * clampedDt);
     } else {
-      let dir = 0;
-      if (input.left) dir -= 1;
-      if (input.right) dir += 1;
+      if (input.left) targetDir -= 1;
+      if (input.right) targetDir += 1;
       if (typeof input.moveAxis === 'number' && Math.abs(input.moveAxis) > 0.15) {
-        dir = input.moveAxis;
+        targetDir = Math.max(-1, Math.min(1, input.moveAxis));
       }
-      state.steerVel = dir;
-      state.playerX += dir * 2.15 * clampedDt;
+      const easeRate = targetDir !== 0 ? 18 : 13;
+      state.steerVel += (targetDir - (state.steerVel || 0)) * Math.min(1, easeRate * clampedDt);
+      if (targetDir === 0 && Math.abs(state.steerVel) < 0.02) state.steerVel = 0;
     }
 
-    // Centrifugal force pushes player outwards on curves proportional to speed^2
+    const drifting = Boolean(input.drift) && Math.abs(state.steerVel) > 0.22 && state.speedMph >= 55;
+    state.isDrifting = drifting;
+
+    if (typeof input.targetRoadX !== 'number' || Number.isNaN(input.targetRoadX)) {
+      const steerSpeed = drifting ? 2.55 : 2.15;
+      state.playerX += state.steerVel * steerSpeed * clampedDt;
+    }
+
+    if (drifting) {
+      state.boostCharge = Math.min(100, (state.boostCharge ?? 100) + 28 * clampedDt);
+      state.smokeCooldown = Math.max(0, (state.smokeCooldown || 0) - clampedDt);
+      if (state.smokeCooldown <= 0) {
+        state.smokeCooldown = 0.05;
+        const px = SPRINT_WIDTH / 2 + state.playerX * 165;
+        const py = SPRINT_HEIGHT - 56;
+        spawnParticle(state, 'spark', px - 22, py, -state.steerVel * 32, 16, '#19f0ff', 0.28, 5);
+        spawnParticle(state, 'spark', px + 22, py, -state.steerVel * 32, 16, '#ff3ea5', 0.28, 5);
+      }
+    }
+
+    // Centrifugal force pushes player outwards on curves proportional to speed^2 (halved while drifting)
     const speedRatio = Math.max(0, state.speedMph) / 125;
-    state.playerX -= baseSeg.curve * speedRatio * speedRatio * 0.28 * clampedDt;
+    const curveGrip = drifting ? 0.5 : 1;
+    state.playerX -= baseSeg.curve * speedRatio * speedRatio * 0.28 * curveGrip * clampedDt;
     state.playerX = Math.max(-1.18, Math.min(1.18, state.playerX));
 
-    const targetTilt = state.steerVel * 0.85 - Math.max(-1, Math.min(1, baseSeg.curve / 4.2)) * 0.35;
+    const targetTilt = state.steerVel * (drifting ? 1.15 : 0.85) - Math.max(-1, Math.min(1, baseSeg.curve / 4.2)) * 0.35;
     state.visualTilt += (targetTilt - (state.visualTilt || 0)) * Math.min(1, 10 * clampedDt);
   }
 
-  // Speed acceleration, braking & off-road drag
+  // Speed acceleration, braking, boost charge & off-road drag
   const prevSpeed = state.speedMph;
   const carSpec = resolveCarSpec(state.carId);
   const offRoad = Math.abs(state.playerX) > 0.96;
   const brakingInput = Boolean(input.brake);
+  const hasManualBoost = Boolean(input.boost) && (state.boostCharge ?? 0) > 1;
   const boosting =
     !brakingInput &&
     state.spinOutTimer <= 0 &&
-    (Boolean(input.boost) || state.turboTimer > 0);
+    (hasManualBoost || state.turboTimer > 0);
+  if (hasManualBoost && state.turboTimer <= 0) {
+    state.boostCharge = Math.max(0, (state.boostCharge ?? 100) - 24 * clampedDt);
+  } else if (!state.isDrifting) {
+    state.boostCharge = Math.min(100, (state.boostCharge ?? 100) + 5 * clampedDt);
+  }
+  state.isBoosting = boosting;
   const baseCruiseMph = Math.min(152, (carSpec.topSpeedMph || 120) * 0.84 + (state.stage - 1) * 5);
   const targetMph =
     state.spinOutTimer > 0
@@ -742,19 +786,23 @@ export function stepSunsetSprintState(state, input = {}, dt = 0.016, rngOverride
     const laneIdx = Math.floor(rng() * SPRINT_LANES.length);
     const laneX = SPRINT_LANES[laneIdx];
 
-    let blockedNearHorizon = 0;
+    const occupiedNearLanes = new Set();
     let sameLaneBlocked = false;
     let truckCount = 0;
     for (let i = 0; i < state.traffic.length; i += 1) {
       const other = state.traffic[i];
       if (other.kind === 'truck') truckCount += 1;
-      if (other.z > 0.72) {
-        blockedNearHorizon += 1;
+      if (other.z > 0.65) {
+        for (let lIdx = 0; lIdx < SPRINT_LANES.length; lIdx += 1) {
+          if (Math.abs(other.laneX - SPRINT_LANES[lIdx]) < 0.28) {
+            occupiedNearLanes.add(lIdx);
+          }
+        }
         if (Math.abs(other.laneX - laneX) < 0.28) sameLaneBlocked = true;
       }
     }
 
-    if (!sameLaneBlocked && blockedNearHorizon < 2) {
+    if (!sameLaneBlocked && occupiedNearLanes.size < SPRINT_LANES.length - 1) {
       state.nextEntityId += 1;
       const truckChance = Math.min(0.42, 0.28 + (state.stage - 1) * 0.04);
       const isTruck = truckCount < 2 && rng() < truckChance;
@@ -912,6 +960,19 @@ export function stepSunsetSprintState(state, input = {}, dt = 0.016, rngOverride
 
         state.traffic.splice(i, 1);
         continue;
+      }
+    }
+
+    if (!t.nearMissAwarded && t.z <= 0.14 && t.z >= 0.01) {
+      const distLat = Math.abs(t.laneX - state.playerX);
+      const minGap = t.kind === 'truck' ? 0.42 : 0.32;
+      if (distLat >= minGap && distLat <= minGap + 0.32 && state.speedMph >= 75) {
+        t.nearMissAwarded = true;
+        state.nearMissCount = (state.nearMissCount || 0) + 1;
+        state.nearMissBannerTimer = 1.05;
+        state.score += 100;
+        state.boostCharge = Math.min(100, (state.boostCharge ?? 100) + 22);
+        state.sfxEvents.push('nearMiss');
       }
     }
 

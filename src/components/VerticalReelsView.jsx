@@ -7,6 +7,7 @@ import { sfx } from '../utils/soundEngine';
 import { getSeoRouteByPath } from '../data/seoRoutes';
 import { trackMemeViewed } from '../utils/analytics';
 import { RadioToggleButton } from './MemesRadio';
+import './VerticalReelsView.css';
 
 const REELS_H1 = getSeoRouteByPath('/reels')?.h1;
 const REELS_VIEWED_KEY = 'tm_reels_viewed_ids_v1';
@@ -70,6 +71,7 @@ export default function VerticalReelsView({
   const [claimedGoldenIds, setClaimedGoldenIds] = useState(() =>
     loadStoredIdList(REELS_GOLDEN_CLAIMED_KEY)
   );
+  const [cleanView, setCleanView] = useState(false);
   const viewedSetRef = useRef(new Set(loadStoredIdList(REELS_VIEWED_KEY)));
   const lastTapRef = useRef(0);
   const containerRef = useRef(null);
@@ -305,7 +307,7 @@ export default function VerticalReelsView({
   }
 
   return (
-    <div className="tm-reels-viewport">
+    <div className={`tm-reels-viewport ${cleanView ? 'is-clean' : ''}`}>
       <h1 className="sr-only">{REELS_H1}</h1>
       {/* Top Floating Controls (Desktop shows Grid/+Upload; Mobile uses bottom 5-tab dock) */}
       <div className="tm-reels-top-nav">
@@ -320,7 +322,17 @@ export default function VerticalReelsView({
         <span className="tm-reels-counter">
           🎬 {Math.min(currentIndex + 1, len)} / {len} • Double-tap to 🔥
         </span>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+        <div className="tm-reels-top-actions">
+          <button
+            type="button"
+            className="tm-reels-hud-btn"
+            onClick={() => setCleanView((prev) => !prev)}
+            aria-pressed={cleanView}
+            aria-label={cleanView ? 'Show captions and buttons' : 'Hide captions overlay'}
+            title={cleanView ? 'Show captions' : 'Clean view'}
+          >
+            {cleanView ? 'Show HUD' : 'Clean'}
+          </button>
           {/* T-037: the header already has + Create and, from 1241px, the radio. */}
           <RadioToggleButton className="tm-reels-pill-btn tm-reels-radio" />
         </div>
@@ -394,6 +406,20 @@ export default function VerticalReelsView({
                 )}
 
                 {/* Overlay Metadata (Bottom-Left) */}
+                {cleanView && onReportMeme && (
+                  <button
+                    type="button"
+                    className="tm-reels-clean-report-fab"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onReportMeme(meme);
+                    }}
+                    aria-label="Report or hide meme"
+                    title="Report / hide"
+                  >
+                    🚩 Report
+                  </button>
+                )}
                 <div className="tm-reels-meta-overlay">
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                     <button

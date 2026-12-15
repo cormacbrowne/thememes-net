@@ -17,6 +17,15 @@ import {
 import { Wallet } from './ui/Money';
 import './MemeCrushGame.css';
 
+// TURBO and Disco Fever can both fire in one cascade: one jackpot at most every 400ms.
+let lastJackpotAt = -Infinity;
+function playJackpotCapped() {
+  const now = Date.now();
+  if (now - lastJackpotAt < 400) return;
+  lastJackpotAt = now;
+  sfx.playJackpot();
+}
+
 const isReducedMotionActive = () =>
   typeof window !== 'undefined' &&
   (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
@@ -983,7 +992,7 @@ export default function MemeCrushGame({
             turboEndsAtRef.current = nextEnd;
             setTurboEndsAt(nextEnd);
             setTurboSecsLeft(TURBO_DURATION_MS / 1000);
-            sfx.playJackpot();
+            playJackpotCapped();
             setComboBanner('⚡ TURBO OVERDRIVE! 10s DOUBLE-SPEED SCORING!');
           }
 
@@ -1085,7 +1094,7 @@ export default function MemeCrushGame({
             const nextPct = prevPct + 16 + cascadeStep * 8 + (fxEvents.length > 0 ? 12 : 0);
             if (nextPct >= 100) {
               // Trigger 🕺 DISCO FEVER OVERDRIVE!
-              sfx.playJackpot();
+              playJackpotCapped();
               setFeverTurnsLeft(3);
               feverTurnsRef.current = 3;
               setRainbowZapCharges((z) => Math.min(2, z + 1));

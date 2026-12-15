@@ -274,6 +274,7 @@ export default function VectorVoidGame({
   const canvasRef = useRef(null);
   const gameRef = useRef(null);
   const recordedGameOverRef = useRef(false);
+  const lastShootSfxRef = useRef(-Infinity);
   const leftPadRef = useRef(null);
   const rightPadRef = useRef(null);
   const resumingRef = useRef(false);
@@ -573,14 +574,18 @@ export default function VectorVoidGame({
       const perfFlags = isPerfReduced();
       if (st && st.status === 'playing') {
         stepVectorVoidState(st, { moveX, moveY, aimX, aimY, fire, litePerf: perfFlags.litePerf }, dt);
-        for (let e = 0; e < st.sfxEvents.length; e += 1) {
-          const ev = st.sfxEvents[e];
-          if (ev === 'shoot') sfx.playPop?.(1);
-          else if (ev === 'split' || ev === 'shatter' || ev === 'bossHit') sfx.playPop?.(2);
-          else if (ev === 'powerUp' || ev === 'shieldHit') sfx.playToggle?.();
-          else if (ev === 'waveClear' || ev === 'bossClear') sfx.playJackpot?.();
-          else if (ev === 'shipHit' || ev === 'gameOver') sfx.playStockBell?.(false);
+        // Voice caps: each sound at most once per frame, shots at most every 120ms
+        // (hyper fire is ~12/s), and one jackpot when a boss and the wave clear together.
+        const evs = st.sfxEvents;
+        const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        if (evs.includes('shoot') && nowMs - lastShootSfxRef.current >= 120) {
+          lastShootSfxRef.current = nowMs;
+          sfx.playPop?.(1);
         }
+        if (evs.includes('split') || evs.includes('shatter') || evs.includes('bossHit')) sfx.playPop?.(2);
+        if (evs.includes('powerUp') || evs.includes('shieldHit')) sfx.playToggle?.();
+        if (evs.includes('waveClear') || evs.includes('bossClear')) sfx.playJackpot?.();
+        if (evs.includes('shipHit') || evs.includes('gameOver')) sfx.playStockBell?.(false);
 
         if (st.status === 'gameover' && !recordedGameOverRef.current) {
           recordedGameOverRef.current = true;

@@ -1718,7 +1718,8 @@ export default function SunsetSprintGame({
           } else if (ev === 'checkpoint') {
             sfx.playJackpot?.();
           } else if (ev === 'nearMiss') {
-            sfx.playPop?.(2);
+            // One near-miss sound per frame, even when two cars are passed at once.
+            if (st.sfxEvents.indexOf('nearMiss') === e) sfx.playPop?.(2);
           } else if (ev === 'spinout') {
             sfx.playDamageGong?.();
           } else if (ev === 'crash' || ev === 'gameOver') {

@@ -27,15 +27,35 @@ function writeStoredBest(score) {
   }
 }
 
-function drawVectorVoidFrame(ctx, state) {
+function isPerfReduced() {
+  if (typeof document === 'undefined') return { litePerf: false, reduceMotion: false };
+  const el = document.documentElement;
+  const litePerf = Boolean(document.body?.classList?.contains('tm-lite-perf') || el.classList.contains('tm-lite-perf'));
+  const calm = Boolean(document.body?.classList?.contains('tm-calm') || el.classList.contains('tm-calm'));
+  const attrReduced = el.getAttribute('data-reduced-motion') === 'on';
+  const mediaReduced = Boolean(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  return { litePerf, reduceMotion: calm || attrReduced || mediaReduced };
+}
+
+function drawVectorVoidFrame(ctx, state, opts = {}) {
   if (!ctx || !state) return;
+  const useGlow = !opts.litePerf;
+  const allowShake = !opts.litePerf && !opts.reduceMotion && state.shakeTimer > 0;
+
+  ctx.save();
+  if (allowShake) {
+    const mag = (state.shakeIntensity || 4) * Math.min(1, state.shakeTimer * 4);
+    const sx = Math.sin(state.animClock * 95) * mag;
+    const sy = Math.cos(state.animClock * 112) * mag;
+    ctx.translate(sx, sy);
+  }
 
   // Deep phosphor CRT backdrop
   ctx.fillStyle = '#040610';
   ctx.fillRect(0, 0, VOID_WIDTH, VOID_HEIGHT);
 
   // Subtle vector grid reticle
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+  ctx.strokeStyle = 'rgba(25, 240, 255, 0.08)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let p = 48; p < VOID_WIDTH; p += 48) {
@@ -46,16 +66,76 @@ function drawVectorVoidFrame(ctx, state) {
   }
   ctx.stroke();
 
-  // Splitting vector asteroids
+  // Thruster trails
+  const trails = state.trails || [];
+  for (let i = 0; i < trails.length; i += 1) {
+    const tr = trails[i];
+    const ratio = Math.max(0, tr.life / tr.maxLife);
+    ctx.save();
+    ctx.globalAlpha = ratio * 0.65;
+    ctx.fillStyle = tr.color || '#19f0ff';
+    ctx.beginPath();
+    ctx.arc(tr.x, tr.y, 1.5 + ratio * 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Shockwave rings
+  const rings = state.rings || [];
+  for (let i = 0; i < rings.length; i += 1) {
+    const rg = rings[i];
+    const prog = 1 - Math.max(0, rg.life / rg.maxLife);
+    const radius = 8 + prog * (rg.maxRadius || 44);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, 1 - prog) * 0.75;
+    ctx.strokeStyle = rg.color || '#19f0ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(rg.x, rg.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Power-up capsules
+  const powerUps = state.powerUps || [];
+  for (let i = 0; i < powerUps.length; i += 1) {
+    const pu = powerUps[i];
+    const pulse = 1 + Math.sin(state.animClock * 7 + i) * 0.12;
+    ctx.save();
+    ctx.translate(pu.x, pu.y);
+    ctx.strokeStyle = pu.color;
+    if (useGlow) {
+      ctx.shadowColor = pu.color;
+      ctx.shadowBlur = 12;
+    }
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, pu.radius * pulse, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(4, 6, 16, 0.85)';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = pu.color;
+    ctx.font = 'bold 8px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pu.label, 0, 0.5);
+    ctx.restore();
+  }
+
+  // Splitting vector asteroids + Boss cores + meme fragments
   for (let i = 0; i < state.rocks.length; i += 1) {
     const rk = state.rocks[i];
     ctx.save();
     ctx.translate(rk.x, rk.y);
+    ctx.save();
     ctx.rotate(rk.angle);
     ctx.strokeStyle = rk.color;
-    ctx.shadowColor = rk.color;
-    ctx.shadowBlur = 10;
-    ctx.lineWidth = 2;
+    if (useGlow) {
+      ctx.shadowColor = rk.color;
+      ctx.shadowBlur = rk.isBoss ? 16 : 10;
+    }
+    ctx.lineWidth = rk.isBoss ? 2.8 : 2;
     ctx.beginPath();
     for (let v = 0; v < rk.vertices.length; v += 1) {
       const pt = rk.vertices[v];
@@ -65,31 +145,62 @@ function drawVectorVoidFrame(ctx, state) {
     ctx.closePath();
     ctx.stroke();
     ctx.restore();
+
+    if (rk.isBoss && rk.maxHp > 1) {
+      const hpRatio = Math.max(0, rk.hp / rk.maxHp);
+      ctx.strokeStyle = '#ff3ea5';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, rk.radius + 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hpRatio);
+      ctx.stroke();
+    }
+
+    if (rk.tag) {
+      ctx.fillStyle = rk.isBoss ? '#fce7f3' : '#19f0ff';
+      ctx.font = rk.isBoss ? 'bold 10px monospace' : 'bold 8px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rk.tag, 0, 0);
+    }
+    ctx.restore();
   }
 
   // Vector laser bolts
   ctx.save();
-  ctx.fillStyle = '#fde047';
-  ctx.shadowColor = '#fde047';
-  ctx.shadowBlur = 10;
   for (let i = 0; i < state.bullets.length; i += 1) {
     const b = state.bullets[i];
+    const col = b.color || '#19f0ff';
+    ctx.fillStyle = col;
+    if (useGlow) {
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 10;
+    }
     ctx.beginPath();
     ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
 
-  // Vector ship with blink during post-respawn invulnerability
+  // Vector ship with blink during post-respawn invulnerability & shield ring
   const ship = state.ship;
   const hideBlink = ship.invulnTimer > 0 && Math.floor(state.animClock * 16) % 2 === 0;
   if (!hideBlink && state.status !== 'gameover') {
     ctx.save();
     ctx.translate(ship.x, ship.y);
+    if (ship.shieldHits > 0) {
+      ctx.strokeStyle = '#39ff88';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, ship.radius + 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.rotate(ship.aimAngle);
-    ctx.strokeStyle = ship.invulnTimer > 0 ? '#fde047' : '#4ade80';
-    ctx.shadowColor = ship.invulnTimer > 0 ? '#fde047' : '#4ade80';
-    ctx.shadowBlur = 12;
+    const shipColor = ship.hyperTimer > 0 ? '#ff3ea5' : (ship.invulnTimer > 0 ? '#fde047' : '#39ff88');
+    ctx.strokeStyle = shipColor;
+    if (useGlow) {
+      ctx.shadowColor = shipColor;
+      ctx.shadowBlur = 12;
+    }
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(16, 0);
@@ -100,7 +211,7 @@ function drawVectorVoidFrame(ctx, state) {
     ctx.stroke();
 
     if (ship.thrusting) {
-      ctx.strokeStyle = '#fb923c';
+      ctx.strokeStyle = ship.hyperTimer > 0 ? '#ff3ea5' : '#19f0ff';
       ctx.beginPath();
       ctx.moveTo(-9, -4);
       ctx.lineTo(-18 - (state.animClock * 30) % 6, 0);
@@ -123,6 +234,20 @@ function drawVectorVoidFrame(ctx, state) {
     ctx.stroke();
     ctx.restore();
   }
+
+  // Score & powerup popups
+  const popups = state.popups || [];
+  for (let i = 0; i < popups.length; i += 1) {
+    const pop = popups[i];
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+    ctx.fillStyle = pop.color || '#19f0ff';
+    ctx.font = 'bold 11px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(pop.text, pop.x, pop.y);
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 export default function VectorVoidGame({
@@ -157,12 +282,22 @@ export default function VectorVoidGame({
 
   const [leftKnob, setLeftKnob] = useState({ x: 0, y: 0 });
   const [rightKnob, setRightKnob] = useState({ x: 0, y: 0 });
+  const [controlMode, setControlMode] = useState('twin');
+  const controlModeRef = useRef('twin');
+
+  useEffect(() => {
+    controlModeRef.current = controlMode;
+  }, [controlMode]);
 
   const [hud, setHud] = useState(() => ({
     score: 0,
     wave: 1,
     lives: 3,
     rocksLeft: 4,
+    comboMultiplier: 1,
+    spreadActive: false,
+    hyperActive: false,
+    shieldActive: false,
     status: 'playing',
     bestScore: readStoredBest()
   }));
@@ -172,12 +307,20 @@ export default function VectorVoidGame({
       const nextBest = Math.max(prev.bestScore, st.score);
       if (nextBest > prev.bestScore) writeStoredBest(nextBest);
       const rocksLeft = st.rocks.length;
+      const comboMultiplier = st.comboMultiplier || 1;
+      const spreadActive = (st.ship?.spreadTimer || 0) > 0;
+      const hyperActive = (st.ship?.hyperTimer || 0) > 0;
+      const shieldActive = (st.ship?.shieldHits || 0) > 0;
 
       if (
         prev.score === st.score &&
         prev.wave === st.wave &&
         prev.lives === st.lives &&
         prev.rocksLeft === rocksLeft &&
+        prev.comboMultiplier === comboMultiplier &&
+        prev.spreadActive === spreadActive &&
+        prev.hyperActive === hyperActive &&
+        prev.shieldActive === shieldActive &&
         prev.status === st.status &&
         prev.bestScore === nextBest
       ) {
@@ -189,6 +332,10 @@ export default function VectorVoidGame({
         wave: st.wave,
         lives: st.lives,
         rocksLeft,
+        comboMultiplier,
+        spreadActive,
+        hyperActive,
+        shieldActive,
         status: st.status,
         bestScore: nextBest
       };
@@ -370,6 +517,13 @@ export default function VectorVoidGame({
       if (inpState.canvasFire && inpState.canvasAim && st) {
         aimX = inpState.canvasAim.x - st.ship.x;
         aimY = inpState.canvasAim.y - st.ship.y;
+        if (controlModeRef.current === 'tap') {
+          const dist = Math.hypot(aimX, aimY);
+          if (dist > 26) {
+            moveX = aimX / dist;
+            moveY = aimY / dist;
+          }
+        }
       }
 
       if (typeof navigator !== 'undefined' && typeof navigator.getGamepads === 'function') {
@@ -403,13 +557,15 @@ export default function VectorVoidGame({
         }
       }
 
+      const perfFlags = isPerfReduced();
       if (st && st.status === 'playing') {
-        stepVectorVoidState(st, { moveX, moveY, aimX, aimY, fire }, dt);
+        stepVectorVoidState(st, { moveX, moveY, aimX, aimY, fire, litePerf: perfFlags.litePerf }, dt);
         for (let e = 0; e < st.sfxEvents.length; e += 1) {
           const ev = st.sfxEvents[e];
           if (ev === 'shoot') sfx.playPop?.(1);
-          else if (ev === 'split' || ev === 'shatter') sfx.playPop?.(2);
-          else if (ev === 'waveClear') sfx.playJackpot?.();
+          else if (ev === 'split' || ev === 'shatter' || ev === 'bossHit') sfx.playPop?.(2);
+          else if (ev === 'powerUp' || ev === 'shieldHit') sfx.playToggle?.();
+          else if (ev === 'waveClear' || ev === 'bossClear') sfx.playJackpot?.();
           else if (ev === 'shipHit' || ev === 'gameOver') sfx.playStockBell?.(false);
         }
 
@@ -424,7 +580,7 @@ export default function VectorVoidGame({
 
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext?.('2d');
-      drawVectorVoidFrame(ctx, st);
+      drawVectorVoidFrame(ctx, st, perfFlags);
 
       rafId = requestAnimationFrame(frame);
     };
@@ -549,8 +705,17 @@ export default function VectorVoidGame({
             </span>
           </div>
           <div className="tm-void-stat">
+            <span className="tm-void-stat-label">Combo</span>
+            <span
+              className={`tm-void-stat-val ${hud.comboMultiplier > 1 ? 'pink' : ''}`}
+              data-testid="void-combo"
+            >
+              {hud.comboMultiplier}×
+            </span>
+          </div>
+          <div className="tm-void-stat">
             <span className="tm-void-stat-label">Sector</span>
-            <span className="tm-void-stat-val gold" data-testid="void-wave">
+            <span className="tm-void-stat-val cyan" data-testid="void-wave">
               {hud.wave}
             </span>
           </div>
@@ -564,7 +729,7 @@ export default function VectorVoidGame({
             <span className="tm-void-stat-label">Best</span>
             <span className="tm-void-stat-val">{hud.bestScore.toLocaleString()}</span>
           </div>
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div className="tm-void-hud-actions">
             <button
               type="button"
               className="tm-btn"
@@ -633,7 +798,7 @@ export default function VectorVoidGame({
               <h3>💥 HULL SHATTERED</h3>
               <p>
                 Cleared up to <strong>Sector {hud.wave}</strong> with{' '}
-                <strong style={{ color: 'var(--tm-amber)' }}>{hud.score.toLocaleString()} pts</strong>!
+                <strong className="tm-void-final-pts">{hud.score.toLocaleString()} pts</strong>!
               </p>
               <div className="tm-void-overlay-actions">
                 <button
@@ -654,43 +819,76 @@ export default function VectorVoidGame({
           )}
         </div>
 
-        <div className="tm-void-twinstick" aria-label="Twin-Stick Virtual Touch Controls">
-          <div className="tm-void-stick-box">
-            <span className="tm-void-stick-label">◀ Left Stick: Move</span>
-            <div
-              ref={leftPadRef}
-              className="tm-void-stick-pad"
-              data-testid="void-left-stick"
-              onPointerDown={(e) => handleStickDown('left', e)}
-              onPointerMove={(e) => handleStickMove('left', e)}
-              onPointerUp={() => handleStickUp('left')}
-              onPointerCancel={() => handleStickUp('left')}
-            >
-              <div
-                className="tm-void-stick-knob"
-                style={{ transform: `translate(${leftKnob.x}px, ${leftKnob.y}px)` }}
-              />
-            </div>
+        {(hud.spreadActive || hud.hyperActive || hud.shieldActive) && (
+          <div className="tm-void-power-bar" data-testid="void-power-bar">
+            {hud.spreadActive && <span className="tm-void-pill cyan">SPREAD 3×</span>}
+            {hud.shieldActive && <span className="tm-void-pill ok">SHIELD READY</span>}
+            {hud.hyperActive && <span className="tm-void-pill pink">HYPERDRIVE</span>}
           </div>
+        )}
 
-          <div className="tm-void-stick-box">
-            <span className="tm-void-stick-label">Right Stick: Aim &amp; Fire ▶</span>
-            <div
-              ref={rightPadRef}
-              className="tm-void-stick-pad aim"
-              data-testid="void-right-stick"
-              onPointerDown={(e) => handleStickDown('right', e)}
-              onPointerMove={(e) => handleStickMove('right', e)}
-              onPointerUp={() => handleStickUp('right')}
-              onPointerCancel={() => handleStickUp('right')}
-            >
+        <div className="tm-void-mode-row">
+          <button
+            type="button"
+            className={`tm-void-mode-btn ${controlMode === 'twin' ? 'is-active' : ''}`}
+            onClick={() => setControlMode('twin')}
+            data-testid="void-mode-twin"
+          >
+            Twin-Stick
+          </button>
+          <button
+            type="button"
+            className={`tm-void-mode-btn ${controlMode === 'tap' ? 'is-active' : ''}`}
+            onClick={() => setControlMode('tap')}
+            data-testid="void-mode-tap"
+          >
+            Tap-to-Aim
+          </button>
+        </div>
+
+        {controlMode === 'twin' ? (
+          <div className="tm-void-twinstick" aria-label="Twin-Stick Virtual Touch Controls">
+            <div className="tm-void-stick-box">
+              <span className="tm-void-stick-label">◀ Left Stick: Move</span>
               <div
-                className="tm-void-stick-knob"
-                style={{ transform: `translate(${rightKnob.x}px, ${rightKnob.y}px)` }}
-              />
+                ref={leftPadRef}
+                className="tm-void-stick-pad"
+                data-testid="void-left-stick"
+                onPointerDown={(e) => handleStickDown('left', e)}
+                onPointerMove={(e) => handleStickMove('left', e)}
+                onPointerUp={() => handleStickUp('left')}
+                onPointerCancel={() => handleStickUp('left')}
+              >
+                <div
+                  className="tm-void-stick-knob"
+                  style={{ transform: `translate(${leftKnob.x}px, ${leftKnob.y}px)` }}
+                />
+              </div>
+            </div>
+
+            <div className="tm-void-stick-box">
+              <span className="tm-void-stick-label">Right Stick: Aim &amp; Fire ▶</span>
+              <div
+                ref={rightPadRef}
+                className="tm-void-stick-pad aim"
+                data-testid="void-right-stick"
+                onPointerDown={(e) => handleStickDown('right', e)}
+                onPointerMove={(e) => handleStickMove('right', e)}
+                onPointerUp={() => handleStickUp('right')}
+                onPointerCancel={() => handleStickUp('right')}
+              >
+                <div
+                  className="tm-void-stick-knob"
+                  style={{ transform: `translate(${rightKnob.x}px, ${rightKnob.y}px)` }}
+                />
+              </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="tm-void-tap-hint" data-testid="void-tap-hint">
+            Tap or drag anywhere on the void arena to thrust, aim &amp; auto-fire.
+          </div>
+        )}
       </div>
     </GameShell>
   );

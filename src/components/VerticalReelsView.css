@@ -1,0 +1,209 @@
+/* Wave 2 (H-20261215-01), reworked on the Claude side after tech-lead review.
+   Goal: the meme gets as much of the slide as possible, and nothing sits on top of it.
+   - The slide is a column: the picture box fills the space left above a slim info band.
+   - The picture box keeps the meme's own shape (T-056), so burned-in captions never sit
+     under an overlay (T-037) and the "AI-generated image" note stays under the picture (D-003 C5).
+   - Phones: the action rail turns into one row beside the Report button, so the band is about
+     120px instead of the old 254px of reserved space.
+   - Clean HUD hides the band and rail but keeps a 44px Report button (moderation stays reachable). */
+
+.tm-reels-viewport .tm-reels-hud-btn {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 45%, transparent);
+  background: var(--tm-night-1);
+  color: var(--tm-text);
+  font-size: var(--tm-text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+.tm-reels-viewport .tm-reels-hud-btn[aria-pressed='true'] {
+  border-color: var(--tm-cyan);
+  color: var(--tm-cyan-hot);
+}
+.tm-reels-viewport .tm-reels-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* The info band and rail live inside .tm-reels-media-wrap, so the wrap reserves a slim band at
+   the bottom (--tm-reels-band) and the picture is sized from what is left (container units). */
+.tm-reels-viewport .tm-reels-media-wrap {
+  --tm-reels-band: 160px;
+  box-sizing: border-box;
+  padding: 10px 68px var(--tm-reels-band) 10px;
+  justify-content: center;
+  container-type: size;
+}
+.tm-reels-viewport .tm-reels-media-wrap > .tm-media-box.tm-reels-img {
+  flex: 0 0 auto;
+  max-height: none;
+  width: min(100%, calc((100cqh - 28px) * var(--tm-ar, 1)));
+}
+.tm-reels-viewport .tm-reels-media-wrap > .tm-media-box.tm-reels-img img,
+.tm-reels-viewport .tm-reels-media-wrap > .tm-media-box.tm-reels-img video {
+  max-height: calc(100cqh - 28px);
+}
+
+/* Info band: sits in the reserved strip under the picture, never over the meme. */
+.tm-reels-viewport .tm-reels-meta-overlay {
+  position: absolute;
+  left: 0;
+  right: 68px;
+  bottom: 0;
+  height: var(--tm-reels-band);
+  box-sizing: border-box;
+  padding: 8px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: transparent;
+  z-index: calc(var(--tm-z-base) + 9); /* above the picture, below the rail (20) */
+}
+.tm-reels-viewport .tm-reels-title {
+  margin: 4px 0 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tm-reels-viewport .tm-reels-action-bar {
+  right: max(10px, env(safe-area-inset-right, 0px));
+  bottom: 12px;
+  gap: 8px;
+}
+.tm-reels-viewport .tm-reels-action-btn {
+  width: 46px;
+  height: 46px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.tm-reels-viewport .tm-reels-report-pill {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+
+/* Desktop: give the reel the spare height (was 100dvh - 196px, max 760px). */
+@media (min-width: 861px) {
+  .tm-reels-viewport .tm-reels-container {
+    height: calc(100dvh - 150px);
+    max-height: 900px;
+  }
+}
+
+/* Phones: one compact band. The rail becomes a row bottom-left; Report sits at the right of
+   the same row. Rail already has Remix and Share, so the band's duplicate pills hide. */
+@media (max-width: 860px) {
+  /* Edge to edge on phones, and down to the bottom dock (was 100dvh - 196px). */
+  .tm-reels-viewport {
+    padding-inline: 0;
+  }
+  .tm-reels-viewport .tm-reels-top-nav {
+    margin-inline: 8px;
+  }
+  .tm-reels-viewport .tm-reels-counter {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tm-reels-viewport .tm-reels-container {
+    height: calc(100dvh - 160px);
+    max-height: none;
+    border-radius: 0;
+    border-inline: 0;
+  }
+  .tm-reels-viewport .tm-reels-media-wrap {
+    --tm-reels-band: calc(124px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 0 var(--tm-reels-band);
+  }
+  .tm-reels-viewport .tm-reels-meta-overlay {
+    right: 0;
+    padding: 6px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .tm-reels-viewport .tm-reels-date,
+  .tm-reels-viewport .tm-reels-meta-overlay .tm-reels-remix-cta-pill,
+  .tm-reels-viewport .tm-reels-meta-overlay .tm-reels-share-cta-pill:not(.tm-reels-report-pill) {
+    display: none;
+  }
+  .tm-reels-viewport .tm-reels-title {
+    -webkit-line-clamp: 1;
+    font-size: var(--tm-text-base);
+  }
+  .tm-reels-viewport .tm-reels-quick-loop-row {
+    justify-content: flex-end;
+    min-height: 46px;
+    margin-top: 6px;
+  }
+  .tm-reels-viewport .tm-reels-action-bar {
+    flex-direction: row;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+  .tm-reels-viewport .tm-reels-action-btn {
+    width: 44px;
+    height: 46px;
+  }
+}
+
+/* Clean HUD: picture only, plus a Report button that never goes away. */
+.tm-reels-viewport.is-clean .tm-reels-meta-overlay,
+.tm-reels-viewport.is-clean .tm-reels-action-bar {
+  display: none;
+}
+.tm-reels-viewport.is-clean .tm-reels-media-wrap {
+  --tm-reels-band: 60px;
+  padding-right: 10px;
+}
+.tm-reels-clean-report-fab {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left, 0px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: calc(var(--tm-z-base) + 25);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: var(--tm-radius-pill);
+  background: var(--tm-night-1);
+  border: 1px solid color-mix(in srgb, var(--tm-text) 32%, transparent);
+  color: var(--tm-text);
+  font-size: var(--tm-text-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tm-reels-clean-report-fab:focus-visible {
+  outline: 2px solid var(--tm-cyan);
+  outline-offset: 2px;
+}
+
+/* Very narrow phones (360px and below): tighter action row so Report stays on the same line. */
+@media (max-width: 370px) {
+  .tm-reels-viewport .tm-reels-action-bar {
+    gap: 4px;
+  }
+  .tm-reels-viewport .tm-reels-action-btn {
+    width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-reels-viewport .tm-reels-heart-burst,
+  .tm-reels-viewport .tm-reels-action-btn,
+  .tm-reels-viewport .tm-reels-pill-btn {
+    animation: none;
+    transition: none;
+  }
+}
+[data-reduced-motion='on'] .tm-reels-viewport .tm-reels-heart-burst,
+.tm-calm .tm-reels-viewport .tm-reels-heart-burst,
+.tm-lite-perf .tm-reels-viewport .tm-reels-heart-burst {
+  animation: none;
+}

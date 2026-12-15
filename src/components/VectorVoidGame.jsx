@@ -27,8 +27,20 @@ function writeStoredBest(score) {
   }
 }
 
+// Read at most once a second: this runs inside the game loop, and matchMedia + class lookups
+// every frame are wasted work. A setting change still applies within a second.
+let perfCache = null;
+let perfCacheAt = -Infinity;
 function isPerfReduced() {
   if (typeof document === 'undefined') return { litePerf: false, reduceMotion: false };
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (perfCache && now - perfCacheAt < 1000) return perfCache;
+  perfCacheAt = now;
+  perfCache = readPerfFlags();
+  return perfCache;
+}
+
+function readPerfFlags() {
   const el = document.documentElement;
   const litePerf = Boolean(document.body?.classList?.contains('tm-lite-perf') || el.classList.contains('tm-lite-perf'));
   const calm = Boolean(document.body?.classList?.contains('tm-calm') || el.classList.contains('tm-calm'));

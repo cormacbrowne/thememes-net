@@ -43,7 +43,9 @@ export function computeMatchPoints({
  */
 export function advanceTurboMeter(currentPct, { cascadeStep = 1, specialCount = 0, clearedCount = 0, isTurbo = false } = {}) {
   if (isTurbo) {
-    return { nextPct: 100, triggered: false };
+    // The meter stays empty while TURBO runs, so it has to be earned again afterwards
+    // (returning 100 here made TURBO re-trigger on the first match after it ended).
+    return { nextPct: 0, triggered: false };
   }
   const gain =
     14 +

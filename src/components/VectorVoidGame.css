@@ -94,7 +94,7 @@
 }
 
 .tm-void-mode-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: var(--tm-radius-pill, 999px);
   border: 1px solid rgba(25, 240, 255, 0.35);

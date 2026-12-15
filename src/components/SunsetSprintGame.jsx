@@ -1013,7 +1013,8 @@ function drawSunsetSprintFrame(ctx, state, opts) {
   ctx.fillStyle = palette.groundDark;
   ctx.fillRect(-10, horizonY, SPRINT_WIDTH + 20, SPRINT_HEIGHT - horizonY);
 
-  const camDepth = computeDynamicCameraDepth(state.speedMph, state.isBoosting);
+  // Speed-driven FOV pumping is motion: off under reduced motion / calm.
+  const camDepth = reduceMotion ? CAMERA_DEPTH : computeDynamicCameraDepth(state.speedMph, state.isBoosting);
 
   // 2. Pseudo-3D Road Projection (front-to-back)
   let x = 0;

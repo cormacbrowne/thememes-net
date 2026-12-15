@@ -30,7 +30,12 @@ test('TURBO meter charges from combos & specials and triggers 10s overdrive at 1
 
   const active = advanceTurboMeter(40, { cascadeStep: 3, isTurbo: true });
   assert.equal(active.triggered, false);
-  assert.equal(active.nextPct, 100);
+  assert.equal(active.nextPct, 0);
+
+  // After TURBO ends, one ordinary match must not re-trigger it.
+  const after = advanceTurboMeter(active.nextPct, { cascadeStep: 1, isTurbo: false });
+  assert.equal(after.triggered, false);
+  assert.ok(after.nextPct < 100);
 });
 
 test('TURBO active state and 10s countdown helpers work cleanly', () => {

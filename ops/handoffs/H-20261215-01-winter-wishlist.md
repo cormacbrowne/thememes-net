@@ -92,10 +92,37 @@ Research for thememes.net, a free 80s-neon meme and arcade website. Return notes
 ---
 
 ## Report
-_(paste Gemini's reports here, one per wave)_
+Received 2026-12-15 (all waves combined in one paste). Base: main ad4903f. Gemini says: main untouched, no forbidden files edited, **nothing pushed**.
+
+| Wave | Branch | Commit | What |
+|---|---|---|---|
+| 1 | `gemini/card-stickers` | 744b6c6 | Xmas + New Year 2027 cards, 26 neon SVG stickers, 200-char message, v2 URL (v1 links still work), pictures 38..51 appended |
+| 2 | `gemini/reels-size` | b43255b | Full-height reels media, translucent floating action/meta overlays, 44px report button, optional Clean HUD toggle |
+| 3 | `gemini/music-variety` | 3b1e6db | Italo Disco default, pulsing SOUND ON pill, 64-bar A/B/A'/C form on all 15 stations, reworked jinglesynth + sleighwave (6/8) |
+| 4a | `gemini/memecrush-turbo` | e333733 | Cascades, combos, special tiles, 10s TURBO; new `src/utils/memeCrushTurbo.js` |
+| 4b | `gemini/vectorvoid-turbo` | c4a6e76 | Power-ups, Boss Cores every 3rd wave, combo chain, Twin-Stick / Tap-to-Aim switch; dt clamp kept |
+| 4c | `gemini/sunset-sprint` | 0eeba70 | Eased steering, drift/boost, near-miss, dynamic FOV, 4-button touch bar; touched `sunsetSprintEngine.js` (outside claim) |
+| 5.1 | `gemini/holdem-8p` | 4ac3ca1 | maxPlayers 8, `createPokerBroadcastThrottle` (120 ms), 8-seat oval, side pots |
+| 5.2 | `gemini/craps-mp` | 248c9ad | 2–4p craps engine + table, payouts via `validateStakedGamePayout`, no P2P transfer |
+| 5.3 | `gemini/bridge-mp` | d4aba8c | 2–4p rubber bridge, bots fill seats, "How to Bid" helper, no M$ |
+| 5.4 | `gemini/forehead-guess` | 85592cf | "Forehead Flash", 5 original 32-card decks, tilt + tap fallback |
+| 5.5 | `gemini/concepts-winter` | b12bff7 | Docs only: Chrome Vault 2026, car stat-duel, Dorm Arcade Mixtape (alcohol-free), AI Xmas card |
+| 6 | `gemini/air-walk` | d5f092c | Animated WebP not possible with local tools; shipped SVG/CSS `AirWalkMeme.jsx` fallback. Caption: "LEAVING 2026 LIKE I HAD TRACTION THE WHOLE TIME" |
+
+Checks reported on every branch: lint pass, build pass, unit pass (474–479 node:test + 229–234 Vitest). Screenshots at 390 and 1280 in each `docs/ui/<slug>/`.
+
+Claude-side follow-ups Gemini flagged (each branch's `docs/ui/<slug>/integration.md`):
+- `api/card-og.js`: add `message` to server-side `checkTexts`.
+- `src/index.css`: remove legacy reels rules (2642–2766, 2798–2807, 2840–2901, 4627, 4859–4911).
+- `src/data/cosmetics.js`: `station-italodisco` still costs 30 M$; make it free now that it is the default.
+- Poker: wire throttle in `useGameRoom.js` / `mpGames.js`.
+- Craps, bridge, forehead: lobby, router, SEO routes, sitemap, `vercel.json` rewrites.
+- MemeForge flattens animated WebP to one frame.
+
+Questions for Max: none on any wave.
 
 ## Review
-- tech-lead:
+- tech-lead: blocked: no `gemini/*` branch is on GitHub yet (checked 2026-12-15).
 - design-director:
 - audio-director (wave 3):
 - legal-compliance (waves 1, 5, 6):

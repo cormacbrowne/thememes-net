@@ -91,3 +91,7 @@ Older lessons: `ops/archive/lessons-to-2026-12-05.md`.
 - Worked: Gemini keeps generating after you navigate away, so queue all prompts back to back (wait ~3s after load before clicking the box); 25 images in ~10 min.
 - Didn't: downloads need Cormac to click Save per file, and a dialog left open over a break was lost (P06). Match files to prompts by eye, not by download order.
 - Note: card links store picture indexes, so card pictures are an append-only list frozen by a test.
+
+## 2026-12-15 · Chained checks can hide a failure
+- `(npm run lint; echo lint $?) && git commit` commits even when lint fails, because `echo` exits 0.
+- Gate commits on the real exit code: `npm run lint && npm run test:unit && git commit …`.

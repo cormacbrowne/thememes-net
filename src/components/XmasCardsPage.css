@@ -5,6 +5,8 @@
   color: var(--tm-cyan);
 }
 
+/* Doubled class beats HallOfFamePage.css (amber hero) whatever order the CSS chunks load in. */
+.tm-hof-hero.tm-xc-hero,
 .tm-xc-hero {
   border-color: color-mix(in srgb, var(--tm-cyan) 48%, transparent);
   background: linear-gradient(
@@ -13,6 +15,7 @@
     color-mix(in srgb, var(--tm-cyan) 10%, var(--tm-night-1))
   );
 }
+.tm-hof-hero.tm-xc-hero h1,
 .tm-xc-hero h1 {
   color: var(--tm-cyan-hot);
 }
@@ -40,7 +43,6 @@
   border-color: var(--tm-cyan);
   color: var(--tm-cyan-hot);
   background: color-mix(in srgb, var(--tm-cyan) 14%, var(--tm-night-1));
-  box-shadow: var(--tm-glow-cyan);
 }
 .tm-xc-theme-tab:focus-visible {
   outline: 2px solid var(--tm-cyan);
@@ -115,7 +117,7 @@
   paint-order: stroke fill;
   overflow-wrap: anywhere;
   pointer-events: none;
-  z-index: 2;
+  z-index: var(--tm-xc-z-caption, 2);
 }
 .tm-xc-top {
   top: 3%;
@@ -128,7 +130,7 @@
 .tm-xc-sticker-stage {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: var(--tm-xc-z-stickers, 3);
   pointer-events: none;
 }
 .tm-xc-sticker-stage.is-editable {
@@ -307,7 +309,8 @@
 }
 .tm-xc-pick.is-on {
   border-color: var(--tm-cyan);
-  box-shadow: var(--tm-glow-cyan);
+  outline: 2px solid var(--tm-cyan);
+  outline-offset: -2px;
 }
 .tm-xc-pick:focus-visible {
   outline: 2px solid var(--tm-cyan);
@@ -399,6 +402,7 @@
 }
 .tm-xc-mini-btn {
   min-height: 44px;
+  min-width: 44px;
   padding: 6px 10px;
   border-radius: var(--tm-radius-btn);
   border: 1px solid var(--tm-night-3);

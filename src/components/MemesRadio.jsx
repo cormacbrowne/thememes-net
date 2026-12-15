@@ -112,7 +112,7 @@ export function RadioToggleButton({ className = 'tm-btn', onOpenShop }) {
           ) : (
             <>
               <Play size={13} aria-hidden="true" />
-              <span className="tm-radio-state-label">{!radio.engaged ? 'SOUND ON' : 'SOUND'}</span>
+              <span className="tm-radio-state-label">SOUND{!radio.engaged && <span className="tm-radio-label-extra"> ON</span>}</span>
             </>
           )}
         </button>

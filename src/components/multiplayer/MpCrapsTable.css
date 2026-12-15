@@ -1,0 +1,310 @@
+.tm-craps-wrap {
+  display: grid;
+  gap: var(--tm-space-2, 10px);
+  max-width: 880px;
+  margin: 0 auto;
+  color: var(--tm-text);
+}
+
+.tm-craps-rails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--tm-space-1, 6px);
+}
+
+.tm-craps-seat {
+  padding: 8px 10px;
+  border-radius: var(--tm-radius-card, 14px);
+  border: 1px solid var(--tm-night-3, #231b46);
+  background: var(--tm-night-1, rgba(14, 11, 28, 0.94));
+}
+
+.tm-craps-seat.is-shooter {
+  border-color: var(--tm-cyan);
+  box-shadow: 0 0 14px -4px var(--tm-cyan);
+}
+
+.tm-craps-seat.is-me {
+  background: var(--tm-night-2, rgba(24, 18, 48, 0.96));
+}
+
+.tm-craps-seat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--tm-text-sm);
+  font-weight: 800;
+}
+
+.tm-craps-shooter-tag {
+  padding: 2px 7px;
+  border-radius: var(--tm-radius-pill);
+  background: var(--tm-cyan);
+  color: var(--tm-night-0);
+  font-size: var(--tm-text-xs);
+  font-weight: 900;
+}
+
+.tm-craps-seat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: var(--tm-text-xs);
+}
+
+.tm-craps-money {
+  font-family: var(--tm-font-display);
+  font-weight: 900;
+  color: var(--tm-amber-hot);
+}
+
+.tm-craps-bet-sum {
+  color: var(--tm-cyan);
+}
+
+.tm-craps-last {
+  color: var(--tm-ok);
+  font-weight: 800;
+}
+
+.tm-craps-felt {
+  padding: 14px 12px;
+  border-radius: var(--tm-radius-card, 16px);
+  border: 2px solid color-mix(in srgb, var(--tm-cyan) 42%, transparent);
+  background: radial-gradient(circle at 50% 25%, #0c3540 0%, #071923 68%, #040b14 100%);
+  display: grid;
+  gap: 10px;
+}
+
+.tm-craps-top-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tm-craps-puck {
+  padding: 5px 12px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid var(--tm-text-dim);
+  background: var(--tm-night-0);
+  color: var(--tm-text-soft);
+  font-size: var(--tm-text-xs);
+  font-weight: 900;
+}
+
+.tm-craps-puck.is-on {
+  border-color: var(--tm-pink);
+  background: var(--tm-pink);
+  color: var(--tm-night-0);
+}
+
+.tm-craps-numbers {
+  display: flex;
+  gap: 6px;
+}
+
+.tm-craps-num-box {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--tm-radius-btn, 8px);
+  border: 1px solid rgba(25, 240, 255, 0.35);
+  background: rgba(5, 10, 22, 0.8);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-sm);
+  font-weight: 900;
+}
+
+.tm-craps-num-box.is-active {
+  border-color: var(--tm-pink);
+  background: rgba(255, 62, 165, 0.28);
+  color: var(--tm-text);
+}
+
+.tm-craps-dice-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.tm-craps-die-svg {
+  width: 56px;
+  height: 56px;
+}
+
+.tm-craps-die-svg.is-rolling {
+  animation: tmCrapsTumble 300ms ease-out;
+}
+
+@keyframes tmCrapsTumble {
+  0% { transform: rotate(-18deg) scale(0.9); }
+  50% { transform: rotate(14deg) scale(1.08); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.tm-craps-die-box {
+  fill: var(--tm-night-0);
+  stroke: var(--tm-cyan);
+  stroke-width: 5;
+}
+
+.tm-craps-die-pip {
+  fill: var(--tm-pink);
+}
+
+.tm-craps-roll-sum {
+  min-width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--tm-radius-card);
+  border: 1.5px solid var(--tm-cyan);
+  background: rgba(5, 10, 24, 0.9);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-xl);
+  font-weight: 900;
+  color: var(--tm-cyan);
+}
+
+.tm-craps-banner {
+  margin: 0;
+  text-align: center;
+  font-size: var(--tm-text-sm);
+  font-weight: 800;
+  color: var(--tm-text);
+}
+
+.tm-craps-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tm-craps-zone {
+  min-height: 58px;
+  padding: 8px 10px;
+  border-radius: var(--tm-radius-btn, 10px);
+  border: 1.5px solid rgba(25, 240, 255, 0.42);
+  background: rgba(5, 11, 24, 0.86);
+  color: var(--tm-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+}
+
+.tm-craps-zone:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tm-craps-zone.is-field {
+  grid-column: 1 / -1;
+}
+
+.tm-craps-zone-name {
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-sm);
+  font-weight: 900;
+}
+
+.tm-craps-zone-sub {
+  font-size: var(--tm-text-xs);
+  color: var(--tm-text-soft);
+}
+
+.tm-craps-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tm-craps-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tm-craps-chip,
+.tm-craps-clear {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid rgba(255, 184, 0, 0.48);
+  background: var(--tm-night-1);
+  color: var(--tm-amber-hot);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-sm);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tm-craps-chip.is-selected {
+  background: var(--tm-amber);
+  color: var(--tm-night-0);
+}
+
+.tm-craps-clear {
+  border-color: var(--tm-text-dim);
+  color: var(--tm-text-soft);
+}
+
+.tm-craps-roll-btn {
+  min-height: 48px;
+  flex: 1 1 180px;
+  padding: 0 18px;
+  border-radius: var(--tm-radius-btn);
+  border: 2px solid var(--tm-cyan);
+  background: rgba(25, 240, 255, 0.16);
+  color: var(--tm-text);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-base);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.tm-craps-roll-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tm-craps-note {
+  margin: 0;
+  text-align: center;
+  font-size: var(--tm-text-xs);
+  color: var(--tm-text-dim);
+}
+
+.tm-lite-perf .tm-craps-seat.is-shooter {
+  box-shadow: none;
+}
+
+.tm-lite-perf .tm-craps-die-svg.is-rolling {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-craps-die-svg.is-rolling {
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .tm-craps-rails {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tm-craps-die-svg {
+    width: 48px;
+    height: 48px;
+  }
+}

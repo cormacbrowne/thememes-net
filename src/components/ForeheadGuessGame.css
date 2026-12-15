@@ -29,7 +29,7 @@
 
 .tm-fh-title {
   margin: 0;
-  font-family: var(--tm-font-display);
+  font-family: var(--tm-font-title);
   font-size: var(--tm-text-xl);
   font-weight: 900;
 }
@@ -38,7 +38,7 @@
   min-height: 44px;
   padding: 0 12px;
   border-radius: var(--tm-radius-pill);
-  border: 1px solid rgba(25, 240, 255, 0.45);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 45%, transparent);
   background: var(--tm-night-1);
   color: var(--tm-text);
   font-weight: 800;
@@ -72,7 +72,7 @@
 
 .tm-fh-deck-card.is-selected {
   border-color: var(--tm-cyan);
-  background: rgba(25, 240, 255, 0.12);
+  background: color-mix(in srgb, var(--tm-cyan) 12%, var(--tm-night-1));
 }
 
 .tm-fh-deck-name {
@@ -83,7 +83,7 @@
 
 .tm-fh-deck-count {
   font-size: var(--tm-text-xs);
-  color: var(--tm-pink);
+  color: var(--tm-text-dim);
   font-weight: 800;
 }
 
@@ -103,7 +103,7 @@
   min-height: 48px;
   padding: 0 16px;
   border-radius: var(--tm-radius-btn);
-  border: 1.5px solid var(--tm-pink);
+  border: 1.5px solid var(--tm-cyan);
   background: var(--tm-night-2);
   color: var(--tm-text);
   font-family: var(--tm-font-display);
@@ -113,8 +113,8 @@
 }
 
 .tm-fh-start-btn.is-primary {
-  border-color: var(--tm-cyan);
-  background: rgba(25, 240, 255, 0.18);
+  border-color: var(--tm-pink);
+  background: color-mix(in srgb, var(--tm-pink) 18%, var(--tm-night-1));
 }
 
 .tm-fh-play {
@@ -128,11 +128,11 @@
 }
 
 .tm-fh-play.is-correct {
-  background: rgba(57, 255, 136, 0.22);
+  background: color-mix(in srgb, var(--tm-ok) 22%, var(--tm-night-1));
 }
 
 .tm-fh-play.is-pass {
-  background: rgba(255, 62, 165, 0.22);
+  background: color-mix(in srgb, var(--tm-pink) 22%, var(--tm-night-1));
 }
 
 .tm-fh-hud {
@@ -171,18 +171,26 @@
 }
 
 .tm-fh-billboard {
-  min-height: 220px;
+  /* Read from across the room while held on a forehead: very large type, most of the screen. */
+  min-height: 50vh;
   padding: 20px;
   border-radius: var(--tm-radius-card);
-  border: 1.5px solid rgba(25, 240, 255, 0.45);
-  background: radial-gradient(circle at center, rgba(25, 240, 255, 0.12), rgba(7, 10, 24, 0.96));
+  border: 1.5px solid color-mix(in srgb, var(--tm-cyan) 45%, transparent);
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--tm-cyan) 12%, var(--tm-night-0)), var(--tm-night-0));
   display: grid;
   place-items: center;
   text-align: center;
   font-family: var(--tm-font-display);
-  font-size: var(--tm-text-2xl);
+  font-size: max(var(--tm-text-3xl), 11vmin);
   font-weight: 900;
-  line-height: 1.2;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .tm-fh-billboard {
+    min-height: 72vh;
+  }
 }
 
 .tm-fh-sensor-note {
@@ -209,13 +217,13 @@
 }
 
 .tm-fh-act-btn.is-pass {
-  background: rgba(255, 62, 165, 0.14);
-  color: var(--tm-pink);
+  background: var(--tm-night-1);
+  color: var(--tm-text-soft);
 }
 
 .tm-fh-act-btn.is-correct {
-  background: rgba(57, 255, 136, 0.16);
-  color: var(--tm-ok, #39ff88);
+  background: color-mix(in srgb, var(--tm-ok) 16%, var(--tm-night-1));
+  color: var(--tm-ok);
 }
 
 .tm-fh-summary {
@@ -241,18 +249,18 @@
   display: flex;
   gap: 8px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--tm-radius-chip);
   background: var(--tm-night-0);
   font-size: var(--tm-text-sm);
 }
 
 .tm-fh-recap-list li.is-ok span:first-child {
-  color: var(--tm-ok, #39ff88);
+  color: var(--tm-ok);
   font-weight: 900;
 }
 
 .tm-fh-recap-list li.is-skip span:first-child {
-  color: var(--tm-pink);
+  color: var(--tm-text-dim);
   font-weight: 900;
 }
 

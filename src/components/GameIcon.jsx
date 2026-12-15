@@ -39,7 +39,8 @@ const NEON_PALETTES = {
   ai: { main: '#8a3dff', sec: '#ff2e88', hot: '#efe2ff' },
   crackphone: { main: '#19f0ff', sec: '#ffb800', hot: '#e2fdff' },
   crackpad: { main: '#8a3dff', sec: '#ffb800', hot: '#efe2ff' },
-  secretsanta: { main: '#ff3b5c', sec: '#ffb800', hot: '#ffe4e6' }
+  secretsanta: { main: '#ff3b5c', sec: '#ffb800', hot: '#ffe4e6' },
+  forehead: { main: '#ff2e88', sec: '#19f0ff', hot: '#ffd9ea' }
 };
 
 function TubePath({ d, color, hot = '#ffffff', width = 2.4 }) {

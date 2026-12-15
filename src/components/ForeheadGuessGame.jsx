@@ -154,6 +154,7 @@ export default function ForeheadGuessGame({ onBack, soundOn = true, onToggleSoun
                 type="button"
                 className={`tm-fh-deck-card ${selectedDeckId === deck.id ? 'is-selected' : ''}`}
                 onClick={() => setSelectedDeckId(deck.id)}
+                aria-pressed={selectedDeckId === deck.id}
                 data-testid={`fh-deck-${deck.id}`}
               >
                 <span className="tm-fh-deck-name">{deck.title}</span>

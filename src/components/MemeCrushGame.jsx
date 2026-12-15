@@ -3,8 +3,25 @@ import { sfx } from '../utils/soundEngine';
 import { ARCADE_ECONOMY_RULES, formatMoney, validateStakedGamePayout } from '../utils/tokenEconomy';
 import { getLevelBackdropMeme } from '../utils/memeFeedBridge';
 import { triggerWinCelebration } from '../utils/winCelebration';
+import {
+  TURBO_DURATION_MS,
+  advanceTurboMeter,
+  cascadeTimings,
+  classifySpecialLabel,
+  computeComboMultiplier,
+  computeDropDistances,
+  computeMatchPoints,
+  isTurboActive,
+  turboSecondsRemaining
+} from '../utils/memeCrushTurbo';
 import { Wallet } from './ui/Money';
 import './MemeCrushGame.css';
+
+const isReducedMotionActive = () =>
+  typeof window !== 'undefined' &&
+  (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement?.dataset?.reducedMotion === 'on' ||
+    Boolean(document.querySelector('.tm-calm, .tm-lite-perf')));
 
 const GRID_SIZE = 8;
 
@@ -473,6 +490,11 @@ export default function MemeCrushGame({
   const [rainbowZapCharges, setRainbowZapCharges] = useState(1);
   const [feverPct, setFeverPct] = useState(0);
   const [feverTurnsLeft, setFeverTurnsLeft] = useState(0);
+  const [turboPct, setTurboPct] = useState(0);
+  const [turboEndsAt, setTurboEndsAt] = useState(0);
+  const [turboSecsLeft, setTurboSecsLeft] = useState(0);
+  const [comboMult, setComboMult] = useState(1);
+  const [dropRowsById, setDropRowsById] = useState({});
   const [poppingKeys, setPoppingKeys] = useState(() => new Set());
   const [blastFx, setBlastFx] = useState([]); // { id, type: 'laser-h'|'laser-v'|'bomb-ring', r, c }
   const [cellPopups, setCellPopups] = useState([]); // { id, r, c, text, color }
@@ -486,10 +508,25 @@ export default function MemeCrushGame({
   const spawnedCassettesRef = useRef(0);
   const paidOutRef = useRef(false);
   const feverTurnsRef = useRef(0);
+  const turboEndsAtRef = useRef(0);
+  const turboPctRef = useRef(0);
 
   useEffect(() => {
     feverTurnsRef.current = feverTurnsLeft;
   }, [feverTurnsLeft]);
+
+  useEffect(() => {
+    turboEndsAtRef.current = turboEndsAt;
+    if (!turboEndsAt) return undefined;
+    const id = setInterval(() => {
+      const rem = turboSecondsRemaining(turboEndsAtRef.current);
+      setTurboSecsLeft(rem);
+      if (rem <= 0) {
+        setTurboEndsAt(0);
+      }
+    }, 120);
+    return () => clearInterval(id);
+  }, [turboEndsAt]);
 
   // Idle Smart-Hint Glow after 4.2s of inactivity
   useEffect(() => {
@@ -533,6 +570,13 @@ export default function MemeCrushGame({
     setFeverPct(0);
     setFeverTurnsLeft(0);
     feverTurnsRef.current = 0;
+    setTurboPct(0);
+    turboPctRef.current = 0;
+    setTurboEndsAt(0);
+    turboEndsAtRef.current = 0;
+    setTurboSecsLeft(0);
+    setComboMult(1);
+    setDropRowsById({});
     setPoppingKeys(new Set());
     setBlastFx([]);
     setCellPopups([]);
@@ -862,11 +906,19 @@ export default function MemeCrushGame({
           );
 
           // 1. Show Popping Scale/Flash & Laser/Bomb Visual FX on the board!
+          const reduceMotion = isReducedMotionActive();
+          const turboNow = isTurboActive(turboEndsAtRef.current);
+          const stepTimings = cascadeTimings(turboNow, reduceMotion);
+          const stepComboMult = computeComboMultiplier(cascadeStep, turboNow);
+          setComboMult(stepComboMult);
+
           setPoppingKeys(new Set(expanded));
           if (fxEvents.length > 0) {
             setBlastFx(fxEvents);
-            setBoardShake(true);
-            setTimeout(() => setBoardShake(false), 340);
+            if (!reduceMotion) {
+              setBoardShake(true);
+              setTimeout(() => setBoardShake(false), 260);
+            }
           }
 
           // Compute center of matched cluster for floating score popup
@@ -880,8 +932,9 @@ export default function MemeCrushGame({
             countPts += 1;
           });
 
-          let ptsEarned = 0;
+          let baseCells = 0;
           let newlyBrokenLocks = 0;
+          let newlyClearedJelly = 0;
           const newlyCollected = {};
 
           expanded.forEach((key) => {
@@ -892,12 +945,11 @@ export default function MemeCrushGame({
             if (currLocks[r][c]) {
               currLocks[r][c] = false;
               newlyBrokenLocks += 1;
-              ptsEarned += 120 * feverMult;
             }
             if (currJelly[r][c] > 0) {
               currJelly[r][c] = Math.max(0, currJelly[r][c] - 1);
               sfx.playJellyShatter();
-              ptsEarned += 110 * feverMult;
+              newlyClearedJelly += 1;
             }
             // Cassettes are indestructible!
             if (tile.isCassette) return;
@@ -905,8 +957,35 @@ export default function MemeCrushGame({
             if (tile.type >= 0) {
               newlyCollected[tile.type] = (newlyCollected[tile.type] || 0) + 1;
             }
-            ptsEarned += 45 * cascadeStep * feverMult;
+            baseCells += 1;
           });
+
+          const ptsEarned = computeMatchPoints({
+            baseCells,
+            locksBroken: newlyBrokenLocks,
+            jellyCleared: newlyClearedJelly,
+            cascadeStep,
+            turboActive: turboNow,
+            feverActive: feverMult > 1
+          });
+
+          // Advance TURBO meter from combos & special tiles
+          const turboUpdate = advanceTurboMeter(turboPctRef.current, {
+            cascadeStep,
+            specialCount: fxEvents.length + spawnList.length,
+            clearedCount: expanded.size,
+            isTurbo: turboNow
+          });
+          turboPctRef.current = turboUpdate.nextPct;
+          setTurboPct(turboUpdate.nextPct);
+          if (turboUpdate.triggered) {
+            const nextEnd = Date.now() + TURBO_DURATION_MS;
+            turboEndsAtRef.current = nextEnd;
+            setTurboEndsAt(nextEnd);
+            setTurboSecsLeft(TURBO_DURATION_MS / 1000);
+            sfx.playJackpot();
+            setComboBanner('⚡ TURBO OVERDRIVE! 10s DOUBLE-SPEED SCORING!');
+          }
 
           // Spawn floating score popup over matched cells
           if (countPts > 0 && ptsEarned > 0) {
@@ -920,13 +999,17 @@ export default function MemeCrushGame({
                 r: avgR,
                 c: avgC,
                 text:
-                  feverMult > 1
+                  turboNow
+                    ? `⚡ +${ptsEarned} (${stepComboMult}× TURBO!)`
+                    : feverMult > 1
                     ? `🔥 +${ptsEarned} (2× FEVER!)`
                     : cascadeStep >= 2
                     ? `⚡ +${ptsEarned} (${cascadeStep}×)`
                     : `+${ptsEarned}`,
                 color:
-                  feverMult > 1
+                  turboNow
+                    ? '#19f0ff'
+                    : feverMult > 1
                     ? '#facc15'
                     : cascadeStep >= 3
                     ? '#f472b6'
@@ -936,7 +1019,7 @@ export default function MemeCrushGame({
           }
 
           // Escalating Center Combo Callout Banner
-          if (cascadeStep >= 2 || expanded.size >= 5 || fxEvents.length > 0) {
+          if (cascadeStep >= 2 || expanded.size >= 5 || fxEvents.length > 0 || turboUpdate.triggered) {
             const callouts = [
               { text: 'SWEET! 🍬', color: '#4ade80' },
               { text: 'ELECTRIC! ⚡', color: '#00f3ff' },
@@ -946,15 +1029,24 @@ export default function MemeCrushGame({
             ];
             const pick =
               callouts[Math.min(callouts.length - 1, Math.max(1, cascadeStep - 1))];
+            const spawnedLabel = spawnList[0] ? classifySpecialLabel(spawnList[0].special) : '';
             setCenterCallout({
               id: `call-${uidSeq++}`,
-              text: fxEvents.length > 0 && cascadeStep === 1 ? 'LASER BLAST! ⚡' : pick.text,
-              sub: `+${ptsEarned} PTS${feverMult > 1 ? ' • 2× FEVER' : ''}`,
-              color: pick.color
+              text: turboUpdate.triggered
+                ? '⚡ TURBO 10s!'
+                : fxEvents.length > 0 && cascadeStep === 1
+                ? 'LASER BLAST! ⚡'
+                : spawnedLabel
+                ? `${spawnedLabel}!`
+                : pick.text,
+              sub: turboUpdate.triggered
+                ? '2× SPEED + 2× SCORING!'
+                : `+${ptsEarned} PTS${turboNow ? ' • 2× TURBO' : feverMult > 1 ? ' • 2× FEVER' : ''}`,
+              color: turboUpdate.triggered ? '#19f0ff' : pick.color
             });
           }
 
-          await wait(135);
+          await wait(stepTimings.popMs);
           setPoppingKeys(new Set());
           setBlastFx([]);
 
@@ -1036,11 +1128,14 @@ export default function MemeCrushGame({
             setComboBanner(`${cascadeStep}× cascade! +${ptsEarned} pts.`);
           }
 
-          setBoard(currBoard.map((row) => [...row]));
+          const preFallBoard = currBoard.map((row) => [...row]);
+          setBoard(preFallBoard);
           setJellyGrid(currJelly.map((row) => [...row]));
           setLockGrid(currLocks.map((row) => [...row]));
-          await wait(140);
+          await wait(stepTimings.clearMs);
         }
+
+        const beforeDrop = currBoard.map((row) => [...row]);
 
         // Gravity drop through playable cells in each column (locked tiles act as anchors; unlocked fall cleanly)
         for (let c = 0; c < GRID_SIZE; c++) {
@@ -1096,8 +1191,12 @@ export default function MemeCrushGame({
           }
         }
 
-        setBoard(currBoard.map((row) => [...row]));
-        await wait(165);
+        const afterDrop = currBoard.map((row) => [...row]);
+        setDropRowsById(computeDropDistances(beforeDrop, afterDrop));
+        setBoard(afterDrop);
+        const fallTimings = cascadeTimings(isTurboActive(turboEndsAtRef.current), isReducedMotionActive());
+        await wait(fallTimings.fallMs);
+        setDropRowsById({});
       }
 
       // Auto-shuffle unlocked regular candies if no valid swap remains
@@ -1135,6 +1234,7 @@ export default function MemeCrushGame({
       setTimeout(() => {
         setCenterCallout(null);
         setCellPopups([]);
+        setComboMult(1);
       }, 950);
 
       setBusy(false);
@@ -1419,6 +1519,28 @@ export default function MemeCrushGame({
           </div>
 
           <div
+            className={`tm-crush2-turbo-pill ${turboSecsLeft > 0 ? 'overdrive' : ''}`}
+            title="Fill TURBO from combos & special tiles for 10s of double-speed scoring!"
+          >
+            <div className="tm-crush2-turbo-top">
+              <span>{turboSecsLeft > 0 ? `⚡ TURBO 2×` : '⚡ TURBO'}</span>
+              <span>{turboSecsLeft > 0 ? `${turboSecsLeft.toFixed(1)}s` : `${Math.min(100, turboPct)}%`}</span>
+            </div>
+            <div className="tm-crush2-fever-track">
+              <div
+                className="tm-crush2-turbo-fill"
+                style={{ width: `${turboSecsLeft > 0 ? Math.min(100, (turboSecsLeft / 10) * 100) : Math.min(100, turboPct)}%` }}
+              />
+            </div>
+          </div>
+
+          {comboMult > 1 && (
+            <span className="tm-crush2-combo-badge" aria-live="polite">
+              {comboMult}× COMBO
+            </span>
+          )}
+
+          <div
             className={`tm-crush2-fever-pill ${feverTurnsLeft > 0 ? 'overdrive' : ''}`}
             title="Fill the Disco Fever meter to 100% for 2× Score Overdrive + a free Special Candy on the board!"
           >
@@ -1497,7 +1619,7 @@ export default function MemeCrushGame({
         <div
           className={`tm-crush2-board-wrap ${boardShake ? 'tm-crush2-board-shake' : ''} ${
             feverTurnsLeft > 0 ? 'tm-crush2-board-fever' : ''
-          }`}
+          } ${turboSecsLeft > 0 ? 'is-turbo' : ''}`}
         >
           <div
             className="tm-crush2-grid"
@@ -1541,13 +1663,15 @@ export default function MemeCrushGame({
                           tile.isCassette ? 'cassette' : ''
                         } ${tile.special ? `sp-${tile.special}` : ''} ${
                           isPopping ? 'candy-pop' : ''
-                        }`}
+                        } ${dropRowsById[tile.id] ? 'is-falling' : ''}`}
+                        title={tile.special ? classifySpecialLabel(tile.special) : undefined}
                         style={
                           tile.isCassette
-                            ? undefined
+                            ? { '--drop-rows': dropRowsById[tile.id] || 0 }
                             : tile.special === 'color-bomb'
-                            ? undefined
+                            ? { '--drop-rows': dropRowsById[tile.id] || 0 }
                             : {
+                                '--drop-rows': dropRowsById[tile.id] || 0,
                                 background: candyInfo?.bg,
                                 borderColor: candyInfo?.border
                               }

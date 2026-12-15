@@ -195,7 +195,8 @@ function drawVectorVoidFrame(ctx, state, opts = {}) {
 
   // Vector ship with blink during post-respawn invulnerability & shield ring
   const ship = state.ship;
-  const hideBlink = ship.invulnTimer > 0 && Math.floor(state.animClock * 16) % 2 === 0;
+  // Respawn blink at 2.5 Hz (photosensitivity: 3 flashes/s max); none under reduced motion.
+  const hideBlink = !opts.reduceMotion && ship.invulnTimer > 0 && Math.floor(state.animClock * 5) % 2 === 0;
   if (!hideBlink && state.status !== 'gameover') {
     ctx.save();
     ctx.translate(ship.x, ship.y);
@@ -207,7 +208,7 @@ function drawVectorVoidFrame(ctx, state, opts = {}) {
       ctx.stroke();
     }
     ctx.rotate(ship.aimAngle);
-    const shipColor = ship.hyperTimer > 0 ? '#ff3ea5' : (ship.invulnTimer > 0 ? '#fde047' : '#39ff88');
+    const shipColor = ship.hyperTimer > 0 ? '#ff3ea5' : (ship.invulnTimer > 0 ? '#19f0ff' : '#39ff88');
     ctx.strokeStyle = shipColor;
     if (useGlow) {
       ctx.shadowColor = shipColor;

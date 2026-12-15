@@ -770,7 +770,8 @@ function drawTrafficVehicle(ctx, x, y, scale, vehicle, clock) {
 }
 
 function drawPlayerRearCar(ctx, state, cx, cy, reduceMotion) {
-  if (state.invulnTimer > 0 && Math.floor(state.animClock * 16) % 2 === 0) {
+  // Respawn blink at 2.5 Hz (photosensitivity); steady under reduced motion.
+  if (state.invulnTimer > 0 && !reduceMotion && Math.floor(state.animClock * 5) % 2 === 0) {
     ctx.globalAlpha = 0.6;
   }
 
@@ -1856,7 +1857,15 @@ export default function SunsetSprintGame({
           </div>
           <div className="tm-sunset-stat">
             <span className="tm-sunset-stat-label">Boost</span>
-            <div className="tm-sunset-boost-track" data-testid="sunset-boost-meter">
+            <div
+              className="tm-sunset-boost-track"
+              data-testid="sunset-boost-meter"
+              role="progressbar"
+              aria-label="Boost charge"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(Math.max(0, Math.min(100, hud.boostCharge)))}
+            >
               <div
                 className="tm-sunset-boost-fill"
                 style={{ width: `${Math.max(0, Math.min(100, hud.boostCharge))}%` }}

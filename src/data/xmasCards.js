@@ -9,7 +9,13 @@ import { checkTexts } from '../../supabase/functions/_shared/textFilter.js';
 export const CARDS_PATH = '/cards/christmas';
 export const CARD_BONUS = 250; // free play-money MemeDollarz, house-funded
 export const CARD_BONUS_MAX_PER_DAY = 2;
-export const CARD_LIMITS = { name: 24, line: 70 };
+export const CARD_LIMITS = { name: 24, line: 70, message: 200, maxStickers: 8 };
+
+export const STICKER_IDS = Object.freeze([
+  'snow', 'tree', 'cracker', 'bauble', 'holly', 'hat', 'star', 'cane', 'pie', 'antlers', 'lights', 'snowman', 'gift',
+  'ny27', 'fwpink', 'fwcyan', 'disco', 'cat', 'fizz', 'clock', 'nome', 'bye26', 'confetti', 'horn', 'crown', 'gg26'
+]);
+const STICKER_ID_SET = new Set(STICKER_IDS);
 
 // Takedown list (Online Safety Act): add a reported card's id here and redeploy. Blocked cards
 // show the broken-link screen in the app and a 404 at /c/<code> (edge cache is 1 hour).
@@ -17,7 +23,7 @@ export const BLOCKED_CARD_IDS = Object.freeze([]);
 
 /** '' if the card's words pass the site's text filter (slurs, threats, doxxing, spam), else the category. */
 export function cardTextProblem(card) {
-  const r = checkTexts([card.to, card.from, card.top, card.bottom]);
+  const r = checkTexts([card.to, card.from, card.top, card.bottom, card.msg]);
   return r.decision === 'reject' ? r.category || 'blocked' : '';
 }
 
@@ -57,6 +63,113 @@ const CARD_ONLY = [
   { slug: 'jumper-alpaca', top: "", bottom: "Dress code said festive. I took it seriously.", alt: "An alpaca in a blazing light-up Christmas jumper while two other alpacas shield their eyes" },
 ];
 
+// Wave 1: New Year 2027 cards appended after index 37 (0..37 are strictly frozen).
+const NEW_YEAR_FROM = '2026-12-01';
+const NEW_YEAR_CARDS = [
+  {
+    src: '/seed/battle-3am-cat.webp',
+    aiGenerated: true,
+    top: 'ME AT 11:58 PM ON NEW YEAR EVE',
+    bottom: 'HAPPY NEW YEAR 2027 (SEND NAPS)',
+    alt: 'A wide-eyed ginger cat staring intensely in the dark at 3am'
+  },
+  {
+    src: '/seed/battle-calm-capybara.webp',
+    aiGenerated: true,
+    top: 'GOODBYE 2026',
+    bottom: 'ENTERING 2027 COMPLETELY UNBOTHERED',
+    alt: 'A serene capybara relaxing in warm neon light while chaos unfolds behind it'
+  },
+  {
+    src: '/seed/battle-cosmic-snail.webp',
+    aiGenerated: true,
+    top: 'NEW YEAR, NEW ME',
+    bottom: 'SAME SPEED. EXTRA SPARKLES.',
+    alt: 'A glowing cosmic snail drifting calmly through starry neon space'
+  },
+  {
+    src: '/seed/battle-trophy-mouse.webp',
+    aiGenerated: true,
+    top: 'SURVIVED ALL OF 2026',
+    bottom: 'HERE IS MY TINY TROPHY FOR 2027',
+    alt: 'A proud small mouse holding up a shiny golden trophy'
+  },
+  {
+    src: '/seed/battle-panicking-robot.webp',
+    aiGenerated: true,
+    top: 'CALENDAR: 2027',
+    bottom: 'ME STILL WRITING 2025 ON FORMS',
+    alt: 'A small retro robot panicking beside flashing warning lights'
+  },
+  {
+    src: '/seed/battle-smug-beaver.webp',
+    aiGenerated: true,
+    top: 'MY 2027 BUDGET',
+    bottom: 'BUILT ON VIBES AND LEFTOVER CHEESE',
+    alt: 'A smug beaver leaning proudly against a wooden stack'
+  },
+  {
+    src: '/seed/battle-unbothered-ram.webp',
+    aiGenerated: true,
+    top: '2026 TRYING TO STRESS ME OUT',
+    bottom: 'HAPPY NEW YEAR 2027 ANYWAY',
+    alt: 'A stoic ram standing calmly in bright arcade lighting'
+  },
+  {
+    src: '/seed/card-xmas-arcade-penguin.webp',
+    aiGenerated: true,
+    top: "NEW YEAR'S EVE PLANS",
+    bottom: 'HIGH SCORE BEFORE MIDNIGHT',
+    alt: 'A wide-eyed penguin in a bobble hat playing a glowing arcade cabinet'
+  },
+  {
+    src: '/seed/card-xmas-jumper-alpaca.webp',
+    aiGenerated: true,
+    top: 'DRESSED UP FOR 2027',
+    bottom: 'ZERO REGRETS',
+    alt: 'An alpaca in a blazing light-up jumper while friends shield their eyes'
+  },
+  {
+    src: '/seed/card-xmas-sofa-otters.webp',
+    aiGenerated: true,
+    top: 'JANUARY 1ST ENERGY',
+    bottom: 'NOBODY TOUCH THE REMOTE',
+    alt: 'A heap of sleepy otters in paper crowns guarding the TV remote'
+  },
+  {
+    src: '/seed/card-xmas-arcade-penguin.webp',
+    svgScene: 'ny-2027-drop',
+    aiGenerated: false,
+    top: 'HAPPY NEW YEAR',
+    bottom: 'HELLO 2027',
+    alt: 'Original 80s neon synthwave grid with a glowing 2027 sign and fireworks'
+  },
+  {
+    src: '/seed/card-xmas-arcade-penguin.webp',
+    svgScene: 'ny-disco-grid',
+    aiGenerated: false,
+    top: 'GOODBYE 2026',
+    bottom: 'DROP THE DISCO BALL',
+    alt: 'Original neon cyber-arcade disco ball shining lasers across a grid floor'
+  },
+  {
+    src: '/seed/card-xmas-arcade-penguin.webp',
+    svgScene: 'ny-midnight-clock',
+    aiGenerated: false,
+    top: '3... 2... 1...',
+    bottom: 'STILL IN PYJAMAS',
+    alt: 'Original neon midnight countdown clock striking 00:00:00'
+  },
+  {
+    src: '/seed/card-xmas-arcade-penguin.webp',
+    svgScene: 'ny-resolution-loading',
+    aiGenerated: false,
+    top: '2027 RESOLUTION',
+    bottom: 'BEING A LITTLE SILLIER',
+    alt: 'Original retro computer window showing New Year Resolutions stuck at 99%'
+  }
+];
+
 export const CARD_PICTURES = [
   ...CHRISTMAS_GALLERY.slice(0, ADVENT_CARD_COUNT).map((g) => ({
     from: g.from,
@@ -65,7 +178,9 @@ export const CARD_PICTURES = [
     width: g.width,
     height: g.height,
     top: '',
-    bottom: g.caption
+    bottom: g.caption,
+    theme: 'xmas',
+    aiGenerated: true
   })),
   ...CARD_ONLY.map((c) => ({
     from: CARD_ONLY_FROM,
@@ -74,9 +189,38 @@ export const CARD_PICTURES = [
     width: 1080,
     height: 960,
     top: c.top,
-    bottom: c.bottom
+    bottom: c.bottom,
+    theme: 'xmas',
+    aiGenerated: true
+  })),
+  ...NEW_YEAR_CARDS.map((n) => ({
+    from: NEW_YEAR_FROM,
+    src: n.src,
+    svgScene: n.svgScene || '',
+    alt: n.alt,
+    width: 1080,
+    height: 960,
+    top: n.top,
+    bottom: n.bottom,
+    theme: 'newyear',
+    aiGenerated: n.aiGenerated
   }))
 ].map((pic, id) => ({ id, ...pic }));
+
+export const CARD_WISHES = {
+  xmas: [
+    'Wishing you zero tangled fairy lights and maximum roast potatoes!',
+    'May your socks be cosy and your mince pies outnumber your sprouts.',
+    'Sending festive chaos, elite snacks, and 250 free arcade MemeDollarz!',
+    'Hope your Christmas tree stays upright longer than 11 minutes.'
+  ],
+  newyear: [
+    'Happy New Year 2027! Thanks for surviving 2026 with me.',
+    'Goodbye 2026, hello 2027! May your Wi-Fi stay fast and your snacks never run out.',
+    'New Year, new me (no, still the same me, just with shinier stickers).',
+    'Wishing you 365 days of high scores, good memes, and zero 8am alarms!'
+  ]
+};
 
 const LINK_OR_CONTACT_RE = [
   /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,
@@ -116,6 +260,46 @@ function fromBase64Url(code) {
   return new TextDecoder().decode(bytes);
 }
 
+function clampInt(val, min, max, fallback) {
+  const n = Math.round(Number(val));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(max, n));
+}
+
+export function normalizeStickers(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const out = [];
+  for (const entry of rawList) {
+    if (out.length >= CARD_LIMITS.maxStickers) break;
+    let id;
+    let x;
+    let y;
+    let s;
+    let r;
+    if (Array.isArray(entry)) {
+      [id, x, y, s, r] = entry;
+    } else if (entry && typeof entry === 'object') {
+      id = entry.id;
+      x = entry.x;
+      y = entry.y;
+      s = entry.s ?? entry.scale;
+      r = entry.r ?? entry.rot;
+    } else {
+      continue;
+    }
+    const cleanId = String(id || '');
+    if (!STICKER_ID_SET.has(cleanId)) continue;
+    out.push({
+      id: cleanId,
+      x: clampInt(x, 5, 95, 50),
+      y: clampInt(y, 5, 95, 50),
+      s: clampInt(s, 50, 200, 100),
+      r: clampInt(r, -180, 180, 0)
+    });
+  }
+  return out;
+}
+
 /** Cleans every field; returns null if the card has nothing usable. */
 export function normalizeCard(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -123,6 +307,10 @@ export function normalizeCard(raw) {
   if (!Number.isInteger(p) || !CARD_PICTURES[p]) return null;
   const id = String(raw.id || '');
   if (!/^[a-z0-9]{8}$/.test(id) || BLOCKED_CARD_IDS.includes(id)) return null;
+  const rawTheme = raw.theme ?? raw.t;
+  const theme = rawTheme === 'newyear' || rawTheme === 'ny' || CARD_PICTURES[p].theme === 'newyear' ? 'newyear' : 'xmas';
+  const msg = cleanCardText(raw.msg ?? raw.m ?? '', CARD_LIMITS.message);
+  const stickers = normalizeStickers(raw.stickers ?? raw.st);
   const card = {
     v: 1,
     id,
@@ -132,17 +320,24 @@ export function normalizeCard(raw) {
     top: cleanCardText(raw.top, CARD_LIMITS.line),
     bottom: cleanCardText(raw.bottom, CARD_LIMITS.line)
   };
+  if (theme === 'newyear') card.theme = 'newyear';
+  if (msg) card.msg = msg;
+  if (stickers.length > 0) card.stickers = stickers;
   return cardTextProblem(card) ? null : card;
 }
 
 export function encodeCard(card) {
   const c = normalizeCard(card);
   if (!c) return '';
-  return toBase64Url(JSON.stringify({ v: 1, id: c.id, p: c.p, to: c.to, from: c.from, top: c.top, bottom: c.bottom }));
+  const wire = { v: 1, id: c.id, p: c.p, to: c.to, from: c.from, top: c.top, bottom: c.bottom };
+  if (c.theme === 'newyear') wire.t = 'ny';
+  if (c.msg) wire.m = c.msg;
+  if (c.stickers?.length) wire.st = c.stickers.map((k) => [k.id, k.x, k.y, k.s, k.r]);
+  return toBase64Url(JSON.stringify(wire));
 }
 
 export function decodeCard(code) {
-  if (typeof code !== 'string' || code.length > 1200 || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+  if (typeof code !== 'string' || code.length > 2400 || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
   try {
     return normalizeCard(JSON.parse(fromBase64Url(code)));
   } catch {

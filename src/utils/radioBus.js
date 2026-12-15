@@ -12,6 +12,8 @@ import { sfx } from './soundEngine';
 import { isSleighwaveSeason } from '../config/seasonal.js';
 
 const STORAGE_KEY = 'tm_radio';
+const ENGAGED_KEY = 'tm_radio_engaged_v1';
+export const DEFAULT_RADIO_STATION = 'italodisco';
 
 const BASE_RADIO_STATIONS = [
   { id: 'synthwave', icon: '📼', name: 'Synthwave Drive' },
@@ -25,7 +27,7 @@ const BASE_RADIO_STATIONS = [
   { id: 'retrowave', icon: '🌅', name: 'Sunset Drive FM', cosmeticId: 'station-retrowave' },
   { id: 'cyberpunk', icon: '⚡', name: 'Dark Cyberbass FM', cosmeticId: 'station-cyberpunk' },
   { id: 'yachtrock', icon: '🏝️', name: 'Yacht Rock Sunset', cosmeticId: 'station-yachtrock' },
-  { id: 'italodisco', icon: '🪩', name: "Italo Disco '84", cosmeticId: 'station-italodisco' },
+  { id: 'italodisco', icon: '🪩', name: "Italo Disco '84" },
   { id: 'mixtape', icon: '♥', name: 'My Mixtape' }
 ];
 
@@ -108,10 +110,11 @@ function sanitizeEqGains(raw) {
   return raw.map((v) => Math.max(-12, Math.min(12, Math.round(Number(v) || 0))));
 }
 
-function loadPrefs() {
+export function resolveInitialRadioPrefs(raw) {
   const fallback = {
     on: false,
-    station: 'synthwave',
+    engaged: false,
+    station: DEFAULT_RADIO_STATION,
     volume: 0.6,
     shuffleAll: false,
     allowContextOverride: true,
@@ -119,22 +122,29 @@ function loadPrefs() {
     eqGains: [3, 2, 0, 2, 3],
     eqPreset: 'custom'
   };
-  if (typeof window === 'undefined') return fallback;
+  if (!raw || typeof raw !== 'object') return fallback;
+  return {
+    on: raw.on === true,
+    engaged: raw.engaged === true || raw.on === true,
+    station: VISIBLE_STATION_IDS.includes(raw.station) ? raw.station : DEFAULT_RADIO_STATION,
+    volume: Math.min(1, Math.max(0, Number(raw.volume ?? 0.6) || 0)),
+    shuffleAll: raw.shuffleAll === true,
+    allowContextOverride: raw.allowContextOverride !== false,
+    favorites: sanitizeFavorites(raw.favorites),
+    eqGains: sanitizeEqGains(raw.eqGains),
+    eqPreset: typeof raw.eqPreset === 'string' ? raw.eqPreset : 'custom'
+  };
+}
+
+function loadPrefs() {
+  if (typeof window === 'undefined') return resolveInitialRadioPrefs(null);
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (!raw || typeof raw !== 'object') return fallback;
-    return {
-      on: raw.on === true,
-      station: VISIBLE_STATION_IDS.includes(raw.station) ? raw.station : 'synthwave',
-      volume: Math.min(1, Math.max(0, Number(raw.volume ?? 0.6) || 0)),
-      shuffleAll: raw.shuffleAll === true,
-      allowContextOverride: raw.allowContextOverride !== false,
-      favorites: sanitizeFavorites(raw.favorites),
-      eqGains: sanitizeEqGains(raw.eqGains),
-      eqPreset: typeof raw.eqPreset === 'string' ? raw.eqPreset : 'custom'
-    };
+    const resolved = resolveInitialRadioPrefs(raw);
+    if (localStorage.getItem(ENGAGED_KEY) === '1') resolved.engaged = true;
+    return resolved;
   } catch {
-    return fallback;
+    return resolveInitialRadioPrefs(null);
   }
 }
 
@@ -143,6 +153,7 @@ const prefs = loadPrefs();
 let state = {
   on: false, // actually playing this session (always starts false until a user gesture)
   wantsOn: prefs.on, // remembered preference
+  engaged: prefs.engaged, // stops first-visit beacon pulse once activated
   station: prefs.station, // user-selected station
   activeStation: prefs.station, // station actually playing (may be a context override)
   volume: prefs.volume,
@@ -184,6 +195,7 @@ function persist() {
       STORAGE_KEY,
       JSON.stringify({
         on: state.wantsOn,
+        engaged: state.engaged,
         station: state.station,
         volume: state.volume,
         shuffleAll: state.shuffleAll,
@@ -193,6 +205,7 @@ function persist() {
         eqPreset: state.eqPreset
       })
     );
+    if (state.engaged) localStorage.setItem(ENGAGED_KEY, '1');
   } catch {
     // ignore storage errors (private mode / quota)
   }
@@ -302,7 +315,7 @@ export function setRadioOn(on, { fadeInSec = 1.2 } = {}) {
     // Unlock iOS/mobile AudioContext synchronously inside the tap gesture before async import()
     sfx.hasUserGesture = true;
     sfx.unlockIosAudio({ primeSpeech: false });
-    setState({ on: true, wantsOn: true, loading: !engine });
+    setState({ on: true, wantsOn: true, engaged: true, loading: !engine });
     persist();
     bindMediaListeners();
     loadEngine()

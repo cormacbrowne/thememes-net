@@ -69,7 +69,7 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
   ],
   ['/games/forehead-flash']: [
     'Forehead Flash is a party guessing game for a phone and a room full of friends. One player holds the phone against their forehead with the screen facing out, so everyone else can read the card. The rest of the group shouts clues, acts it out or hums it, and the player with the phone tries to guess the word before the 60-second timer runs out.',
-    'When you get it, tilt the phone down to score and move to the next card. Stuck? Tilt it up to pass. If tilting does not suit your phone, or you are playing on a laptop or tablet, big GOT IT and PASS buttons work the same way. On iPhone the game asks for motion access when you tap Start, and nothing is recorded or sent anywhere: the tilt is read on your device only.',
+    'When you get it, tilt the phone down to score and move to the next card. Stuck? Tilt it up to pass. If tilting does not suit your phone, or you are playing on a laptop or tablet, big GOT IT and PASS buttons work the same way. On iPhone the game asks for motion access when you tap Start, and your tilt movements are not recorded or sent anywhere: they are read on your device only.',
     'There are five original decks of 32 cards: online meme moments, 1980s things, film plots described without the titles, animals and student life. At the end of each round you get a recap of every card you guessed or passed, so the group can argue about the close calls before the next player takes a turn. There is nothing to install and no account to make, and it is built for laughs with friends of any age, with no drinking rules.'
   ],
   ['/games/vector-void']: [

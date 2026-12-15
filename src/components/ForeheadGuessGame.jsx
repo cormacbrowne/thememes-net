@@ -72,25 +72,32 @@ export default function ForeheadGuessGame({ onBack, soundOn = true, onToggleSoun
     setRound(createForeheadRound(selectedDeckId));
   };
 
-  // 60-second round timer
+  // 60-second round timer. Keyed on the phase only, so the interval is not rebuilt every tick.
+  const phase = round?.phase;
   useEffect(() => {
-    if (!round || round.phase !== 'playing') return undefined;
+    if (phase !== 'playing') return undefined;
     const id = window.setInterval(() => {
-      setRound((prev) => {
-        if (!prev || prev.phase !== 'playing') return prev;
-        const next = stepForeheadTimer(prev, 0.25);
-        if (next.phase === 'summary' && prev.phase === 'playing') {
-          sfx.playStockBell?.(true);
-        }
-        return next;
-      });
+      setRound((prev) => (prev && prev.phase === 'playing' ? stepForeheadTimer(prev, 0.25) : prev));
     }, 250);
     return () => window.clearInterval(id);
-  }, [round]);
+  }, [phase]);
+
+  // End-of-round bell: a side effect, so it lives here rather than inside the state updater.
+  const prevPhaseRef = useRef(phase);
+  useEffect(() => {
+    if (prevPhaseRef.current === 'playing' && phase === 'summary') sfx.playStockBell?.(true);
+    prevPhaseRef.current = phase;
+  }, [phase]);
+
+  // Latest answer handler without re-binding the tilt listener on every state change.
+  const handleAnswerRef = useRef(handleAnswer);
+  useEffect(() => {
+    handleAnswerRef.current = handleAnswer;
+  }, [handleAnswer]);
 
   // DeviceOrientation tilt listener while round is active
   useEffect(() => {
-    if (!tiltEnabled || !round || round.phase !== 'playing') return undefined;
+    if (!tiltEnabled || phase !== 'playing') return undefined;
 
     const onOrientation = (ev) => {
       const pitch = typeof ev.gamma === 'number' && Math.abs(ev.gamma) > 10 ? Math.abs(ev.gamma) : Number(ev.beta || 0);
@@ -104,13 +111,13 @@ export default function ForeheadGuessGame({ onBack, soundOn = true, onToggleSoun
         armedRef.current = true;
       } else if (armedRef.current && (zone === 'correct' || zone === 'pass')) {
         armedRef.current = false;
-        handleAnswer(zone);
+        handleAnswerRef.current(zone);
       }
     };
 
     window.addEventListener('deviceorientation', onOrientation);
     return () => window.removeEventListener('deviceorientation', onOrientation);
-  }, [tiltEnabled, round, handleAnswer]);
+  }, [tiltEnabled, phase]);
 
   const activeDeck = FOREHEAD_DECKS.find((d) => d.id === selectedDeckId) || FOREHEAD_DECKS[0];
   const cardText = round ? currentForeheadCard(round) : '';

@@ -192,6 +192,16 @@ function renderGameGlyph(id, p) {
         </>
       );
 
+    case 'forehead':
+      // Phone held up with a card and two motion arcs
+      return (
+        <>
+          <TubePath d="M17 9 L31 9 L31 39 L17 39 Z" color={p.main} hot={p.hot} width={2.1} />
+          <TubePath d="M20 18 L28 18 M20 23 L28 23" color={p.sec} hot="#ffd9ea" width={1.7} />
+          <TubePath d="M10 16 Q6 24 10 32 M38 16 Q42 24 38 32" color={p.sec} hot="#ffd9ea" width={1.6} />
+        </>
+      );
+
     case 'void':
       // Twin-stick vector delta starfighter + asteroid
       return (

@@ -212,29 +212,171 @@ const STATIONS = {
     swing: 0.08,
     filterBase: 6800,
     tracks: [
-      { name: 'Sleigh Bells Overclock', root: 36, prog: [[0, 'maj'], [5, 'maj'], [7, 'maj'], [0, 'maj']], seed: 953 },
-      { name: '8-Bit North Pole', root: 38, prog: [[0, 'maj'], [9, 'min'], [5, 'maj'], [7, 'maj']], seed: 967 },
+      { name: 'Sleigh Bells Overclock', root: 36, prog: [[0, 'maj7'], [5, 'add9'], [7, 'sus4'], [0, 'maj']], seed: 953 },
+      { name: '8-Bit North Pole', root: 38, prog: [[0, 'maj'], [9, 'min7'], [5, 'maj7'], [7, 'sus4']], seed: 967 },
       { name: 'Snowy Mall Atrium', root: 41, prog: [[0, 'maj7'], [5, 'maj7'], [2, 'min7'], [7, 'dom7']], seed: 971 },
-      { name: 'Winter Doge Wonderland', root: 35, prog: [[0, 'maj'], [4, 'min'], [5, 'maj'], [7, 'maj']], seed: 977 },
-      { name: 'Tinsel Synthwave Run', root: 40, prog: [[0, 'maj'], [7, 'maj'], [9, 'min'], [5, 'maj']], seed: 983 },
-      { name: 'Arcade New Year Drop', root: 37, prog: [[0, 'maj'], [5, 'maj'], [9, 'min'], [7, 'maj']], seed: 991 }
+      { name: 'Winter Doge Wonderland', root: 35, prog: [[0, 'add9'], [4, 'min7'], [5, 'maj7'], [7, 'sus4']], seed: 977 },
+      { name: 'Tinsel Synthwave Run', root: 40, prog: [[0, 'maj'], [7, 'sus4'], [9, 'min7'], [5, 'add9']], seed: 983 },
+      { name: 'Arcade New Year Drop', root: 37, prog: [[0, 'maj7'], [5, 'add9'], [9, 'min7'], [7, 'dom7']], seed: 991 }
     ]
   },
-  // 13-24 Dec only (12 Days of Memes). Original, seeded procedural lead: no carols or quoted motifs.
+  // 13-24 Dec only (12 Days of Memes). Swung 6/8 waltz feel, seeded original celesta/glockenspiel lead: no carols or quoted motifs.
   sleighwave: {
-    bpm: 116,
-    swing: 0,
+    bpm: 108,
+    swing: 0.14,
+    stepsPerBar: 12,
     filterBase: 7200,
     tracks: [
-      { name: "Tinsel Turbo '86", root: 38, prog: [[0, 'maj'], [5, 'sus2'], [9, 'min'], [7, 'sus4']], seed: 1009 },
-      { name: 'Mince Pie Overdrive', root: 36, prog: [[0, 'add9'], [7, 'maj'], [5, 'maj7'], [7, 'sus4']], seed: 1013 },
-      { name: 'Reindeer.exe Has Stopped Responding', root: 40, prog: [[0, 'maj'], [4, 'min'], [5, 'sus2'], [7, 'maj']], seed: 1019 },
-      { name: 'Sprout Avoidance Protocol', root: 35, prog: [[0, 'sus2'], [5, 'maj'], [2, 'min7'], [7, 'sus4']], seed: 1021 },
-      { name: 'Wrapping Paper Speedrun', root: 41, prog: [[0, 'maj'], [9, 'min'], [2, 'min'], [7, 'sus4']], seed: 1031 },
-      { name: 'Boxing Day Bonus Stage', root: 37, prog: [[0, 'maj7'], [5, 'add9'], [7, 'sus4'], [7, 'maj']], seed: 1033 }
+      { name: "Tinsel Waltz '86", root: 38, prog: [[0, 'maj7'], [5, 'sus2'], [9, 'min7'], [7, 'sus4']], seed: 1009 },
+      { name: 'Mince Pie Waltz', root: 36, prog: [[0, 'add9'], [7, 'maj'], [5, 'maj7'], [7, 'sus4']], seed: 1013 },
+      { name: 'Snowglobe Lullaby.exe', root: 40, prog: [[0, 'maj7'], [4, 'min7'], [5, 'sus2'], [7, 'maj']], seed: 1019 },
+      { name: 'Sprout Avoidance Protocol', root: 35, prog: [[0, 'sus2'], [5, 'maj7'], [2, 'min7'], [7, 'sus4']], seed: 1021 },
+      { name: 'Wrapping Paper Waltz', root: 41, prog: [[0, 'maj'], [9, 'min7'], [2, 'min7'], [7, 'sus4']], seed: 1031 },
+      { name: 'Starlight Bell Bonus', root: 37, prog: [[0, 'maj7'], [5, 'add9'], [7, 'sus4'], [7, 'maj']], seed: 1033 }
     ]
   }
 };
+
+export const STATION_IDS_LIST = Object.freeze(Object.keys(STATIONS));
+
+const FORM_SECTIONS = ['A', 'B', "A'", 'C']; // 4-bar sections => 16-bar song form
+
+function deriveSectionProg(baseProg, section, cycle, rnd) {
+  if (section === 'A') return baseProg;
+  if (section === 'B') {
+    // Lift harmonic center (start on chord 1/2, add 7th/add9 colors + turnaround)
+    return [
+      baseProg[1 % baseProg.length],
+      baseProg[2 % baseProg.length],
+      [baseProg[3 % baseProg.length][0], baseProg[3 % baseProg.length][1] === 'min' ? 'min7' : 'sus4'],
+      [(baseProg[0][0] + (cycle % 2 ? 7 : 5)) % 12, 'dom7']
+    ];
+  }
+  if (section === "A'") {
+    return [
+      baseProg[0],
+      baseProg[1 % baseProg.length],
+      [(baseProg[2 % baseProg.length][0] + (rnd() < 0.5 ? 2 : 0)) % 12, baseProg[2 % baseProg.length][1]],
+      baseProg[3 % baseProg.length]
+    ];
+  }
+  // Section C: breakdown / bridge chord shifts
+  return [
+    [(baseProg[0][0] + 9) % 12, 'min7'],
+    [(baseProg[1 % baseProg.length][0] + 2) % 12, 'sus2'],
+    baseProg[2 % baseProg.length],
+    [(baseProg[3 % baseProg.length][0] + (cycle % 2 ? 0 : 12)) % 12, 'sus4']
+  ];
+}
+
+/**
+ * Pure deterministic 64-bar arrangement generator shared by the audio scheduler and unit tests.
+ * Uses an A / B / A' / C 16-bar song form, chord changes, breakdowns, 4/8/16-bar fills, and
+ * per-bar seeded RNG so no 4-bar block loops monotonously.
+ */
+export function generateStationBars(stationId = 'italodisco', trackIndex = 0, barCount = 64, keyShift = 0) {
+  const st = STATIONS[stationId] || STATIONS.italodisco;
+  const tIdx = Math.max(0, Math.floor(Number(trackIndex) || 0)) % st.tracks.length;
+  const tr = st.tracks[tIdx];
+  const stepsPerBar = st.stepsPerBar || 16;
+  const isHoliday = stationId === 'jinglesynth' || stationId === 'sleighwave';
+
+  const bars = [];
+  const leadStart = 2 + (tr.seed % 4);
+  let leadDeg = leadStart;
+  for (let b = 0; b < barCount; b += 1) {
+    const cycle = Math.floor(b / 16);
+    const barInCycle = b % 16;
+    const section = FORM_SECTIONS[Math.floor(barInCycle / 4)];
+    const barInSection = barInCycle % 4;
+    const rnd = mulberry32((tr.seed * 7919 + keyShift * 131 + b * 1009 + cycle * 313 + tIdx * 37) >>> 0);
+    // Hooks: A and A' share one motif seed so the tune comes back every 16 bars; A' varies only its
+    // last bar. The per-bar rnd above is kept for ghost hats, bass octaves and keys (texture only).
+    const sectionKey = section === "A'" ? "A" : section;
+    const sectionIdx = FORM_SECTIONS.indexOf(sectionKey);
+    const motifSeed = tr.seed * 7919 + keyShift * 131 + tIdx * 37 + sectionIdx * 4051;
+    const varyA = section === "A'" && barInSection === 3;
+    const mrnd = varyA ? rnd : mulberry32((motifSeed + barInSection * 1009) >>> 0);
+    if (barInSection === 0) leadDeg = leadStart + (sectionKey === "B" ? 2 : sectionKey === "C" ? -1 : 0);
+
+    const sectionProg = deriveSectionProg(tr.prog, sectionKey, cycle, mulberry32((motifSeed + cycle * 313) >>> 0));
+    const [offset, quality] = sectionProg[barInSection % sectionProg.length];
+    const root = tr.root + offset + keyShift;
+    const tones = CHORD_TONES[quality] || CHORD_TONES.min;
+
+    const drumFill =
+      b % 16 === 15 ? '16bar' : b % 8 === 7 ? '8bar' : b % 4 === 3 ? '4bar' : '';
+    const breakdown = section === 'C' && barInSection < 2;
+
+    // Varied arpeggio contour per bar (ascending, descending, inside-out, or syncopated)
+    const arpMode = (sectionIdx + barInSection + Math.floor(mrnd() * 3)) % 4;
+    const arpOrder = Array.from({ length: stepsPerBar }, (_, i) => {
+      if (arpMode === 0) return mrnd() < 0.78 ? i % 4 : Math.floor(mrnd() * 4);
+      if (arpMode === 1) return (3 - (i % 4) + (mrnd() < 0.2 ? 1 : 0)) % 4;
+      if (arpMode === 2) return [0, 2, 1, 3][i % 4];
+      return Math.floor(mrnd() * 4);
+    });
+
+    const ghostHats = Array.from({ length: stepsPerBar }, (_, i) =>
+      rnd() < (section === 'B' ? 0.52 : breakdown ? 0.16 : 0.34) || (i % 4 === 3 && rnd() < 0.45)
+    );
+    const bassOct = Array.from({ length: stepsPerBar }, (_, i) =>
+      i % 2 === 1 ? rnd() < (section === 'B' ? 0.65 : 0.35) : rnd() < 0.18
+    );
+    const keysHits = Array.from({ length: stepsPerBar }, (_, i) =>
+      i === 0 || (i % 2 === 0 && rnd() < (section === 'B' ? 0.34 : 0.22))
+    );
+    const melody = Array.from({ length: stepsPerBar }, (_, i) => {
+      const density = section === 'C' ? 0.24 : section === 'B' ? 0.44 : 0.32;
+      const anchor = stepsPerBar === 12 ? i % 3 === 0 : i % 4 === 0;
+      if (anchor && mrnd() < density + 0.25) return Math.floor(mrnd() * 4);
+      return mrnd() < density * 0.7 ? Math.floor(mrnd() * 4) : -1;
+    });
+
+    // Original seeded celesta/glockenspiel lead for holiday/seasonal stations (zero quoted carols)
+    const lead = Array.from({ length: stepsPerBar }, (_, i) => {
+      const beatAnchor = stepsPerBar === 12 ? i % 3 === 0 : i % 4 === 0;
+      const offAnchor = stepsPerBar === 12 ? i % 3 === 2 : i % 2 === 0;
+      const p = beatAnchor ? (isHoliday ? 0.78 : 0.68) : offAnchor ? 0.38 : 0.14;
+      if (mrnd() >= p) return -1;
+      const stepDelta = Math.floor(mrnd() * 5) - 2 + (section === 'B' && i === 0 ? 1 : 0);
+      leadDeg = Math.max(0, Math.min(9, leadDeg + stepDelta));
+      return leadDeg;
+    });
+
+    const signature = [
+      section,
+      offset,
+      quality,
+      drumFill,
+      breakdown ? 1 : 0,
+      arpOrder.join(','),
+      bassOct.map((v) => (v ? 1 : 0)).join(''),
+      melody.join(','),
+      lead.join(',')
+    ].join('|');
+
+    bars.push({
+      bar: b,
+      section,
+      cycle,
+      root,
+      tones,
+      offset,
+      quality,
+      drumFill,
+      breakdown,
+      arpOrder,
+      ghostHats,
+      bassOct,
+      keysHits,
+      melody,
+      lead,
+      signature
+    });
+  }
+  return bars;
+}
 
 const LOOKAHEAD_SEC = 0.45;
 const TICK_MS = 35;
@@ -252,9 +394,9 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
   let lastResumeTryTs = 0;
   let isCrossfading = false;
 
-  let stationId = 'synthwave';
+  let stationId = 'italodisco';
   let trackIdx = 0;
-  let pattern = null;
+  let songBars = [];
   let step = 0;
   let nextStepTime = 0;
   let timer = null;
@@ -712,44 +854,23 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
     }, delayMs);
   }
 
-  /* ---------- Pattern generation (seeded per track) ---------- */
+  /* ---------- Pattern generation (64-bar A/B/A'/C song form) ---------- */
   function buildPattern() {
-    const tr = track();
-    const rnd = mulberry32(tr.seed * 7919 + keyShift);
-    const arpOrder = Array.from({ length: 16 }, (_, i) =>
-      rnd() < 0.7 ? i % 4 : Math.floor(rnd() * 4)
-    );
-    const ghostHats = Array.from({ length: 16 }, () => rnd() < 0.35);
-    const bassOct = Array.from({ length: 16 }, () => rnd() < 0.25);
-    const keysHits = Array.from({ length: 16 }, (_, i) => i === 0 || (i % 2 === 0 && rnd() < 0.22));
-    const melody = Array.from({ length: 16 }, () => (rnd() < 0.3 ? Math.floor(rnd() * 4) : -1));
-    // Sleighwave lead: 2-bar seeded random walk on the major pentatonic (drawn last so other stations are unchanged).
-    let deg = 3 + Math.floor(rnd() * 3);
-    const lead = Array.from({ length: 32 }, (_, i) => {
-      const p = i % 4 === 0 ? 0.72 : i % 2 === 0 ? 0.34 : 0.1;
-      if (rnd() >= p) return -1;
-      deg = Math.max(0, Math.min(9, deg + Math.floor(rnd() * 5) - 2));
-      return deg;
-    });
-    pattern = { arpOrder, ghostHats, bassOct, keysHits, melody, lead };
-  }
-
-  function chordFor(bar) {
-    const tr = track();
-    const [offset, quality] = tr.prog[bar % tr.prog.length];
-    const root = tr.root + offset + keyShift;
-    return { root, tones: CHORD_TONES[quality] || CHORD_TONES.min };
+    const spec = getActiveSpec();
+    songBars = generateStationBars(spec.synthStationId, spec.sourceTrackIndex, 64, keyShift);
   }
 
   /* ---------- Step sequencer ---------- */
   function scheduleStep(stepIdx, time) {
     const st = station();
-    const s = stepIdx % 16;
-    const bar = Math.floor(stepIdx / 16);
-    const sixteenth = 60 / st.bpm / 4;
+    const stepsPerBar = st.stepsPerBar || 16;
+    const s = stepIdx % stepsPerBar;
+    const bar = Math.floor(stepIdx / stepsPerBar);
+    const barSpec = songBars[bar % songBars.length] || songBars[0];
+    const sixteenth = stepsPerBar === 12 ? 60 / st.bpm / 3 : 60 / st.bpm / 4;
     const t = s % 2 === 1 ? time + sixteenth * st.swing : time;
-    const { root, tones } = chordFor(bar);
-    const isFill = bar === fillBar && s >= 12;
+    const { root, tones, drumFill, breakdown } = barSpec;
+    const isFill = (bar === fillBar || Boolean(drumFill)) && s >= stepsPerBar - 4;
 
     // One-shot reactive events land on musical boundaries
     if (s === 0 && dropQueued) {
@@ -772,15 +893,20 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       });
       crash(t + 0.38, 0.18);
     }
+    // Crash on the downbeat after the 16-bar fill (start of the next phrase), not mid-phrase.
+    if (s === 0 && bar % 16 === 0 && bar > 0 && !breakdown) {
+      crash(t, 0.14);
+    }
 
     const currentSynthId = synthId();
+    const pattern = barSpec;
     if (currentSynthId === 'synthwave' || currentSynthId === 'retrowave' || currentSynthId === 'cyberpunk') {
-      if (s % 4 === 0) kick(t);
-      if (s === 4 || s === 12) snare(t, 0.3, 0.22);
+      if (!breakdown && s % 4 === 0) kick(t);
+      if (!breakdown && (s === 4 || s === 12)) snare(t, 0.3, 0.22);
       if (isFill) snare(t, 0.18 + (s - 12) * 0.04, 0.1);
       if (s % 4 === 2) hat(t, 0.08);
       else if (pattern.ghostHats[s]) hat(t, 0.03);
-      if (s % 2 === 0) {
+      if (!breakdown && s % 2 === 0) {
         const oct = pattern.bassOct[s] ? 12 : 0;
         tone({ time: t, freq: midiToHz(root + oct), dur: sixteenth * 1.6, type: 'sawtooth', gain: 0.11, release: 0.04 });
       }
@@ -793,11 +919,11 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
         });
       }
     } else if (currentSynthId === 'lofi') {
-      if (s === 0 || s === 7 || s === 10) kick(t, 0.65);
-      if (s === 4 || s === 12) snare(t, 0.16, 0.14);
+      if (!breakdown && (s === 0 || s === 7 || s === 10)) kick(t, 0.65);
+      if (!breakdown && (s === 4 || s === 12)) snare(t, 0.16, 0.14);
       if (isFill) snare(t, 0.08, 0.06);
       if (s % 2 === 0) hat(t, s % 4 === 2 ? 0.04 : 0.025, 0.03);
-      if (s === 0 || s === 10) {
+      if (!breakdown && (s === 0 || s === 10)) {
         tone({ time: t, freq: midiToHz(root), dur: sixteenth * 5, type: 'triangle', gain: 0.22, attack: 0.01, release: 0.12 });
       }
       if (pattern.keysHits[s]) {
@@ -808,25 +934,25 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       }
       if (Math.random() < 0.18) noise({ time: t, dur: 0.012, gain: 0.025, type: 'highpass', freq: 3000 }); // vinyl crackle
     } else if (currentSynthId === 'chiptune') {
-      if (s === 0 || s === 8 || s === 10) kick(t, 0.75);
-      if (s === 4 || s === 12) noise({ time: t, dur: 0.09, gain: 0.22, type: 'highpass', freq: 2500 });
+      if (!breakdown && (s === 0 || s === 8 || s === 10)) kick(t, 0.75);
+      if (!breakdown && (s === 4 || s === 12)) noise({ time: t, dur: 0.09, gain: 0.22, type: 'highpass', freq: 2500 });
       if (isFill) noise({ time: t, dur: 0.05, gain: 0.16, type: 'highpass', freq: 2500 });
       if (s % 2 === 1) hat(t, 0.04, 0.02);
-      if (s % 2 === 0) {
-        const oct = s % 4 === 2 ? 12 : 0;
+      if (!breakdown && s % 2 === 0) {
+        const oct = pattern.bassOct[s] ? 12 : 0;
         tone({ time: t, freq: midiToHz(root + oct), dur: sixteenth * 1.4, type: 'triangle', gain: 0.24, release: 0.02 });
       }
-      const note = root + 24 + tones[s % tones.length] + (Math.floor(s / 4) % 2 ? 12 : 0);
+      const note = root + 24 + tones[pattern.arpOrder[s] % tones.length] + (Math.floor(s / 4) % 2 ? 12 : 0);
       tone({ time: t, freq: midiToHz(note), dur: sixteenth * 0.7, type: 'square', gain: 0.04, release: 0.02 });
       if (pattern.melody[s] >= 0) {
         tone({ time: t, freq: midiToHz(root + 36 + tones[pattern.melody[s] % tones.length]), dur: sixteenth * 1.8, type: 'square', gain: 0.03, release: 0.03 });
       }
     } else if (currentSynthId === 'phonk') {
       // Meme Phonk: 808 slides + metallic 808 cowbell riff
-      if (s === 0 || s === 6 || s === 10) kick(t, 1.0);
-      if (s === 4 || s === 12) snare(t, 0.34, 0.14);
+      if (!breakdown && (s === 0 || s === 6 || s === 10)) kick(t, 1.0);
+      if (!breakdown && (s === 4 || s === 12)) snare(t, 0.34, 0.14);
       if (s % 2 === 1 || (isFill && s >= 12)) hat(t, 0.06, 0.03);
-      if (s === 0 || s === 6 || s === 10 || s === 14) {
+      if (!breakdown && (s === 0 || s === 6 || s === 10 || s === 14)) {
         tone({
           time: t,
           freq: midiToHz(root + (s === 14 ? 12 : 0)),
@@ -844,11 +970,11 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       }
     } else if (currentSynthId === 'jungle') {
       // Fast 168 BPM Breakbeat Jungle / Drum & Bass
-      if (s === 0 || s === 10) kick(t, 0.85);
-      if (s === 4 || s === 12) snare(t, 0.3, 0.12);
+      if (!breakdown && (s === 0 || s === 10)) kick(t, 0.85);
+      if (!breakdown && (s === 4 || s === 12)) snare(t, 0.3, 0.12);
       if (s === 7 || s === 9 || (isFill && s >= 12)) snare(t, 0.16, 0.07);
       hat(t, s % 2 === 0 ? 0.07 : 0.035, 0.025);
-      if (s % 4 === 0) {
+      if (!breakdown && s % 4 === 0) {
         tone({
           time: t,
           freq: midiToHz(root),
@@ -875,8 +1001,8 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       }
     } else if (currentSynthId === 'casinojazz') {
       // Velvet Casino Lounge Jazz (swing brush hats, walking bass, Rhodes chords)
-      if (s === 0 || s === 8) kick(t, 0.52);
-      if (s === 4 || s === 12) noise({ time: t, dur: 0.11, gain: 0.09, type: 'bandpass', freq: 2600, q: 1.2 });
+      if (!breakdown && (s === 0 || s === 8)) kick(t, 0.52);
+      if (!breakdown && (s === 4 || s === 12)) noise({ time: t, dur: 0.11, gain: 0.09, type: 'bandpass', freq: 2600, q: 1.2 });
       if (s % 2 === 0 || s % 4 === 3) hat(t, 0.045, 0.05);
       if (s % 4 === 0) {
         const walk = tones[Math.floor(s / 4) % tones.length];
@@ -893,8 +1019,8 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       }
     } else if (currentSynthId === 'western') {
       // Spaghetti Western (gallop snare/rim, twang guitar, outlaw whistle)
-      if (s === 0 || s === 6 || s === 8 || s === 14) kick(t, 0.68);
-      if (s === 2 || s === 4 || s === 10 || s === 12) snare(t, 0.18, 0.08);
+      if (!breakdown && (s === 0 || s === 6 || s === 8 || s === 14)) kick(t, 0.68);
+      if (!breakdown && (s === 2 || s === 4 || s === 10 || s === 12)) snare(t, 0.18, 0.08);
       if (s % 2 === 0) {
         tone({ time: t, freq: midiToHz(root + (s % 4 === 2 ? 7 : 0)), dur: sixteenth * 1.4, type: 'triangle', gain: 0.2, release: 0.05 });
       }
@@ -910,10 +1036,10 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       }
     } else if (currentSynthId === 'yachtrock') {
       // Yacht Rock Sunset (smooth electric piano + marina bassline)
-      if (s === 0 || s === 8) kick(t, 0.72);
-      if (s === 4 || s === 12) snare(t, 0.22, 0.14);
+      if (!breakdown && (s === 0 || s === 8)) kick(t, 0.72);
+      if (!breakdown && (s === 4 || s === 12)) snare(t, 0.22, 0.14);
       if (s % 2 === 0) hat(t, s % 4 === 2 ? 0.06 : 0.03, 0.035);
-      if (s === 0 || s === 6 || s === 8 || s === 14) {
+      if (!breakdown && (s === 0 || s === 6 || s === 8 || s === 14)) {
         tone({ time: t, freq: midiToHz(root + (s === 14 ? 7 : 0)), dur: sixteenth * 2.2, type: 'triangle', gain: 0.22, release: 0.08 });
       }
       if (pattern.keysHits[s] || s === 0) {
@@ -924,65 +1050,91 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       }
     } else if (currentSynthId === 'italodisco') {
       // Italo Disco '84 (driving octave bass, sparkly arps, laser Simmons fills)
-      if (s % 4 === 0) kick(t, 0.92);
-      if (s === 4 || s === 12) snare(t, 0.28, 0.2);
+      if (!breakdown && s % 4 === 0) kick(t, 0.92);
+      if (!breakdown && (s === 4 || s === 12)) snare(t, 0.28, 0.2);
       if (s % 4 === 2) hat(t, 0.085, 0.05);
-      const oct = s % 2 === 1 ? 12 : 0;
-      tone({ time: t, freq: midiToHz(root + oct), dur: sixteenth * 0.85, type: 'sawtooth', gain: 0.12, release: 0.03 });
-      const arpNote = root + 24 + tones[(s + pattern.arpOrder[s]) % tones.length];
+      else if (pattern.ghostHats[s]) hat(t, 0.032, 0.03);
+      if (!breakdown || s % 4 === 0) {
+        const oct = pattern.bassOct[s] ? 12 : s % 2 === 1 ? 12 : 0;
+        tone({ time: t, freq: midiToHz(root + oct), dur: sixteenth * 0.85, type: 'sawtooth', gain: breakdown ? 0.07 : 0.12, release: 0.03 });
+      }
+      const arpNote = root + 24 + tones[(s + pattern.arpOrder[s]) % tones.length] + (barSpec.section === 'B' ? 12 : 0);
       const arp = tone({ time: t, freq: midiToHz(arpNote), dur: sixteenth * 0.75, type: 'square', gain: 0.035, release: 0.04 });
       arp.connect(nodes.echoIn);
+      if (s === 0) {
+        tones.forEach((iv, i) => {
+          tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 15, type: 'sawtooth', gain: 0.014, attack: 0.35, release: 0.5, detune: i % 2 ? 8 : -8 });
+        });
+      }
       if (isFill && s >= 12) {
         tone({ time: t, freq: 520 - (s - 12) * 85, slideTo: 120, dur: sixteenth * 0.9, type: 'sine', gain: 0.14 });
       }
     } else if (currentSynthId === 'spookysynth') {
       // Seasonal Oct: Spooky organ arps & eerie theremin shimmer
-      if (s % 4 === 0) kick(t, 0.8);
-      if (s === 4 || s === 12) snare(t, 0.24, 0.25);
+      if (!breakdown && s % 4 === 0) kick(t, 0.8);
+      if (!breakdown && (s === 4 || s === 12)) snare(t, 0.24, 0.25);
       if (s % 2 === 0) hat(t, 0.04, 0.03);
-      if (s % 2 === 0) {
+      if (!breakdown && s % 2 === 0) {
         tone({ time: t, freq: midiToHz(root), dur: sixteenth * 1.6, type: 'sawtooth', gain: 0.11, release: 0.04 });
       }
-      const org = tone({ time: t, freq: midiToHz(root + 24 + tones[s % tones.length]), dur: sixteenth * 0.9, type: 'square', gain: 0.038, detune: s % 2 ? 12 : -12, release: 0.06 });
+      const org = tone({ time: t, freq: midiToHz(root + 24 + tones[pattern.arpOrder[s] % tones.length]), dur: sixteenth * 0.9, type: 'square', gain: 0.038, detune: s % 2 ? 12 : -12, release: 0.06 });
       org.connect(nodes.echoIn);
     } else if (currentSynthId === 'jinglesynth') {
-      // Seasonal Dec: Crisp sleigh-bell shaker + bright holiday chimes
-      if (s % 4 === 0) kick(t, 0.82);
-      if (s === 4 || s === 12) snare(t, 0.22, 0.16);
-      if (s % 2 === 1) hat(t, 0.075, 0.06);
-      if (s % 2 === 0) {
-        tone({ time: t, freq: midiToHz(root + (s % 4 === 2 ? 12 : 0)), dur: sixteenth * 1.4, type: 'triangle', gain: 0.2, release: 0.04 });
-      }
-      const bell = tone({ time: t, freq: midiToHz(root + 36 + tones[s % tones.length]), dur: sixteenth * 1.1, type: 'sine', gain: 0.055, release: 0.16 });
-      bell.connect(nodes.echoIn);
-    } else if (currentSynthId === 'sleighwave') {
-      // Seasonal 13-24 Dec: synthwave kit, sleigh-bell hats, warm pad, glockenspiel lead (seeded, original)
-      if (s % 4 === 0) kick(t, 0.85);
-      if (s === 4 || s === 12) snare(t, 0.26, 0.2);
-      if (isFill) snare(t, 0.14 + (s - 12) * 0.03, 0.08);
-      if (s % 2 === 0) sleighBell(t, s % 4 === 2 ? 0.07 : 0.04);
+      // Seasonal Dec: Sleigh bells, celesta/glockenspiel lead, warm festive pads (100% original seeded melodies)
+      if (!breakdown && s % 4 === 0) kick(t, 0.78);
+      if (!breakdown && (s === 4 || s === 12)) snare(t, 0.2, 0.16);
+      if (isFill) snare(t, 0.12 + (s - 12) * 0.03, 0.08);
+      if (s % 2 === 1) sleighBell(t, s % 4 === 3 ? 0.065 : 0.038);
       else if (pattern.ghostHats[s]) sleighBell(t, 0.022);
-      if (s % 2 === 0) {
+      if (!breakdown && s % 2 === 0) {
         const oct = pattern.bassOct[s] ? 12 : 0;
-        tone({ time: t, freq: midiToHz(root + oct), dur: sixteenth * 1.6, type: 'sawtooth', gain: 0.1, release: 0.04 });
+        tone({ time: t, freq: midiToHz(root + oct), dur: sixteenth * 1.4, type: 'triangle', gain: 0.18, release: 0.05 });
       }
       if (s === 0) {
         tones.forEach((iv, i) => {
-          tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 15, type: 'triangle', gain: 0.03, attack: 0.35, release: 0.7, detune: i % 2 ? 7 : -7 });
+          tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 15, type: 'triangle', gain: 0.026, attack: 0.3, release: 0.7, detune: i % 2 ? 7 : -7 });
+          tone({ time: t, freq: midiToHz(root + 24 + iv), dur: sixteenth * 14, type: 'sine', gain: 0.012, attack: 0.4, release: 0.6 });
         });
       }
-      if (s % 4 === 3) {
-        tone({ time: t, freq: midiToHz(root + 24 + tones[pattern.arpOrder[s] % tones.length]), dur: sixteenth * 0.6, type: 'square', gain: 0.018, release: 0.05 });
+      if (s % 2 === 0) {
+        const chime = tone({ time: t, freq: midiToHz(root + 24 + tones[pattern.arpOrder[s] % tones.length]), dur: sixteenth * 1.1, type: 'sine', gain: 0.032, release: 0.16 });
+        chime.connect(nodes.echoIn);
       }
-      const deg = pattern.lead[(bar % 2) * 16 + s];
+      const deg = pattern.lead[s];
       if (deg >= 0) {
         const keyRoot = track().root + keyShift;
-        glock(t, keyRoot + 36 + PENTA[deg % 5] + 12 * Math.floor(deg / 5), 0.055);
+        glock(t, keyRoot + 36 + PENTA[deg % 5] + 12 * Math.floor(deg / 5), 0.058);
+      }
+    } else if (currentSynthId === 'sleighwave') {
+      // Seasonal 13-24 Dec: Swung 6/8 waltz feel (12 steps/bar), sleigh bells, warm pads, celesta/glockenspiel lead
+      if (!breakdown && s === 0) kick(t, 0.78);
+      if (!breakdown && s === 6) snare(t, 0.18, 0.16);
+      if (isFill && s >= 8) snare(t, 0.1 + (s - 8) * 0.025, 0.08);
+      if (s % 2 === 0) sleighBell(t, s === 0 || s === 6 ? 0.068 : 0.034);
+      else if (pattern.ghostHats[s]) sleighBell(t, 0.02);
+      if (!breakdown && (s === 0 || s === 3 || s === 6 || s === 9)) {
+        const bassOffset = s === 3 || s === 9 ? tones[1 % tones.length] : 0;
+        tone({ time: t, freq: midiToHz(root + bassOffset), dur: sixteenth * 1.8, type: 'triangle', gain: 0.18, release: 0.06 });
+      }
+      if (s === 0) {
+        tones.forEach((iv, i) => {
+          tone({ time: t, freq: midiToHz(root + 12 + iv), dur: sixteenth * 11, type: 'triangle', gain: 0.034, attack: 0.32, release: 0.75, detune: i % 2 ? 8 : -8 });
+          tone({ time: t, freq: midiToHz(root + 24 + iv), dur: sixteenth * 10, type: 'sine', gain: 0.012, attack: 0.4, release: 0.65 });
+        });
+      }
+      if (s % 2 === 0) {
+        const harp = tone({ time: t, freq: midiToHz(root + 24 + tones[pattern.arpOrder[s] % tones.length]), dur: sixteenth * 0.9, type: 'sine', gain: 0.024, release: 0.12 });
+        harp.connect(nodes.echoIn);
+      }
+      const deg = pattern.lead[s];
+      if (deg >= 0) {
+        const keyRoot = track().root + keyShift;
+        glock(t, keyRoot + 36 + PENTA[deg % 5] + 12 * Math.floor(deg / 5), 0.06);
       }
     } else {
       // vaporwave elevator / retrowave / cyberpunk ambient pad fallback
-      if (s === 0 || s === 8) kick(t, 0.55);
-      if (s === 4 || s === 12) snare(t, 0.14, 0.45);
+      if (!breakdown && (s === 0 || s === 8)) kick(t, 0.55);
+      if (!breakdown && (s === 4 || s === 12)) snare(t, 0.14, 0.45);
       if (isFill) snare(t, 0.06, 0.2);
       if (s % 4 === 2) hat(t, 0.02, 0.05);
       if (s === 0) {
@@ -1008,12 +1160,13 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       }
       return;
     }
-    const sixteenth = 60 / station().bpm / 4;
+    const st = station();
+    const stepDur = st.stepsPerBar === 12 ? 60 / st.bpm / 3 : 60 / st.bpm / 4;
     // If the tab stalled, jump forward instead of bursting a backlog of notes
     if (nextStepTime < ctx.currentTime - 0.5) nextStepTime = ctx.currentTime + 0.05;
     while (nextStepTime < ctx.currentTime + LOOKAHEAD_SEC) {
       scheduleStep(step, nextStepTime);
-      nextStepTime += sixteenth;
+      nextStepTime += stepDur;
       step += 1;
     }
   }
@@ -1200,7 +1353,7 @@ export function createMusicEngine({ onTrack, onPlay, onPause, onNext, onPrev } =
       if (!playing || !nodes) return;
       if (type === 'combo') {
         const c = Math.max(1, Number(payload) || 1);
-        const bar = Math.floor(step / 16);
+        const bar = Math.floor(step / (station().stepsPerBar || 16));
         if (c > lastCombo) {
           if (c >= 5) dropQueued = true;
           else if (c >= 3) riserQueued = true;

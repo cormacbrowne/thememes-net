@@ -711,7 +711,7 @@
 }
 
 .tm-crush2-stat strong {
-  color: var(--tm-amber);
+  color: var(--tm-cyan-hot);
   font-size: 13px;
 }
 
@@ -818,7 +818,25 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  transition: transform 0.12s ease;
+  transition: transform 0.09s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.tm-crush2-candy.is-falling {
+  animation: tmCrushTileDrop 110ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tm-crush2-board-wrap.is-turbo .tm-crush2-candy.is-falling {
+  animation-duration: 60ms;
+}
+
+@keyframes tmCrushTileDrop {
+  from {
+    transform: translateY(calc(var(--drop-rows, 1) * -100%));
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 .tm-crush2-candy.cassette {
@@ -997,6 +1015,56 @@
   color: var(--tm-pink-hot);
 }
 
+.tm-crush2-turbo-pill {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 102px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: rgba(9, 13, 28, 0.9);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 48%, transparent);
+}
+
+.tm-crush2-turbo-pill.overdrive {
+  border-color: var(--tm-cyan);
+  background: linear-gradient(135deg, rgba(11, 52, 64, 0.9), rgba(61, 16, 40, 0.85));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tm-cyan) 45%, transparent);
+}
+
+.tm-crush2-turbo-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: var(--tm-text-xs);
+  font-weight: 900;
+  color: var(--tm-cyan-hot);
+  margin-bottom: 3px;
+}
+
+.tm-crush2-turbo-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--tm-cyan), var(--tm-pink));
+  transition: width 0.16s ease-out;
+}
+
+.tm-crush2-combo-badge {
+  padding: 2px 8px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid var(--tm-pink);
+  background: color-mix(in srgb, var(--tm-pink) 20%, var(--tm-night-0));
+  color: var(--tm-pink-hot);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+}
+
+.tm-crush2-board-wrap.is-turbo .tm-crush2-grid {
+  border-color: var(--tm-cyan);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--tm-cyan) 45%, transparent),
+    inset 0 0 16px color-mix(in srgb, var(--tm-pink) 22%, transparent);
+}
+
 /* ==========================================
    MEME MATCH LIVE BOARD ANIMATIONS & DISCO FEVER
    ========================================== */
@@ -1065,13 +1133,13 @@
 
 @keyframes tmCrushCandyBurst {
   0% { transform: scale(1); filter: brightness(1); }
-  60% { transform: scale(1.26); filter: brightness(1.75); box-shadow: 0 0 18px #ffffff; }
+  60% { transform: scale(1.26); }
   100% { transform: scale(0.35); opacity: 0.15; }
 }
 
 .tm-crush2-cell.hint-glow .tm-crush2-candy {
   animation: tmCrushHintPulse 0.85s ease-in-out infinite;
-  border-color: var(--tm-amber) !important;
+  border-color: var(--tm-cyan-hot) !important;
 }
 
 /* Full-Row & Full-Column Laser Beams */
@@ -1081,7 +1149,7 @@
   right: 0;
   height: 14px;
   transform: translateY(-50%);
-  background: linear-gradient(180deg, rgba(25, 240, 255, 0), var(--tm-cyan), #ffffff, var(--tm-pink), rgba(255, 46, 136, 0));
+  background: linear-gradient(180deg, rgba(25, 240, 255, 0), var(--tm-cyan), var(--tm-cyan-hot), var(--tm-pink), rgba(255, 46, 136, 0));
   box-shadow: 0 0 20px var(--tm-cyan);
   pointer-events: none;
   z-index: 8;
@@ -1094,7 +1162,7 @@
   bottom: 0;
   width: 14px;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, rgba(25, 240, 255, 0), var(--tm-cyan), #ffffff, var(--tm-pink), rgba(255, 46, 136, 0));
+  background: linear-gradient(90deg, rgba(25, 240, 255, 0), var(--tm-cyan), var(--tm-cyan-hot), var(--tm-pink), rgba(255, 46, 136, 0));
   box-shadow: 0 0 20px var(--tm-cyan);
   pointer-events: none;
   z-index: 8;
@@ -1211,4 +1279,70 @@
   .tm-crush2-prize-btn {
     min-height: 44px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-crush2-board-shake,
+  .tm-crush2-candy.candy-pop,
+  .tm-crush2-candy.is-falling,
+  .tm-crush2-cell.hint-glow .tm-crush2-candy,
+  .tm-crush2-laser-h,
+  .tm-crush2-laser-v,
+  .tm-crush2-bomb-ring,
+  .tm-crush2-cell-popup,
+  .tm-crush2-center-callout,
+  .tm-crush2-fever-pill.overdrive {
+    animation: none;
+  }
+  .tm-crush2-candy {
+    transition: none;
+  }
+}
+
+[data-reduced-motion='on'] .tm-crush2-board-shake,
+[data-reduced-motion='on'] .tm-crush2-candy.is-falling,
+[data-reduced-motion='on'] .tm-crush2-fever-pill.overdrive,
+.tm-calm .tm-crush2-board-shake,
+.tm-calm .tm-crush2-candy.is-falling,
+.tm-calm .tm-crush2-fever-pill.overdrive,
+.tm-lite-perf .tm-crush2-board-shake,
+.tm-lite-perf .tm-crush2-candy.is-falling,
+.tm-lite-perf .tm-crush2-fever-pill.overdrive {
+  animation: none;
+}
+
+/* Photosensitivity: TURBO cascades can fire every ~160ms, so under the in-app reduced-motion
+   switch, Calm and lite mode the pop/laser/bomb/hint effects do not animate at all. */
+[data-reduced-motion='on'] .tm-crush2-candy.candy-pop,
+[data-reduced-motion='on'] .tm-crush2-laser-h,
+[data-reduced-motion='on'] .tm-crush2-laser-v,
+[data-reduced-motion='on'] .tm-crush2-bomb-ring,
+[data-reduced-motion='on'] .tm-crush2-cell.hint-glow .tm-crush2-candy,
+.tm-calm .tm-crush2-candy.candy-pop,
+.tm-calm .tm-crush2-laser-h,
+.tm-calm .tm-crush2-laser-v,
+.tm-calm .tm-crush2-bomb-ring,
+.tm-calm .tm-crush2-cell.hint-glow .tm-crush2-candy,
+.tm-lite-perf .tm-crush2-candy.candy-pop,
+.tm-lite-perf .tm-crush2-laser-h,
+.tm-lite-perf .tm-crush2-laser-v,
+.tm-lite-perf .tm-crush2-bomb-ring,
+.tm-lite-perf .tm-crush2-cell.hint-glow .tm-crush2-candy {
+  animation: none;
+}
+[data-reduced-motion='on'] .tm-crush2-laser-h,
+[data-reduced-motion='on'] .tm-crush2-laser-v,
+[data-reduced-motion='on'] .tm-crush2-bomb-ring,
+.tm-calm .tm-crush2-laser-h,
+.tm-calm .tm-crush2-laser-v,
+.tm-calm .tm-crush2-bomb-ring,
+.tm-lite-perf .tm-crush2-laser-h,
+.tm-lite-perf .tm-crush2-laser-v,
+.tm-lite-perf .tm-crush2-bomb-ring {
+  display: none;
+}
+
+.tm-lite-perf .tm-crush2-cabinet,
+.tm-lite-perf .tm-crush2-board-wrap.is-turbo .tm-crush2-grid {
+  box-shadow: none;
 }

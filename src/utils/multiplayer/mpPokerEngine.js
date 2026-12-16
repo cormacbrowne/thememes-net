@@ -1,12 +1,12 @@
 /**
- * Multiplayer Texas Hold'em (2–4 players), run by the room host. Pure functions:
+ * Multiplayer Texas Hold'em (2–8 players), run by the room host. Pure functions:
  * every call returns a new state (or null when nothing changed). Table chips only.
  */
 import { createShuffledDeck, evaluateBestHoldemHand, compareHandScores } from '../pokerEngine';
 
 export const MP_POKER = {
   minPlayers: 2,
-  maxPlayers: 4,
+  maxPlayers: 8,
   startChips: 1000,
   smallBlind: 10,
   bigBlind: 20,
@@ -365,6 +365,64 @@ export function pokerTick(prev, now = Date.now()) {
   return pokerReduce(prev, { from: x.id, type }, now);
 }
 
+/** Throttle host full-state broadcasts on busy 8-player tables while flushing phase/hand transitions immediately. */
+export function createPokerBroadcastThrottle(onEmit, minIntervalMs = 120) {
+  let lastSentAt = -Infinity;
+  let lastPhase = null;
+  let lastHandNo = -1;
+  let pendingState = null;
+  let timerId = null;
+
+  const emitNow = (state, now) => {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+    pendingState = null;
+    lastSentAt = now;
+    lastPhase = state?.phase ?? null;
+    lastHandNo = state?.handNo ?? -1;
+    onEmit?.(state);
+  };
+
+  return {
+    push(state, now = Date.now(), force = false) {
+      if (!state) return false;
+      const isTransition = state.phase !== lastPhase || state.handNo !== lastHandNo;
+      if (force || isTransition || now - lastSentAt >= minIntervalMs) {
+        emitNow(state, now);
+        return true;
+      }
+      pendingState = state;
+      if (timerId === null && typeof setTimeout === 'function') {
+        const waitMs = Math.max(0, minIntervalMs - (now - lastSentAt));
+        timerId = setTimeout(() => {
+          timerId = null;
+          if (pendingState) emitNow(pendingState, Date.now());
+        }, waitMs);
+      }
+      return false;
+    },
+    flush(now = Date.now()) {
+      if (!pendingState) return false;
+      emitNow(pendingState, now);
+      return true;
+    },
+    reset() {
+      // Send any pending state first so a reset never swallows the latest table state.
+      if (pendingState) emitNow(pendingState, Date.now());
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      pendingState = null;
+      lastSentAt = -Infinity;
+      lastPhase = null;
+      lastHandNo = -1;
+    }
+  };
+}
+
 /** Presence changed: mark seats away / back, give empty seats to newcomers (dealt next hand). */
 export function pokerSyncPlayers(prev, players) {
   const present = new Map(players.map((p) => [p.id, p]));
@@ -395,4 +453,65 @@ export function pokerSyncPlayers(prev, players) {
     });
   }
   return changed ? s : null;
+}
+
+// ---------------------------------------------------------------- privacy (16 Dec 2026)
+// The host's browser holds the full table, but what it broadcasts must not carry the deck or
+// anyone's hole cards: every browser in the room receives every broadcast. pokerRedact splits a
+// state into the public table plus one secret per seated player (their two cards), which the
+// room seals to that player. Cards a showdown turns face-up stay public.
+
+/** { pub, secrets }: pub has no deck and face-down cards as nulls; secrets maps player id -> hole. */
+export function pokerRedact(state) {
+  if (!state || !Array.isArray(state.seats)) return { pub: state, secrets: {} };
+  const shown = new Set(state.phase === 'showdown' ? state.result?.reveal || [] : []);
+  const secrets = {};
+  const pub = {
+    ...state,
+    deck: [],
+    redacted: true,
+    seats: state.seats.map((x) => {
+      const hole = Array.isArray(x.hole) ? x.hole : [];
+      if (shown.has(x.id) || hole.length === 0) return x;
+      if (!x.bot) secrets[x.id] = hole;
+      return { ...x, hole: hole.map(() => null) };
+    })
+  };
+  return { pub, secrets };
+}
+
+/** Puts my own cards back into the public table I received (only if they still fit my seat). */
+export function pokerMergeSecret(pub, playerId, hole) {
+  if (!pub || !Array.isArray(pub.seats) || !Array.isArray(hole)) return pub;
+  const i = pub.seats.findIndex((x) => x.id === playerId);
+  if (i < 0 || pub.seats[i].hole.length !== hole.length) return pub;
+  const seats = pub.seats.slice();
+  seats[i] = { ...seats[i], hole };
+  return { ...pub, seats };
+}
+
+/**
+ * A new host only has the public table: no deck and no one else's cards. Mid-hand, that hand
+ * cannot be finished fairly, so every chip put in this hand goes back and a fresh hand is dealt
+ * from the same button. Between hands, the table carries on as it is.
+ */
+export function pokerRecover(pub, now = Date.now()) {
+  if (!pub || !Array.isArray(pub.seats)) return pub;
+  const s = clone(pub);
+  delete s.redacted;
+  if (s.phase !== 'hand') {
+    s.seats.forEach((x) => {
+      if (!(s.result?.reveal || []).includes(x.id)) x.hole = [];
+    });
+    return s;
+  }
+  s.seats.forEach((x) => {
+    x.chips += x.total;
+    x.total = 0;
+    x.bet = 0;
+  });
+  s.dealer = (s.dealer - 1 + s.seats.length) % s.seats.length;
+  const next = dealHand(s, now);
+  log(next, '🔁 New host: last hand cancelled, all bets returned.');
+  return next;
 }

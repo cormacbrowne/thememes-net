@@ -85,6 +85,9 @@ describe('Dyno Duel share links: QA bypasses (T-072)', () => {
     ['film car', { n: 'General Lee' }],
     ['misspelt brand', { n: 'Porshe Pain' }],
     ['squashed swear', { n: 'Shitbox' }],
+    ...['Cunt', 'C u n t', 'Kunt', 'Fvck', 'Phuk', 'Hitler', 'Nazi', 'Heil', 'Porsch', 'Bugati', 'Corvett', 'Koenigseg', 'Beetle', 'DMC-12', 'Civic', 'Diablo Run'].map(
+      (n) => [`swear/hate/brand ${n}`, { n }]
+    ),
     ['OutRun trademark', { n: 'Outrun Turbo' }],
     ['brand + model (mini)', { n: 'Mini Cooper S' }],
     ['brand + model (seat ibiza)', { n: 'Seat Ibiza GT' }],
@@ -94,7 +97,7 @@ describe('Dyno Duel share links: QA bypasses (T-072)', () => {
     expect(decodeDynoShare(rawCode({ ...base, ...over })).ok).toBe(false);
   });
 
-  it.each(['Freelancer', 'Gaston', 'Dodger', 'Trolls', 'Seat Belt', 'Mini Bolt', 'Vector Ghost', 'Hector'])(
+  it.each(['Freelancer', 'Gaston', 'Dodger', 'Trolls', 'Seat Belt', 'Mini Bolt', 'Vector Ghost', 'Hector', 'Swanky Comet', 'Mad McKay', 'Supranova', 'Scunthorpe Flyer'])(
     'allows harmless name %s',
     (n) => {
       expect(decodeDynoShare(rawCode({ ...base, n })).ok).toBe(true);

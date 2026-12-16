@@ -197,13 +197,14 @@ export const DYNO_SHARE_BLOCKED_TERMS = [
   'bitch', 'bastard', 'bollocks', 'bugger', 'bloody', 'damn', 'dick', 'cock', 'prick', 'twat',
   'wank', 'wanker', 'tosser', 'knob', 'bellend', 'tits', 'boobs', 'sex', 'sexy', 'porn', 'nude',
   'poo', 'poop', 'fart', 'butt', 'slag', 'slut', 'hoe', 'pussy', 'balls', 'nob', 'minge',
+  'cunt', 'kunt', 'heil', 'kkk', 'isis', 'civic', 'diablo', 'dmc', 'beetle',
   'drunk', 'beer', 'vodka', 'weed', 'cocaine', 'drugs',
   // Real car makes, famous models and motoring trademarks.
   'ferrari', 'lamborghini', 'lambo', 'porsche', 'delorean', 'tesla', 'bmw', 'mercedes', 'benz',
-  'audi', 'volkswagen', 'vw', 'ford', 'mustang', 'chevrolet', 'chevy', 'corvette', 'camaro',
+  'audi', 'volkswagen', 'vw', 'ford', 'mustang', 'chevrolet', 'chevy', 'corvett', 'camaro',
   'dodge', 'viper', 'toyota', 'supra', 'honda', 'nissan', 'skyline', 'gtr', 'mazda', 'subaru',
   'mitsubishi', 'lancer', 'lexus', 'jaguar', 'aston', 'astonmartin', 'mclaren', 'bugatti',
-  'pagani', 'koenigsegg', 'maserati', 'alfa', 'alfaromeo', 'fiat', 'lotus', 'bentley',
+  'pagani', 'koenigseg', 'maserati', 'alfa', 'alfaromeo', 'fiat', 'lotus', 'bentley',
   'rollsroyce', 'rolls', 'jeep', 'landrover', 'rangerover', 'volvo', 'saab', 'peugeot', 'renault',
   'citroen', 'vauxhall', 'opel', 'kia', 'hyundai', 'cadillac', 'buick', 'pontiac',
   'firebird', 'plymouth', 'chrysler', 'lincoln', 'hummer', 'rivian', 'polestar', 'datsun',
@@ -223,16 +224,16 @@ function squashLetters(text) {
 // Caught even inside other words or misspelt ('Shitbox', 'F-E-R-R-A-R-I', 'Ferari'). Only distinctive
 // names go here: short or everyday words ('aston', 'dodge', 'rolls', 'lancer') would block innocent names.
 const SQUASHED_BRANDS = [
-  'fuck', 'phuck', 'fuk', 'shit', 'wank', 'twat', 'bitch', 'bollock', 'bellend', 'arsehole', 'asshole',
-  'ferrari', 'ferari', 'lamborghini', 'lamborgini', 'lambo', 'porsche', 'porshe', 'delorean', 'tesla',
-  'mercedes', 'volkswagen', 'chevrolet', 'chevy', 'corvette', 'camaro', 'toyota', 'supra',
+  'fuck', 'phuck', 'fuk', 'fvck', 'phuk', 'shit', 'twat', 'hitler', 'nazi', 'swastika', 'bitch', 'bollock', 'bellend', 'arsehole', 'asshole',
+  'ferrari', 'ferari', 'lamborghini', 'lamborgini', 'lambo', 'porsch', 'porshe', 'delorean', 'tesla',
+  'mercedes', 'volkswagen', 'chevrolet', 'chevy', 'corvette', 'camaro', 'toyota',
   'nissan', 'skyline', 'mazda', 'subaru', 'mitsubishi', 'lexus', 'astonmartin', 'mclaren',
-  'bugatti', 'veyron', 'chiron', 'pagani', 'koenigsegg', 'maserati', 'alfaromeo', 'bentley',
+  'bugati', 'veyron', 'chiron', 'pagani', 'koenigsegg', 'maserati', 'alfaromeo', 'bentley',
   'rollsroyce', 'landrover', 'rangerover', 'peugeot', 'renault', 'citroen', 'vauxhall', 'hyundai',
   'cadillac', 'pontiac', 'firebird', 'chrysler', 'hummer', 'rivian', 'polestar', 'datsun', 'trabant',
-  'kawasaki', 'ducati', 'harley', 'testarossa', 'countach', 'diablo', 'murcielago', 'huracan',
-  'aventador', 'cybertruck', 'civic', 'golfgti', 'herbie', 'batmobile', 'knightrider',
-  'mcqueen', 'eleanor', 'generallee', 'ectoi', 'dmc', 'bumblebee', 'optimus', 'transformer',
+  'kawasaki', 'ducati', 'harley', 'testarossa', 'countach', 'murcielago', 'huracan',
+  'aventador', 'cybertruck', 'golfgti', 'herbie', 'batmobile', 'knightrider',
+  'mcqueen', 'eleanor', 'generallee', 'ectoi', 'bumblebee', 'optimus', 'transformer',
   'hotwheels', 'matchbox', 'granturismo', 'needforspeed', 'nascar', 'topgear', 'fastandfurious',
   ['top', 'trumps'].join('')
 ].map(squashLetters);

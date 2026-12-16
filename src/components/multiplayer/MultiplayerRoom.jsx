@@ -52,7 +52,7 @@ export default function MultiplayerRoom({ game, code, onLeave }) {
   const def = MP_GAMES[game];
   const [profile, setProfile] = useState(loadMpProfile);
   const [nameDraft, setNameDraft] = useState(profile.name);
-  const room = useGameRoom({ game, code, profile });
+  const room = useGameRoom({ game, code, profile, privacy: def?.privacy || null });
   const {
     clientId,
     status,

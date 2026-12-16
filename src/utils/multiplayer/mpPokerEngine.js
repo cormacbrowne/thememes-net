@@ -454,3 +454,63 @@ export function pokerSyncPlayers(prev, players) {
   }
   return changed ? s : null;
 }
+
+// ---------------------------------------------------------------- privacy (16 Dec 2026)
+// The host's browser holds the full table, but what it broadcasts must not carry the deck or
+// anyone's hole cards: every browser in the room receives every broadcast. pokerRedact splits a
+// state into the public table plus one secret per seated player (their two cards), which the
+// room seals to that player. Cards a showdown turns face-up stay public.
+
+/** { pub, secrets }: pub has no deck and face-down cards as nulls; secrets maps player id -> hole. */
+export function pokerRedact(state) {
+  if (!state || !Array.isArray(state.seats)) return { pub: state, secrets: {} };
+  const shown = new Set(state.phase === 'showdown' ? state.result?.reveal || [] : []);
+  const secrets = {};
+  const pub = {
+    ...state,
+    deck: [],
+    redacted: true,
+    seats: state.seats.map((x) => {
+      const hole = Array.isArray(x.hole) ? x.hole : [];
+      if (shown.has(x.id) || hole.length === 0) return x;
+      if (!x.bot) secrets[x.id] = hole;
+      return { ...x, hole: hole.map(() => null) };
+    })
+  };
+  return { pub, secrets };
+}
+
+/** Puts my own cards back into the public table I received (only if they still fit my seat). */
+export function pokerMergeSecret(pub, playerId, hole) {
+  if (!pub || !Array.isArray(pub.seats) || !Array.isArray(hole)) return pub;
+  const i = pub.seats.findIndex((x) => x.id === playerId);
+  if (i < 0 || pub.seats[i].hole.length !== hole.length) return pub;
+  const seats = pub.seats.slice();
+  seats[i] = { ...seats[i], hole };
+  return { ...pub, seats };
+}
+
+/**
+ * A new host only has the public table: no deck and no one else's cards. Mid-hand, that hand
+ * cannot be finished fairly, so every chip put in this hand goes back and a fresh hand is dealt
+ * from the same button. Between hands, the table carries on as it is.
+ */
+export function pokerRecover(pub, now = Date.now()) {
+  if (!pub || !Array.isArray(pub.seats)) return pub;
+  const s = clone(pub);
+  delete s.redacted;
+  if (s.phase !== 'hand') {
+    s.seats.forEach((x) => {
+      if (!(s.result?.reveal || []).includes(x.id)) x.hole = [];
+    });
+    return s;
+  }
+  s.seats.forEach((x) => {
+    x.chips += x.total;
+    x.total = 0;
+    x.bet = 0;
+  });
+  s.dealer = (s.dealer - 1 + s.seats.length) % s.seats.length;
+  log(s, '🔁 New host: that hand was cancelled and all bets returned.');
+  return dealHand(s, now);
+}

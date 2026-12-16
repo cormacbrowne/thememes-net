@@ -36,7 +36,7 @@ function Seat({ seat, isMe, isTurn, isDealer, reveal, winner, bestIds, now, dead
       <div className="tm-mp-pk-cards">
         {seat.hole.length > 0 ? (
           seat.hole.map((c, i) => (
-            <MpCard key={i} card={showCards ? c : null} hidden={!showCards} small={!isMe} glow={bestIds?.has(c.id)} />
+            <MpCard key={i} card={showCards ? c : null} hidden={!showCards} small={!isMe} glow={!!c && bestIds?.has(c.id)} />
           ))
         ) : (
           <span className="tm-mp-pk-sitout">{seat.out ? 'Out of chips' : seat.away ? 'Away' : 'Next hand'}</span>

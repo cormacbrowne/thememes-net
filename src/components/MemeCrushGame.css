@@ -194,8 +194,8 @@
 /* Neon Meme Match Turbo-Charged Effects */
 @keyframes tmFeverCabinetGlow {
   0%, 100% {
-    border-color: var(--tm-amber);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 38px rgba(255, 184, 0, 0.45);
+    border-color: var(--tm-pink);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 38px rgba(255, 46, 136, 0.48);
   }
   50% {
     border-color: var(--tm-cyan);
@@ -672,12 +672,17 @@
 }
 
 .tm-crush2-lvl-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--tm-text-soft);
-  font-size: 10.5px;
+  font-size: var(--tm-text-xs);
   font-weight: 900;
-  padding: 3px 8px;
+  padding: var(--tm-space-1) var(--tm-space-3);
   border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
@@ -686,7 +691,7 @@
 
 .tm-crush2-lvl-pill.active {
   background: var(--crush-accent);
-  border-color: var(--tm-amber);
+  border-color: var(--tm-cyan-hot);
   color: var(--tm-night-0);
   box-shadow: 0 0 10px var(--crush-accent);
 }
@@ -1080,8 +1085,12 @@
 }
 
 .tm-crush2-fever-pill.overdrive {
-  border-color: var(--tm-amber);
-  background: linear-gradient(135deg, rgba(88, 28, 135, 0.85), rgba(124, 45, 18, 0.85));
+  border-color: var(--tm-pink);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tm-pink) 30%, var(--tm-night-1)),
+    color-mix(in srgb, var(--tm-cyan) 22%, var(--tm-night-2))
+  );
   animation: tmReactorPulse 0.9s ease-in-out infinite;
 }
 
@@ -1090,7 +1099,7 @@
   justify-content: space-between;
   font-size: 9.5px;
   font-weight: 900;
-  color: var(--tm-amber);
+  color: var(--tm-pink-hot);
   margin-bottom: 3px;
 }
 
@@ -1103,13 +1112,13 @@
 
 .tm-crush2-fever-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--tm-cyan), var(--tm-pink), var(--tm-amber));
+  background: linear-gradient(90deg, var(--tm-cyan), var(--tm-pink-hot), var(--tm-pink));
   transition: width 0.25s ease;
 }
 
 .tm-crush2-board-fever .tm-crush2-grid {
-  border-color: var(--tm-amber) !important;
-  box-shadow: 0 0 24px rgba(255, 184, 0, 0.45), inset 0 0 18px rgba(255, 46, 136, 0.28) !important;
+  border-color: var(--tm-pink) !important;
+  box-shadow: 0 0 24px rgba(255, 46, 136, 0.48), inset 0 0 18px rgba(25, 240, 255, 0.3) !important;
 }
 
 @keyframes tmCrushBoardShake {

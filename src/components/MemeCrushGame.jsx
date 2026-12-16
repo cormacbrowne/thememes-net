@@ -1019,7 +1019,7 @@ export default function MemeCrushGame({
                   turboNow
                     ? '#19f0ff'
                     : feverMult > 1
-                    ? '#facc15'
+                    ? '#ff2e88'
                     : cascadeStep >= 3
                     ? '#f472b6'
                     : '#00f3ff'
@@ -1103,7 +1103,7 @@ export default function MemeCrushGame({
                 id: `call-${uidSeq++}`,
                 text: '🕺 DISCO FEVER!',
                 sub: '2× SCORE + FREE SPECIAL CANDY!',
-                color: '#facc15'
+                color: '#ff2e88'
               });
               // Upgrade a random regular candy on the board into a Special Candy!
               const regularCoords = [];

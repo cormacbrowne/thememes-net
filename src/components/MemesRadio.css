@@ -33,7 +33,7 @@
 .tm-radio-beacon::after {
   content: '';
   position: absolute;
-  inset: -4px;
+  inset: 0;
   border-radius: inherit;
   border: 2px solid var(--tm-cyan);
   pointer-events: none;
@@ -59,12 +59,20 @@
 }
 
 @media (max-width: 480px) {
-  .tm-radio-toggle {
-    padding: 6px 10px;
+  .tm-radio-toggle,
+  .tm-radio-toggle.tm-fixed-icon-btn,
+  .tm-radio-toggle.tm-gs-btn,
+  .tm-radio-toggle.tm-reels-pill-btn {
+    min-height: 44px;
+    height: 44px;
+    min-width: 44px;
+    width: auto;
+    padding: 0 var(--tm-space-3);
     gap: 5px;
+    flex-shrink: 0;
   }
   .tm-radio-state-label {
-    font-size: var(--tm-text-xs);
+    font-size: var(--tm-text-sm);
   }
   /* 390px: "▶ SOUND" only, so the ticker beside it stays on one line. */
   .tm-radio-label-extra {
@@ -75,8 +83,10 @@
 /* index.css squeezes fixed-bar icon buttons to 32px on phones; the sound toggle keeps a 44px tap target. */
 .tm-fixed-bar-right .tm-radio-toggle.tm-fixed-icon-btn {
   width: auto;
+  min-width: 44px;
   min-height: 44px;
   height: 44px;
+  padding: 0 var(--tm-space-3);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -404,7 +414,8 @@
 .tm-radio-toggle.tm-fixed-icon-btn {
   width: auto;
   min-width: 44px;
-  padding: 0 10px;
+  min-height: 44px;
+  padding: 0 var(--tm-space-3);
 }
 
 .tm-radio-chevron-btn {
@@ -431,7 +442,8 @@
 }
 
 @media (max-width: 480px) {
-  .tm-nav .tm-radio-eq-quick-btn {
+  .tm-nav .tm-radio-eq-quick-btn,
+  .tm-fixed-bar-right .tm-radio-eq-quick-btn {
     display: none !important;
   }
 }
@@ -440,7 +452,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  width: min(304px, calc(100vw - 16px));
+  width: min(360px, calc(100vw - 16px));
   z-index: 1250;
   background: linear-gradient(165deg, rgba(11, 15, 34, 0.98), rgba(24, 11, 44, 0.98));
   border: 1.5px solid var(--tm-cyan);
@@ -473,12 +485,14 @@
 
 .tm-radio-pop-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 6px 8px;
 }
 
 .tm-radio-pop-now {
+  flex: 1 1 200px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -486,13 +500,16 @@
 }
 
 .tm-radio-pop-kicker {
-  font-size: 10.5px;
+  font-size: var(--tm-text-xs);
   font-weight: 800;
-  color: var(--tm-amber);
+  color: var(--tm-cyan-hot);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tm-radio-pop-track {
-  font-size: 11.5px;
+  font-size: var(--tm-text-sm);
   font-weight: 900;
   color: var(--tm-text);
   white-space: nowrap;

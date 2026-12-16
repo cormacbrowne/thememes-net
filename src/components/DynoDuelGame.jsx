@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DYNO_SILHOUETTES, DYNO_STARTER_CARDS, DYNO_STATS } from '../data/dynoDuelCards.js';
 import {
   DYNO_STAT_BUDGET,
@@ -80,10 +80,21 @@ function readIncomingCar() {
 export default function DynoDuelGame() {
   const [tab, setTab] = useState('duel'); // 'duel' | 'builder'
   const [incoming, setIncomingState] = useState(readIncomingCar);
-  const setIncoming = (next) => {
+  // Where keyboard focus goes once the share panel closes (its buttons disappear).
+  const [focusAfterIncoming, setFocusAfterIncoming] = useState(null); // 'msg' | 'title' | null
+  const builderMsgRef = useRef(null);
+  const titleRef = useRef(null);
+  const setIncoming = (next, focusTo = 'title') => {
     pendingIncoming = next;
     setIncomingState(next);
+    if (!next) setFocusAfterIncoming(focusTo);
   };
+  useEffect(() => {
+    if (!focusAfterIncoming) return;
+    const el = focusAfterIncoming === 'msg' ? builderMsgRef.current : titleRef.current;
+    el?.focus();
+    setFocusAfterIncoming(null);
+  }, [focusAfterIncoming]);
   const [customCards, setCustomCards] = useState(loadCustomDynoCards);
   const allCards = useMemo(() => [...DYNO_STARTER_CARDS, ...customCards], [customCards]);
   const [match, setMatch] = useState(() => createDynoMatch(allCards));
@@ -202,7 +213,7 @@ export default function DynoDuelGame() {
     }
     setCustomCards(res.cards);
     setMatch(createDynoMatch([...DYNO_STARTER_CARDS, ...res.cards]));
-    setIncoming(null);
+    setIncoming(null, 'msg');
     setTab('builder');
     setBuilderErr('');
     setBuilderMsg(`Added ${incoming.card.name} to your garage. Delete it any time.`);
@@ -247,7 +258,7 @@ export default function DynoDuelGame() {
 
         <header className="tm-dyno-hero">
           <div>
-            <h1>Neon Dyno Duel</h1>
+            <h1 ref={titleRef} tabIndex={-1}>Neon Dyno Duel</h1>
             <p>Solo fictional car stat clashes against CPU Rival. Every car balances to 100 dyno points.</p>
           </div>
           <button type="button" className="tm-dyno-btn" onClick={() => handleNewMatch()}>
@@ -529,7 +540,7 @@ export default function DynoDuelGame() {
             )}
 
             {builderErr && <p className="tm-dyno-msg is-err" role="alert">{builderErr}</p>}
-            {builderMsg && <p className="tm-dyno-msg" role="status">{builderMsg}</p>}
+            {builderMsg && <p ref={builderMsgRef} tabIndex={-1} className="tm-dyno-msg" role="status">{builderMsg}</p>}
 
             <button type="submit" className="tm-dyno-btn is-primary" disabled={remainingPts !== 0}>
               Add to Local Garage Deck

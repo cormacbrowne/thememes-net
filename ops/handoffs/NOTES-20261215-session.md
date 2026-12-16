@@ -44,3 +44,5 @@ Branch: `claude/clever-pascal-lvxieh`. Everything below is pushed there.
 4. Drinking games: no, because under-18s use the site. Alcohol-free party pack instead? (Recommended.)
 5. AI Christmas card: reuse the ai-caption function unchanged, sign-in only? (Recommended.)
 6. MemeMotorZ: rename away from "Trumpz" and use fictional cars only? (Recommended.)
+
+**16 Dec:** all six decisions answered yes, recorded as D-021. Hold'em 8p + Forehead Flash shipped to main (1bac64c).

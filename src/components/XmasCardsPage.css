@@ -206,7 +206,7 @@
 .tm-xc-ai-written {
   display: inline-flex;
   align-items: center;
-  padding: 2px var(--tm-space-2);
+  padding: var(--tm-space-1) var(--tm-space-2);
   border-radius: var(--tm-radius-pill);
   border: 1px solid var(--tm-pink);
   background: color-mix(in srgb, var(--tm-pink) 16%, var(--tm-night-0));

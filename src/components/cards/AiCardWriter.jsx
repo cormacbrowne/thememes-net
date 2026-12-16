@@ -334,7 +334,7 @@ export default function AiCardWriter({
             Sign in with an account to unlock AI-written holiday cards. Guests stay free to write or pick preset
             wishes below.
           </p>
-          <a className="tm-aicw-btn is-primary" href="/?auth=1">
+          <a className="tm-aicw-btn" href="/?auth=1">
             Sign in to use AI writer
           </a>
         </div>
@@ -370,7 +370,7 @@ export default function AiCardWriter({
           <div className="tm-aicw-actions">
             <button
               type="button"
-              className="tm-aicw-btn is-primary"
+              className="tm-aicw-btn"
               onClick={handleGenerate}
               disabled={busy}
               data-testid="ai-generate-btn"

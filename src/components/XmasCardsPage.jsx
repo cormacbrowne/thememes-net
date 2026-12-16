@@ -629,7 +629,9 @@ function Recipient({ code }) {
         </div>
       </div>
       <p className="tm-xc-fine">
-        The words on this card were written by the sender, not THE MEMES.net.{' '}
+        {card.ai === 1
+          ? 'The words on this card were chosen by the sender with help from an AI writer, not by THE MEMES.net.'
+          : 'The words on this card were written by the sender, not THE MEMES.net.'}{' '}
         <a
           href={`mailto:contact@thememes.net?subject=${encodeURIComponent(
             isNewYear ? 'Report a New Year card' : 'Report a Christmas card'

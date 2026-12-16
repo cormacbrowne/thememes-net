@@ -334,8 +334,8 @@ export default function AiCardWriter({
             Sign in with an account to unlock AI-written holiday cards. Guests stay free to write or pick preset
             wishes below.
           </p>
-          <a className="tm-aicw-btn" href="/?auth=1">
-            Sign in to use AI writer
+          <a className="tm-aicw-btn" href="/?auth=1" target="_blank" rel="noopener">
+            Sign in to use AI writer (opens a new tab)
           </a>
         </div>
       ) : (

@@ -210,7 +210,7 @@ export const DYNO_SHARE_BLOCKED_TERMS = [
   'trabant', 'skoda', 'cupra', 'suzuki', 'yamaha', 'kawasaki', 'ducati', 'harley',
   'batmobile', 'kitt', 'knightrider', 'herbie', 'lightning mcqueen', 'mcqueen', 'optimus',
   'transformers', 'hotwheels', 'hot wheels', 'matchbox', 'gran turismo', 'need for speed',
-  'formula 1', 'f1', 'nascar', 'top gear', 'fast and furious',
+  'outrun', 'mini cooper', 'seat ibiza', 'seat leon', 'formula 1', 'f1', 'nascar', 'top gear', 'fast and furious',
   ['top', 'trumps'].join(' ') // split so the name never appears in source (legal)
 ];
 

@@ -84,13 +84,17 @@ describe('Dyno Duel share links: QA bypasses (T-072)', () => {
     ['model name', { n: 'Testarossa' }],
     ['film car', { n: 'General Lee' }],
     ['misspelt brand', { n: 'Porshe Pain' }],
-    ['squashed swear', { n: 'Shitbox' }]
+    ['squashed swear', { n: 'Shitbox' }],
+    ['OutRun trademark', { n: 'Outrun Turbo' }],
+    ['brand + model (mini)', { n: 'Mini Cooper S' }],
+    ['brand + model (seat ibiza)', { n: 'Seat Ibiza GT' }],
+    ['brand + model (seat leon)', { n: 'Seat Leon' }]
   ])('refuses %s', (_label, over) => {
     expect(() => decodeDynoShare(rawCode({ ...base, ...over }))).not.toThrow();
     expect(decodeDynoShare(rawCode({ ...base, ...over })).ok).toBe(false);
   });
 
-  it.each(['Freelancer', 'Gaston', 'Dodger', 'Trolls', 'Outrunner', 'Seat Belt', 'Mini Bolt', 'Vector Ghost', 'Hector'])(
+  it.each(['Freelancer', 'Gaston', 'Dodger', 'Trolls', 'Seat Belt', 'Mini Bolt', 'Vector Ghost', 'Hector'])(
     'allows harmless name %s',
     (n) => {
       expect(decodeDynoShare(rawCode({ ...base, n })).ok).toBe(true);

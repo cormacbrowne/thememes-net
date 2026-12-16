@@ -9,6 +9,13 @@ export const BRIDGE_STRAINS = ['C', 'D', 'H', 'S', 'NT'];
 export const SUIT_SYMBOLS = { C: '♣', D: '♦', H: '♥', S: '♠', NT: 'NT' };
 const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 
+export const MP_BRIDGE = Object.freeze({
+  minPlayers: 2,
+  maxPlayers: 4,
+  botMs: 900,
+  turnMs: 45000
+});
+
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 export function createBridgeDeck(rng = Math.random) {
@@ -51,24 +58,41 @@ export function sideOfSeat(idx) {
 }
 
 export function fillBridgeSeats(players = []) {
-  // If 2 humans, seat them as partners (index 0 = S, index 2 = N) unless more humans join
   const seats = Array.from({ length: 4 }, (_, i) => ({
     id: `bot-${BRIDGE_SEATS[i]}`,
+    humanId: null,
     dir: BRIDGE_SEATS[i],
     name: `Bot ${BRIDGE_SEATS[i]}`,
     avatar: '🤖',
     isBot: true,
+    away: false,
     hand: []
   }));
   const cleanPlayers = players.slice(0, 4);
   if (cleanPlayers.length === 2) {
     [0, 2].forEach((slotIdx, pIdx) => {
       const p = cleanPlayers[pIdx];
-      seats[slotIdx] = { ...seats[slotIdx], id: p.id, name: p.name, avatar: p.avatar || '🃏', isBot: false };
+      seats[slotIdx] = {
+        ...seats[slotIdx],
+        id: p.id,
+        humanId: p.id,
+        name: p.name,
+        avatar: p.avatar || '🃏',
+        isBot: false,
+        away: false
+      };
     });
   } else {
     cleanPlayers.forEach((p, idx) => {
-      seats[idx] = { ...seats[idx], id: p.id, name: p.name, avatar: p.avatar || '🃏', isBot: false };
+      seats[idx] = {
+        ...seats[idx],
+        id: p.id,
+        humanId: p.id,
+        name: p.name,
+        avatar: p.avatar || '🃏',
+        isBot: false,
+        away: false
+      };
     });
   }
   return seats;
@@ -84,7 +108,11 @@ function dealHandsToSeats(seats, rng) {
   });
 }
 
-export function bridgeStart(players = [], dealerIdx = 0, rng = Math.random) {
+export function bridgeStart(players = [], nowOrDealer = Date.now(), rng = Math.random) {
+  const isLegacyDealer = typeof nowOrDealer === 'number' && nowOrDealer >= 0 && nowOrDealer < 4;
+  const dealerIdx = isLegacyDealer ? nowOrDealer : 0;
+  const now = isLegacyDealer ? 0 : Number(nowOrDealer) || Date.now();
+
   const seats = fillBridgeSeats(players);
   dealHandsToSeats(seats, rng);
   return {
@@ -93,6 +121,7 @@ export function bridgeStart(players = [], dealerIdx = 0, rng = Math.random) {
     seats,
     dealerIdx: dealerIdx % 4,
     turnIdx: (dealerIdx + 1) % 4,
+    turnStartedAt: now,
     bids: [],
     contract: null, // { level, strain, doubled, redoubled, declarerIdx, dummyIdx, side }
     dummyRevealed: false,
@@ -148,14 +177,15 @@ export function isBridgeBidLegal(state, seatIdx, bidStr) {
   return idx > bidOrderIndex(lastBidEntry.bid);
 }
 
-export function bridgeSubmitBid(prev, seatId, bidStr) {
-  if (!prev || prev.phase !== 'bidding') return prev;
+function applySubmitBid(prev, seatId, bidStr, now = Date.now()) {
+  if (!prev || prev.phase !== 'bidding') return null;
   const seatIdx = prev.turnIdx;
-  if (prev.seats[seatIdx]?.id !== seatId) return prev;
-  if (!isBridgeBidLegal(prev, seatIdx, bidStr)) return prev;
+  if (prev.seats[seatIdx]?.id !== seatId) return null;
+  if (!isBridgeBidLegal(prev, seatIdx, bidStr)) return null;
 
   const s = clone(prev);
   s.bids.push({ seatIdx, dir: s.seats[seatIdx].dir, bid: bidStr });
+  s.turnStartedAt = now;
 
   // Four initial passes -> passed out hand
   if (s.bids.length === 4 && s.bids.every((b) => b.bid === 'PASS')) {
@@ -201,6 +231,10 @@ export function bridgeSubmitBid(prev, seatId, bidStr) {
   return s;
 }
 
+export function bridgeSubmitBid(prev, seatId, bidStr) {
+  return applySubmitBid(prev, seatId, bidStr) || prev;
+}
+
 export function bridgeLegalCards(state, seatIdx = state?.turnIdx) {
   if (!state || state.phase !== 'play' || state.turnIdx !== seatIdx) return [];
   const hand = state.seats[seatIdx]?.hand || [];
@@ -210,13 +244,12 @@ export function bridgeLegalCards(state, seatIdx = state?.turnIdx) {
   return matching.length > 0 ? matching : hand;
 }
 
-function scoreFinishedHand(s) {
+export function scoreFinishedHand(s) {
   const { level, strain, doubled, redoubled, side } = s.contract;
   const oppSide = side === 'NS' ? 'EW' : 'NS';
   const target = 6 + level;
   const made = s.tricksWon[side];
   const vul = s.score[side].games > 0;
-  const oppVul = s.score[oppSide].games > 0;
   const mult = redoubled ? 4 : doubled ? 2 : 1;
 
   if (made >= target) {
@@ -224,9 +257,10 @@ function scoreFinishedHand(s) {
     const perExtra = strain === 'C' || strain === 'D' ? 20 : 30;
     const belowPts = (firstTrick + Math.max(0, level - 1) * perExtra) * mult;
     const overtricks = made - target;
-    let abovePts = overtricks * (doubled ? (vul ? 200 : 100) : redoubled ? (vul ? 400 : 200) : perExtra);
-    if (doubled) abovePts += 50;
+    const overRate = redoubled ? (vul ? 400 : 200) : doubled ? (vul ? 200 : 100) : perExtra;
+    let abovePts = overtricks * overRate;
     if (redoubled) abovePts += 100;
+    else if (doubled) abovePts += 50;
     if (level === 6) abovePts += vul ? 750 : 500;
     if (level === 7) abovePts += vul ? 1500 : 1000;
 
@@ -256,7 +290,7 @@ function scoreFinishedHand(s) {
     const down = target - made;
     let penalty = 0;
     if (!doubled && !redoubled) {
-      penalty = down * (oppVul ? 100 : 50);
+      penalty = down * (vul ? 100 : 50);
     } else {
       const factor = redoubled ? 2 : 1;
       for (let u = 1; u <= down; u += 1) {
@@ -272,20 +306,21 @@ function scoreFinishedHand(s) {
   }
 }
 
-export function bridgePlayCard(prev, actorId, cardId) {
-  if (!prev || prev.phase !== 'play') return prev;
+function applyPlayCard(prev, actorId, cardId, now = Date.now()) {
+  if (!prev || prev.phase !== 'play') return null;
   const seatIdx = prev.turnIdx;
   const expectedActorIdx = seatIdx === prev.contract.dummyIdx ? prev.contract.declarerIdx : seatIdx;
-  if (prev.seats[expectedActorIdx]?.id !== actorId) return prev;
+  if (prev.seats[expectedActorIdx]?.id !== actorId) return null;
 
   const legal = bridgeLegalCards(prev, seatIdx);
   const card = legal.find((c) => c.id === cardId);
-  if (!card) return prev;
+  if (!card) return null;
 
   const s = clone(prev);
   const hand = s.seats[seatIdx].hand;
   s.seats[seatIdx].hand = hand.filter((c) => c.id !== cardId);
   s.trick.push({ seatIdx, dir: s.seats[seatIdx].dir, card });
+  s.turnStartedAt = now;
 
   if (!s.dummyRevealed && s.trick.length === 1 && s.tricksPlayed === 0) {
     s.dummyRevealed = true;
@@ -325,13 +360,25 @@ export function bridgePlayCard(prev, actorId, cardId) {
   return s;
 }
 
-export function bridgeNextDeal(prev, rng = Math.random) {
+export function bridgePlayCard(prev, actorId, cardId) {
+  return applyPlayCard(prev, actorId, cardId) || prev;
+}
+
+export function bridgeNextDeal(prev, rng = Math.random, now = Date.now()) {
   if (!prev) return prev;
   const s = clone(prev);
+  if (s.phase === 'rubberOver') {
+    s.score = {
+      NS: { below: 0, above: 0, games: 0 },
+      EW: { below: 0, above: 0, games: 0 }
+    };
+    s.rubberWinner = null;
+  }
   const nextDealer = (s.dealerIdx + 1) % 4;
   dealHandsToSeats(s.seats, rng);
   s.dealerIdx = nextDealer;
   s.turnIdx = (nextDealer + 1) % 4;
+  s.turnStartedAt = now;
   s.phase = 'bidding';
   s.bids = [];
   s.contract = null;
@@ -387,4 +434,102 @@ export function bridgeAdvanceBots(prev, maxSteps = 16) {
       : bridgePlayCard(cur, act.actorId, act.cardId);
   }
   return cur;
+}
+
+/** Host reducer: returns updated state, or `null` to reject invalid moves. */
+export function bridgeReduce(prev, { from, type, data } = {}, now = Date.now(), rng = Math.random) {
+  if (!prev || !Array.isArray(prev.seats)) return null;
+  if (type === 'bid') {
+    return applySubmitBid(prev, from, data?.bid, now);
+  }
+  if (type === 'play') {
+    return applyPlayCard(prev, from, data?.cardId, now);
+  }
+  if (type === 'nextDeal' || type === 'rematch') {
+    if (prev.phase !== 'handOver' && prev.phase !== 'rubberOver') return null;
+    return bridgeNextDeal(prev, rng, now);
+  }
+  return null;
+}
+
+/** Host clock: makes strictly ONE bot action per tick so players can follow the auction & play. */
+export function bridgeTick(prev, now = Date.now()) {
+  if (!prev || (prev.phase !== 'bidding' && prev.phase !== 'play')) return null;
+  if (now - (prev.turnStartedAt || 0) < MP_BRIDGE.botMs) return null;
+  const act = chooseBotAction(prev);
+  if (!act) return null;
+  return act.type === 'bid'
+    ? applySubmitBid(prev, act.actorId, act.bid, now)
+    : applyPlayCard(prev, act.actorId, act.cardId, now);
+}
+
+/** Presence changed: mark departing humans as bots and restore their seat when they return. */
+export function bridgeSyncPlayers(prev, players = []) {
+  if (!prev || !Array.isArray(prev.seats)) return null;
+  const present = new Map((players || []).map((p) => [p.id, p]));
+  let changed = false;
+  const s = clone(prev);
+
+  s.seats.forEach((seat, idx) => {
+    const ownerId = seat.humanId ?? (!seat.isBot ? seat.id : null);
+    if (!ownerId) return;
+    seat.humanId = ownerId;
+    const p = present.get(ownerId);
+    if (!p && !seat.isBot) {
+      seat.isBot = true;
+      seat.away = true;
+      seat.name = `Bot ${BRIDGE_SEATS[idx]} (${seat.name.replace(/^Bot [SWNE] \((.*)\)$/, '$1')})`;
+      changed = true;
+    } else if (p && (seat.isBot || seat.away || seat.name !== p.name || seat.avatar !== (p.avatar || '🃏'))) {
+      seat.id = p.id;
+      seat.isBot = false;
+      seat.away = false;
+      seat.name = p.name;
+      seat.avatar = p.avatar || '🃏';
+      changed = true;
+    }
+  });
+
+  (players || []).forEach((p) => {
+    if (s.seats.some((x) => x.id === p.id || x.humanId === p.id)) return;
+    const botIdx = s.seats.findIndex((x) => x.isBot && !x.humanId);
+    if (botIdx < 0) return;
+    s.seats[botIdx] = {
+      ...s.seats[botIdx],
+      id: p.id,
+      humanId: p.id,
+      name: p.name,
+      avatar: p.avatar || '🃏',
+      isBot: false,
+      away: false
+    };
+    changed = true;
+  });
+
+  return changed ? s : null;
+}
+
+/**
+ * Privacy filter for a specific recipient (or spectator when `playerId` is not seated):
+ * keeps only `playerId`'s own hand plus the dummy's hand once revealed, card counts for
+ * everyone else, and no deck.
+ */
+export function bridgeViewFor(state, playerId) {
+  if (!state || !Array.isArray(state.seats)) return state;
+  const copy = clone(state);
+  delete copy.deck;
+  const dummyIdx = copy.dummyRevealed ? copy.contract?.dummyIdx : -1;
+
+  copy.seats = copy.seats.map((seat, idx) => {
+    const hand = Array.isArray(seat.hand) ? seat.hand : [];
+    const handCount = typeof seat.handCount === 'number' ? seat.handCount : hand.length;
+    const canSee = seat.id === playerId || idx === dummyIdx;
+    return {
+      ...seat,
+      handCount,
+      hand: canSee ? hand : []
+    };
+  });
+
+  return copy;
 }

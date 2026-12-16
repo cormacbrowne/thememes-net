@@ -99,3 +99,5 @@ Older lessons: `ops/archive/lessons-to-2026-12-05.md`.
 ## 2026-12-16 · Test engines the way the caller calls them
 - Online poker and Neon Serpent couldn't start for 11 days: the room calls `start(players, now, { bots })`, but those engines read the 3rd argument as their shuffle function. Every engine test called `start` directly, so none caught it.
 - Test the shared contract too (`tests/vitest/mpGamesStart.test.js` runs every `MP_GAMES` entry exactly as the room does), and smoke-test multiplayer with the fake-channel harness (BroadcastChannel stand-in for Supabase Realtime) before shipping.
+
+- **16 Dec: standalone pages cannot open the App sign-in modal.** `/cards/*`, `/hall-of-fame` mount outside App.jsx; link to `/?auth=1` (App opens AuthModal and strips it) with `target=_blank` so in-progress work survives. Privacy-page test forbids the word "draft".

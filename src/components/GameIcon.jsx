@@ -40,7 +40,8 @@ const NEON_PALETTES = {
   crackphone: { main: '#19f0ff', sec: '#ffb800', hot: '#e2fdff' },
   crackpad: { main: '#8a3dff', sec: '#ffb800', hot: '#efe2ff' },
   secretsanta: { main: '#ff3b5c', sec: '#ffb800', hot: '#ffe4e6' },
-  forehead: { main: '#ff2e88', sec: '#19f0ff', hot: '#ffd9ea' }
+  forehead: { main: '#ff2e88', sec: '#19f0ff', hot: '#ffd9ea' },
+  dyno: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' }
 };
 
 function TubePath({ d, color, hot = '#ffffff', width = 2.4 }) {
@@ -190,6 +191,16 @@ function renderGameGlyph(id, p) {
           <TubePath d="M12 27 A12 12 0 0 1 36 27" color={p.main} hot={p.hot} width={2.4} />
           <TubePath d="M14 23 L34 23 M17 19 L31 19" color={p.main} hot={p.hot} width={1.6} />
           <TubePath d="M5 27 L43 27 M21 27 L9 41 M27 27 L39 41 M24 30 L24 41" color={p.sec} hot="#ffd9ea" width={2} />
+        </>
+      );
+
+    case 'dyno':
+      // Wedge car side view with two wheels and a speed line
+      return (
+        <>
+          <TubePath d="M6 30 L14 22 L32 18 L42 26 L42 31 L6 31 Z" color={p.main} hot={p.hot} width={2.1} />
+          <TubePath d="M14 36 A4 4 0 1 0 14.01 36 M34 36 A4 4 0 1 0 34.01 36" color={p.sec} hot="#ffd9ea" width={2} />
+          <TubePath d="M4 14 L16 14 M2 19 L10 19" color={p.sec} hot="#ffd9ea" width={1.6} />
         </>
       );
 

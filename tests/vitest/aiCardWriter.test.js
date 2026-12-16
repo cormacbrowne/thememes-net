@@ -114,3 +114,12 @@ describe('AiCardWriter: privacy, auth gate, and card personalisation', () => {
     expect(capped[0].msg.length).toBe(200);
   });
 });
+
+import { encodeCard, decodeCard } from '../../src/data/xmasCards.js';
+describe('AI-written flag on shared cards', () => {
+  it('survives encode/decode and is absent by default', () => {
+    const base = { id: 'abcd1234', p: 0, to: 'Sam', from: 'Jo', top: 'Hi', bottom: 'There' };
+    expect(decodeCard(encodeCard({ ...base, ai: 1 })).ai).toBe(1);
+    expect(decodeCard(encodeCard(base)).ai).toBeUndefined();
+  });
+});

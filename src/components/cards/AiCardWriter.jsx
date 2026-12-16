@@ -321,7 +321,7 @@ export default function AiCardWriter({
       </div>
 
       <p className="tm-aicw-privacy">
-        Signed-in accounts only. Your recipient&apos;s name stays on your device and is never sent to the AI.
+        Signed-in accounts only. Your recipient&apos;s name is never sent to the AI. We add it on your device after the draft is written.
       </p>
 
       {!authChecked ? (

@@ -82,7 +82,7 @@ function CardFace({
       <figcaption className="tm-xc-names">
         {card.to && <span>To {card.to}</span>}
         {card.from && <span>From {card.from}</span>}
-        {aiWritten && (
+        {(aiWritten || card.ai === 1) && (
           <span className="tm-xc-ai-written" data-testid="card-ai-written-pill">
             AI-written
           </span>
@@ -206,7 +206,7 @@ async function renderCardPng(card) {
   ctx.font = '24px Outfit, system-ui, sans-serif';
   ctx.fillStyle = '#a59fc4';
   const artLabel = pic.aiGenerated ? AI_LABEL : VECTOR_LABEL;
-  ctx.fillText(`${artLabel} · www.thememes.net`, W / 2, footY + 88);
+  ctx.fillText(`${artLabel}${card.ai ? ' · AI-written text' : ''} · www.thememes.net`, W / 2, footY + 88);
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
 
@@ -259,7 +259,7 @@ function Creator({ initialTheme = 'xmas' }) {
     setStatus('');
   };
 
-  const card = { id, p, theme, to, from, top, bottom, msg, stickers };
+  const card = { id, p, theme, to, from, top, bottom, msg, stickers, ...(aiWritten ? { ai: 1 } : {}) };
   const problem = cardTextProblem(card);
   const path = cardPath(card);
   const link = `${SITE}${path}`;

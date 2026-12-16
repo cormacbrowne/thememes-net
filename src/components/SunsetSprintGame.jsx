@@ -23,6 +23,7 @@ import {
   SPRINT_HEIGHT,
   SPRINT_HORIZON_Y,
   SPRINT_WIDTH,
+  computeDynamicCameraDepth,
   createInitialSunsetSprintState,
   getStagePalette,
   getTrackSegments,
@@ -769,7 +770,8 @@ function drawTrafficVehicle(ctx, x, y, scale, vehicle, clock) {
 }
 
 function drawPlayerRearCar(ctx, state, cx, cy, reduceMotion) {
-  if (state.invulnTimer > 0 && Math.floor(state.animClock * 16) % 2 === 0) {
+  // Respawn blink at 2.5 Hz (photosensitivity); steady under reduced motion.
+  if (state.invulnTimer > 0 && !reduceMotion && Math.floor(state.animClock * 5) % 2 === 0) {
     ctx.globalAlpha = 0.6;
   }
 
@@ -1012,6 +1014,9 @@ function drawSunsetSprintFrame(ctx, state, opts) {
   ctx.fillStyle = palette.groundDark;
   ctx.fillRect(-10, horizonY, SPRINT_WIDTH + 20, SPRINT_HEIGHT - horizonY);
 
+  // Speed-driven FOV pumping is motion: off under reduced motion / calm.
+  const camDepth = reduceMotion ? CAMERA_DEPTH : computeDynamicCameraDepth(state.speedMph, state.isBoosting);
+
   // 2. Pseudo-3D Road Projection (front-to-back)
   let x = 0;
   let dx = -(baseSeg.curve * basePercent);
@@ -1025,8 +1030,8 @@ function drawSunsetSprintFrame(ctx, state, opts) {
     const z1 = Math.max(40, (n - basePercent) * SEGMENT_LENGTH);
     const z2 = Math.max(50, (n + 1 - basePercent) * SEGMENT_LENGTH);
 
-    const scale1 = CAMERA_DEPTH / z1;
-    const scale2 = CAMERA_DEPTH / z2;
+    const scale1 = camDepth / z1;
+    const scale2 = camDepth / z2;
 
     const projX1 = SPRINT_WIDTH * 0.5 + scale1 * (x - camX) * (SPRINT_WIDTH * 0.5);
     const projY1 = horizonY - scale1 * (seg.y1 - camY) * PROJ_Y_SCALE;
@@ -1295,6 +1300,41 @@ function drawSunsetSprintFrame(ctx, state, opts) {
     ctx.restore();
   }
 
+  if (!reduceMotion && !litePerf && state.status === 'playing' && (state.speedMph >= 122 || state.isBoosting)) {
+    const intensity = Math.min(1, (state.speedMph - 110) / 55 + (state.isBoosting ? 0.35 : 0));
+    ctx.save();
+    ctx.strokeStyle = state.isBoosting ? '#ff3ea5' : '#19f0ff';
+    ctx.globalAlpha = 0.25 + intensity * 0.35;
+    ctx.lineWidth = 1.6;
+    const cx0 = SPRINT_WIDTH * 0.5;
+    const cy0 = horizonY + 12;
+    for (let k = 0; k < 10; k += 1) {
+      const ang = (Math.PI * 2 * k) / 10 + (state.animClock * 5) % (Math.PI * 2);
+      const r1 = 155 + (k % 3) * 28;
+      const r2 = r1 + 52 + intensity * 45;
+      ctx.beginPath();
+      ctx.moveTo(cx0 + Math.cos(ang) * r1, cy0 + Math.sin(ang) * r1);
+      ctx.lineTo(cx0 + Math.cos(ang) * r2, cy0 + Math.sin(ang) * r2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (state.nearMissBannerTimer > 0) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 6, 15, 0.86)';
+    ctx.fillRect(142, 46, SPRINT_WIDTH - 284, 30);
+    ctx.strokeStyle = '#19f0ff';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(142, 46, SPRINT_WIDTH - 284, 30);
+    ctx.font = '900 13px "Orbitron", "Oxanium", sans-serif';
+    ctx.fillStyle = '#19f0ff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('NEAR MISS! +100 BOOST', SPRINT_WIDTH * 0.5, 61);
+    ctx.restore();
+  }
+
   if (state.spinOutTimer > 0) {
     ctx.save();
     ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
@@ -1341,6 +1381,7 @@ export default function SunsetSprintGame({
     left: false,
     right: false,
     boost: false,
+    drift: false,
     brake: false,
     moveAxis: 0,
     targetRoadX: null
@@ -1349,6 +1390,7 @@ export default function SunsetSprintGame({
     left: false,
     right: false,
     boost: false,
+    drift: false,
     brake: false,
     moveAxis: 0,
     targetRoadX: null
@@ -1358,6 +1400,8 @@ export default function SunsetSprintGame({
     score: 0,
     timerSeconds: 35,
     speedMph: 0,
+    boostCharge: 100,
+    isDrifting: false,
     stage: 1,
     stageName: getStagePalette(1).name,
     cassettesCollected: 0,
@@ -1381,6 +1425,8 @@ export default function SunsetSprintGame({
 
       const timerRounded = Math.ceil(st.timerSeconds * 10) / 10;
       const mph = Math.round(st.speedMph);
+      const boostCharge = Math.round(st.boostCharge ?? 100);
+      const isDrifting = Boolean(st.isDrifting);
       const nextCheckpointIn = Math.max(0, Math.round(st.nextCheckpointM - st.distance));
       const stageName = st.stagePalette?.name || getStagePalette(st.stage).name;
 
@@ -1388,6 +1434,8 @@ export default function SunsetSprintGame({
         prev.score === st.score &&
         prev.timerSeconds === timerRounded &&
         prev.speedMph === mph &&
+        prev.boostCharge === boostCharge &&
+        prev.isDrifting === isDrifting &&
         prev.stage === st.stage &&
         prev.stageName === stageName &&
         prev.cassettesCollected === st.cassettesCollected &&
@@ -1402,6 +1450,8 @@ export default function SunsetSprintGame({
         score: st.score,
         timerSeconds: timerRounded,
         speedMph: mph,
+        boostCharge,
+        isDrifting,
         stage: st.stage,
         stageName,
         cassettesCollected: st.cassettesCollected,
@@ -1574,6 +1624,8 @@ export default function SunsetSprintGame({
           return;
         }
         inputRef.current.boost = true;
+      } else if (e.key === 'Shift') {
+        inputRef.current.drift = true;
       } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
         handleTogglePause();
       } else if (e.key === 'r' || e.key === 'R') {
@@ -1589,6 +1641,8 @@ export default function SunsetSprintGame({
         inputRef.current.brake = false;
       } else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
         inputRef.current.boost = false;
+      } else if (e.key === 'Shift') {
+        inputRef.current.drift = false;
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -1616,6 +1670,7 @@ export default function SunsetSprintGame({
       inp.left = srcInput.left;
       inp.right = srcInput.right;
       inp.boost = srcInput.boost;
+      inp.drift = srcInput.drift;
       inp.brake = srcInput.brake;
       inp.moveAxis = srcInput.moveAxis;
       inp.targetRoadX = srcInput.targetRoadX;
@@ -1662,6 +1717,9 @@ export default function SunsetSprintGame({
             }
           } else if (ev === 'checkpoint') {
             sfx.playJackpot?.();
+          } else if (ev === 'nearMiss') {
+            // One near-miss sound per frame, even when two cars are passed at once.
+            if (st.sfxEvents.indexOf('nearMiss') === e) sfx.playPop?.(2);
           } else if (ev === 'spinout') {
             sfx.playDamageGong?.();
           } else if (ev === 'crash' || ev === 'gameOver') {
@@ -1797,6 +1855,23 @@ export default function SunsetSprintGame({
           <div className="tm-sunset-stat">
             <span className="tm-sunset-stat-label">Best</span>
             <span className="tm-sunset-stat-val">{hud.bestScore.toLocaleString()}</span>
+          </div>
+          <div className="tm-sunset-stat">
+            <span className="tm-sunset-stat-label">Boost</span>
+            <div
+              className="tm-sunset-boost-track"
+              data-testid="sunset-boost-meter"
+              role="progressbar"
+              aria-label="Boost charge"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(Math.max(0, Math.min(100, hud.boostCharge)))}
+            >
+              <div
+                className="tm-sunset-boost-fill"
+                style={{ width: `${Math.max(0, Math.min(100, hud.boostCharge))}%` }}
+              />
+            </div>
           </div>
           <div className="tm-sunset-hud-actions">
             <button
@@ -1935,6 +2010,25 @@ export default function SunsetSprintGame({
             }}
           >
             ◀ STEER
+          </button>
+          <button
+            type="button"
+            className={`tm-sunset-pad-btn drift ${hud.isDrifting ? 'active' : ''}`}
+            data-testid="sunset-btn-drift"
+            onPointerDown={() => {
+              inputRef.current.drift = true;
+            }}
+            onPointerUp={() => {
+              inputRef.current.drift = false;
+            }}
+            onPointerLeave={() => {
+              inputRef.current.drift = false;
+            }}
+            onPointerCancel={() => {
+              inputRef.current.drift = false;
+            }}
+          >
+            🔥 DRIFT
           </button>
           <button
             type="button"

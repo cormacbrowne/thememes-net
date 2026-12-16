@@ -82,6 +82,7 @@ const NeonSerpentGame = lazyWithRetry(() => import('./NeonSerpentGame'));
 const BrickBlasterGame = lazyWithRetry(() => import('./BrickBlasterGame'));
 const SunsetSprintGame = lazyWithRetry(() => import('./SunsetSprintGame'));
 const VectorVoidGame = lazyWithRetry(() => import('./VectorVoidGame'));
+const ForeheadGuessGame = lazyWithRetry(() => import('./ForeheadGuessGame'));
 const GridRidersGame = lazyWithRetry(() => import('./GridRidersGame'));
 const GhostLapGame = lazyWithRetry(() => import('./GhostLapGame'));
 const MemeDefenseGame = lazyWithRetry(() => import('./MemeDefenseGame'));
@@ -981,6 +982,24 @@ export default function GameRouter({
             onRunRestart={handleRunRestart}
             onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('sunset')}
             onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
+      {viewMode === 'forehead' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <ForeheadGuessGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onBack={() => {
               sfx.playToggle();
               setViewMode('feed');
             }}

@@ -39,10 +39,11 @@ export default async function handler(req, res) {
   if (!card) return sendNotFound(res, shell);
 
   const pic = CARD_PICTURES[card.p];
-  const title = `🎄 A meme Christmas card${card.to ? ` for ${card.to}` : ''}${card.from ? ` from ${card.from}` : ''}`;
-  const desc = 'AI-generated picture. Tap to open your card. It comes with free play-money MemeDollarz for the arcade on THE MEMES.net.';
+  const isNy = card.theme === 'newyear';
+  const title = `${isNy ? '🪩 A Happy New Year 2027' : '🎄 A Christmas'} meme card${card.to ? ` for ${card.to}` : ''}${card.from ? ` from ${card.from}` : ''}`;
+  const desc = `${pic.aiGenerated ? 'AI-generated picture' : 'Original neon art'}. Tap to open your card. It comes with free play-money MemeDollarz for the arcade on THE MEMES.net.`;
   const url = `${SITE_ORIGIN}/c/${code}`;
-  const img = `${SITE_ORIGIN}${pic.src}`;
+  const img = pic.svgScene ? `${SITE_ORIGIN}/og-card.png` : `${SITE_ORIGIN}${pic.src}`;
   const t = escapeHtml(title);
   const d = escapeHtml(desc);
   const u = escapeHtml(url);

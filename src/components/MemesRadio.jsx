@@ -90,7 +90,7 @@ export function RadioToggleButton({ className = 'tm-btn', onOpenShop }) {
       <div className="tm-radio-split-group">
         <button
           type="button"
-          className={`${className} tm-radio-toggle ${radio.on ? 'is-on' : ''}`}
+          className={`${className} tm-radio-toggle ${radio.on ? 'is-on' : ''} ${!radio.engaged && !radio.on ? 'tm-radio-beacon' : ''}`}
           onPointerDown={handleMainPointerDown}
           onPointerUp={clearLongPress}
           onPointerLeave={clearLongPress}
@@ -101,11 +101,20 @@ export function RadioToggleButton({ className = 'tm-btn', onOpenShop }) {
           title={
             radio.on
               ? `THE MEMES FM: ${station.name}${radio.track ? ` • ${radio.track}` : ''} (tap to stop)`
-              : 'Play THE MEMES FM synthwave radio (tap ▾ to pick station)'
+              : `Play THE MEMES FM (${station.name}) — tap ▾ to pick station`
           }
         >
-          <span className="tm-radio-toggle-icon" aria-hidden="true">📼</span>
-          {radio.on && <span className="tm-radio-eq" aria-hidden="true"><i /><i /><i /></span>}
+          {radio.on ? (
+            <>
+              <span className="tm-radio-eq" aria-hidden="true"><i /><i /><i /></span>
+              <span className="tm-radio-state-label">ON</span>
+            </>
+          ) : (
+            <>
+              <Play size={13} aria-hidden="true" />
+              <span className="tm-radio-state-label">SOUND{!radio.engaged && <span className="tm-radio-label-extra"> ON</span>}</span>
+            </>
+          )}
         </button>
 
         <button
@@ -153,7 +162,7 @@ export function RadioToggleButton({ className = 'tm-btn', onOpenShop }) {
                 {station.icon} {station.name}
               </span>
               <strong className="tm-radio-pop-track">
-                {radio.on ? radio.track || 'Tuning synthwave tape…' : 'Paused — pick a station to play'}
+                {radio.on ? radio.track || 'Tuning THE MEMES FM…' : 'Paused — tap Play or pick a station'}
               </strong>
             </div>
             <div className="tm-radio-pop-transport">

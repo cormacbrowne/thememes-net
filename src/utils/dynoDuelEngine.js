@@ -57,7 +57,12 @@ function shuffled(list, rng = Math.random) {
 export function createDynoMatch(cards = DYNO_STARTER_CARDS, rng = Math.random) {
   const valid = (cards || []).filter((c) => validateDynoCard(c).ok);
   const pool = shuffled(valid.length >= 4 ? valid : DYNO_STARTER_CARDS, rng);
-  const usableCount = pool.length - (pool.length % 2);
+  // Odd deck: drop a starter car, never one the player built.
+  if (pool.length % 2) {
+    const dropAt = pool.findIndex((c) => !String(c.id || '').startsWith('custom-'));
+    pool.splice(dropAt >= 0 ? dropAt : pool.length - 1, 1);
+  }
+  const usableCount = pool.length;
   const half = usableCount / 2;
   return {
     playerDeck: pool.slice(0, half),

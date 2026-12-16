@@ -128,3 +128,17 @@ describe('Neon Dyno Duel: 100-point budget, 6 silhouettes, solo gameplay', () =>
     ).toBe(false);
   });
 });
+
+describe('dyno duel odd deck', () => {
+  it('keeps a custom car when the deck is odd', async () => {
+    const { createDynoMatch } = await import('../../src/utils/dynoDuelEngine.js');
+    const { DYNO_STARTER_CARDS } = await import('../../src/data/dynoDuelCards.js');
+    const custom = { ...DYNO_STARTER_CARDS[0], id: 'custom-test-1', name: 'Test Ride' };
+    for (let i = 0; i < 20; i += 1) {
+      const m = createDynoMatch([...DYNO_STARTER_CARDS, custom]);
+      const all = [...m.playerDeck, ...m.botDeck];
+      expect(all.length).toBe(12);
+      expect(all.some((c) => c.id === 'custom-test-1')).toBe(true);
+    }
+  });
+});

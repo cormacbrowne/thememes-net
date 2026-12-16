@@ -1,9 +1,7 @@
 /**
  * Pure Multiplayer Craps engine (2-4 players).
- * Play-money M$ only settled strictly against the house via validateStakedGamePayout;
- * never moves balances between players.
+ * Uses per-table play chips only — never touches any MemeDollarz wallet or moves balances between players.
  */
-import { validateStakedGamePayout } from '../tokenEconomy.js';
 
 export const MP_CRAPS = Object.freeze({
   minPlayers: 2,
@@ -11,6 +9,8 @@ export const MP_CRAPS = Object.freeze({
   startStack: 200,
   minBet: 5,
   maxBet: 100,
+  turnMs: 20000,
+  awayActMs: 1500,
   pointNumbers: [4, 5, 6, 8, 9, 10]
 });
 
@@ -22,6 +22,7 @@ function makeSeat(player) {
     name: player.name,
     avatar: player.avatar || '🎲',
     stack: MP_CRAPS.startStack,
+    away: false,
     bets: {
       pass: 0,
       dontPass: 0,
@@ -36,33 +37,37 @@ function makeSeat(player) {
   };
 }
 
-function settledWin(stake, multiplier) {
+function tableChipReturn(stake, multiplier) {
   if (stake <= 0) return 0;
-  return validateStakedGamePayout({
-    stakedTokens: stake,
-    rawPayout: Math.floor(stake * multiplier)
-  });
+  return Math.floor(stake * multiplier);
 }
 
 function calcPassOddsReturn(stake, point) {
   if (stake <= 0) return 0;
-  let rawPayout = stake * 2;
-  if (point === 4 || point === 10) rawPayout = stake * 3;
-  else if (point === 5 || point === 9) rawPayout = Math.floor(stake * 2.5);
-  else if (point === 6 || point === 8) rawPayout = Math.floor(stake * 2.2);
-  return validateStakedGamePayout({ stakedTokens: stake, rawPayout });
+  if (point === 4 || point === 10) return stake * 3;
+  if (point === 5 || point === 9) return Math.floor(stake * 2.5);
+  if (point === 6 || point === 8) return Math.floor(stake * 2.2);
+  return stake * 2;
 }
 
 function calcDontPassOddsReturn(stake, point) {
   if (stake <= 0) return 0;
-  let rawPayout = stake;
-  if (point === 4 || point === 10) rawPayout = stake + Math.floor(stake / 2);
-  else if (point === 5 || point === 9) rawPayout = stake + Math.floor((stake * 2) / 3);
-  else if (point === 6 || point === 8) rawPayout = stake + Math.floor((stake * 5) / 6);
-  return validateStakedGamePayout({ stakedTokens: stake, rawPayout });
+  if (point === 4 || point === 10) return stake + Math.floor(stake / 2);
+  if (point === 5 || point === 9) return stake + Math.floor((stake * 2) / 3);
+  if (point === 6 || point === 8) return stake + Math.floor((stake * 5) / 6);
+  return stake;
 }
 
-export function crapsStart(players) {
+function nextActiveSeatIdx(seats, fromIdx) {
+  const n = seats.length;
+  for (let k = 1; k <= n; k += 1) {
+    const idx = (fromIdx + k) % n;
+    if (!seats[idx].away) return idx;
+  }
+  return fromIdx;
+}
+
+export function crapsStart(players, now = Date.now()) {
   const seats = (players || []).slice(0, MP_CRAPS.maxPlayers).map(makeSeat);
   return {
     game: 'craps',
@@ -72,6 +77,8 @@ export function crapsStart(players) {
     dice: [3, 4],
     rollSeq: 0,
     phase: 'betting',
+    turnStartedAt: now,
+    deadline: now + MP_CRAPS.turnMs,
     banner: `${seats[0]?.name || 'Shooter'} is coming out!`,
     log: ['Come-out roll: Pass or Don\'t Pass open.']
   };
@@ -94,48 +101,56 @@ export function isCrapsBetAllowed(state, seat, betType) {
   return false;
 }
 
-export function crapsPlaceBet(prev, playerId, betType, amount) {
-  if (!prev) return prev;
+function applyPlaceBet(prev, playerId, betType, amount) {
+  if (!prev || !Array.isArray(prev.seats)) return null;
   const stake = Math.floor(Number(amount) || 0);
-  if (stake < MP_CRAPS.minBet || stake > MP_CRAPS.maxBet) return prev;
+  if (stake < MP_CRAPS.minBet || stake > MP_CRAPS.maxBet) return null;
 
   const s = clone(prev);
   const seat = s.seats.find((x) => x.id === playerId);
-  if (!seat || seat.stack < stake) return prev;
-  if (!isCrapsBetAllowed(s, seat, betType)) return prev;
+  if (!seat || seat.stack < stake) return null;
+  if (!isCrapsBetAllowed(s, seat, betType)) return null;
 
   if (betType === 'odds') {
     const baseSide = seat.bets.pass > 0 ? 'pass' : 'dontPass';
     const maxOdds = seat.bets[baseSide] * 3;
-    if (seat.bets.odds + stake > maxOdds) return prev;
+    if (seat.bets.odds + stake > maxOdds) return null;
     seat.bets.oddsSide = baseSide;
     seat.bets.odds += stake;
   } else {
-    if (seat.bets[betType] + stake > MP_CRAPS.maxBet) return prev;
+    if (seat.bets[betType] + stake > MP_CRAPS.maxBet) return null;
     seat.bets[betType] += stake;
   }
 
   seat.stack -= stake;
-  seat.lastResult = `Bet M$${stake} on ${betType}`;
+  seat.lastResult = `Bet ${stake} chips on ${betType}`;
   return s;
 }
 
-export function crapsClearComeOutBets(prev, playerId) {
-  if (!prev || prev.point !== null) return prev;
+export function crapsPlaceBet(prev, playerId, betType, amount) {
+  return applyPlaceBet(prev, playerId, betType, amount) || prev;
+}
+
+function applyClearComeOutBets(prev, playerId) {
+  if (!prev || prev.point !== null || !Array.isArray(prev.seats)) return null;
   const s = clone(prev);
   const seat = s.seats.find((x) => x.id === playerId);
-  if (!seat) return prev;
+  if (!seat) return null;
   const refund = seat.bets.pass + seat.bets.dontPass + seat.bets.field;
-  if (refund <= 0) return prev;
+  if (refund <= 0) return null;
   seat.stack += refund;
   seat.bets.pass = 0;
   seat.bets.dontPass = 0;
   seat.bets.field = 0;
-  seat.lastResult = `Cleared M$${refund}`;
+  seat.lastResult = `Cleared ${refund} chips`;
   return s;
 }
 
-export function crapsApplyRoll(prev, dieA, dieB) {
+export function crapsClearComeOutBets(prev, playerId) {
+  return applyClearComeOutBets(prev, playerId) || prev;
+}
+
+export function crapsApplyRoll(prev, dieA, dieB, now = Date.now()) {
   if (!prev || !prev.seats.length) return prev;
   const d1 = Math.max(1, Math.min(6, Math.floor(Number(dieA) || 1)));
   const d2 = Math.max(1, Math.min(6, Math.floor(Number(dieB) || 1)));
@@ -179,17 +194,30 @@ export function crapsApplyRoll(prev, dieA, dieB) {
     if (bets.field > 0) {
       const fStake = bets.field;
       bets.field = 0;
-      if (total === 2) returned += settledWin(fStake, 3);
-      else if (total === 12) returned += settledWin(fStake, 4);
+      if (total === 2) returned += tableChipReturn(fStake, 3);
+      else if (total === 12) returned += tableChipReturn(fStake, 4);
       else if (total === 3 || total === 4 || total === 9 || total === 10 || total === 11) {
-        returned += settledWin(fStake, 2);
+        returned += tableChipReturn(fStake, 2);
+      }
+    }
+
+    // Established Come points are always working and settle on every roll (come-out included)
+    const cpNums = Object.keys(bets.comePoints || {});
+    for (let k = 0; k < cpNums.length; k += 1) {
+      const num = Number(cpNums[k]);
+      const cStake = bets.comePoints[num] || 0;
+      if (total === num) {
+        returned += tableChipReturn(cStake, 2);
+        delete bets.comePoints[num];
+      } else if (total === 7) {
+        delete bets.comePoints[num];
       }
     }
 
     if (isComeOut) {
       if (total === 7 || total === 11) {
         if (bets.pass > 0) {
-          returned += settledWin(bets.pass, 2);
+          returned += tableChipReturn(bets.pass, 2);
           bets.pass = 0;
         }
         bets.dontPass = 0;
@@ -197,34 +225,20 @@ export function crapsApplyRoll(prev, dieA, dieB) {
         bets.pass = 0;
         if (bets.dontPass > 0) {
           if (total === 12) {
-            // Bar 12 push returns original stake cleanly
-            returned += settledWin(bets.dontPass, 1);
+            returned += tableChipReturn(bets.dontPass, 1);
           } else {
-            returned += settledWin(bets.dontPass, 2);
+            returned += tableChipReturn(bets.dontPass, 2);
           }
           bets.dontPass = 0;
         }
       }
     } else {
-      // Point phase: Come points first
-      const cpNums = Object.keys(bets.comePoints);
-      for (let k = 0; k < cpNums.length; k += 1) {
-        const num = Number(cpNums[k]);
-        const cStake = bets.comePoints[num] || 0;
-        if (total === num) {
-          returned += settledWin(cStake, 2);
-          delete bets.comePoints[num];
-        } else if (total === 7) {
-          delete bets.comePoints[num];
-        }
-      }
-
       // Pending Come bet
       if (bets.come > 0) {
         const comeStake = bets.come;
         bets.come = 0;
         if (total === 7 || total === 11) {
-          returned += settledWin(comeStake, 2);
+          returned += tableChipReturn(comeStake, 2);
         } else if (MP_CRAPS.pointNumbers.includes(total)) {
           bets.comePoints[total] = (bets.comePoints[total] || 0) + comeStake;
         }
@@ -233,7 +247,7 @@ export function crapsApplyRoll(prev, dieA, dieB) {
       // Main Pass / Don't Pass + True Odds
       if (total === prev.point) {
         if (bets.pass > 0) {
-          returned += settledWin(bets.pass, 2);
+          returned += tableChipReturn(bets.pass, 2);
           bets.pass = 0;
         }
         if (bets.odds > 0 && bets.oddsSide === 'pass') {
@@ -245,7 +259,7 @@ export function crapsApplyRoll(prev, dieA, dieB) {
       } else if (total === 7) {
         bets.pass = 0;
         if (bets.dontPass > 0) {
-          returned += settledWin(bets.dontPass, 2);
+          returned += tableChipReturn(bets.dontPass, 2);
           bets.dontPass = 0;
         }
         if (bets.odds > 0 && bets.oddsSide === 'dontPass') {
@@ -258,20 +272,116 @@ export function crapsApplyRoll(prev, dieA, dieB) {
 
     seat.stack += returned;
     seat.lastWon = returned;
-    seat.lastResult = returned > 0 ? `+M$${returned}` : '';
+    seat.lastResult = returned > 0 ? `+${returned} chips` : '';
   }
 
   s.point = nextPoint;
   if (sevenOut) {
-    s.shooterIdx = (s.shooterIdx + 1) % s.seats.length;
+    s.shooterIdx = nextActiveSeatIdx(s.seats, s.shooterIdx);
   }
+  s.turnStartedAt = now;
+  s.deadline = now + MP_CRAPS.turnMs;
 
   s.log = [`${shooterName} rolled ${d1}+${d2}=${total} (${s.banner})`, ...(s.log || [])].slice(0, 6);
   return s;
 }
 
-export function crapsRoll(prev, rng = Math.random) {
+export function crapsRoll(prev, rng = Math.random, now = Date.now()) {
   const d1 = 1 + Math.floor(rng() * 6);
   const d2 = 1 + Math.floor(rng() * 6);
-  return crapsApplyRoll(prev, d1, d2);
+  return crapsApplyRoll(prev, d1, d2, now);
+}
+
+/**
+ * Host reducer for multiplayer rooms: returns updated state, or `null` to reject.
+ * Dice are always rolled with the host's `rng`; any dice values in `data` are ignored.
+ */
+export function crapsReduce(prev, { from, type, data } = {}, now = Date.now(), rng = Math.random) {
+  if (!prev || !Array.isArray(prev.seats) || !prev.seats.length) return null;
+  const seatIdx = prev.seats.findIndex((x) => x.id === from);
+  if (seatIdx < 0) return null;
+
+  if (type === 'bet') {
+    return applyPlaceBet(prev, from, data?.betType, data?.amount);
+  }
+  if (type === 'clear') {
+    return applyClearComeOutBets(prev, from);
+  }
+  if (type === 'roll') {
+    if (seatIdx !== prev.shooterIdx) return null;
+    return crapsRoll(prev, rng, now);
+  }
+  return null;
+}
+
+/** Host clock: passes dice if the shooter is away, or auto-rolls when the turn timer expires. */
+export function crapsTick(prev, now = Date.now(), rng = Math.random) {
+  if (!prev || !Array.isArray(prev.seats) || !prev.seats.length) return null;
+  const shooter = prev.seats[prev.shooterIdx];
+  if (!shooter) return null;
+
+  if (shooter.away && now - (prev.turnStartedAt || 0) >= MP_CRAPS.awayActMs) {
+    const nextIdx = nextActiveSeatIdx(prev.seats, prev.shooterIdx);
+    if (nextIdx !== prev.shooterIdx && !prev.seats[nextIdx].away) {
+      const s = clone(prev);
+      s.shooterIdx = nextIdx;
+      s.turnStartedAt = now;
+      s.deadline = now + MP_CRAPS.turnMs;
+      s.banner = `${shooter.name} away — dice passed to ${s.seats[nextIdx].name}.`;
+      s.log = [s.banner, ...(s.log || [])].slice(0, 6);
+      return s;
+    }
+  }
+
+  if (prev.deadline && now >= prev.deadline) {
+    const rolled = crapsRoll(prev, rng, now);
+    rolled.banner = `⏱️ Auto-roll! ${rolled.banner}`;
+    return rolled;
+  }
+
+  return null;
+}
+
+/** Presence changed: mark away/back, seat newcomers, and pass dice if the shooter left. */
+export function crapsSyncPlayers(prev, players, now = Date.now()) {
+  if (!prev || !Array.isArray(prev.seats)) return null;
+  const present = new Map((players || []).map((p) => [p.id, p]));
+  let changed = false;
+  const s = clone(prev);
+
+  s.seats.forEach((x) => {
+    const p = present.get(x.id);
+    const away = !p;
+    if (Boolean(x.away) !== away) {
+      x.away = away;
+      changed = true;
+    }
+    if (p && (p.name !== x.name || p.avatar !== x.avatar)) {
+      x.name = p.name;
+      x.avatar = p.avatar || '🎲';
+      changed = true;
+    }
+  });
+
+  (players || []).forEach((p) => {
+    if (s.seats.length >= MP_CRAPS.maxPlayers) return;
+    if (s.seats.some((x) => x.id === p.id)) return;
+    s.seats.push(makeSeat(p));
+    s.log = [`${p.name} joined the craps table.`, ...(s.log || [])].slice(0, 6);
+    changed = true;
+  });
+
+  const shooter = s.seats[s.shooterIdx];
+  if (shooter?.away) {
+    const nextIdx = nextActiveSeatIdx(s.seats, s.shooterIdx);
+    if (nextIdx !== s.shooterIdx && !s.seats[nextIdx].away) {
+      s.shooterIdx = nextIdx;
+      s.turnStartedAt = now;
+      s.deadline = now + MP_CRAPS.turnMs;
+      s.banner = `${shooter.name} left — ${s.seats[nextIdx].name} has the dice.`;
+      changed = true;
+    }
+  }
+
+  return changed ? s : null;
 }

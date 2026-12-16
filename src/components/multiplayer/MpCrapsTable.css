@@ -1,6 +1,6 @@
 .tm-craps-wrap {
   display: grid;
-  gap: var(--tm-space-2, 10px);
+  gap: var(--tm-space-2);
   max-width: 880px;
   margin: 0 auto;
   color: var(--tm-text);
@@ -9,23 +9,23 @@
 .tm-craps-rails {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: var(--tm-space-1, 6px);
+  gap: var(--tm-space-1);
 }
 
 .tm-craps-seat {
-  padding: 8px 10px;
-  border-radius: var(--tm-radius-card, 14px);
-  border: 1px solid var(--tm-night-3, #231b46);
-  background: var(--tm-night-1, rgba(14, 11, 28, 0.94));
+  padding: var(--tm-space-2) var(--tm-space-3);
+  border-radius: var(--tm-radius-card);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-1);
 }
 
 .tm-craps-seat.is-shooter {
   border-color: var(--tm-cyan);
-  box-shadow: 0 0 14px -4px var(--tm-cyan);
+  box-shadow: var(--tm-glow-cyan);
 }
 
 .tm-craps-seat.is-me {
-  background: var(--tm-night-2, rgba(24, 18, 48, 0.96));
+  background: var(--tm-night-2);
 }
 
 .tm-craps-seat-head {
@@ -49,19 +49,24 @@
 .tm-craps-seat-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
+  gap: var(--tm-space-2);
+  margin-top: var(--tm-space-1);
   font-size: var(--tm-text-xs);
 }
 
-.tm-craps-money {
+.tm-craps-chips-val {
   font-family: var(--tm-font-display);
   font-weight: 900;
-  color: var(--tm-amber-hot);
+  color: var(--tm-cyan-hot);
 }
 
 .tm-craps-bet-sum {
-  color: var(--tm-cyan);
+  color: var(--tm-pink-hot);
+}
+
+.tm-craps-away {
+  color: var(--tm-danger);
+  font-weight: 800;
 }
 
 .tm-craps-last {
@@ -70,12 +75,12 @@
 }
 
 .tm-craps-felt {
-  padding: 14px 12px;
-  border-radius: var(--tm-radius-card, 16px);
+  padding: var(--tm-space-3);
+  border-radius: var(--tm-radius-card);
   border: 2px solid color-mix(in srgb, var(--tm-cyan) 42%, transparent);
-  background: radial-gradient(circle at 50% 25%, #0c3540 0%, #071923 68%, #040b14 100%);
+  background: radial-gradient(circle at 50% 25%, var(--tm-cyan-off) 0%, var(--tm-night-1) 68%, var(--tm-night-0) 100%);
   display: grid;
-  gap: 10px;
+  gap: var(--tm-space-3);
 }
 
 .tm-craps-top-strip {
@@ -83,11 +88,11 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--tm-space-2);
 }
 
 .tm-craps-puck {
-  padding: 5px 12px;
+  padding: 5px var(--tm-space-3);
   border-radius: var(--tm-radius-pill);
   border: 1px solid var(--tm-text-dim);
   background: var(--tm-night-0);
@@ -102,6 +107,17 @@
   color: var(--tm-night-0);
 }
 
+.tm-craps-clock {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 120px;
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-xs);
+  font-weight: 700;
+  color: var(--tm-cyan-hot);
+}
+
 .tm-craps-numbers {
   display: flex;
   gap: 6px;
@@ -112,9 +128,9 @@
   height: 30px;
   display: grid;
   place-items: center;
-  border-radius: var(--tm-radius-btn, 8px);
-  border: 1px solid rgba(25, 240, 255, 0.35);
-  background: rgba(5, 10, 22, 0.8);
+  border-radius: var(--tm-radius-btn);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 35%, transparent);
+  background: var(--tm-night-0);
   font-family: var(--tm-font-display);
   font-size: var(--tm-text-sm);
   font-weight: 900;
@@ -122,7 +138,7 @@
 
 .tm-craps-num-box.is-active {
   border-color: var(--tm-pink);
-  background: rgba(255, 62, 165, 0.28);
+  background: color-mix(in srgb, var(--tm-pink) 28%, var(--tm-night-0));
   color: var(--tm-text);
 }
 
@@ -130,7 +146,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: var(--tm-space-3);
 }
 
 .tm-craps-die-svg {
@@ -165,7 +181,7 @@
   place-items: center;
   border-radius: var(--tm-radius-card);
   border: 1.5px solid var(--tm-cyan);
-  background: rgba(5, 10, 24, 0.9);
+  background: var(--tm-night-0);
   font-family: var(--tm-font-display);
   font-size: var(--tm-text-xl);
   font-weight: 900;
@@ -183,15 +199,16 @@
 .tm-craps-board {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--tm-space-2);
 }
 
 .tm-craps-zone {
   min-height: 58px;
-  padding: 8px 10px;
-  border-radius: var(--tm-radius-btn, 10px);
-  border: 1.5px solid rgba(25, 240, 255, 0.42);
-  background: rgba(5, 11, 24, 0.86);
+  min-width: 44px;
+  padding: var(--tm-space-2) var(--tm-space-3);
+  border-radius: var(--tm-radius-btn);
+  border: 1.5px solid color-mix(in srgb, var(--tm-cyan) 42%, transparent);
+  background: color-mix(in srgb, var(--tm-night-0) 90%, transparent);
   color: var(--tm-text);
   display: flex;
   flex-direction: column;
@@ -226,7 +243,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: var(--tm-space-2);
 }
 
 .tm-craps-chips {
@@ -238,11 +255,12 @@
 .tm-craps-chip,
 .tm-craps-clear {
   min-height: 44px;
-  padding: 0 12px;
+  min-width: 44px;
+  padding: 0 var(--tm-space-3);
   border-radius: var(--tm-radius-pill);
-  border: 1px solid rgba(255, 184, 0, 0.48);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 50%, transparent);
   background: var(--tm-night-1);
-  color: var(--tm-amber-hot);
+  color: var(--tm-cyan-hot);
   font-family: var(--tm-font-display);
   font-size: var(--tm-text-sm);
   font-weight: 800;
@@ -250,7 +268,8 @@
 }
 
 .tm-craps-chip.is-selected {
-  background: var(--tm-amber);
+  border-color: var(--tm-pink);
+  background: var(--tm-pink);
   color: var(--tm-night-0);
 }
 
@@ -261,12 +280,18 @@
 
 .tm-craps-roll-btn {
   min-height: 48px;
+  min-width: 44px;
   flex: 1 1 180px;
-  padding: 0 18px;
+  padding: 0 var(--tm-space-4);
   border-radius: var(--tm-radius-btn);
-  border: 2px solid var(--tm-cyan);
-  background: rgba(25, 240, 255, 0.16);
-  color: var(--tm-text);
+  border: 2px solid var(--tm-pink);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tm-pink) 30%, var(--tm-night-1)),
+    color-mix(in srgb, var(--tm-pink) 10%, var(--tm-night-1))
+  );
+  color: var(--tm-pink-hot);
+  box-shadow: var(--tm-glow-pink);
   font-family: var(--tm-font-display);
   font-size: var(--tm-text-base);
   font-weight: 900;
@@ -276,6 +301,7 @@
 .tm-craps-roll-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
 .tm-craps-note {
@@ -285,10 +311,13 @@
   color: var(--tm-text-dim);
 }
 
-.tm-lite-perf .tm-craps-seat.is-shooter {
+.tm-lite-perf .tm-craps-seat.is-shooter,
+.tm-lite-perf .tm-craps-roll-btn {
   box-shadow: none;
 }
 
+[data-reduced-motion='on'] .tm-craps-die-svg.is-rolling,
+.tm-calm .tm-craps-die-svg.is-rolling,
 .tm-lite-perf .tm-craps-die-svg.is-rolling {
   animation: none;
 }

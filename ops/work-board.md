@@ -42,6 +42,6 @@ Statuses: `claimed` → `in progress` → `in review` → `done`
 | T-069 | Time Capsule 2026, client-only (D-021 #3) | Gemini (Neon, high) | Review (Claude, Fri 18 Dec) | `gemini/time-capsule` | new `TimeCapsule2026.*`, `src/utils/timeCapsule.js`, test | H-20261216-01 lane 4; Claude wires route | 2026-12-16 |
 | T-070 | Hidden cards for 21s and 1000 (privacy layer like poker) | Gemini (Neon, high) | Review (Claude, Fri 18 Dec) | `gemini/mp-card-privacy` | `mpTwentyOneEngine.js`, `thousandEngine.js`, privacy tests | H-20261216-01 lane 5; Claude wires | 2026-12-16 |
 | T-071 | Neon Dyno Duel, solo vs bot (D-021 #6), if time | Gemini (Neon, high) | Shipped to main e48865f (16 Dec); /games/dyno-duel | `gemini/dyno-duel` | new `DynoDuelGame.*`, `dynoDuelEngine.js`, `dynoDuelCards.js`, test | H-20261216-01 lane 6 (optional) | 2026-12-16 |
-| T-072 | Dyno Duel: share garage cars by link (Cormac 16 Dec) | Claude | Legal cleared, design SHIP, QA blockers fixed (f6125f0); ready for main, waiting on Cormac OK to push | `claude/dyno-share` | `dynoDuelEngine.js`, `DynoDuelGame.*`, `main.jsx` (analytics redact), `legalPages.js`, OSA risk doc, `dynoShare.test.js` | — | 2026-12-16 |
+| T-072 | Dyno Duel: share garage cars by link (Cormac 16 Dec) | Claude | Shipped to main f6125f0 (16 Dec); legal cleared, design SHIP, QA blockers fixed | `claude/dyno-share` | `dynoDuelEngine.js`, `DynoDuelGame.*`, `main.jsx` (analytics redact), `legalPages.js`, OSA risk doc, `dynoShare.test.js` | — | 2026-12-16 |
 
 Finished rows: `ops/archive/work-board-done-2026.md`.

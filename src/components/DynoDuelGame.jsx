@@ -8,6 +8,7 @@ import {
   createDynoMatch,
   loadCustomDynoCards,
   playDynoRound,
+  deleteCustomDynoCard,
   saveCustomDynoCard,
   statTotal,
   validateDynoCard
@@ -15,8 +16,8 @@ import {
 import './DynoDuelGame.css';
 
 function CarSilhouetteSvg({ type, accent = 'cyan' }) {
-  const stroke = accent === 'pink' ? '#ff2e88' : accent === 'ok' ? '#3dff9a' : '#19f0ff';
-  const glow = accent === 'pink' ? '#ffd9ea' : accent === 'ok' ? '#d2cceb' : '#e2fdff';
+  const stroke = accent === 'pink' ? 'var(--tm-pink)' : 'var(--tm-cyan)';
+  const glow = accent === 'pink' ? 'var(--tm-cyan)' : 'var(--tm-pink)';
 
   const bodyPaths = {
     'Wedge Coupe': 'M 22 68 L 40 50 L 96 34 L 154 34 L 194 48 L 222 58 L 220 72 L 22 72 Z',
@@ -30,20 +31,20 @@ function CarSilhouetteSvg({ type, accent = 'cyan' }) {
   const isHover = type === 'Hover Prototype';
   return (
     <svg viewBox="0 0 240 96" className="tm-dyno-car-svg" aria-hidden="true">
-      <line x1="12" y1="82" x2="228" y2="82" stroke={stroke} strokeWidth="2" opacity="0.45" />
-      <path d={bodyPaths[type] || bodyPaths['Wedge Coupe']} fill="#110d22" stroke={stroke} strokeWidth="3" />
-      <path d="M 78 38 L 146 38 L 172 50 L 66 50 Z" fill="#1b1536" stroke={glow} strokeWidth="1.5" />
+      <line x1="12" y1="82" x2="228" y2="82" style={{ stroke }} strokeWidth="2" opacity="0.45" />
+      <path d={bodyPaths[type] || bodyPaths['Wedge Coupe']} style={{ fill: 'var(--tm-night-1)', stroke }} strokeWidth="3" />
+      <path d="M 78 38 L 146 38 L 172 50 L 66 50 Z" style={{ fill: 'var(--tm-night-2)', stroke: glow }} strokeWidth="1.5" />
       {isHover ? (
         <>
-          <ellipse cx="72" cy="74" rx="22" ry="5" fill={stroke} opacity="0.7" />
-          <ellipse cx="172" cy="74" rx="22" ry="5" fill={stroke} opacity="0.7" />
+          <ellipse cx="72" cy="74" rx="22" ry="5" style={{ fill: stroke }} opacity="0.7" />
+          <ellipse cx="172" cy="74" rx="22" ry="5" style={{ fill: stroke }} opacity="0.7" />
         </>
       ) : (
         <>
-          <circle cx="66" cy="72" r="14" fill="#07060f" stroke={stroke} strokeWidth="3" />
-          <circle cx="66" cy="72" r="5" fill={glow} />
-          <circle cx="176" cy="72" r="14" fill="#07060f" stroke={stroke} strokeWidth="3" />
-          <circle cx="176" cy="72" r="5" fill={glow} />
+          <circle cx="66" cy="72" r="14" style={{ fill: 'var(--tm-night-0)', stroke }} strokeWidth="3" />
+          <circle cx="66" cy="72" r="5" style={{ fill: glow }} />
+          <circle cx="176" cy="72" r="14" style={{ fill: 'var(--tm-night-0)', stroke }} strokeWidth="3" />
+          <circle cx="176" cy="72" r="5" style={{ fill: glow }} />
         </>
       )}
     </svg>
@@ -128,6 +129,14 @@ export default function DynoDuelGame() {
     setMatch(createDynoMatch(updatedDeck));
     setDraftName('');
     setBuilderMsg(`Added ${card.name} to your solo garage deck!`);
+  };
+
+  const handleDeleteCard = (id) => {
+    const next = deleteCustomDynoCard(id);
+    setCustomCards(next);
+    setMatch(createDynoMatch([...DYNO_STARTER_CARDS, ...next]));
+    setBuilderErr('');
+    setBuilderMsg('Car removed from your garage.');
   };
 
   const last = match.lastRound;
@@ -365,6 +374,26 @@ export default function DynoDuelGame() {
                 );
               })}
             </div>
+
+            {customCards.length > 0 && (
+              <ul className="tm-dyno-garage-list" aria-label="Your saved cars">
+                {customCards.map((c) => (
+                  <li key={c.id} className="tm-dyno-garage-item">
+                    <span>
+                      {c.name} ({c.plate})
+                    </span>
+                    <button
+                      type="button"
+                      className="tm-dyno-btn"
+                      onClick={() => handleDeleteCard(c.id)}
+                      aria-label={`Delete ${c.name}`}
+                    >
+                      Delete
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
 
             {builderErr && <p className="tm-dyno-msg is-err" role="alert">{builderErr}</p>}
             {builderMsg && <p className="tm-dyno-msg" role="status">{builderMsg}</p>}

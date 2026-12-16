@@ -67,7 +67,7 @@ export const DYNO_STARTER_CARDS = Object.freeze([
     name: 'Solar Dune Runner',
     type: 'Rally Buggy',
     plate: 'SAND-99',
-    accent: 'ok',
+    accent: 'cyan',
     stats: { boost: 20, grip: 28, drift: 21, neon: 12, chaos: 19 }
   },
   {
@@ -91,7 +91,7 @@ export const DYNO_STARTER_CARDS = Object.freeze([
     name: 'Neon Rally Hopper',
     type: 'Rally Buggy',
     plate: 'MUD-86',
-    accent: 'ok',
+    accent: 'cyan',
     stats: { boost: 18, grip: 30, drift: 25, neon: 14, chaos: 13 }
   },
   {

@@ -152,6 +152,16 @@ export function loadCustomDynoCards() {
   }
 }
 
+export function deleteCustomDynoCard(id) {
+  const next = loadCustomDynoCards().filter((c) => c.id !== id);
+  try {
+    window.localStorage.setItem(CUSTOM_GARAGE_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage failures
+  }
+  return next;
+}
+
 export function saveCustomDynoCard(card) {
   const check = validateDynoCard(card);
   if (!check.ok) return { ok: false, error: check.error, cards: loadCustomDynoCards() };

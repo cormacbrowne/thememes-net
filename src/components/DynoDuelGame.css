@@ -135,7 +135,29 @@
 
 .tm-dyno-card.is-bot {
   border-color: var(--tm-pink);
-  box-shadow: var(--tm-shadow-2), var(--tm-glow-pink);
+  box-shadow: var(--tm-shadow-2);
+}
+
+@media (max-width: 779px) {
+  .tm-dyno-page {
+    padding-bottom: var(--tm-space-16);
+  }
+}
+
+.tm-dyno-garage-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-dyno-garage-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tm-space-2);
 }
 
 .tm-dyno-card.is-hidden {

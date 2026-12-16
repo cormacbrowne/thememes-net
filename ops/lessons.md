@@ -101,3 +101,5 @@ Older lessons: `ops/archive/lessons-to-2026-12-05.md`.
 - Test the shared contract too (`tests/vitest/mpGamesStart.test.js` runs every `MP_GAMES` entry exactly as the room does), and smoke-test multiplayer with the fake-channel harness (BroadcastChannel stand-in for Supabase Realtime) before shipping.
 
 - **16 Dec: standalone pages cannot open the App sign-in modal.** `/cards/*`, `/hall-of-fame` mount outside App.jsx; link to `/?auth=1` (App opens AuthModal and strips it) with `target=_blank` so in-progress work survives. Privacy-page test forbids the word "draft".
+
+**16 Dec, T-072 (filters on shared text):** The site filter is whole-word and allows ordinary swearing, so anything shared between players needs its own stricter layer. Limit shared text to plain ASCII after NFKC (stops bidi/zero-width/full-width tricks), and test both substring and word-start matches against Scunthorpe-style false positives. QA found three rounds of bypasses; budget for that.

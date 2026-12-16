@@ -205,12 +205,12 @@ export const DYNO_SHARE_BLOCKED_TERMS = [
   'mitsubishi', 'lancer', 'lexus', 'jaguar', 'aston', 'astonmartin', 'mclaren', 'bugatti',
   'pagani', 'koenigsegg', 'maserati', 'alfa', 'alfaromeo', 'fiat', 'lotus', 'bentley',
   'rollsroyce', 'rolls', 'jeep', 'landrover', 'rangerover', 'volvo', 'saab', 'peugeot', 'renault',
-  'citroen', 'vauxhall', 'opel', 'kia', 'hyundai', 'mini', 'cadillac', 'buick', 'pontiac',
+  'citroen', 'vauxhall', 'opel', 'kia', 'hyundai', 'cadillac', 'buick', 'pontiac',
   'firebird', 'plymouth', 'chrysler', 'lincoln', 'hummer', 'rivian', 'polestar', 'datsun',
-  'trabant', 'skoda', 'seat', 'cupra', 'suzuki', 'yamaha', 'kawasaki', 'ducati', 'harley',
+  'trabant', 'skoda', 'cupra', 'suzuki', 'yamaha', 'kawasaki', 'ducati', 'harley',
   'batmobile', 'kitt', 'knightrider', 'herbie', 'lightning mcqueen', 'mcqueen', 'optimus',
   'transformers', 'hotwheels', 'hot wheels', 'matchbox', 'gran turismo', 'need for speed',
-  'outrun', 'formula 1', 'f1', 'nascar', 'top gear', 'fast and furious',
+  'formula 1', 'f1', 'nascar', 'top gear', 'fast and furious',
   ['top', 'trumps'].join(' ') // split so the name never appears in source (legal)
 ];
 
@@ -220,16 +220,46 @@ const SHARE_CONFIG = { ...TEXT_MODERATION, extraTerms: DYNO_SHARE_BLOCKED_TERMS 
 function squashLetters(text) {
   return wordsForm(text).replace(/ /g, '');
 }
-const SQUASHED_BRANDS = DYNO_SHARE_BLOCKED_TERMS.slice(DYNO_SHARE_BLOCKED_TERMS.indexOf('ferrari'))
-  .map(squashLetters)
-  .filter((t) => t.length >= 5);
+// Caught even inside other words or misspelt ('Shitbox', 'F-E-R-R-A-R-I', 'Ferari'). Only distinctive
+// names go here: short or everyday words ('aston', 'dodge', 'rolls', 'lancer') would block innocent names.
+const SQUASHED_BRANDS = [
+  'fuck', 'phuck', 'fuk', 'shit', 'wank', 'twat', 'bitch', 'bollock', 'bellend', 'arsehole', 'asshole',
+  'ferrari', 'ferari', 'lamborghini', 'lamborgini', 'lambo', 'porsche', 'porshe', 'delorean', 'tesla',
+  'mercedes', 'volkswagen', 'chevrolet', 'chevy', 'corvette', 'camaro', 'toyota', 'supra',
+  'nissan', 'skyline', 'mazda', 'subaru', 'mitsubishi', 'lexus', 'astonmartin', 'mclaren',
+  'bugatti', 'veyron', 'chiron', 'pagani', 'koenigsegg', 'maserati', 'alfaromeo', 'bentley',
+  'rollsroyce', 'landrover', 'rangerover', 'peugeot', 'renault', 'citroen', 'vauxhall', 'hyundai',
+  'cadillac', 'pontiac', 'firebird', 'chrysler', 'hummer', 'rivian', 'polestar', 'datsun', 'trabant',
+  'kawasaki', 'ducati', 'harley', 'testarossa', 'countach', 'diablo', 'murcielago', 'huracan',
+  'aventador', 'cybertruck', 'civic', 'golfgti', 'herbie', 'batmobile', 'knightrider',
+  'mcqueen', 'eleanor', 'generallee', 'ectoi', 'dmc', 'bumblebee', 'optimus', 'transformer',
+  'hotwheels', 'matchbox', 'granturismo', 'needforspeed', 'nascar', 'topgear', 'fastandfurious',
+  ['top', 'trumps'].join('')
+].map(squashLetters);
+
+/**
+ * Shared text must be plain: letters, digits, spaces and a little punctuation, after NFKC
+ * (so full-width 'ＡＢ１２' becomes 'AB12'). This shuts out bidi overrides, zero-width
+ * characters and look-alike letters that could hide a word from the filter (QA, T-072).
+ */
+const SHARE_NAME_RE = /^[A-Za-z0-9 '!?&.-]+$/;
+const SHARE_PLATE_RE = /^[A-Z0-9 -]+$/;
+
+export function normaliseShareText(text) {
+  return String(text ?? '').normalize('NFKC').trim();
+}
+
+/** Contact details anywhere in shared text: @handles, e-mail, or 6+ digits (a phone number). */
+function hasContactDetails(text) {
+  return /@/.test(text) || (String(text).match(/[0-9]/g) || []).length >= 6;
+}
 
 /**
  * True when a plate could be a real UK or Irish registration, or contact details (legal, T-072):
  * a real plate can point at a real car and its owner, so shared plates must be clearly made up.
  */
 export function looksLikeRealPlate(plate) {
-  const raw = String(plate ?? '').toUpperCase();
+  const raw = normaliseShareText(plate).toUpperCase();
   if (/@/.test(raw)) return true;
   const p = raw.replace(/[^A-Z0-9]/g, '');
   if ((p.match(/[0-9]/g) || []).length >= 6) return true; // phone-number-like
@@ -247,7 +277,19 @@ export function looksLikeRealPlate(plate) {
 export function validateShareableDynoCard(card) {
   const base = validateDynoCard(card);
   if (!base.ok) return base;
-  const texts = [String(card.name).trim(), String(card.plate).trim()];
+  if (typeof card.name !== 'string' || typeof card.plate !== 'string') {
+    return { ok: false, error: 'Missing car name or plate.' };
+  }
+  const texts = [normaliseShareText(card.name), normaliseShareText(card.plate)];
+  if (!SHARE_NAME_RE.test(texts[0]) || !SHARE_PLATE_RE.test(texts[1].toUpperCase())) {
+    return {
+      ok: false,
+      error: 'Shared cars can only use plain letters, numbers, spaces and - \' ! ? & . in the name and plate.'
+    };
+  }
+  if (texts.some(hasContactDetails)) {
+    return { ok: false, error: 'Shared cars can\'t include @handles, emails or phone numbers.' };
+  }
   const strict = checkTexts(texts, SHARE_CONFIG);
   const squashed = texts.map(squashLetters).join(' ');
   if (strict.decision === 'reject' || SQUASHED_BRANDS.some((b) => squashed.includes(b))) {
@@ -284,8 +326,8 @@ export function encodeDynoShare(card) {
   if (!check.ok) return { ok: false, code: '', error: check.error };
   const payload = {
     v: SHARE_VERSION,
-    n: String(card.name).trim(),
-    p: String(card.plate).trim(),
+    n: normaliseShareText(card.name),
+    p: normaliseShareText(card.plate).toUpperCase(),
     t: card.type,
     s: DYNO_STATS.map((s) => card.stats[s.key])
   };
@@ -308,8 +350,8 @@ export function decodeDynoShare(code) {
   }
   const card = {
     id: `custom-shared-${Date.now()}`,
-    name: String(data.n ?? '').trim(),
-    plate: String(data.p ?? '').trim().toUpperCase(),
+    name: typeof data.n === 'string' ? normaliseShareText(data.n) : '',
+    plate: typeof data.p === 'string' ? normaliseShareText(data.p).toUpperCase() : '',
     type: data.t,
     accent: 'pink',
     shared: true,

@@ -81,20 +81,20 @@ export default function DynoDuelGame() {
   const [tab, setTab] = useState('duel'); // 'duel' | 'builder'
   const [incoming, setIncomingState] = useState(readIncomingCar);
   // Where keyboard focus goes once the share panel closes (its buttons disappear).
-  const [focusAfterIncoming, setFocusAfterIncoming] = useState(null); // 'msg' | 'title' | null
+  const focusAfterIncoming = useRef(null); // 'msg' | 'title' | null
   const builderMsgRef = useRef(null);
   const titleRef = useRef(null);
   const setIncoming = (next, focusTo = 'title') => {
     pendingIncoming = next;
     setIncomingState(next);
-    if (!next) setFocusAfterIncoming(focusTo);
+    if (!next) focusAfterIncoming.current = focusTo;
   };
   useEffect(() => {
-    if (!focusAfterIncoming) return;
-    const el = focusAfterIncoming === 'msg' ? builderMsgRef.current : titleRef.current;
+    if (incoming || !focusAfterIncoming.current) return;
+    const el = focusAfterIncoming.current === 'msg' ? builderMsgRef.current : titleRef.current;
+    focusAfterIncoming.current = null;
     el?.focus();
-    setFocusAfterIncoming(null);
-  }, [focusAfterIncoming]);
+  }, [incoming]);
   const [customCards, setCustomCards] = useState(loadCustomDynoCards);
   const allCards = useMemo(() => [...DYNO_STARTER_CARDS, ...customCards], [customCards]);
   const [match, setMatch] = useState(() => createDynoMatch(allCards));
@@ -206,6 +206,18 @@ export default function DynoDuelGame() {
 
   const handleAcceptIncoming = () => {
     if (!incoming?.ok) return;
+    const same = (c) =>
+      c.name === incoming.card.name &&
+      c.plate === incoming.card.plate &&
+      c.type === incoming.card.type &&
+      DYNO_STATS.every((st) => c.stats[st.key] === incoming.card.stats[st.key]);
+    if (customCards.some(same)) {
+      setIncoming(null, 'msg');
+      setTab('builder');
+      setBuilderErr('');
+      setBuilderMsg(`${incoming.card.name} is already in your garage.`);
+      return;
+    }
     const res = saveCustomDynoCard(incoming.card);
     if (!res.ok) {
       setIncoming({ ...incoming, ok: false, error: res.error });

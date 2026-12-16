@@ -69,3 +69,37 @@ describe('Dyno Duel share links', () => {
     expect(decodeDynoShare('').ok).toBe(false);
   });
 });
+
+describe('Dyno Duel share links: QA bypasses (T-072)', () => {
+  const base = { v: 1, n: 'Night Comet', p: 'NEON-86', t: DYNO_SILHOUETTES[0], s: [22, 20, 20, 20, 18] };
+  it.each([
+    ['bidi override name', { n: '‮kcuf' }],
+    ['bidi override brand', { n: '‮irarref' }],
+    ['bidi override plate', { p: '‮EDC21BA' }],
+    ['zero-width name', { n: 'Fe​rrari' }],
+    ['full-width real plate', { p: 'ＡＢ１２ＣＤＥ' }],
+    ['@handle in name', { n: '@johnny_99' }],
+    ['phone in name', { n: 'Ring 0871234567' }],
+    ['object name', { n: { toString: 1 } }],
+    ['model name', { n: 'Testarossa' }],
+    ['film car', { n: 'General Lee' }],
+    ['misspelt brand', { n: 'Porshe Pain' }],
+    ['squashed swear', { n: 'Shitbox' }]
+  ])('refuses %s', (_label, over) => {
+    expect(() => decodeDynoShare(rawCode({ ...base, ...over }))).not.toThrow();
+    expect(decodeDynoShare(rawCode({ ...base, ...over })).ok).toBe(false);
+  });
+
+  it.each(['Freelancer', 'Gaston', 'Dodger', 'Trolls', 'Outrunner', 'Seat Belt', 'Mini Bolt', 'Vector Ghost', 'Hector'])(
+    'allows harmless name %s',
+    (n) => {
+      expect(decodeDynoShare(rawCode({ ...base, n })).ok).toBe(true);
+    }
+  );
+
+  it('normalises full-width text that is otherwise fine', () => {
+    const res = decodeDynoShare(rawCode({ ...base, n: 'Ｎｉｇｈｔ Comet' }));
+    expect(res.ok).toBe(true);
+    expect(res.card.name).toBe('Night Comet');
+  });
+});

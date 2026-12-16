@@ -160,6 +160,86 @@
   gap: var(--tm-space-2);
 }
 
+.tm-dyno-garage-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tm-dyno-incoming {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-3);
+  padding: var(--tm-space-4);
+  border: 1px solid var(--tm-pink);
+  border-radius: var(--tm-radius-card);
+  background: var(--tm-night-1);
+}
+
+.tm-dyno-incoming .tm-dyno-owner {
+  margin: 0;
+  color: var(--tm-pink-hot);
+}
+
+.tm-dyno-incoming .tm-dyno-car-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tm-space-2);
+  overflow-wrap: anywhere;
+}
+
+.tm-dyno-incoming-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--tm-space-3);
+  align-items: center;
+}
+
+.tm-dyno-incoming-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tm-text-sm);
+}
+
+.tm-dyno-incoming-stats li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tm-space-2);
+}
+
+.tm-dyno-incoming-note {
+  margin: 0;
+  font-size: var(--tm-text-sm);
+  color: var(--tm-text-dim);
+}
+
+.tm-dyno-incoming-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tm-space-2);
+}
+
+.tm-dyno-report {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--tm-space-2);
+  font-size: var(--tm-text-sm);
+  color: var(--tm-text-dim);
+  text-decoration: underline;
+}
+
+.tm-dyno-report:focus-visible {
+  outline: 2px solid var(--tm-cyan);
+  outline-offset: 2px;
+}
+
 .tm-dyno-card.is-hidden {
   justify-content: center;
   align-items: center;

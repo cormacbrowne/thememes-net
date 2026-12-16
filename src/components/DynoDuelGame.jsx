@@ -4,7 +4,10 @@ import {
   DYNO_STAT_BUDGET,
   DYNO_STAT_MAX,
   DYNO_STAT_MIN,
+  DYNO_SHARE_PARAM,
+  buildDynoShareUrl,
   chooseBotStat,
+  decodeDynoShare,
   createDynoMatch,
   loadCustomDynoCards,
   playDynoRound,
@@ -51,8 +54,36 @@ function CarSilhouetteSvg({ type, accent = 'cyan' }) {
   );
 }
 
+// The page can mount more than once while it loads, so keep the link's car until the player
+// answers (Add / No thanks) instead of losing it once the address bar is cleaned.
+let pendingIncoming = null;
+
+/** Read ?car= once, then drop it from the address bar so it isn't re-imported or passed on. */
+function readIncomingCar() {
+  if (typeof window === 'undefined') return null;
+  if (pendingIncoming) return pendingIncoming;
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get(DYNO_SHARE_PARAM);
+  if (code === null) return null;
+  const shareUrl = window.location.href;
+  params.delete(DYNO_SHARE_PARAM);
+  const qs = params.toString();
+  try {
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+  } catch {
+    // ignore
+  }
+  pendingIncoming = { ...decodeDynoShare(code), shareUrl };
+  return pendingIncoming;
+}
+
 export default function DynoDuelGame() {
   const [tab, setTab] = useState('duel'); // 'duel' | 'builder'
+  const [incoming, setIncomingState] = useState(readIncomingCar);
+  const setIncoming = (next) => {
+    pendingIncoming = next;
+    setIncomingState(next);
+  };
   const [customCards, setCustomCards] = useState(loadCustomDynoCards);
   const allCards = useMemo(() => [...DYNO_STARTER_CARDS, ...customCards], [customCards]);
   const [match, setMatch] = useState(() => createDynoMatch(allCards));
@@ -139,6 +170,50 @@ export default function DynoDuelGame() {
     setBuilderMsg('Car removed from your garage.');
   };
 
+  const handleShareCard = async (c) => {
+    setBuilderMsg('');
+    setBuilderErr('');
+    const res = buildDynoShareUrl(c, window.location.origin);
+    if (!res.ok) {
+      setBuilderErr(res.error);
+      return;
+    }
+    const shareData = { title: `${c.name} — Neon Dyno Duel`, text: `Can your car beat ${c.name}?`, url: res.url };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        setBuilderMsg(`Shared ${c.name}.`);
+        return;
+      }
+      await navigator.clipboard.writeText(res.url);
+      setBuilderMsg(`Link for ${c.name} copied. Send it to a friend.`);
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      setBuilderErr('Could not share or copy the link on this device.');
+    }
+  };
+
+  const handleAcceptIncoming = () => {
+    if (!incoming?.ok) return;
+    const res = saveCustomDynoCard(incoming.card);
+    if (!res.ok) {
+      setIncoming({ ...incoming, ok: false, error: res.error });
+      return;
+    }
+    setCustomCards(res.cards);
+    setMatch(createDynoMatch([...DYNO_STARTER_CARDS, ...res.cards]));
+    setIncoming(null);
+    setTab('builder');
+    setBuilderErr('');
+    setBuilderMsg(`Added ${incoming.card.name} to your garage. Delete it any time.`);
+  };
+
+  const reportHref = incoming
+    ? `mailto:contact@thememes.net?subject=${encodeURIComponent('Report a shared Dyno Duel car')}&body=${encodeURIComponent(
+        `This shared car is rude or copies a real brand:\n${incoming.shareUrl}\n`
+      )}`
+    : '';
+
   const last = match.lastRound;
 
   return (
@@ -179,6 +254,56 @@ export default function DynoDuelGame() {
             New Match
           </button>
         </header>
+
+        {incoming && (
+          <section className="tm-dyno-incoming" aria-labelledby="tm-dyno-incoming-title" data-testid="dyno-incoming">
+            {incoming.ok ? (
+              <>
+                <p className="tm-dyno-owner">Player-made car</p>
+                <h2 id="tm-dyno-incoming-title" className="tm-dyno-car-name">
+                  {incoming.card.name} <span className="tm-dyno-plate">{incoming.card.plate}</span>
+                </h2>
+                <div className="tm-dyno-incoming-body">
+                  <div className="tm-dyno-art-box">
+                    <CarSilhouetteSvg type={incoming.card.type} accent={incoming.card.accent} />
+                    <span className="tm-dyno-type-tag">{incoming.card.type} • 100 pts</span>
+                  </div>
+                  <ul className="tm-dyno-incoming-stats">
+                    {DYNO_STATS.map((s) => (
+                      <li key={s.key}>
+                        <span>{s.label}</span> <strong>{incoming.card.stats[s.key]}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <p className="tm-dyno-incoming-note">
+                  Made by another player, not by THE MEMES.net. Report it if it&apos;s rude or copies a real brand.
+                </p>
+                <div className="tm-dyno-incoming-actions">
+                  <button type="button" className="tm-dyno-btn is-primary" onClick={handleAcceptIncoming}>
+                    Add to my garage
+                  </button>
+                  <button type="button" className="tm-dyno-btn" onClick={() => setIncoming(null)}>
+                    No thanks
+                  </button>
+                  <a className="tm-dyno-report" href={reportHref}>
+                    Report this car
+                  </a>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 id="tm-dyno-incoming-title" className="tm-dyno-car-name">This car link is broken</h2>
+                <p className="tm-dyno-incoming-note">It may be cut short, edited, or use a name we don&apos;t allow.</p>
+                <div className="tm-dyno-incoming-actions">
+                  <button type="button" className="tm-dyno-btn" onClick={() => setIncoming(null)}>
+                    OK
+                  </button>
+                </div>
+              </>
+            )}
+          </section>
+        )}
 
         {tab === 'duel' ? (
           <>
@@ -379,9 +504,17 @@ export default function DynoDuelGame() {
               <ul className="tm-dyno-garage-list" aria-label="Your saved cars">
                 {customCards.map((c) => (
                   <li key={c.id} className="tm-dyno-garage-item">
-                    <span>
+                    <span className="tm-dyno-garage-name">
                       {c.name} ({c.plate})
                     </span>
+                    <button
+                      type="button"
+                      className="tm-dyno-btn"
+                      onClick={() => handleShareCard(c)}
+                      aria-label={`Share ${c.name}`}
+                    >
+                      Share
+                    </button>
                     <button
                       type="button"
                       className="tm-dyno-btn"

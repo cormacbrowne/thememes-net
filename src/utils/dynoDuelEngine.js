@@ -1,7 +1,8 @@
 /**
  * Pure game engine for Neon Dyno Duel (solo vs CPU bot, zero M$, 100-point stat budget).
  */
-import { checkTexts } from '../../supabase/functions/_shared/textFilter.js';
+import { checkTexts, wordsForm } from '../../supabase/functions/_shared/textFilter.js';
+import { TEXT_MODERATION } from '../../supabase/functions/_shared/textModerationConfig.js';
 import { DYNO_SILHOUETTES, DYNO_STARTER_CARDS, DYNO_STATS } from '../data/dynoDuelCards.js';
 
 export const DYNO_STAT_BUDGET = 100;
@@ -178,4 +179,150 @@ export function saveCustomDynoCard(card) {
     // ignore storage failures
   }
   return { ok: true, error: '', cards: next };
+}
+
+// ---------------------------------------------------------------------------
+// Share links (no server): the car travels inside the URL as ?car=<base64url>.
+// Sharing uses a stricter name check than saving on-device: the House Rules filter
+// plus mild swears and real car makes, models and trademarks (legal, T-072).
+// The same check runs again when a link is opened, so a hand-edited link can't skip it.
+// ---------------------------------------------------------------------------
+export const DYNO_SHARE_PARAM = 'car';
+const SHARE_VERSION = 1;
+const MAX_SHARE_CODE_LENGTH = 400;
+
+export const DYNO_SHARE_BLOCKED_TERMS = [
+  // Mild swears the site-wide filter lets through on private, on-device cars.
+  'fuck', 'fck', 'fuk', 'shit', 'shite', 'crap', 'piss', 'arse', 'ass', 'arsehole', 'asshole',
+  'bitch', 'bastard', 'bollocks', 'bugger', 'bloody', 'damn', 'dick', 'cock', 'prick', 'twat',
+  'wank', 'wanker', 'tosser', 'knob', 'bellend', 'tits', 'boobs', 'sex', 'sexy', 'porn', 'nude',
+  'poo', 'poop', 'fart', 'butt', 'slag', 'slut', 'hoe', 'pussy', 'balls', 'nob', 'minge',
+  'drunk', 'beer', 'vodka', 'weed', 'cocaine', 'drugs',
+  // Real car makes, famous models and motoring trademarks.
+  'ferrari', 'lamborghini', 'lambo', 'porsche', 'delorean', 'tesla', 'bmw', 'mercedes', 'benz',
+  'audi', 'volkswagen', 'vw', 'ford', 'mustang', 'chevrolet', 'chevy', 'corvette', 'camaro',
+  'dodge', 'viper', 'toyota', 'supra', 'honda', 'nissan', 'skyline', 'gtr', 'mazda', 'subaru',
+  'mitsubishi', 'lancer', 'lexus', 'jaguar', 'aston', 'astonmartin', 'mclaren', 'bugatti',
+  'pagani', 'koenigsegg', 'maserati', 'alfa', 'alfaromeo', 'fiat', 'lotus', 'bentley',
+  'rollsroyce', 'rolls', 'jeep', 'landrover', 'rangerover', 'volvo', 'saab', 'peugeot', 'renault',
+  'citroen', 'vauxhall', 'opel', 'kia', 'hyundai', 'mini', 'cadillac', 'buick', 'pontiac',
+  'firebird', 'plymouth', 'chrysler', 'lincoln', 'hummer', 'rivian', 'polestar', 'datsun',
+  'trabant', 'skoda', 'seat', 'cupra', 'suzuki', 'yamaha', 'kawasaki', 'ducati', 'harley',
+  'batmobile', 'kitt', 'knightrider', 'herbie', 'lightning mcqueen', 'mcqueen', 'optimus',
+  'transformers', 'hotwheels', 'hot wheels', 'matchbox', 'gran turismo', 'need for speed',
+  'outrun', 'formula 1', 'f1', 'nascar', 'top gear', 'fast and furious',
+  ['top', 'trumps'].join(' ') // split so the name never appears in source (legal)
+];
+
+const SHARE_CONFIG = { ...TEXT_MODERATION, extraTerms: DYNO_SHARE_BLOCKED_TERMS };
+
+/** Squash letters only, so 'F-E-R-R-A-R-I' and 'Lam bo' are caught inside a name. */
+function squashLetters(text) {
+  return wordsForm(text).replace(/ /g, '');
+}
+const SQUASHED_BRANDS = DYNO_SHARE_BLOCKED_TERMS.slice(DYNO_SHARE_BLOCKED_TERMS.indexOf('ferrari'))
+  .map(squashLetters)
+  .filter((t) => t.length >= 5);
+
+/**
+ * True when a plate could be a real UK or Irish registration, or contact details (legal, T-072):
+ * a real plate can point at a real car and its owner, so shared plates must be clearly made up.
+ */
+export function looksLikeRealPlate(plate) {
+  const raw = String(plate ?? '').toUpperCase();
+  if (/@/.test(raw)) return true;
+  const p = raw.replace(/[^A-Z0-9]/g, '');
+  if ((p.match(/[0-9]/g) || []).length >= 6) return true; // phone-number-like
+  return [
+    /^[A-Z]{2}[0-9]{2}[A-Z]{3}$/, // current GB: AB12CDE
+    /^[A-Z][0-9]{1,3}[A-Z]{3}$/, // prefix: A123BCD
+    /^[A-Z]{3}[0-9]{1,3}[A-Z]$/, // suffix: ABC123D
+    /^[A-Z]{1,3}[0-9]{1,4}$/, // dateless / NI: ABC1234
+    /^[0-9]{1,4}[A-Z]{1,3}$/, // dateless reversed: 1234AB
+    /^[0-9]{2,3}[A-Z]{1,2}[0-9]{1,6}$/ // Ireland: 191D12345
+  ].some((re) => re.test(p));
+}
+
+/** validateDynoCard + the stricter share check. Returns { ok, error }. */
+export function validateShareableDynoCard(card) {
+  const base = validateDynoCard(card);
+  if (!base.ok) return base;
+  const texts = [String(card.name).trim(), String(card.plate).trim()];
+  const strict = checkTexts(texts, SHARE_CONFIG);
+  const squashed = texts.map(squashLetters).join(' ');
+  if (strict.decision === 'reject' || SQUASHED_BRANDS.some((b) => squashed.includes(b))) {
+    return {
+      ok: false,
+      error: 'Shared cars need a made-up name and plate: no swears and no real car brands or models.'
+    };
+  }
+  if (looksLikeRealPlate(card.plate)) {
+    return {
+      ok: false,
+      error: 'Shared cars need a made-up plate that can\'t be a real registration (try NEON-86 or TURBO).'
+    };
+  }
+  return { ok: true, error: '' };
+}
+
+function toBase64Url(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(code) {
+  const b64 = code.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+  return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+}
+
+/** Car → share code. Throws nothing; returns { ok, code, error }. */
+export function encodeDynoShare(card) {
+  const check = validateShareableDynoCard(card);
+  if (!check.ok) return { ok: false, code: '', error: check.error };
+  const payload = {
+    v: SHARE_VERSION,
+    n: String(card.name).trim(),
+    p: String(card.plate).trim(),
+    t: card.type,
+    s: DYNO_STATS.map((s) => card.stats[s.key])
+  };
+  return { ok: true, code: toBase64Url(JSON.stringify(payload)), error: '' };
+}
+
+/** Share code → a fresh, checked car (new id), or { ok: false }. Never trusts the link. */
+export function decodeDynoShare(code) {
+  const fail = { ok: false, card: null, error: 'This car link is broken or not allowed.' };
+  if (typeof code !== 'string' || !code || code.length > MAX_SHARE_CODE_LENGTH) return fail;
+  if (!/^[A-Za-z0-9_-]+$/.test(code)) return fail;
+  let data;
+  try {
+    data = JSON.parse(fromBase64Url(code));
+  } catch {
+    return fail;
+  }
+  if (!data || data.v !== SHARE_VERSION || !Array.isArray(data.s) || data.s.length !== DYNO_STATS.length) {
+    return fail;
+  }
+  const card = {
+    id: `custom-shared-${Date.now()}`,
+    name: String(data.n ?? '').trim(),
+    plate: String(data.p ?? '').trim().toUpperCase(),
+    type: data.t,
+    accent: 'pink',
+    shared: true,
+    stats: Object.fromEntries(DYNO_STATS.map((s, i) => [s.key, data.s[i]]))
+  };
+  const check = validateShareableDynoCard(card);
+  if (!check.ok) return { ...fail, error: check.error };
+  return { ok: true, card, error: '' };
+}
+
+/** Full share URL for a car on this site. */
+export function buildDynoShareUrl(card, origin = 'https://www.thememes.net') {
+  const res = encodeDynoShare(card);
+  if (!res.ok) return res;
+  return { ok: true, url: `${origin}/games/dyno-duel?${DYNO_SHARE_PARAM}=${res.code}`, error: '' };
 }

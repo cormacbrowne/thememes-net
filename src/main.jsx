@@ -31,7 +31,11 @@ const ChristmasMemesPage = lazy(() => import('./components/ChristmasMemesPage.js
 // eslint-disable-next-line react-refresh/only-export-components
 const XmasCardsPage = lazy(() => import('./components/XmasCardsPage.jsx'))
 // Card links (/c/<code>) carry the card text, so analytics only ever sees /c/:id.
-const redactCardUrl = (e) => ({ ...e, url: e.url.replace(/^(https?:\/\/[^/]+)?\/c\/[^?#]*/, '$1/c/:id') })
+// Card ids and Dyno Duel share links (?car=) never reach analytics.
+const redactCardUrl = (e) => ({
+  ...e,
+  url: e.url.replace(/^(https?:\/\/[^/]+)?\/c\/[^?#]*/, '$1/c/:id').replace(/([?&])car=[^&#]*/, '$1car=:shared'),
+})
 const UiKitPage = import.meta.env.DEV ? lazy(() => import('./components/UiKitPage.jsx')) : null
 const pathname = typeof window !== 'undefined' ? window.location.pathname : '/'
 // Owner-friendly aliases: /admin, /administrator, /moderator, /moderation, /administrator/moderator …

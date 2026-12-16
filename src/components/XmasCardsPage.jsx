@@ -25,6 +25,7 @@ import StickerStage from './cards/StickerStage.jsx';
 import StickerTray from './cards/StickerTray.jsx';
 import { stickerToSvgDataUrl, drawNewYearSceneToCanvas } from './cards/cardArtData.js';
 import NewYearSceneArt from './cards/NewYearSceneArt.jsx';
+import AiCardWriter from './cards/AiCardWriter.jsx';
 import './HallOfFamePage.css';
 import './XmasCardsPage.css';
 
@@ -41,7 +42,8 @@ function CardFace({
   editable = false,
   selectedSticker = -1,
   onSelectSticker,
-  onMoveSticker
+  onMoveSticker,
+  aiWritten = false
 }) {
   const pic = CARD_PICTURES[card.p] || CARD_PICTURES[0];
   const isNewYear = card.theme === 'newyear' || pic.theme === 'newyear';
@@ -80,6 +82,11 @@ function CardFace({
       <figcaption className="tm-xc-names">
         {card.to && <span>To {card.to}</span>}
         {card.from && <span>From {card.from}</span>}
+        {aiWritten && (
+          <span className="tm-xc-ai-written" data-testid="card-ai-written-pill">
+            AI-written
+          </span>
+        )}
         <span className="tm-xc-ai">{artLabel}</span>
       </figcaption>
     </figure>
@@ -237,6 +244,7 @@ function Creator({ initialTheme = 'xmas' }) {
   const [selectedSticker, setSelectedSticker] = useState(-1);
   const [id] = useState(newCardId);
   const [status, setStatus] = useState('');
+  const [aiWritten, setAiWritten] = useState(false);
 
   const switchTheme = (nextTheme) => {
     if (nextTheme === theme) return;
@@ -247,6 +255,7 @@ function Creator({ initialTheme = 'xmas' }) {
     setP(nextPic.id);
     setTop(nextPic.top || '');
     setBottom(nextPic.bottom || '');
+    setAiWritten(false);
     setStatus('');
   };
 
@@ -356,6 +365,7 @@ function Creator({ initialTheme = 'xmas' }) {
           selectedSticker={selectedSticker}
           onSelectSticker={setSelectedSticker}
           onMoveSticker={moveSticker}
+          aiWritten={aiWritten}
         />
       </div>
 
@@ -394,6 +404,18 @@ function Creator({ initialTheme = 'xmas' }) {
         />
 
         <h2>3. Write the joke &amp; note</h2>
+        <AiCardWriter
+          theme={theme}
+          pictureAlt={CARD_PICTURES[p]?.alt || ''}
+          recipientName={to}
+          isAiWritten={aiWritten}
+          onApply={(draft) => {
+            if (typeof draft.top === 'string') setTop(draft.top);
+            if (typeof draft.bottom === 'string') setBottom(draft.bottom);
+            if (typeof draft.msg === 'string' && draft.msg) setMsg(draft.msg);
+            setAiWritten(true);
+          }}
+        />
         <label>
           Top text
           <input value={top} maxLength={CARD_LIMITS.line} onChange={(e) => setTop(e.target.value)} placeholder="Optional" />

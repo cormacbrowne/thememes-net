@@ -25,6 +25,7 @@ import StickerStage from './cards/StickerStage.jsx';
 import StickerTray from './cards/StickerTray.jsx';
 import { stickerToSvgDataUrl, drawNewYearSceneToCanvas } from './cards/cardArtData.js';
 import NewYearSceneArt from './cards/NewYearSceneArt.jsx';
+import AiCardWriter from './cards/AiCardWriter.jsx';
 import './HallOfFamePage.css';
 import './XmasCardsPage.css';
 
@@ -41,7 +42,8 @@ function CardFace({
   editable = false,
   selectedSticker = -1,
   onSelectSticker,
-  onMoveSticker
+  onMoveSticker,
+  aiWritten = false
 }) {
   const pic = CARD_PICTURES[card.p] || CARD_PICTURES[0];
   const isNewYear = card.theme === 'newyear' || pic.theme === 'newyear';
@@ -80,6 +82,11 @@ function CardFace({
       <figcaption className="tm-xc-names">
         {card.to && <span>To {card.to}</span>}
         {card.from && <span>From {card.from}</span>}
+        {(aiWritten || card.ai === 1) && (
+          <span className="tm-xc-ai-written" data-testid="card-ai-written-pill">
+            AI-written
+          </span>
+        )}
         <span className="tm-xc-ai">{artLabel}</span>
       </figcaption>
     </figure>
@@ -199,7 +206,7 @@ async function renderCardPng(card) {
   ctx.font = '24px Outfit, system-ui, sans-serif';
   ctx.fillStyle = '#a59fc4';
   const artLabel = pic.aiGenerated ? AI_LABEL : VECTOR_LABEL;
-  ctx.fillText(`${artLabel} · www.thememes.net`, W / 2, footY + 88);
+  ctx.fillText(`${artLabel}${card.ai ? ' · AI-written text' : ''} · www.thememes.net`, W / 2, footY + 88);
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
 
@@ -237,6 +244,7 @@ function Creator({ initialTheme = 'xmas' }) {
   const [selectedSticker, setSelectedSticker] = useState(-1);
   const [id] = useState(newCardId);
   const [status, setStatus] = useState('');
+  const [aiWritten, setAiWritten] = useState(false);
 
   const switchTheme = (nextTheme) => {
     if (nextTheme === theme) return;
@@ -247,10 +255,11 @@ function Creator({ initialTheme = 'xmas' }) {
     setP(nextPic.id);
     setTop(nextPic.top || '');
     setBottom(nextPic.bottom || '');
+    setAiWritten(false);
     setStatus('');
   };
 
-  const card = { id, p, theme, to, from, top, bottom, msg, stickers };
+  const card = { id, p, theme, to, from, top, bottom, msg, stickers, ...(aiWritten ? { ai: 1 } : {}) };
   const problem = cardTextProblem(card);
   const path = cardPath(card);
   const link = `${SITE}${path}`;
@@ -356,6 +365,7 @@ function Creator({ initialTheme = 'xmas' }) {
           selectedSticker={selectedSticker}
           onSelectSticker={setSelectedSticker}
           onMoveSticker={moveSticker}
+          aiWritten={aiWritten}
         />
       </div>
 
@@ -394,6 +404,18 @@ function Creator({ initialTheme = 'xmas' }) {
         />
 
         <h2>3. Write the joke &amp; note</h2>
+        <AiCardWriter
+          theme={theme}
+          pictureAlt={CARD_PICTURES[p]?.alt || ''}
+          recipientName={to}
+          isAiWritten={aiWritten}
+          onApply={(draft) => {
+            if (typeof draft.top === 'string') setTop(draft.top);
+            if (typeof draft.bottom === 'string') setBottom(draft.bottom);
+            if (typeof draft.msg === 'string' && draft.msg) setMsg(draft.msg);
+            setAiWritten(true);
+          }}
+        />
         <label>
           Top text
           <input value={top} maxLength={CARD_LIMITS.line} onChange={(e) => setTop(e.target.value)} placeholder="Optional" />
@@ -607,7 +629,9 @@ function Recipient({ code }) {
         </div>
       </div>
       <p className="tm-xc-fine">
-        The words on this card were written by the sender, not THE MEMES.net.{' '}
+        {card.ai === 1
+          ? 'The words on this card were chosen by the sender with help from an AI writer, not by THE MEMES.net.'
+          : 'The words on this card were written by the sender, not THE MEMES.net.'}{' '}
         <a
           href={`mailto:contact@thememes.net?subject=${encodeURIComponent(
             isNewYear ? 'Report a New Year card' : 'Report a Christmas card'

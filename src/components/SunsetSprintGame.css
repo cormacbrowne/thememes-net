@@ -110,7 +110,12 @@
 }
 
 .tm-sunset-car-pill {
-  padding: var(--tm-space-1) var(--tm-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--tm-space-2) var(--tm-space-3);
   border-radius: var(--tm-radius-pill);
   border: 1px solid color-mix(in srgb, var(--tm-text-dim) 35%, transparent);
   background: color-mix(in srgb, var(--tm-night-1) 88%, transparent);

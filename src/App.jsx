@@ -201,6 +201,19 @@ export default function App() {
     handleNavigateBack
   } = router;
 
+  // Standalone pages (e.g. /cards/christmas AI writer) link to /?auth=1 to open sign-in.
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('auth') !== '1') return;
+      url.searchParams.delete('auth');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      setShowAuthModal(true);
+    } catch {
+      /* ignore */
+    }
+  }, [setShowAuthModal]);
+
   const quickUploadInputRef = useRef(null);
   const { profile: deviceProfile, setOverride: setDeviceOverride } = useDeviceProfile();
 

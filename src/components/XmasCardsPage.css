@@ -203,6 +203,18 @@
   font-weight: 400;
   color: var(--tm-text-dim);
 }
+.tm-xc-ai-written {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--tm-space-1) var(--tm-space-2);
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid var(--tm-pink);
+  background: color-mix(in srgb, var(--tm-pink) 16%, var(--tm-night-0));
+  color: var(--tm-pink-hot);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+}
 
 .tm-xc-form label {
   display: block;

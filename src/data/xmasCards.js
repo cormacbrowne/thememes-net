@@ -323,6 +323,7 @@ export function normalizeCard(raw) {
   if (theme === 'newyear') card.theme = 'newyear';
   if (msg) card.msg = msg;
   if (stickers.length > 0) card.stickers = stickers;
+  if (raw.ai === 1 || raw.ai === true) card.ai = 1;
   return cardTextProblem(card) ? null : card;
 }
 
@@ -332,6 +333,7 @@ export function encodeCard(card) {
   const wire = { v: 1, id: c.id, p: c.p, to: c.to, from: c.from, top: c.top, bottom: c.bottom };
   if (c.theme === 'newyear') wire.t = 'ny';
   if (c.msg) wire.m = c.msg;
+  if (c.ai) wire.ai = 1;
   if (c.stickers?.length) wire.st = c.stickers.map((k) => [k.id, k.x, k.y, k.s, k.r]);
   return toBase64Url(JSON.stringify(wire));
 }

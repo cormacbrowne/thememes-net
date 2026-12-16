@@ -99,6 +99,17 @@ export const ARCADE_GAMES_CATALOG = [
     path: '/games/forehead-flash'
   },
   {
+    id: 'dyno',
+    group: 'meme',
+    icon: '🏎️',
+    label: 'Neon Dyno Duel',
+    pitch: 'Car stat card battle: pick your best stat, beat the CPU Rival and build your own 100-point ride.',
+    badge: 'Cards',
+    isNew: true,
+    accent: '#19f0ff',
+    path: '/games/dyno-duel'
+  },
+  {
     id: 'riders',
     group: 'skill',
     icon: '🏍️',

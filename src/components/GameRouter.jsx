@@ -83,6 +83,7 @@ const BrickBlasterGame = lazyWithRetry(() => import('./BrickBlasterGame'));
 const SunsetSprintGame = lazyWithRetry(() => import('./SunsetSprintGame'));
 const VectorVoidGame = lazyWithRetry(() => import('./VectorVoidGame'));
 const ForeheadGuessGame = lazyWithRetry(() => import('./ForeheadGuessGame'));
+const DynoDuelGame = lazyWithRetry(() => import('./DynoDuelGame'));
 const GridRidersGame = lazyWithRetry(() => import('./GridRidersGame'));
 const GhostLapGame = lazyWithRetry(() => import('./GhostLapGame'));
 const MemeDefenseGame = lazyWithRetry(() => import('./MemeDefenseGame'));
@@ -986,6 +987,12 @@ export default function GameRouter({
               setViewMode('feed');
             }}
           />
+        </Suspense>
+      )}
+
+      {viewMode === 'dyno' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <DynoDuelGame />
         </Suspense>
       )}
 

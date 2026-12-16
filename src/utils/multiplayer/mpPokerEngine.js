@@ -511,6 +511,7 @@ export function pokerRecover(pub, now = Date.now()) {
     x.bet = 0;
   });
   s.dealer = (s.dealer - 1 + s.seats.length) % s.seats.length;
-  log(s, '🔁 New host: that hand was cancelled and all bets returned.');
-  return dealHand(s, now);
+  const next = dealHand(s, now);
+  log(next, '🔁 New host: last hand cancelled, all bets returned.');
+  return next;
 }

@@ -44,6 +44,7 @@ describe('poker privacy: what the host broadcasts', () => {
     const { pub } = pokerRedact(st);
     const next = pokerRecover(pub, 1000);
     expect(next.redacted).toBeUndefined();
+    expect(next.log[next.log.length - 1]).toMatch(/New host/);
     expect(next.phase).toBe('hand');
     expect(next.handNo).toBe(st.handNo + 1);
     expect(next.deck.length).toBeGreaterThan(0);

@@ -243,6 +243,8 @@ const SQUASHED_BRANDS = [
  * (so full-width 'ＡＢ１２' becomes 'AB12'). This shuts out bidi overrides, zero-width
  * characters and look-alike letters that could hide a word from the filter (QA, T-072).
  */
+const WORD_START_TERMS = ['cunt', 'kunt'];
+
 const SHARE_NAME_RE = /^[A-Za-z0-9 '!?&.-]+$/;
 const SHARE_PLATE_RE = /^[A-Z0-9 -]+$/;
 
@@ -293,7 +295,13 @@ export function validateShareableDynoCard(card) {
   }
   const strict = checkTexts(texts, SHARE_CONFIG);
   const squashed = texts.map(squashLetters).join(' ');
-  if (strict.decision === 'reject' || SQUASHED_BRANDS.some((b) => squashed.includes(b))) {
+  // Word-start match for terms that hide inside innocent words mid-word ('Scunthorpe' passes,
+  // 'CuntMobile' does not).
+  const startsBad = texts
+    .flatMap((t) => t.split(/[^A-Za-z]+|(?=[A-Z][a-z])/))
+    .map((w) => wordsForm(w).replace(/ /g, ''))
+    .some((w) => WORD_START_TERMS.some((b) => w.startsWith(b)));
+  if (strict.decision === 'reject' || startsBad || SQUASHED_BRANDS.some((b) => squashed.includes(b))) {
     return {
       ok: false,
       error: 'Shared cars need a made-up name and plate: no swears and no real car brands or models.'

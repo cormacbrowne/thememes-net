@@ -85,7 +85,7 @@ describe('Dyno Duel share links: QA bypasses (T-072)', () => {
     ['film car', { n: 'General Lee' }],
     ['misspelt brand', { n: 'Porshe Pain' }],
     ['squashed swear', { n: 'Shitbox' }],
-    ...['Cunt', 'C u n t', 'Kunt', 'Fvck', 'Phuk', 'Hitler', 'Nazi', 'Heil', 'Porsch', 'Bugati', 'Corvett', 'Koenigseg', 'Beetle', 'DMC-12', 'Civic', 'Diablo Run'].map(
+    ...['Cunt', 'CuntMobile', 'Kuntwagon', 'Big Cunts', 'C u n t', 'Kunt', 'Fvck', 'Phuk', 'Hitler', 'Nazi', 'Heil', 'Porsch', 'Bugati', 'Corvett', 'Koenigseg', 'Beetle', 'DMC-12', 'Civic', 'Diablo Run'].map(
       (n) => [`swear/hate/brand ${n}`, { n }]
     ),
     ['OutRun trademark', { n: 'Outrun Turbo' }],

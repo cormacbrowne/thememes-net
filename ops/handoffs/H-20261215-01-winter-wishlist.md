@@ -127,3 +127,11 @@ Questions for Max: none on any wave.
 - audio-director (wave 3): fix-first → fixed (A/A' hooks return, crash timing, pads trimmed, 6/8 bass) → approved.
 - legal-compliance (waves 1, 5, 6): wave 1 cleared with conditions → met (server filter covers message, takedown list, 44px report, reused images already logged, privacy note).
 - qa-reviewer: wave 1 (+ Italo free, air-walk GIF) SHIP 2026-12-15. Wave 3 music SHIP 2026-12-15 (390 pill to check online). Wave 2 reels (Claude rework) SHIP 2026-12-15. Wave 4 games SHIP 2026-12-15.
+
+## Concepts review (`gemini/concepts-winter`, Max, 16 Dec): checked against D-021
+All four keep to D-021. Docs only, nothing to ship. Fix these in the build brief:
+- **Time Capsule "Chrome Vault":** client-only ✓. Drop the "Still Waiting On GTA..." tag (real game brand). The PNG keeps the thememes.net stamp, so the copy must never say "no watermark". Relay-click sound needs audio-director. legal-compliance checks the "never leaves your browser" banner against the code.
+- **Neon Dyno Duel (was MemeMotorZ):** made-up cars ✓, all 8 starter cards add up to 100 ✓. Car types must match the 6 silhouettes ("Cyber Sedan" and "Cube Van" aren't in that list). Never use "Top Trumps" anywhere (trademark). Pass-and-play or vs-CPU first; a room version comes later.
+- **Dorm Arcade Mixtape:** alcohol-free ✓. Use phone vibration or an on-screen cue, never camera-flash strobes (photosensitivity, reduced motion). Name the auction "Budget Auction" consistently. The "optional 18+ deck" section is **not approved**: D-021 chose an alcohol-free pack only, so it needs Cormac before anyone builds it.
+- **Santa's Neon Terminal (AI card):** reuses `ai-caption` ✓, with the AI-generated pill ✓. Add **signed-in only** (D-021). Never send the recipient's name to the AI: keep it on the device and add it after the caption comes back. Server rate limits still apply.
+Suggested build order: AI card (before Christmas, smallest), then Time Capsule (ready for 27 Dec–5 Jan), then Dyno Duel, then party pack.

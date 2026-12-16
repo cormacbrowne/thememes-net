@@ -64,3 +64,18 @@ _(paste Gemini's report here when it comes back)_
 Order: tech-lead → design-director (lanes 1, 3, 4, 6) → legal-compliance (lane 1 AI + names, lane 2 craps play-money, lane 4 "never leaves your device" claim) → qa-reviewer → Claude wires routes/SEO.
 - tech-lead:
 - qa-reviewer:
+
+## Report (Gemini, received 16 Dec)
+| Lane | Branch | Commit | Tests added |
+|---|---|---|---|
+| 1 AI card | gemini/ai-xmas-card | a6904e6 | aiCardWriter (4) |
+| 2a Craps | gemini/craps-mp | 244fe0a | crapsEngine.unit expanded |
+| 2b Bridge | gemini/bridge-mp | b6e0451 | bridgeEngine.unit (9) |
+| 3 Polish | gemini/polish-1216 | 6a8e08d | n/a, 14 before/after PNGs |
+| 4 Time Capsule | gemini/time-capsule | b643233 | timeCapsule (4) |
+| 5 21s/1000 privacy | gemini/mp-card-privacy | a0bba54 | twentyOnePrivacy (5), thousandPrivacy (5) |
+| 6 Dyno Duel | gemini/dyno-duel | 2b59126 | dynoDuel (4) |
+
+Gemini reports lint/build/unit pass on every branch. Craps now uses 200 per-table chips (no M$, no validateStakedGamePayout). Bridge adds bridgeViewFor privacy view.
+Max intake check (16 Dec): every branch touches only its claimed files; no forbidden files. Full review deferred to Friday 18 Dec (token budget).
+Review order Friday: Lane 1 (tech-lead → design → legal → QA, ship before Christmas) → 3 → 4 → 5 → 2 → 6. Claude wires routes/SEO/mpGames.

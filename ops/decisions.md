@@ -191,3 +191,8 @@ Cormac said yes to all six recommendations from the 15 Dec notes ("1 yes", then 
 4. **No drinking games:** under-18s use the site, so build an alcohol-free student party pack instead.
 5. **AI Christmas card:** reuses the existing `ai-caption` function unchanged, signed-in players only. No new AI cost.
 6. **MemeMotorZ:** drop the "Trumpz" name and use made-up cars only (no real makes, models or logos).
+
+## D-022 NCA reporting follow-ups (Cormac, 17 Dec 2026: "do what you think is best")
+1. **Deploy T-042** (evidence preservation) once QA and tech-lead pass. This covers its production migration and the moderate/publish-meme/delete-account Edge Functions. Scheduled for 18 Dec.
+2. **Keep uploaders' real IP addresses for 3 months, used only for NCA reports** (the portal asks for the last 10 IPs over 3 months). Build only after legal-compliance clears it and the privacy policy is updated; the existing hashed rate-limit IPs are left unchanged.
+3. The NCA guidance pack (UK OFFICIAL) is not stored in the repo. Cormac keeps it privately.

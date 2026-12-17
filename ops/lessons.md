@@ -106,3 +106,6 @@ Older lessons: `ops/archive/lessons-to-2026-12-05.md`.
 - Did: `vercel.json` `git.deploymentEnabled` turns off auto-deploys for `claude/**` and `gemini/**`. That roughly halves new storage. QA runs locally, so it never used previews, and previews also used up Supabase egress (see the egress lesson above).
 - Routing note: storage limits come from how often we deploy, not from asset size. Check the deployment count first.
 - 2026-12-17: another session had already put the same fix on `main` (e1c59bd), so my branch copy was a duplicate. Check `main` before re-doing a fix.
+
+**2026-12-17 · T-050 retention.** Pulse visitor hashes are re-salted every UTC day, so a visitor can never be followed across days: measure returns with `returning_visitor` / `return_visit`, never by joining `visitor` across days.
+A "show once" flag written while the thing is on screen will hide it again as soon as the data refreshes. Keep a per-visit memory of what has been shown, and check the live site after deploy: the local check missed this.

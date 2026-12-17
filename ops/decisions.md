@@ -194,5 +194,5 @@ Cormac said yes to all six recommendations from the 15 Dec notes ("1 yes", then 
 
 ## D-022 NCA reporting follow-ups (Cormac, 17 Dec 2026: "do what you think is best")
 1. **Deploy T-042** (evidence preservation) once QA and tech-lead pass. This covers its production migration and the moderate/publish-meme/delete-account Edge Functions. Scheduled for 18 Dec.
-2. **Keep uploaders' real IP addresses for 3 months, used only for NCA reports** (the portal asks for the last 10 IPs over 3 months). Build only after legal-compliance clears it and the privacy policy is updated; the existing hashed rate-limit IPs are left unchanged.
+2. **Do not keep real IP addresses (Cormac, 17 Dec 2026, reversing the first draft of this item).** NCA reports leave the IP fields empty (the regulations ask only for what is available). Existing hashed rate-limit IPs are unchanged.
 3. The NCA guidance pack (UK OFFICIAL) is not stored in the repo. Cormac keeps it privately.

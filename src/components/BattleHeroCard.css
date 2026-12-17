@@ -317,3 +317,40 @@
   outline: 2px solid var(--tm-cyan);
   outline-offset: 2px;
 }
+
+/* T-050: "did my pick win?" reveal, shown once on the visit after voting. */
+.tm-battle-hero-reveal {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tm-space-2);
+  padding: var(--tm-space-2) var(--tm-space-3);
+  border-radius: var(--tm-radius-btn);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 55%, transparent);
+  background: color-mix(in srgb, var(--tm-cyan) 10%, var(--tm-night-1));
+  color: var(--tm-text);
+  font-size: var(--tm-text-sm);
+  line-height: 1.4;
+}
+
+.tm-battle-hero-reveal.is-won {
+  border-color: color-mix(in srgb, var(--tm-ok) 60%, transparent);
+  background: color-mix(in srgb, var(--tm-ok) 14%, var(--tm-night-1));
+}
+
+.tm-battle-hero-reveal strong {
+  color: var(--tm-cyan);
+  white-space: nowrap;
+}
+
+.tm-battle-hero-reveal-x {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  margin: calc(var(--tm-space-2) * -1) calc(var(--tm-space-3) * -1) calc(var(--tm-space-2) * -1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--tm-text-dim, var(--tm-text));
+  font-size: var(--tm-text-md);
+  cursor: pointer;
+}

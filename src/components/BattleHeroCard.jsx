@@ -10,6 +10,7 @@ import {
 } from '../utils/dailyCaptionBattle';
 import { AI_BATTLE_IMAGE_LABEL, isAiBattleImage } from '../utils/battleImages';
 import { track } from '../utils/analytics';
+import { comeBackLine, getPickReveal, loadPicks, markRevealSeen, recordBattlePick } from '../utils/battlePicks';
 import './BattleHeroCard.css';
 
 /**
@@ -24,6 +25,7 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
   const [busy, setBusy] = useState(false);
   const [votedIds, setVotedIds] = useState(() => new Set());
   const [feedback, setFeedback] = useState(null); // { type: 'ok'|'skip'|'error'|'auth', text: string }
+  const [revealDismissed, setRevealDismissed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -49,6 +51,18 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
   const state = localState || battleState || fetchedState;
   const battle = state?.battle;
   const winner = state?.previous?.top?.[0] || null;
+  // T-050: "did my pick win yesterday?" — read once per state change, device-only.
+  const reveal = useMemo(
+    () => (revealDismissed ? null : getPickReveal(state?.previous, loadPicks())),
+    [state?.previous, revealDismissed]
+  );
+  // Show the reveal for this visit only: mark it seen as soon as it renders.
+  useEffect(() => {
+    if (reveal?.battleId) markRevealSeen(reveal.battleId);
+  }, [reveal?.battleId]);
+  const dismissReveal = () => {
+    setRevealDismissed(true);
+  };
 
   const approvedEntries = useMemo(
     () => (Array.isArray(state?.entries) ? state.entries.filter((e) => e.status === 'approved') : []),
@@ -90,6 +104,8 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
       }
       return;
     }
+    recordBattlePick(battle?.id, entry.id, funny);
+    if (reveal) dismissReveal();
     if (funny) {
       track('battle_vote', { battle: String(battle?.id || ''), surface: 'hero_card' });
       setVotedIds((prev) => new Set([...prev, String(entry.id)]));
@@ -115,7 +131,7 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
     setFeedback({
       type: funny ? 'ok' : 'skip',
       text: funny
-        ? `✓ Vote counted for "${entryCaption(entry)}"! ${needed}`.trim()
+        ? `✓ Vote counted for "${entryCaption(entry)}"! ${needed} ${comeBackLine(battle?.ends_at)}`.replace(/\s+/g, ' ').trim()
         : 'Skipped — next caption loaded.'
     });
   };
@@ -140,6 +156,25 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
         {isAiBattleImage(battle?.image_url) && <span className="tm-battle-hero-ai">{AI_BATTLE_IMAGE_LABEL}</span>}
       </div>
       <div className="tm-battle-hero-body">
+        {reveal && (
+          <div className={`tm-battle-hero-reveal is-${reveal.outcome}`} role="status" data-testid="battle-hero-reveal">
+            <span className="tm-battle-hero-reveal-text">
+              {reveal.outcome === 'won' && '🎯 Your pick won yesterday’s battle!'}
+              {reveal.outcome === 'placed' &&
+                `${reveal.rank === 2 ? '🥈 ' : reveal.rank === 3 ? '🥉 ' : '🏅 '}Your pick came #${reveal.rank} yesterday.`}
+              {reveal.outcome === 'lost' && reveal.winner && (
+                <>
+                  Your pick didn’t win yesterday. 👑 “{entryCaption(reveal.winner)}” took it.
+                </>
+              )}
+              {reveal.outcome === 'lost' && !reveal.winner && 'Yesterday’s results are in.'}{' '}
+              <strong>Pick today’s ↓</strong>
+            </span>
+            <button type="button" className="tm-battle-hero-reveal-x" onClick={dismissReveal} aria-label="Dismiss yesterday's result">
+              ✕
+            </button>
+          </div>
+        )}
         <h2 className="tm-battle-hero-title">{battle ? battle.title : 'Loading today’s battle…'}</h2>
         {battle?.theme && <span className="tm-battle-hero-theme">🏷️ {battle.theme}</span>}
         <div className="tm-battle-hero-stats">

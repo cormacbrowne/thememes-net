@@ -16,6 +16,7 @@ import {
   submitBattleEntry
 } from '../utils/dailyCaptionBattle';
 import { track } from '../utils/analytics';
+import { recordBattlePick } from '../utils/battlePicks';
 import { triggerWinCelebration } from '../utils/winCelebration';
 import { AI_BATTLE_IMAGE_LABEL, isAiBattleImage } from '../utils/battleImages';
 import './DailyCaptionBattleModal.css';
@@ -255,6 +256,7 @@ export default function DailyCaptionBattleModal({
       setMsg({ type: 'error', text: res.message || 'Could not record your vote.' });
       return;
     }
+    recordBattlePick(battle?.id, entry.id, funny);
     if (funny) {
       track('battle_vote', { battle: String(battle?.id || '') });
       setOptimisticVotes((prev) => new Set([...prev, idStr]));

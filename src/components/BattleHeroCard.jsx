@@ -157,7 +157,8 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
           <div className={`tm-battle-hero-reveal is-${reveal.outcome}`} role="status" data-testid="battle-hero-reveal">
             <span className="tm-battle-hero-reveal-text">
               {reveal.outcome === 'won' && '🎯 Your pick won yesterday’s battle!'}
-              {reveal.outcome === 'placed' && `🥈 Your pick came #${reveal.rank} yesterday.`}
+              {reveal.outcome === 'placed' &&
+                `${reveal.rank === 2 ? '🥈 ' : reveal.rank === 3 ? '🥉 ' : '🏅 '}Your pick came #${reveal.rank} yesterday.`}
               {reveal.outcome === 'lost' && reveal.winner && (
                 <>
                   Your pick didn’t win yesterday. 👑 “{entryCaption(reveal.winner)}” took it.
@@ -166,7 +167,7 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
               {reveal.outcome === 'lost' && !reveal.winner && 'Yesterday’s results are in.'}{' '}
               <strong>Pick today’s ↓</strong>
             </span>
-            <button type="button" className="tm-battle-hero-reveal-x" onClick={dismissReveal} aria-label="Dismiss">
+            <button type="button" className="tm-battle-hero-reveal-x" onClick={dismissReveal} aria-label="Dismiss yesterday's result">
               ✕
             </button>
           </div>

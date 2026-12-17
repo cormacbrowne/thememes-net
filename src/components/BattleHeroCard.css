@@ -351,6 +351,6 @@
   border: 0;
   background: transparent;
   color: var(--tm-text-dim, var(--tm-text));
-  font-size: 1rem;
+  font-size: var(--tm-text-md);
   cursor: pointer;
 }

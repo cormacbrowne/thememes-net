@@ -7,7 +7,8 @@ import {
   recordBattlePick,
   getPickReveal,
   markRevealSeen,
-  comeBackLine
+  comeBackLine,
+  crownDayWord
 } from '../../src/utils/battlePicks.js';
 
 function memStorage() {
@@ -64,6 +65,14 @@ test('bad stored JSON is ignored', () => {
 });
 
 test('come-back line names the crown time, and copes with a bad date', () => {
-  assert.match(comeBackLine('2026-12-18T09:00:00Z', 'en-GB'), /Winner crowned at \d\d:\d\d tomorrow/);
+  assert.match(comeBackLine('2026-12-18T09:00:00Z', 'en-GB', new Date('2026-12-16T12:00:00Z')), /Winner crowned at \d\d:\d\d tomorrow/);
   assert.equal(comeBackLine('nope'), '🔔 Winner crowned tomorrow. Come back to see if your pick wins.');
+});
+
+test('says today before the crown time and tomorrow after it', () => {
+  const ends = new Date(2026, 11, 18, 9, 0); // local 18 Dec 09:00
+  assert.equal(crownDayWord(ends, new Date(2026, 11, 18, 7, 0)), 'today');
+  assert.equal(crownDayWord(ends, new Date(2026, 11, 17, 22, 0)), 'tomorrow');
+  assert.match(comeBackLine(ends, 'en-GB', new Date(2026, 11, 18, 7, 0)), / today\. /);
+  assert.equal(crownDayWord('bad'), 'tomorrow');
 });

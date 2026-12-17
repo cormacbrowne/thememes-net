@@ -92,9 +92,17 @@ export function crownTimeLabel(endsAt, locale) {
   }
 }
 
-export function comeBackLine(endsAt, locale) {
+/** 'today' when the crown time falls on the viewer's current local date, else 'tomorrow'. */
+export function crownDayWord(endsAt, now = new Date()) {
+  const d = endsAt ? new Date(endsAt) : null;
+  if (!d || Number.isNaN(d.getTime())) return 'tomorrow';
+  return d.toDateString() === new Date(now).toDateString() ? 'today' : 'tomorrow';
+}
+
+export function comeBackLine(endsAt, locale, now = new Date()) {
   const t = crownTimeLabel(endsAt, locale);
+  const day = crownDayWord(endsAt, now);
   return t
-    ? `🔔 Winner crowned at ${t} tomorrow. Come back to see if your pick wins.`
-    : '🔔 Winner crowned tomorrow. Come back to see if your pick wins.';
+    ? `🔔 Winner crowned at ${t} ${day}. Come back to see if your pick wins.`
+    : `🔔 Winner crowned ${day}. Come back to see if your pick wins.`;
 }

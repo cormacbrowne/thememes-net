@@ -56,8 +56,11 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
     () => (revealDismissed ? null : getPickReveal(state?.previous, loadPicks())),
     [state?.previous, revealDismissed]
   );
+  // Show the reveal for this visit only: mark it seen as soon as it renders.
+  useEffect(() => {
+    if (reveal?.battleId) markRevealSeen(reveal.battleId);
+  }, [reveal?.battleId]);
   const dismissReveal = () => {
-    if (reveal) markRevealSeen(reveal.battleId);
     setRevealDismissed(true);
   };
 

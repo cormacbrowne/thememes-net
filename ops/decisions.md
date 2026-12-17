@@ -121,7 +121,7 @@ Cormac: "let's do 1, 2, 3 and 5 ... play it safe and go with all legal's recomme
 Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
 - **1. Redeploy `publish-meme`, `moderate`, `profile`: yes.** Max deployed all three on 28 Nov 2026 from main `55cfbbd`. Checked live: an upload with no account gets `401 sign_in_required`.
 - **2. Moderator alert webhook: yes.** Cormac creates the Discord webhook. It is saved in Supabase Vault as `moderation_digest_webhook_url`.
-- **3. NCA CSEA-IRP registration:** Cormac registers. He needs an @thememes.net email address first (see below).
+- **3. NCA CSEA-IRP registration:** Cormac registers. He needs an @thememes.net email address first (see below). **Approved 10 Dec 2026**; Cormac is Organisation Administrator.
 - **4. Microsoft PhotoDNA: yes.** Cormac applies at https://myphotodna.microsoftmoderator.com/Profile with an @thememes.net email address. Hash matching goes into `publish-meme` once he is approved.
 - **4b. Move image hosting to Cloudflare: yes, keen.** This fixes the Supabase egress problem, and Cloudflare's free CSAM scanning tool then works too. Step 1: move thememes.net DNS from GoDaddy to Cloudflare (free). That also gives free email forwarding for @thememes.net. Step 2: tech-lead plans the R2 move.
 - **5. Hate-symbol detection (Sightengine): hold.** Nothing paid until the site has lots of users. This also covers Supabase Pro, Vercel Pro and paid moderation.

@@ -117,7 +117,7 @@ The full ranked list, covering all three assessments, is in `docs/compliance/REA
 | Complaints procedure, including appeals against removal | **Being built** (T-030): "Appeal a decision" on `/takedown`, explained in terms section 8. |
 | Terms of service that explain illegal-content protections, clearly and accessibly | **Written** 28 Nov 2026 (terms sections 5–9 in `src/components/LegalInfoPage.jsx`), live after QA. |
 | Remove accounts of proscribed organisations | **Yes, in the terms** (section 6). Done through suspension. |
-| Report CSEA content to the NCA (s.66, in force 7 Apr 2026) | **Procedure written** (`csam-procedure.md`). NCA CSEA-IRP registration applied for 28 Nov 2026, approval pending; SI 2026/268 reg. 4(1) requires it before our first report. |
+| Report CSEA content to the NCA (s.66, in force 7 Apr 2026) | **Procedure written** (`csam-procedure.md`). NCA CSEA-IRP registration applied for 28 Nov 2026, **approved 10 Dec 2026** (Cormac is Organisation Administrator; NCA guidance pack received, to be read before first use); SI 2026/268 reg. 4(1) requires it before our first report. |
 | Hash matching for CSAM (Ofcom recommends it for services at high risk, and for some others) | **Not in place** (G2). Cloudflare's CSAM Scanning Tool switched on 30 November 2026 (D-014); it only covers content served through the cache, after publishing. We rate CSAM Medium, not High, but this is the most serious gap. |
 | Keep written records and review them | This document. |
 

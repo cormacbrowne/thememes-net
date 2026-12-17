@@ -2,19 +2,105 @@
    THE MEMES FM — Cassette Deck, 📼 Toggle & Beat-Synced Visuals (28.11)
    ===================================================================== */
 
-/* ---------- 📼 top-bar toggle ---------- */
+/* ---------- ▶ SOUND ON / ♪ ON top-bar toggle ---------- */
 .tm-radio-toggle {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-width: 36px;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+
+.tm-radio-state-label {
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.tm-radio-beacon {
+  position: relative;
+  border-color: var(--tm-cyan);
+  color: var(--tm-cyan-hot);
+  background: color-mix(in srgb, var(--tm-cyan) 16%, var(--tm-night-1));
+}
+
+.tm-radio-beacon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--tm-cyan);
+  pointer-events: none;
+  animation: tm-radio-beacon-pulse 1.9s ease-in-out infinite;
+}
+
+@keyframes tm-radio-beacon-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.15;
+  }
 }
 
 .tm-radio-toggle.is-on {
-  border-color: var(--tm-pink);
-  box-shadow: 0 0 12px rgba(255, 46, 136, 0.45);
+  border-color: var(--tm-cyan);
+  color: var(--tm-cyan-hot);
+  background: color-mix(in srgb, var(--tm-cyan) 14%, var(--tm-night-1));
+}
+
+@media (max-width: 480px) {
+  .tm-radio-toggle,
+  .tm-radio-toggle.tm-fixed-icon-btn,
+  .tm-radio-toggle.tm-gs-btn,
+  .tm-radio-toggle.tm-reels-pill-btn {
+    min-height: 44px;
+    height: 44px;
+    min-width: 44px;
+    width: auto;
+    padding: 0 var(--tm-space-3);
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .tm-radio-state-label {
+    font-size: var(--tm-text-sm);
+  }
+  /* 390px: "▶ SOUND" only, so the ticker beside it stays on one line. */
+  .tm-radio-label-extra {
+    display: none;
+  }
+}
+
+/* index.css squeezes fixed-bar icon buttons to 32px on phones; the sound toggle keeps a 44px tap target. */
+.tm-fixed-bar-right .tm-radio-toggle.tm-fixed-icon-btn {
+  width: auto;
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 var(--tm-space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-radio-beacon::after {
+    animation: none;
+    opacity: 0.4;
+  }
+}
+
+[data-reduced-motion='on'] .tm-radio-beacon::after,
+.tm-calm .tm-radio-beacon::after,
+.tm-lite-perf .tm-radio-beacon::after {
+  animation: none;
+  opacity: 0.4;
 }
 
 .tm-radio-toggle-icon {
@@ -327,8 +413,9 @@
 
 .tm-radio-toggle.tm-fixed-icon-btn {
   width: auto;
-  min-width: 30px;
-  padding: 0 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--tm-space-3);
 }
 
 .tm-radio-chevron-btn {
@@ -355,7 +442,8 @@
 }
 
 @media (max-width: 480px) {
-  .tm-nav .tm-radio-eq-quick-btn {
+  .tm-nav .tm-radio-eq-quick-btn,
+  .tm-fixed-bar-right .tm-radio-eq-quick-btn {
     display: none !important;
   }
 }
@@ -364,7 +452,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  width: min(304px, calc(100vw - 16px));
+  width: min(360px, calc(100vw - 16px));
   z-index: 1250;
   background: linear-gradient(165deg, rgba(11, 15, 34, 0.98), rgba(24, 11, 44, 0.98));
   border: 1.5px solid var(--tm-cyan);
@@ -397,12 +485,14 @@
 
 .tm-radio-pop-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 6px 8px;
 }
 
 .tm-radio-pop-now {
+  flex: 1 1 200px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -410,13 +500,16 @@
 }
 
 .tm-radio-pop-kicker {
-  font-size: 10.5px;
+  font-size: var(--tm-text-xs);
   font-weight: 800;
-  color: var(--tm-amber);
+  color: var(--tm-cyan-hot);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tm-radio-pop-track {
-  font-size: 11.5px;
+  font-size: var(--tm-text-sm);
   font-weight: 900;
   color: var(--tm-text);
   white-space: nowrap;

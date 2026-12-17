@@ -1,19 +1,33 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '../../utils/soundEngine';
-import { MP_POKER, pokerOptions, potTotal } from '../../utils/multiplayer/mpPokerEngine';
+import { MP_POKER, buildSidePots, pokerOptions, potTotal } from '../../utils/multiplayer/mpPokerEngine';
 import { MpCard, TurnTimer, GameOverPanel } from './MpBits';
 import { useHostNow } from '../../hooks/useHostNow';
 
-function Seat({ seat, isMe, isTurn, isDealer, reveal, winner, bestIds, now, deadline }) {
+function getOvalCoords(slotIndex, totalCount) {
+  if (slotIndex === 0) return { x: 50, y: 82 };
+  const angle = Math.PI / 2 + (Math.PI * 2 * slotIndex) / Math.max(2, totalCount);
+  const rx = totalCount >= 7 ? 42 : 39;
+  const ry = totalCount >= 7 ? 35 : 33;
+  const x = Math.round((50 + Math.cos(angle) * rx) * 10) / 10;
+  const y = Math.round((44 + Math.sin(angle) * ry) * 10) / 10;
+  return { x, y };
+}
+
+function Seat({ seat, isMe, isTurn, isDealer, reveal, winner, bestIds, now, deadline, ovalPos }) {
   const showCards = isMe || reveal;
+  const style = ovalPos
+    ? { '--pk-x': `${ovalPos.x}%`, '--pk-y': `${ovalPos.y}%` }
+    : undefined;
   return (
     <div
       className={`tm-mp-pk-seat ${isTurn ? 'is-turn' : ''} ${seat.folded ? 'is-folded' : ''} ${winner ? 'is-winner' : ''} ${isMe ? 'is-me' : ''}`}
       data-testid={isMe ? 'mp-pk-my-seat' : undefined}
+      style={style}
     >
       <div className="tm-mp-pk-seat-head">
         <span className="tm-mp-avatar">{seat.avatar}</span>
-        <span className="tm-mp-pk-name">
+        <span className="tm-mp-pk-name" title={seat.name}>
           {seat.name}
           {isMe && <span className="tm-mp-tag is-you">YOU</span>}
         </span>
@@ -22,7 +36,7 @@ function Seat({ seat, isMe, isTurn, isDealer, reveal, winner, bestIds, now, dead
       <div className="tm-mp-pk-cards">
         {seat.hole.length > 0 ? (
           seat.hole.map((c, i) => (
-            <MpCard key={i} card={showCards ? c : null} hidden={!showCards} small={!isMe} glow={bestIds?.has(c.id)} />
+            <MpCard key={i} card={showCards ? c : null} hidden={!showCards} small={!isMe} glow={!!c && bestIds?.has(c.id)} />
           ))
         ) : (
           <span className="tm-mp-pk-sitout">{seat.out ? 'Out of chips' : seat.away ? 'Away' : 'Next hand'}</span>
@@ -45,6 +59,9 @@ export default function MpPokerTable({ state, me, isHost, hostName, clockOffset,
   const opts = myIdx >= 0 ? pokerOptions(state, myIdx) : null;
   const now = useHostNow(clockOffset, state.phase === 'hand');
   const pot = potTotal(state);
+  // Side pots only exist once a live player is all-in; unequal bets mid-round are not side pots.
+  const anyAllIn = state.seats.some((x) => x.inHand && !x.folded && x.allIn);
+  const sidePots = useMemo(() => (anyAllIn ? buildSidePots(state.seats) : []), [anyAllIn, state.seats]);
   const [raiseTo, setRaiseTo] = useState(0);
 
   const minTo = opts?.minTo ?? 0;
@@ -111,60 +128,84 @@ export default function MpPokerTable({ state, me, isHost, hostName, clockOffset,
     { label: 'Pot', to: (state.currentBet || 0) + pot }
   ];
 
+  const totalSeats = state.seats.length;
+  const heroCoords = mySeat ? getOvalCoords(0, totalSeats) : null;
+
   return (
-    <div className="tm-mp-pk" data-testid="mp-poker">
-      <div className="tm-mp-pk-others">
-        {others.map(({ s, i }) => (
+    <div className={`tm-mp-pk ${totalSeats >= 6 ? 'is-crowded' : ''}`} data-testid="mp-poker">
+      <div className="tm-mp-pk-oval" data-seat-count={totalSeats}>
+        <div className="tm-mp-pk-others">
+          {others.map(({ s, i }, orderIdx) => (
+            <Seat
+              key={s.id}
+              seat={s}
+              isMe={false}
+              isTurn={state.turn === i}
+              isDealer={state.dealer === i}
+              reveal={revealIds.has(s.id)}
+              winner={winnerIds.has(s.id)}
+              bestIds={bestIds}
+              now={now}
+              deadline={state.deadline}
+              ovalPos={getOvalCoords(mySeat ? orderIdx + 1 : orderIdx, totalSeats)}
+            />
+          ))}
+        </div>
+
+        <div className="tm-mp-pk-felt">
+          <div className="tm-mp-pk-board" data-testid="mp-pk-board">
+            {Array.from({ length: 5 }, (_, i) => (
+              <MpCard key={i} card={state.board[i]} hidden={!state.board[i]} glow={state.board[i] && bestIds.has(state.board[i].id)} />
+            ))}
+          </div>
+          <div className="tm-mp-pk-pot">
+            POT <b>{pot}</b> <span className="tm-mp-pk-street">{state.street.toUpperCase()} • {totalSeats}P</span>
+          </div>
+          {sidePots.length > 1 && (
+            <div className="tm-mp-pk-pot-splits" data-testid="mp-pk-side-pots">
+              {sidePots.map((sp, idx) => (
+                <span key={idx} className="tm-mp-pk-split-pill">
+                  {idx === 0 ? 'Main' : `Side ${idx}`}: {sp.amount}
+                </span>
+              ))}
+            </div>
+          )}
+          {result ? (
+            <div className="tm-mp-pk-result" role="status">
+              {result.note ||
+                result.lines
+                  .filter((l) => l.won > 0)
+                  .map((l) => `${l.name} wins ${l.won} — ${l.hand}`)
+                  .join(' • ')}
+            </div>
+          ) : (
+            <div className="tm-mp-pk-log">
+              {state.turn != null && state.seats[state.turn] && (
+                <strong className="tm-mp-pk-turn-cue">
+                  {state.turn === myIdx ? 'Your turn' : `${state.seats[state.turn].name}'s turn`}
+                </strong>
+              )}
+              {state.turn != null && state.seats[state.turn] && state.log?.length ? ' · ' : ''}
+              {state.log?.[state.log.length - 1] || ''}
+            </div>
+          )}
+        </div>
+
+        {mySeat && (
           <Seat
-            key={s.id}
-            seat={s}
-            isMe={false}
-            isTurn={state.turn === i}
-            isDealer={state.dealer === i}
-            reveal={revealIds.has(s.id)}
-            winner={winnerIds.has(s.id)}
+            seat={mySeat}
+            isMe
+            isTurn={state.turn === myIdx}
+            isDealer={state.dealer === myIdx}
+            reveal
+            winner={winnerIds.has(mySeat.id)}
             bestIds={bestIds}
             now={now}
             deadline={state.deadline}
+            ovalPos={heroCoords}
           />
-        ))}
-      </div>
-
-      <div className="tm-mp-pk-felt">
-        <div className="tm-mp-pk-board" data-testid="mp-pk-board">
-          {Array.from({ length: 5 }, (_, i) => (
-            <MpCard key={i} card={state.board[i]} hidden={!state.board[i]} glow={state.board[i] && bestIds.has(state.board[i].id)} />
-          ))}
-        </div>
-        <div className="tm-mp-pk-pot">
-          POT <b>{pot}</b> <span className="tm-mp-pk-street">{state.street.toUpperCase()}</span>
-        </div>
-        {result ? (
-          <div className="tm-mp-pk-result" role="status">
-            {result.note ||
-              result.lines
-                .filter((l) => l.won > 0)
-                .map((l) => `${l.name} wins ${l.won} — ${l.hand}`)
-                .join(' • ')}
-          </div>
-        ) : (
-          <div className="tm-mp-pk-log">{state.log?.[state.log.length - 1] || ''}</div>
         )}
       </div>
-
-      {mySeat && (
-        <Seat
-          seat={mySeat}
-          isMe
-          isTurn={state.turn === myIdx}
-          isDealer={state.dealer === myIdx}
-          reveal
-          winner={winnerIds.has(mySeat.id)}
-          bestIds={bestIds}
-          now={now}
-          deadline={state.deadline}
-        />
-      )}
 
       <div className="tm-mp-actions" aria-live="polite">
         {myTurn ? (

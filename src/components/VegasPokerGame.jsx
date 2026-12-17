@@ -9,6 +9,7 @@ import {
   decideAiPokerAction
 } from '../utils/pokerEngine';
 import GameShell from './GameShell';
+import BattleLinkChip from './BattleLinkChip';
 import './VegasPokerGame.css';
 
 const REAL_STACK_KEY = 'tm_poker_real_stack_v1';
@@ -94,6 +95,7 @@ export default function VegasPokerGame({
   onSpendTokens,
   onPayoutTokens,
   onRecordHighScore,
+  onOpenBattle,
   onBackToFeed,
   onPlayWithFriends
 }) {
@@ -660,6 +662,7 @@ export default function VegasPokerGame({
 
   return (
     <GameShell
+      extraBadges={<BattleLinkChip game="poker" onOpenBattle={onOpenBattle} compact />}
       title="NEON HOLD'EM '86 POKER"
       onPlayWithFriends={onPlayWithFriends}
       eyebrow="TEXAS HOLD'EM • MEMEDOLLARZ STAKES"

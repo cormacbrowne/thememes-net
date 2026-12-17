@@ -3,6 +3,7 @@ import BattleHeroCard from './BattleHeroCard';
 import WeeklyBountyCard from './WeeklyBountyCard';
 import { fetchBattleState, entryCaption } from '../utils/dailyCaptionBattle';
 import { getLocalDateKey, getPuzzleNumber, loadGuessState } from '../utils/guessTheMeme';
+import { isCardSeason } from '../utils/cardSeason';
 import './HomeDailyHub.css';
 
 /**
@@ -102,6 +103,22 @@ export default function HomeDailyHub({ onOpenBattle, onOpenGuess, onAcceptBounty
           {guessInfo.doneToday ? 'View →' : 'Play →'}
         </span>
       </button>
+      {/* T-057: Christmas card tile, December only */}
+      {isCardSeason() && (
+        <a
+          href="/cards/christmas"
+          className="tm-daily-guess-tile tm-xmas-card-tile"
+          data-testid="home-xmas-card-tile"
+          aria-label="Make a meme Christmas card"
+        >
+          <div className="tm-daily-guess-left">
+            <span className="tm-daily-guess-badge">🎄 MEME CHRISTMAS CARDS</span>
+            <strong className="tm-daily-guess-title">Make a funny card and send the link</strong>
+            <span className="tm-daily-guess-sub">Pick a picture, write the joke, send it on WhatsApp</span>
+          </div>
+          <span className="tm-btn tm-daily-guess-cta tm-xmas-card-cta">Make one →</span>
+        </a>
+      )}
     </div>
   );
 }

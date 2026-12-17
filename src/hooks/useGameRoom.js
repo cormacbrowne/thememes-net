@@ -8,6 +8,7 @@ import {
   sanitizePlayerName,
   shouldAcceptState
 } from '../utils/multiplayer/roomCore';
+import { makeKeyCache, makeKeyPair, open as openBox, seal as sealBox } from '../utils/multiplayer/sealBox';
 
 const CLIENT_ID_KEY = 'tm_mp_client_v1';
 const NAME_KEY = 'tm_mp_name_v1';
@@ -114,8 +115,11 @@ export function saveMpProfile({ name, avatar }) {
  * - `gameState`: last state the host published (null = still in the lobby).
  * - Host only: `publishState(next)` and `setActionHandler(fn)` (fn receives {from, type, data}).
  * - Everyone: `sendAction(type, data)`; on the host this calls the handler directly.
+ * - `privacy` (optional, per game): { redact, merge, recover }. The host broadcasts only the
+ *   public table and seals each player's secret (e.g. hole cards) to that player's key; a host
+ *   that only has the public table (the old one left) calls recover() to carry on fairly.
  */
-export function useGameRoom({ game, code, profile }) {
+export function useGameRoom({ game, code, profile, privacy = null }) {
   const [clientId] = useState(getClientId);
   const [joinedAt] = useState(() => getJoinStamp(game, code));
   const [status, setStatus] = useState(() => {
@@ -134,6 +138,41 @@ export function useGameRoom({ game, code, profile }) {
   const actionHandlerRef = useRef(null);
   const profileRef = useRef(profile);
   const lastHelloReplyRef = useRef(0);
+  const privacyRef = useRef(privacy);
+  const playersRef = useRef([]);
+  const [publicKey, setPublicKey] = useState(null);
+  // This tab's key pair and the keys derived from it (never rendered, never sent except the public half).
+  const [vault] = useState(() => {
+    const v = { kp: null, keyFor: null };
+    v.keyFor = makeKeyCache(() => v.kp?.privateKey);
+    return v;
+  });
+  const sendQueueRef = useRef(Promise.resolve());
+  const appliedVRef = useRef(-1);
+
+  useEffect(() => {
+    privacyRef.current = privacy;
+  }, [privacy, vault]);
+
+  useEffect(() => {
+    playersRef.current = players;
+  }, [players]);
+
+  // One key pair per open room, only for games with secrets. The private half never leaves this tab.
+  useEffect(() => {
+    if (!privacy) return undefined;
+    let alive = true;
+    makeKeyPair()
+      .then((kp) => {
+        if (!alive || !kp) return;
+        vault.kp = kp;
+        setPublicKey(kp.publicKey);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [privacy, vault]);
 
   const hostId = useMemo(() => electHost(players), [players]);
   const isHost = !!hostId && hostId === clientId;
@@ -152,20 +191,51 @@ export function useGameRoom({ game, code, profile }) {
     }
   }, []);
 
+  /** Broadcast a state. With privacy, only the public table goes out, plus one sealed box per player. */
+  const sendState = useCallback(
+    (state, v) => {
+      const pv = privacyRef.current;
+      if (!pv || state == null) {
+        sendRaw('state', { from: clientId, v, now: Date.now(), state });
+        return;
+      }
+      const { pub, secrets } = pv.redact(state);
+      const hostPk = vault.kp?.publicKey || null;
+      const roster = playersRef.current;
+      sendQueueRef.current = sendQueueRef.current
+        .then(async () => {
+          const sealed = {};
+          if (hostPk) {
+            await Promise.all(
+              roster.map(async (pl) => {
+                if (pl.id === clientId || secrets[pl.id] === undefined || !pl.pk) return;
+                const key = await vault.keyFor(pl.pk);
+                const box = key ? await sealBox(key, secrets[pl.id]) : null;
+                if (box) sealed[pl.id] = box;
+              })
+            );
+          }
+          sendRaw('state', { from: clientId, v, now: Date.now(), state: pub, sealed, hostPk });
+        })
+        .catch(() => {});
+    },
+    [clientId, sendRaw, vault]
+  );
+
   const publishState = useCallback(
     (next) => {
       lastVRef.current += 1;
       stateRef.current = next;
       setGameState(next);
-      sendRaw('state', { from: clientId, v: lastVRef.current, now: Date.now(), state: next });
+      sendState(next, lastVRef.current);
     },
-    [clientId, sendRaw]
+    [sendState]
   );
 
   const republish = useCallback(() => {
     if (stateRef.current == null) return;
-    sendRaw('state', { from: clientId, v: lastVRef.current, now: Date.now(), state: stateRef.current });
-  }, [clientId, sendRaw]);
+    sendState(stateRef.current, lastVRef.current);
+  }, [sendState]);
 
   const setActionHandler = useCallback((fn) => {
     actionHandlerRef.current = fn;
@@ -188,12 +258,12 @@ export function useGameRoom({ game, code, profile }) {
       const ch = channelRef.current;
       if (!ch || !subscribedRef.current) return;
       try {
-        await ch.track({ id: clientId, name: p.name, avatar: p.avatar, joinedAt });
+        await ch.track({ id: clientId, name: p.name, avatar: p.avatar, joinedAt, ...(publicKey ? { pk: publicKey } : {}) });
       } catch {
         // ignore
       }
     },
-    [clientId, joinedAt]
+    [clientId, joinedAt, publicKey]
   );
 
   useEffect(() => {
@@ -225,9 +295,42 @@ export function useGameRoom({ game, code, profile }) {
         if (!payload || payload.from === clientId) return;
         if (!shouldAcceptState(payload, { hostId: hostIdRef.current, lastV: lastVRef.current })) return;
         lastVRef.current = Math.max(lastVRef.current, payload.v);
-        stateRef.current = payload.state ?? null;
-        setGameState(payload.state ?? null);
         if (typeof payload.now === 'number') setClockOffset(payload.now - Date.now());
+        const pv = privacyRef.current;
+        const pub = payload.state ?? null;
+        stateRef.current = pub;
+        if (!pv || !pub || !pub.redacted) {
+          appliedVRef.current = payload.v;
+          setGameState(pub);
+          return;
+        }
+        // A host holding only the public table (it reloaded mid-game) carries on fairly.
+        if (hostIdRef.current === clientId) {
+          const fresh = pv.recover(pub, Date.now());
+          lastVRef.current += 1;
+          stateRef.current = fresh;
+          setGameState(fresh);
+          sendState(fresh, lastVRef.current);
+          return;
+        }
+        const v = payload.v;
+        const box = payload.sealed && typeof payload.sealed === 'object' ? payload.sealed[clientId] : null;
+        const show = (view) => {
+          if (v < appliedVRef.current && payload.from !== hostIdRef.current) return;
+          appliedVRef.current = v;
+          setGameState(view);
+        };
+        // Trust only the key the elected host put in presence: `from` and `hostPk` are self-declared.
+        const hostPk = playersRef.current.find((pl) => pl.id === hostIdRef.current)?.pk || null;
+        if (!box || !hostPk || payload.hostPk !== hostPk || !vault.kp) {
+          show(pub);
+          return;
+        }
+        vault
+          .keyFor(hostPk)
+          .then((key) => (key ? openBox(key, box) : undefined))
+          .then((secret) => show(secret === undefined ? pub : pv.merge(pub, clientId, secret)))
+          .catch(() => show(pub));
       })
       .on('broadcast', { event: 'action' }, ({ payload }) => {
         if (!payload || hostIdRef.current !== clientId) return;
@@ -266,14 +369,23 @@ export function useGameRoom({ game, code, profile }) {
         // ignore
       }
     };
-  }, [game, code, clientId, republish, sendRaw, track]);
+  }, [game, code, clientId, republish, sendRaw, sendState, track, vault]);
 
   // A newly elected host (old host left) adopts the latest state it holds, or asks for it.
   useEffect(() => {
     if (!isHost) return;
-    if (stateRef.current != null) republish();
+    const cur = stateRef.current;
+    if (cur != null && cur.redacted && privacyRef.current) publishState(privacyRef.current.recover(cur, Date.now()));
+    else if (cur != null) republish();
     else sendRaw('hello', { from: clientId, hasState: false });
-  }, [isHost, republish, sendRaw, clientId]);
+  }, [isHost, republish, publishState, sendRaw, clientId]);
+
+  // Host: when someone's key arrives (they just joined), send the table again so they get their cards.
+  const keySignature = players.map((pl) => pl.pk || '').join(',');
+  useEffect(() => {
+    if (!isHost || !privacyRef.current || stateRef.current == null) return;
+    republish();
+  }, [isHost, keySignature, republish]);
 
   /** Leaving on purpose: rejoining later puts you at the back of the host queue. */
   const forgetSeat = useCallback(() => {

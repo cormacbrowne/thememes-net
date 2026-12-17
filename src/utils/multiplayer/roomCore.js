@@ -12,6 +12,7 @@
  */
 
 import { checkText } from '../../../supabase/functions/_shared/textFilter.js';
+import { isValidPublicKey } from './sealBox.js';
 
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ROOM_CODE_LENGTH = 5;
@@ -71,7 +72,8 @@ export function playersFromPresence(presenceState) {
       id,
       name: sanitizePlayerName(meta.name),
       avatar: sanitizeAvatar(meta.avatar),
-      joinedAt: Number(meta.joinedAt) || 0
+      joinedAt: Number(meta.joinedAt) || 0,
+      ...(isValidPublicKey(meta.pk) ? { pk: meta.pk } : {})
     });
   });
   out.sort((a, b) => a.joinedAt - b.joinedAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));

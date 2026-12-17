@@ -1,0 +1,11 @@
+import { createRequire } from 'module'; import fs from 'fs';
+const require=createRequire('C:/Users/corma/thememes-net/package.json');const pw=require('@playwright/test');
+const base=process.argv[2];
+const {SEO_ROUTES}=await import('file:///C:/Users/corma/thememes-net/src/data/seoRoutes.js');
+const b=await pw.chromium.launch({channel:'msedge'});
+const q=SEO_ROUTES.map(r=>r); let bad=0;
+await Promise.all([1,2,3,4].map(async()=>{const c=await b.newContext({viewport:{width:1280,height:800}});
+ while(q.length){const r=q.shift();const pg=await c.newPage();try{await pg.goto(base+r.path,{waitUntil:'domcontentloaded'});const m=await pg.waitForFunction(()=>!document.querySelector('.tm-seo-prerender')&&document.querySelector('[data-view]'),null,{timeout:30000}).catch(()=>null);if(!m)console.log(r.path,'NOT MOUNTED');await pg.waitForTimeout(5000);
+ const h=await pg.evaluate(()=>[...document.querySelectorAll('h1')].map(h=>h.className+'|'+h.textContent.trim()));
+ if(h.length!==1||!h[0].split('|')[1]||process.argv[3]){bad++;console.log(r.path,h.length,JSON.stringify(h),r.viewMode||r.view||'')}}catch(e){console.log(r.path,'ERR',e.message.slice(0,80))}await pg.close()}}));
+console.log('routes',SEO_ROUTES.length,'bad',bad);await b.close();

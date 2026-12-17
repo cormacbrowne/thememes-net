@@ -1,7 +1,21 @@
-import { MP_POKER, pokerStart, pokerReduce, pokerTick, pokerSyncPlayers } from './mpPokerEngine';
+import {
+  MP_POKER,
+  pokerStart,
+  pokerReduce,
+  pokerTick,
+  pokerSyncPlayers,
+  pokerRedact,
+  pokerMergeSecret,
+  pokerRecover
+} from './mpPokerEngine';
+
 import { MP_21, twentyOneStart, twentyOneReduce, twentyOneTick, twentyOneSyncPlayers } from './mpTwentyOneEngine';
 import { MP_SERPENT, serpentStart, serpentReduce, serpentTick, serpentSyncPlayers } from './mpSerpentEngine';
+import { MP_WRECKERS, wreckersStart, wreckersReduce, wreckersTick, wreckersSyncPlayers } from './mpWreckersEngine';
 import { T1000, thousandStart, thousandReduce, thousandTick, thousandSyncPlayers } from '../thousand/thousandEngine';
+
+// Hole cards and the deck never go out in the clear (see useGameRoom `privacy`).
+const POKER_PRIVACY = Object.freeze({ redact: pokerRedact, merge: pokerMergeSecret, recover: pokerRecover });
 
 const THOUSAND_BOTS = [
   { name: 'Robo Rita', avatar: '🤖' },
@@ -36,12 +50,14 @@ export const MP_GAMES = {
     maxPlayers: MP_POKER.maxPlayers,
     tickMs: 400,
     publishOnAction: true,
-    blurb: "Texas Hold'em for 2–4 players. Everyone starts with 1,000 table chips, blinds 10/20. Last player with chips wins.",
+    blurb: "Texas Hold'em for 2–8 players. Everyone starts with 1,000 table chips, blinds 10/20. Last player with chips wins.",
     invite: (name) => `🃏 ${name} saved you a seat at the poker table on THE MEMES.net — tap to sit down!`,
-    start: pokerStart,
+    // The room calls start(players, now, { bots }); the engine's third argument is its shuffle rng.
+    start: (players, now) => pokerStart(players, now),
     reduce: pokerReduce,
     tick: pokerTick,
-    sync: pokerSyncPlayers
+    sync: pokerSyncPlayers,
+    privacy: POKER_PRIVACY
   },
   blackjack: {
     id: 'blackjack',
@@ -74,10 +90,28 @@ export const MP_GAMES = {
     publishOnAction: false,
     blurb: 'Up to 4 neon worms in one arena. Eat, grow, cut the others off. Last worm alive wins the round; first to 3 wins.',
     invite: (name) => `🐍 ${name} wants a Worm Wars rematch on THE MEMES.net — tap to join the arena!`,
-    start: serpentStart,
+    start: (players, now) => serpentStart(players, now),
     reduce: serpentReduce,
     tick: serpentTick,
     sync: serpentSyncPlayers
+  },
+  wreckers: {
+    id: 'wreckers',
+    viewMode: 'wreckers',
+    path: '/games/neon-wreckers',
+    title: "Neon Wreckers '86 Online",
+    short: 'Wreckers',
+    emoji: '🚗',
+    minPlayers: MP_WRECKERS.minPlayers,
+    maxPlayers: MP_WRECKERS.maxPlayers,
+    tickMs: 1000,
+    publishOnAction: true,
+    blurb: 'A 1-on-1 car-combat duel on two devices. Pick your driver, hit READY, then blast and grenade your friend. First to 5 K.O.s wins.',
+    invite: (name) => `🚗 ${name} challenged you to a Neon Wreckers duel on THE MEMES.net — tap to get in your car!`,
+    start: wreckersStart,
+    reduce: wreckersReduce,
+    tick: wreckersTick,
+    sync: wreckersSyncPlayers
   },
   thousand: {
     id: 'thousand',

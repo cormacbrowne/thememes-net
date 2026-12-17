@@ -88,6 +88,28 @@ export const ARCADE_GAMES_CATALOG = [
     path: '/games/vector-void'
   },
   {
+    id: 'forehead',
+    group: 'meme',
+    icon: '🤳',
+    label: 'Forehead Flash',
+    pitch: 'Party guessing game: hold the phone to your forehead while friends shout clues. Tilt or tap.',
+    badge: 'Party',
+    isNew: true,
+    accent: '#ff3ea5',
+    path: '/games/forehead-flash'
+  },
+  {
+    id: 'dyno',
+    group: 'meme',
+    icon: '🏎️',
+    label: 'Neon Dyno Duel',
+    pitch: 'Car stat card battle: pick your best stat, beat the CPU Rival and build your own 100-point ride.',
+    badge: 'Cards',
+    isNew: true,
+    accent: '#19f0ff',
+    path: '/games/dyno-duel'
+  },
+  {
     id: 'riders',
     group: 'skill',
     icon: '🏍️',
@@ -97,6 +119,50 @@ export const ARCADE_GAMES_CATALOG = [
     isNew: true,
     accent: '#00f3ff',
     path: '/games/grid-riders'
+  },
+  {
+    id: 'ghostlap',
+    group: 'skill',
+    icon: "👻",
+    label: "Ghost Lap",
+    pitch: "Every lap you drive comes back as a ghost car. How many of yourself can you survive? (free to play)",
+    badge: "Daily Run",
+    isNew: true,
+    accent: '#ff2e88',
+    path: '/games/ghost-lap'
+  },
+  {
+    id: 'defense',
+    group: 'skill',
+    icon: "🛡️",
+    label: "Meme Defense",
+    pitch: "Tap the sky to pop falling cringe before it hits the meme servers. Chain reactions, Daily Run (free to play).",
+    badge: "Daily Run",
+    isNew: true,
+    accent: '#19f0ff',
+    path: '/games/meme-defense'
+  },
+  {
+    id: 'crossing',
+    group: 'skill',
+    icon: "🤖",
+    label: "Meme Crossing",
+    pitch: "Hop Hopbot across neon traffic and a synthwave river. Same course for everyone each day (free to play).",
+    badge: "Daily Run",
+    isNew: true,
+    accent: '#39ff88',
+    path: '/games/meme-crossing'
+  },
+  {
+    id: 'wreckers',
+    group: 'skill',
+    icon: '🏎️',
+    label: "Neon Wreckers '86",
+    pitch: '3D arena car combat: blast and grenade a rival driver, 1P vs CPU or 2P split-screen (free to play).',
+    badge: '3D · 1P / 2P',
+    isNew: true,
+    accent: '#ff2e88',
+    path: '/games/neon-wreckers'
   },
   {
     id: 'pinball',

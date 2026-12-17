@@ -51,7 +51,7 @@ function TemplateIndex({ onOpen }) {
         <h1>{TEMPLATES_INDEX_META.h1}</h1>
         <p>{TEMPLATES_INDEX_META.intro}</p>
         <p className="tm-tpl-all">
-          <a href={MEME_GENERATOR_PATH}>Got your own picture or GIF? Caption it in the free meme generator →</a>
+          <a href={MEME_GENERATOR_PATH}>Got your own picture or GIF? Caption it in the meme generator →</a>
         </p>
       </header>
       <div className="tm-tpl-filters">
@@ -115,7 +115,7 @@ function TemplateDetail({ t, onOpen, onUse }) {
           <button type="button" className="tm-btn tm-btn-primary tm-tpl-cta" onClick={() => onUse(t)}>
             ✏️ Use this template
           </button>
-          <p className="tm-tpl-cta-note">Free, no sign-up to make one. Type your own text or try 🤖 AI captions.</p>
+          <p className="tm-tpl-cta-note">No sign-up to make one. Type your own text or try 🤖 AI captions.</p>
           <a className="tm-tpl-download" href={t.image} download={`${t.slug}-meme-template.webp`}>
             ⬇️ Download the blank template
           </a>
@@ -126,6 +126,20 @@ function TemplateDetail({ t, onOpen, onUse }) {
         <h2>What the {t.name} meme means</h2>
         <p>{t.meaning}</p>
       </section>
+
+      {t.origin && (
+        <section className="tm-tpl-section">
+          <h2>Where the {t.name} meme comes from</h2>
+          <p>{t.origin}</p>
+        </section>
+      )}
+
+      {t.whenToUse && (
+        <section className="tm-tpl-section">
+          <h2>When to use the {t.name} meme</h2>
+          <p>{t.whenToUse}</p>
+        </section>
+      )}
 
       <section className="tm-tpl-section">
         <h2>How to make a {t.name} meme</h2>
@@ -187,7 +201,7 @@ function TemplateDetail({ t, onOpen, onUse }) {
           </a>
         </p>
         <p className="tm-tpl-all">
-          <a href={MEME_GENERATOR_PATH}>Free meme generator: caption your own picture or GIF →</a>
+          <a href={MEME_GENERATOR_PATH}>Meme generator: caption your own picture or GIF →</a>
         </p>
       </section>
     </article>

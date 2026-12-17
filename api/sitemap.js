@@ -4,6 +4,7 @@ import { STARTER_MEMES } from '../src/data/starterMemes.js';
 import { MEME_TEMPLATES, TEMPLATES_INDEX_PATH } from '../src/data/memeTemplates.js';
 import { extractUniqueCreatorHandles } from '../src/utils/creatorProfiles.js';
 import { memePath } from '../src/utils/memeSeo.js';
+import { christmasGalleryUpTo } from '../src/data/christmasGallery.js';
 
 function escapeXml(value = '') {
   return String(value)
@@ -66,8 +67,8 @@ async function fetchBattleEntries(limit = 100) {
 
 export default async function handler(req, res) {
   const [liveRows, battleRows] = await Promise.all([
-    fetchLiveMemeEntries(500),
-    fetchBattleEntries(100)
+    fetchLiveMemeEntries(200), // T-056: fewer UGC URLs so Google spends crawl on tool, template and game pages
+    fetchBattleEntries(14)
   ]);
   // Google only trusts <lastmod> when it is accurate, so never stamp "today" on everything:
   // memes use their own date, the home feed uses the newest meme's date, other pages omit it.
@@ -87,12 +88,23 @@ export default async function handler(req, res) {
     return `\n    <image:image>\n      <image:loc>${escapeXml(abs)}</image:loc>\n    </image:image>`;
   };
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const routeImagesXml = (route) =>
+    route.prerenderChristmas
+      ? christmasGalleryUpTo(todayIso)
+          .map((g) => `
+    <image:image>
+      <image:loc>${escapeXml(`${SITE_ORIGIN}${g.src}`)}</image:loc>
+    </image:image>`)
+          .join('')
+      : '';
+
   const staticRouteXml = SEO_ROUTES.map((route) => {
     const loc = `${SITE_ORIGIN}${route.path === '/' ? '/' : route.path}`;
     return `  <url>
     <loc>${escapeXml(loc)}</loc>${lastmodTag(route.path === '/' ? newestMemeIso : '')}
     <changefreq>${escapeXml(route.changefreq || 'daily')}</changefreq>
-    <priority>${escapeXml(route.priority || '0.8')}</priority>
+    <priority>${escapeXml(route.priority || '0.8')}</priority>${routeImagesXml(route)}
   </url>`;
   });
 
@@ -126,7 +138,7 @@ export default async function handler(req, res) {
     memeUrlXml.push(`  <url>
     <loc>${escapeXml(`${SITE_ORIGIN}${memePath(row)}`)}</loc>${lastmodTag(mod)}
     <changefreq>weekly</changefreq>
-    <priority>0.75</priority>${imageTag(row)}
+    <priority>0.5</priority>${imageTag(row)}
   </url>`);
   }
 
@@ -164,7 +176,7 @@ export default async function handler(req, res) {
       return `  <url>
     <loc>${escapeXml(`${SITE_ORIGIN}/battle/${encodeURIComponent(String(b.id))}`)}</loc>${lastmodTag(mod)}
     <changefreq>daily</changefreq>
-    <priority>0.75</priority>${imageTag({ image_url: b.image_url })}
+    <priority>0.5</priority>${imageTag({ image_url: b.image_url })}
   </url>`;
     });
 

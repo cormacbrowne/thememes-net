@@ -26,6 +26,16 @@ const LegalInfoPage = lazy(() => import('./components/LegalInfoPage.jsx'))
 const HallOfFamePage = lazy(() => import('./components/HallOfFamePage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
 const YearInMemesPage = lazy(() => import('./components/YearInMemesPage.jsx'))
+// eslint-disable-next-line react-refresh/only-export-components
+const ChristmasMemesPage = lazy(() => import('./components/ChristmasMemesPage.jsx'))
+// eslint-disable-next-line react-refresh/only-export-components
+const XmasCardsPage = lazy(() => import('./components/XmasCardsPage.jsx'))
+// Card links (/c/<code>) carry the card text, so analytics only ever sees /c/:id.
+// Card ids and Dyno Duel share links (?car=) never reach analytics.
+const redactCardUrl = (e) => ({
+  ...e,
+  url: e.url.replace(/^(https?:\/\/[^/]+)?\/c\/[^?#]*/, '$1/c/:id').replace(/([?&])car=[^&#]*/, '$1car=:shared'),
+})
 const UiKitPage = import.meta.env.DEV ? lazy(() => import('./components/UiKitPage.jsx')) : null
 const pathname = typeof window !== 'undefined' ? window.location.pathname : '/'
 // Owner-friendly aliases: /admin, /administrator, /moderator, /moderation, /administrator/moderator …
@@ -38,6 +48,8 @@ const isHouseAdminRoute = /^\/admin\/house\/?$/i.test(pathname)
 const isLegalRoute = /^\/(?:rules|terms|privacy|takedown|contact)\/?$/i.test(pathname)
 const isHallOfFameRoute = /^\/hall-of-fame\/?$/i.test(pathname)
 const isYearInMemesRoute = /^\/year-in-memes\/?$/i.test(pathname)
+const isChristmasRoute = /^\/memes\/christmas\/?$/i.test(pathname)
+const isCardsRoute = /^\/(?:cards\/christmas|c\/[A-Za-z0-9_-]+)\/?$/.test(pathname)
 const isUiKitRoute = Boolean(import.meta.env.DEV && UiKitPage && /^\/__ui\/?$/i.test(pathname))
 
 // Plan 1.3: the home page's static HTML portal is already lit when React takes over, so the
@@ -85,6 +97,14 @@ createRoot(document.getElementById('root')).render(
       <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--tm-night-0)' }} />}>
         <YearInMemesPage />
       </Suspense>
+    ) : isCardsRoute ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--tm-night-0)' }} />}>
+        <XmasCardsPage pathname={pathname} />
+      </Suspense>
+    ) : isChristmasRoute ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--tm-night-0)' }} />}>
+        <ChristmasMemesPage />
+      </Suspense>
     ) : (
       <App />
     )}
@@ -92,7 +112,7 @@ createRoot(document.getElementById('root')).render(
     {/* Vercel Web Analytics (page views, incl. SPA route changes) + Speed Insights. Production
         builds only: there they load same-origin from /_vercel/*, so the CSP needs no extra host.
         In dev they would load debug scripts from va.vercel-scripts.com instead. */}
-    {import.meta.env.PROD && <Analytics />}
+    {import.meta.env.PROD && <Analytics beforeSend={redactCardUrl} />}
     {import.meta.env.PROD && <SpeedInsights sampleRate={0.5} />}
   </StrictMode>,
 )

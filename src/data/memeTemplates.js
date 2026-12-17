@@ -12,6 +12,8 @@
 //   style 'sign'   = bold white text without outline (road signs, dark plates)
 // ==========================================
 
+import { TEMPLATE_DEEP_DIVES } from './templateDeepDives.js';
+
 export const TEMPLATE_IMAGE_DIR = '/meme-templates';
 
 const SLOT_STYLES = {
@@ -991,7 +993,7 @@ const RAW_TEMPLATES = [
   {
     slug: 'yes-chad',
     name: 'Calm Yes',
-    aka: ['Nordic Gamer Meme', 'Yes Meme', 'Chad Yes', 'Average Enjoyer Yes'],
+    aka: ['Nordic Gamer Meme', 'Yes Meme'], // T-048 legal: no character names (D-009 / T-029 L2)
     category: 'dank',
     summary: 'A crude frowning cartoon man points accusingly at a calm, bearded blond man.',
     meaning:
@@ -1118,13 +1120,14 @@ function buildFaq(t) {
       q: `What does the ${t.name} meme mean?`,
       a: t.meaning
     },
+    ...(t.origin ? [{ q: `Where does the ${t.name} meme come from?`, a: t.origin }] : []),
     {
       q: `How do I make a ${t.name} meme?`,
-      a: `${t.howTo} Tap “Use this template”, type your text in the boxes (or let the AI Caption Writer suggest some), then download, share or post it. You don’t need an account to make one; AI captions are free 3 times a month without an account, or 25 times a month when you sign in.`
+      a: `${t.howTo} Tap “Use this template”, type your text in the boxes (or let the AI Caption Writer suggest some), then download, share or post it. You don’t need an account to make one; you get 3 AI captions a month without an account, or 25 a month when you sign in.`
     },
     {
-      q: `Is this ${t.name} meme generator free?`,
-      a: `Yes. Making, downloading and sharing memes with this ${t.name} template is free. The picture is a new AI-generated image made for THE MEMES.net, not the original meme photo. Downloads carry a small www.thememes.net watermark.`
+      q: `Does this ${t.name} meme generator cost anything?`,
+      a: `No. Making, downloading and sharing memes with this ${t.name} template costs nothing. The picture is a new AI-generated image made for THE MEMES.net, not the original meme photo. Downloads carry a small www.thememes.net watermark.`
     },
     {
       q: 'Why does it look different from the version I know?',
@@ -1145,14 +1148,14 @@ export function templateSearchName(name) {
 }
 
 /**
- * "<Name> Meme Generator — Free Template | THE MEMES.net", ≤60 characters where possible.
+ * "<Name> Meme Generator & Template | THE MEMES.net", ≤60 characters where possible.
  * Long names drop the suffix step by step; the keyword itself is never cut.
  */
 export function buildTemplateTitle(name) {
   const n = templateSearchName(name);
   const options = [
-    `${n} Meme Generator — Free Template | ${TEMPLATE_TITLE_BRAND}`,
-    `${n} Meme Generator — Free | ${TEMPLATE_TITLE_BRAND}`,
+    `${n} Meme Generator & Blank Template | ${TEMPLATE_TITLE_BRAND}`,
+    `${n} Meme Generator & Template | ${TEMPLATE_TITLE_BRAND}`,
     `${n} Meme Generator | ${TEMPLATE_TITLE_BRAND}`
   ];
   return options.find((o) => o.length <= TEMPLATE_TITLE_MAX) || `${n} Meme Generator`;
@@ -1163,7 +1166,7 @@ const TEMPLATE_DESCRIPTION_MAX = 160;
 
 export function buildTemplateDescription(t) {
   const n = templateSearchName(t.name);
-  const head = `Free ${n} meme generator.`;
+  const head = `${n} meme generator and template.`;
   const candidates = [
     `${head} ${t.summary} Add your text, try AI captions, then download or share. No sign-up to make one.`,
     `${head} ${t.summary} Add your text, then download or share. No sign-up to make one.`,
@@ -1174,7 +1177,13 @@ export function buildTemplateDescription(t) {
   return fit || candidates[candidates.length - 1].slice(0, TEMPLATE_DESCRIPTION_MAX);
 }
 
-export const MEME_TEMPLATES = RAW_TEMPLATES.filter((t) => !t.hidden).map((t) => ({
+// T-048: merge the deep dives (origin, when to use, extra examples) into their templates.
+const withDeepDive = (t) => {
+  const d = TEMPLATE_DEEP_DIVES[t.slug];
+  return d ? { ...t, origin: d.origin, whenToUse: d.whenToUse, examples: [...t.examples, ...d.examples] } : t;
+};
+
+export const MEME_TEMPLATES = RAW_TEMPLATES.filter((t) => !t.hidden).map(withDeepDive).map((t) => ({
   ...t,
   id: `mt-${t.slug}`,
   path: `/templates/${t.slug}-meme-template`,

@@ -201,6 +201,19 @@ export default function App() {
     handleNavigateBack
   } = router;
 
+  // Standalone pages (e.g. /cards/christmas AI writer) link to /?auth=1 to open sign-in.
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('auth') !== '1') return;
+      url.searchParams.delete('auth');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+      setShowAuthModal(true);
+    } catch {
+      /* ignore */
+    }
+  }, [setShowAuthModal]);
+
   const quickUploadInputRef = useRef(null);
   const { profile: deviceProfile, setOverride: setDeviceOverride } = useDeviceProfile();
 
@@ -267,7 +280,11 @@ export default function App() {
     [litePerfMode]
   );
 
-  const economy = useTokenEconomy({ spawnParticles, setGoblinFortuneToast });
+  const economy = useTokenEconomy({
+    spawnParticles,
+    setGoblinFortuneToast,
+    refillAllowed: (viewMode === 'feed' || viewMode === 'lobby') && !showRewardsModal // never mid-game or mid-spin
+  });
   const {
     xp,
     xpAutoConvert,
@@ -1266,7 +1283,7 @@ export default function App() {
         <div className="tm-home-layout" data-testid="home-layout">
           {/* One real <h1> per feed route after hydration (SEO review 29 Nov). */}
           <h1 className="sr-only">
-            {SEO_ROUTES.find((r) => r.path === router.canonicalPath)?.h1 || 'Free Meme & GIF Maker + Funny Community Memes'}
+            {SEO_ROUTES.find((r) => r.path === router.canonicalPath)?.h1 || 'Meme & GIF Maker + Funny Community Memes'}
           </h1>
           <div className="tm-home-daily">
             <HomeDailyHub
@@ -1834,7 +1851,11 @@ export default function App() {
           setBossKeyActive(true);
         }}
         currentUser={user}
-        onRequireAuth={() => setShowAuthModal(true)}
+        anonHandle={anonHandle}
+        onRequireAuth={(mode) => {
+          setAuthMode(mode === 'signup' ? 'signup' : 'login');
+          setShowAuthModal(true);
+        }}
         onOpenBattle={() => {
           closeAllModals();
           setBattleModalOpen(true);
@@ -2473,6 +2494,7 @@ export default function App() {
       {!isFixedArcadeGame && (
         <Suspense fallback={null}>
         <SeoDiscoveryFooter
+          canonicalPath={router.canonicalPath}
           onOpenInstallModal={() => {
             sfx.playToggle();
             closeAllModals();

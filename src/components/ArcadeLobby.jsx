@@ -19,7 +19,7 @@ import { sfx } from '../utils/soundEngine';
 import { formatMoney } from '../utils/tokenEconomy';
 import { haptic } from '../utils/juice';
 import { SITE_ORIGIN } from '../data/seoRoutes';
-import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../utils/shareText.js';
+import { SITE_URL, nativeSharePayload } from '../utils/shareText.js';
 import { RadioStationStrip } from './MemesRadio';
 import { DeLoreanDockBanner } from './DeLoreanTimeMachine';
 import { Wallet } from './ui/Money';
@@ -153,11 +153,7 @@ export default function ArcadeLobby({
     navigator.clipboard?.writeText(shareUrl).catch(() => {});
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       navigator
-        .share({
-          title: linkSafeShareText(`${item.label} — THE MEMES.net`),
-          text: ensureShareUrlInText(item.pitch, shareUrl),
-          url: shareUrl
-        })
+        .share(nativeSharePayload({ title: `${item.label} — THE MEMES.net`, text: item.pitch, url: shareUrl }))
         .catch(() => {});
     }
     sfx.playPop?.(2);

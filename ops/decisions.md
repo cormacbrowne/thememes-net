@@ -157,3 +157,37 @@ Cormac, in chat on 28 Nov 2026, answering the five T-030 questions.
 - **Uploads stay open** meanwhile (Cormac declined a pause). **No lawyer** (Cormac declined advice).
 - **Timing (Cormac, 30 November 2026):** Cormac first chose to wait for NCA approval, then chose to keep the Cloudflare tool on because traffic is very low. Legal's remaining conditions are being finished while it is on. He will not email the NCA again.
 - **Open:** the NCA was to confirm how to hold the material safely before long-term storage goes live. With no email going out, this comes back to Cormac with legal's view when T-042 is ready to deploy.
+- **Follow-ups approved (Cormac, 30 Nov 2026), T-043:** legal's C1-C6 after T-042 deploys. Due dates count from that deploy.
+
+## D-016: Cut Vercel deployment storage (Cormac, 3 Dec 2026)
+- Vercel warned that 75% of the 10 GB Hobby deployment storage was used. 53 of the last 100 deployments were previews of `claude/*` branches.
+- **Approved:** (1) Cormac deletes old preview deployments in the dashboard; (2) Cormac sets a Deployment Retention Policy (short for previews, about 1 month for production); (3) `vercel.json` `git.deploymentEnabled` turns off deployments for `claude/**` and `gemini/**`. Agent branches get no Vercel preview; QA uses local `npm run build && npm run preview`.
+- **Revert (3):** remove the `git` block from `vercel.json`.
+
+## D-017: Max keeps typing prompts into Gemini, Route B (Cormac, 5 Dec 2026)
+- **Risk raised:** legal-compliance said Google's Terms restrict automated access to its services. Max typing prompts into Gemini in the browser pane, in Cormac's signed-in account, counts as automated access. On 5 Dec Google's robot check (`google.com/sorry`) blocked downloads from the pane, then Gemini refused new images there. B004, B005 and 11 of the 16 B006 images were made this way.
+- **Decision:** Cormac chose to keep Route B, so he accepts the risk to his Google account. Max does not get past robot checks or CAPTCHAs. If one appears, Cormac saves the images or pastes the prompts himself in his own Chrome (Route A), as he did for 5 B006 re-rolls.
+- **To revisit:** if Google flags the account again or restricts it, or if legal's annual D-003 recheck (Feb 2027) finds the terms have tightened.
+
+## D-018: No per-batch SynthID test (Cormac, 5 Dec 2026)
+- **Change to D-003 C2:** Cormac decided we don't need to test one image per batch with Gemini's verification tool. Gemini puts SynthID in everything it makes. The 21 Nov test showed it survives our crop, WebP conversion and captions.
+- **Still in force:** never deliberately remove or attack SynthID, and keep the original downloads.
+- **Retest once** if the processing pipeline changes (new encoder, heavy filters or AI upscaling), or at the D-003 recheck (21 Feb 2027).
+- **C1, visible mark (5 Dec):** Max viewed the 8 re-roll originals and image-studio curated the first 8 at full size. None of the 16 has a visible Gemini mark, so the watermark setting is still Off in practice.
+
+## D-019: Build Meme Crossing, Meme Defense and Ghost Lap (Cormac, 7 Dec 2026)
+- **Go:** Cormac said "yes, please do it all" to the 7 Dec recommendation: build Meme Crossing, Ghost Lap and Meme Defense (T-055). No spending; art drawn in code.
+- **Conditions carried from the concept cards:** original mascot (no Pepe); never use "Frogger", "Crossy Road" or "Missile Command" in copy, meta or code; no military/bombing wording; SEO targets generic terms only.
+- **Leaderboards:** global boards need migration `20261207120000_t055_new_arcade_leaderboards.sql` (not applied; needs Cormac's OK). Until then each game keeps a local best.
+
+## D-020: Global leaderboards for Meme Crossing, Meme Defense and Ghost Lap (Cormac, 7 Dec 2026)
+Cormac: "yes, turn on global leaderboards of course!" Production migration `20261207120000_t055_new_arcade_leaderboards.sql` applied 7 Dec (adds crossing/defense/ghostlap to `scores_game_check` and `arcade_game_limits`). Client limits and board list updated to match; leaderboard buttons and copy restored. QA ship. Score caps are estimates: revisit after real play.
+
+## D-021: Six winter wish-list calls (Cormac, 16 Dec 2026)
+Cormac said yes to all six recommendations from the 15 Dec notes ("1 yes", then "2 yes … 6 yes!"):
+1. **Air-walk GIF in the feed:** posted once as a MemeBot house meme on 27 Dec (start of New Year week; scheduled task trig_017cFm1ANiaQkyf1LtML4gJ7). Image is `/seed/meme-airwalk-2026.gif`, drawn in code, so no AI label.
+2. **Craps:** MemeDollarz play-money only, payouts through `validateStakedGamePayout`, and legal-compliance signs off before it goes live.
+3. **Time capsule:** client-only. The photo stays on the player's device and is never uploaded.
+4. **No drinking games:** under-18s use the site, so build an alcohol-free student party pack instead.
+5. **AI Christmas card:** reuses the existing `ai-caption` function unchanged, signed-in players only. No new AI cost.
+6. **MemeMotorZ:** drop the "Trumpz" name and use made-up cars only (no real makes, models or logos).

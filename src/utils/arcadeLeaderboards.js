@@ -31,7 +31,10 @@ export const ARCADE_SCORE_LIMITS = {
   poker: { baseScore: 6000, perSec: 1200, hardMax: 250000 },
   bingo: { baseScore: 3000, perSec: 600, hardMax: 100000 },
   derby: { baseScore: 4000, perSec: 900, hardMax: 150000 },
-  hilow: { baseScore: 100, perSec: 12, hardMax: 5000 }
+  hilow: { baseScore: 100, perSec: 12, hardMax: 5000 },
+  crossing: { baseScore: 400, perSec: 40, hardMax: 50000 },
+  defense: { baseScore: 5000, perSec: 800, hardMax: 500000 },
+  ghostlap: { baseScore: 800, perSec: 20, hardMax: 60000 }
 };
 
 export const LEADERBOARD_GAMES = [
@@ -41,6 +44,9 @@ export const LEADERBOARD_GAMES = [
   { id: 'sunset', label: 'Sunset Sprint', icon: '🌅', unit: 'pts', accent: '#fb923c' },
   { id: 'void', label: 'Vector Void', icon: '🛸', unit: 'pts', accent: '#38bdf8' },
   { id: 'riders', label: 'Grid Riders', icon: '🏍️', unit: 'pts', accent: '#00f3ff' },
+  { id: 'crossing', label: 'Meme Crossing', icon: '🤖', unit: 'pts', accent: '#39ff88' },
+  { id: 'defense', label: 'Meme Defense', icon: '🛡️', unit: 'pts', accent: '#19f0ff' },
+  { id: 'ghostlap', label: 'Ghost Lap', icon: '👻', unit: 'pts', accent: '#ff2e88' },
   { id: 'pinball', label: "Vegas Neon Pinball '86", icon: '🎱', unit: 'pts', accent: '#c084fc' },
   { id: 'crush', label: "Neon Meme Match", icon: '🍬', unit: 'pts', accent: '#f472b6' },
   { id: 'pusher', label: "Neon Coin Dozer '86", icon: '🎰', unit: 'pts', accent: '#facc15' },

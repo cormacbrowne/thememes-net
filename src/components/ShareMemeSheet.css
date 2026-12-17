@@ -156,6 +156,10 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+/* T-050: the embed button spans the whole quick-share row. */
+.tm-share-quick-btn.is-embed {
+  grid-column: 1 / -1;
+}
 .tm-share-quick-btn {
   display: flex;
   align-items: center;

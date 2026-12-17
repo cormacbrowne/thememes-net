@@ -51,7 +51,7 @@ export function isUmamiEnabled(): boolean {
 }
 
 const UMAMI_BEFORE_SEND = '__tmUmamiBeforeSend';
-const PRIVATE_PATH = /^((?:https?:\/\/[^/]+)?)\/(m|u|battle)\/[^?#]*/i;
+const PRIVATE_PATH = /^((?:https?:\/\/[^/]+)?)\/(m|u|battle|c)\/[^?#]*/i;
 
 /** Hides meme, handle and battle IDs in a path or URL: /u/name becomes /u/:id. */
 export function redactUmamiPath(value: unknown): unknown {

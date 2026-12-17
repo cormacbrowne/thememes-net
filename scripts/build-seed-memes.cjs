@@ -38,7 +38,9 @@ async function main() {
   for (const [key, [pic, top, bottom]] of Object.entries(captions)) {
     if (only && key !== only) continue;
     const [cat] = key.split('-');
-    const picB64 = fs.readFileSync(path.join(ROOT, `public/seed/battle-${pic}.webp`)).toString('base64');
+    // feed-* slugs are the unique per-meme pictures (B006+); others are B002 battle pictures.
+    const picFile = pic.startsWith('feed-') ? `public/seed/${pic}.webp` : `public/seed/battle-${pic}.webp`;
+    const picB64 = fs.readFileSync(path.join(ROOT, picFile)).toString('base64');
     const dataUrl = await page.evaluate(
       async ({ picB64, top, bottom, cat, panel, W, H, QUALITY }) => {
         const img = new Image();

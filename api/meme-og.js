@@ -6,9 +6,10 @@ import { SITE_ORIGIN, DEFAULT_OG_IMAGE, CATEGORY_ID_TO_SLUG } from '../src/data/
 import { buildBreadcrumbLd, memeTrail, withGraph } from '../src/utils/breadcrumbs.js';
 import { replaceRootContent, replaceRouteJsonLd, sendNotFound, sendTryLater } from './_seoShell.js';
 import { memeUsesAiPicture } from '../src/utils/battleImages.js';
+import { canEmbedMeme } from '../src/utils/memeEmbed.js';
 import { buildMemeJsonLd, memeSeoDescription, shareCardUrl, shareCardAlt, memePath } from '../src/utils/memeSeo.js';
 
-function escapeHtml(value = '') {
+export function escapeHtml(value = '') {
   return String(value)
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -114,9 +115,9 @@ async function loadBaseIndexHtml() {
 }
 
 // Returned when the database could not answer (timeout / error), as opposed to "no such meme".
-const FETCH_FAILED = Symbol('fetch_failed');
+export const FETCH_FAILED = Symbol('fetch_failed');
 
-async function fetchLiveMeme(memeId) {
+export async function fetchLiveMeme(memeId) {
   const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
   const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseKey || !memeId) return null;
@@ -146,7 +147,7 @@ async function fetchLiveMeme(memeId) {
 }
 
 // Task 33.5: 'approved' | 'gone' (removed or rejected) | 'missing' (unknown or still pending).
-async function fetchMemePublicState(memeId) {
+export async function fetchMemePublicState(memeId) {
   const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
   const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(memeId)) return 'missing';
@@ -172,6 +173,24 @@ async function fetchMemePublicState(memeId) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// T-050: shared by /embed/meme/:id and /oembed. Template pages (tpl-*) are not memes.
+// Returns { meme } | { state: 'gone' | 'missing' | 'error' }.
+export async function resolvePublicMeme(memeId) {
+  const id = String(memeId || '').trim().slice(0, 128);
+  if (!id || /^tpl-/i.test(id)) return { state: 'missing' };
+  const starter = STARTER_MEMES.find((m) => String(m.id) === id);
+  if (starter) return { meme: starter };
+  if (/^seed-/i.test(id)) return { state: 'missing' };
+  // Database ids are uuids; anything else is simply not a meme (no lookup, no 503).
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return { state: 'missing' };
+  const live = await fetchLiveMeme(id);
+  if (live && live !== FETCH_FAILED) return { meme: live };
+  const state = await fetchMemePublicState(id);
+  if (state === 'gone') return { state: 'gone' };
+  if (live === FETCH_FAILED || state === 'error') return { state: 'error' };
+  return { state: 'missing' };
 }
 
 function goneHtml() {
@@ -350,8 +369,17 @@ export default async function handler(req, res) {
       /^seed-/i.test(String(meme.id)) || memeUsesAiPicture(meme)
         ? '<p style="margin:-10px 0 16px;color:#94a3b8;font-size:12px;">AI-generated image</p>'
         : ''
-    }<p style="line-height:1.6;color:#cbd5e1;">${safeDesc}</p><nav style="display:flex;gap:16px;flex-wrap:wrap;"><a href="/" style="color:#00f5ff;">🔥 More funny memes</a><a href="/meme-generator" style="color:#ffb800;">Make your own meme</a><a href="/games" style="color:#ffb800;">Play free arcade games</a></nav></article></main>`;
+    }<p style="line-height:1.6;color:#cbd5e1;">${safeDesc}</p><nav style="display:flex;gap:16px;flex-wrap:wrap;"><a href="/" style="color:#00f5ff;">🔥 More funny memes</a><a href="/meme-generator" style="color:#ffb800;">Make your own meme</a><a href="/games" style="color:#ffb800;">Play arcade games</a></nav></article></main>`;
     html = replaceRootContent(html, articleMarkup);
+
+    // T-050: oEmbed discovery, so a pasted meme link turns into an embedded meme on blogs and forums.
+    if (!isTemplatePage && canEmbedMeme(meme)) {
+      const oembedHref = escapeHtml(`${SITE_ORIGIN}/oembed?url=${encodeURIComponent(canonicalUrl)}&format=json`);
+      html = html.replace(
+        /<\/head>/i,
+        () => `  <link rel="alternate" type="application/json+oembed" href="${oembedHref}" title="${safeTitle}" />\n  </head>`
+      );
+    }
 
     // Per-meme structured data (replaces the copied route JSON-LD of the home shell).
     if (isTemplatePage) {

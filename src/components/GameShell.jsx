@@ -7,7 +7,7 @@ import { RadioToggleButton } from './MemesRadio';
 import { Wallet } from './ui/Money';
 import PlayWithFriendsButton from './multiplayer/PlayWithFriendsButton';
 import './GameShell.css';
-import { canonicalShareUrl, ensureShareUrlInText, linkSafeShareText } from '../utils/shareText.js';
+import { canonicalShareUrl, nativeSharePayload } from '../utils/shareText.js';
 
 export default function GameShell({
   title,
@@ -33,6 +33,7 @@ export default function GameShell({
   howToPlay = [],
   statusBanner = null,
   fitToScreen = true,
+  footer = null,
   children
 }) {
   const [howToOpen, setHowToOpen] = useState(false);
@@ -143,11 +144,13 @@ export default function GameShell({
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       pulse('share', { surface: 'game_shell', method: 'native' });
       navigator
-        .share({
-          title: linkSafeShareText(`${title} — Free Game on THE MEMES.net`),
-          text: ensureShareUrlInText(`Play ${title} free online! 🎮`, targetUrl),
-          url: targetUrl
-        })
+        .share(
+          nativeSharePayload({
+            title: `${title} — Play it on THE MEMES.net`,
+            text: `Play ${title} online! 🎮`,
+            url: targetUrl
+          })
+        )
         .catch(() => {});
     } else {
       pulse('share', { surface: 'game_shell', method: 'copy' });
@@ -302,6 +305,8 @@ export default function GameShell({
           {children}
         </div>
       </div>
+
+      {footer}
 
       <p className="tm-gs-compliance">
         Tokens are free, just for fun, can&apos;t be bought or cashed out.

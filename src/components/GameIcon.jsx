@@ -19,6 +19,10 @@ const NEON_PALETTES = {
   sunset: { main: '#ffb800', sec: '#ff2e88', hot: '#fff1c9' },
   void: { main: '#19f0ff', sec: '#8a3dff', hot: '#e2fdff' },
   riders: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' },
+  ghostlap: { main: '#ff2e88', sec: '#19f0ff', hot: '#e2fdff' },
+  defense: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' },
+  crossing: { main: '#39ff88', sec: '#ff2e88', hot: '#e2fdff' },
+  wreckers: { main: '#ff2e88', sec: '#ffb800', hot: '#ffd9ea' },
   pinball: { main: '#8a3dff', sec: '#19f0ff', hot: '#efe2ff' },
   crush: { main: '#ff2e88', sec: '#ffb800', hot: '#ffd9ea' },
   guess: { main: '#3dff9a', sec: '#ffb800', hot: '#d9ffec' },
@@ -35,7 +39,9 @@ const NEON_PALETTES = {
   ai: { main: '#8a3dff', sec: '#ff2e88', hot: '#efe2ff' },
   crackphone: { main: '#19f0ff', sec: '#ffb800', hot: '#e2fdff' },
   crackpad: { main: '#8a3dff', sec: '#ffb800', hot: '#efe2ff' },
-  secretsanta: { main: '#ff3b5c', sec: '#ffb800', hot: '#ffe4e6' }
+  secretsanta: { main: '#ff3b5c', sec: '#ffb800', hot: '#ffe4e6' },
+  forehead: { main: '#ff2e88', sec: '#19f0ff', hot: '#ffd9ea' },
+  dyno: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' }
 };
 
 function TubePath({ d, color, hot = '#ffffff', width = 2.4 }) {
@@ -188,6 +194,26 @@ function renderGameGlyph(id, p) {
         </>
       );
 
+    case 'dyno':
+      // Wedge car side view with two wheels and a speed line
+      return (
+        <>
+          <TubePath d="M6 30 L14 22 L32 18 L42 26 L42 31 L6 31 Z" color={p.main} hot={p.hot} width={2.1} />
+          <TubePath d="M14 36 A4 4 0 1 0 14.01 36 M34 36 A4 4 0 1 0 34.01 36" color={p.sec} hot="#ffd9ea" width={2} />
+          <TubePath d="M4 14 L16 14 M2 19 L10 19" color={p.sec} hot="#ffd9ea" width={1.6} />
+        </>
+      );
+
+    case 'forehead':
+      // Phone held up with a card and two motion arcs
+      return (
+        <>
+          <TubePath d="M17 9 L31 9 L31 39 L17 39 Z" color={p.main} hot={p.hot} width={2.1} />
+          <TubePath d="M20 18 L28 18 M20 23 L28 23" color={p.sec} hot="#ffd9ea" width={1.7} />
+          <TubePath d="M10 16 Q6 24 10 32 M38 16 Q42 24 38 32" color={p.sec} hot="#ffd9ea" width={1.6} />
+        </>
+      );
+
     case 'void':
       // Twin-stick vector delta starfighter + asteroid
       return (
@@ -205,6 +231,47 @@ function renderGameGlyph(id, p) {
           <TubePath d="M6 34 L20 34 L20 20 L31 20" color={p.sec} hot="#ffd9ea" width={2.2} />
           <TubePath d="M29 14 L38 14 L42 19 L38 23 L29 23 Z" color={p.main} hot={p.hot} width={2.1} />
           <TubePath d="M30 23 A3 3 0 1 1 29.9 23 Z M39 23 A3 3 0 1 1 38.9 23 Z" color={p.main} hot={p.hot} width={1.8} />
+        </>
+      );
+
+    case 'crossing':
+      // Hop-bot head + lane dashes
+      return (
+        <>
+          <TubePath d="M16 14 L32 14 L32 28 L16 28 Z" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M20 20 L22 20 M26 20 L28 20" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M24 8 L24 14" color={p.sec} hot={p.hot} width={2} />
+          <TubePath d="M6 36 L14 36 M20 36 L28 36 M34 36 L42 36" color={p.sec} hot={p.hot} width={2} />
+        </>
+      );
+
+    case 'defense':
+      // Server towers + burst ring
+      return (
+        <>
+          <TubePath d="M8 40 L8 30 L14 30 L14 40 M20 40 L20 26 L28 26 L28 40 M34 40 L34 30 L40 30 L40 40" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M24 4 A8 8 0 1 1 23.9 4 Z" color={p.sec} hot={p.hot} width={2} />
+          <TubePath d="M24 20 L24 26" color={p.sec} hot={p.hot} width={2} />
+        </>
+      );
+
+    case 'ghostlap':
+      // Magenta wedge racer + cyan ghost behind it
+      return (
+        <>
+          <TubePath d="M8 30 L20 22 L20 38 Z" color={p.sec} hot={p.hot} width={2} />
+          <TubePath d="M22 24 L42 30 L22 36 Z" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M6 14 A16 16 0 0 1 42 14" color={p.sec} hot={p.hot} width={2} />
+        </>
+      );
+
+    case 'wreckers':
+      // Wedge battle car + lobbed grenade arc
+      return (
+        <>
+          <TubePath d="M6 34 L10 26 L22 24 L28 18 L36 18 L40 26 L42 34 Z" color={p.main} hot={p.hot} width={2.1} />
+          <TubePath d="M13 37 A3 3 0 1 1 12.9 37 Z M35 37 A3 3 0 1 1 34.9 37 Z" color={p.main} hot={p.hot} width={1.8} />
+          <TubePath d="M30 16 Q36 4 44 10 M44 10 A2.5 2.5 0 1 1 43.9 10 Z" color={p.sec} hot="#fff1c9" width={1.8} />
         </>
       );
 

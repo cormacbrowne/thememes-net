@@ -10,6 +10,7 @@ import {
   getActiveGameSession,
   isContinuousLeaderboardGame,
   isLeaderboardGame,
+  LEADERBOARD_GAMES,
   qualifiesForTop10,
   startGameSession
 } from '../utils/arcadeLeaderboards';
@@ -31,6 +32,7 @@ const QUICK_ARCADE_PILLS = [
   { id: 'sunset', label: 'Sunset' },
   { id: 'void', label: 'Vector' },
   { id: 'riders', label: 'Riders' },
+  { id: 'wreckers', label: 'Wreckers' },
   { id: 'pinball', label: 'Pinball' },
   { id: 'crush', label: 'Crush' },
   { id: 'slots', label: 'Slots' },
@@ -48,11 +50,31 @@ const QUICK_ARCADE_PILLS = [
 ];
 
 const ArcadeInitialsModal = lazyWithRetry(() => import('./ArcadeInitialsModal'));
+const GameOverNamePrompt = lazyWithRetry(() => import('./GameOverNamePrompt'));
+
+const NAME_PROMPT_DISMISS_KEY = 'tm_name_prompt_dismissed';
+function namePromptDismissed() {
+  try {
+    return sessionStorage.getItem(NAME_PROMPT_DISMISS_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function rememberNamePromptDismissed() {
+  try {
+    sessionStorage.setItem(NAME_PROMPT_DISMISS_KEY, '1');
+  } catch {
+    // Private mode: the card just shows again next run.
+  }
+}
+function getLeaderboardUnit(gameId) {
+  return LEADERBOARD_GAMES.find((g) => g.id === gameId)?.unit || 'pts';
+}
 
 const SwipeDeck = lazyWithRetry(() => import('./SwipeDeck'));
 const BattleArena = lazyWithRetry(() => import('./BattleArena'));
 import ArcadeLobby from './arcadeLobbyLazy';
-import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../utils/shareText.js';
+import { SITE_URL, nativeSharePayload } from '../utils/shareText.js';
 const NeonBingoGame = lazyWithRetry(() => import('./NeonBingoGame'));
 const MemeCrushGame = lazyWithRetry(() => import('./MemeCrushGame'));
 const MemeInvadersGame = lazyWithRetry(() => import('./MemeInvadersGame'));
@@ -60,7 +82,13 @@ const NeonSerpentGame = lazyWithRetry(() => import('./NeonSerpentGame'));
 const BrickBlasterGame = lazyWithRetry(() => import('./BrickBlasterGame'));
 const SunsetSprintGame = lazyWithRetry(() => import('./SunsetSprintGame'));
 const VectorVoidGame = lazyWithRetry(() => import('./VectorVoidGame'));
+const ForeheadGuessGame = lazyWithRetry(() => import('./ForeheadGuessGame'));
+const DynoDuelGame = lazyWithRetry(() => import('./DynoDuelGame'));
 const GridRidersGame = lazyWithRetry(() => import('./GridRidersGame'));
+const GhostLapGame = lazyWithRetry(() => import('./GhostLapGame'));
+const MemeDefenseGame = lazyWithRetry(() => import('./MemeDefenseGame'));
+const MemeCrossingGame = lazyWithRetry(() => import('./MemeCrossingGame'));
+const NeonWreckersGame = lazyWithRetry(() => import('./NeonWreckersGame'));
 const AgeGate = lazyWithRetry(() => import('./AgeGate'));
 const VegasPinballGame = lazyWithRetry(() => import('./VegasPinballGame'));
 const VegasSlotMachine = lazyWithRetry(() => import('./VegasSlotMachine'));
@@ -151,11 +179,7 @@ export function FixedArcadeTopBar({
     navigator.clipboard?.writeText(shareUrl).catch(() => {});
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       navigator
-        .share({
-          title: linkSafeShareText(shareTitle),
-          text: ensureShareUrlInText(shareText, shareUrl),
-          url: shareUrl
-        })
+        .share(nativeSharePayload({ title: shareTitle, text: shareText, url: shareUrl }))
         .catch(() => {});
     }
     sfx.playPop?.(2);
@@ -380,12 +404,21 @@ export default function GameRouter({
   onTriggerDeLoreanWarp,
   onOpenPrankDisguise,
   currentUser = null,
+  anonHandle = '',
   onRequireAuth,
   onOpenBattle,
   onDailyPuzzleCompleted
 }) {
   const [initialsPrompt, setInitialsPrompt] = useState(null);
   const [deferredSave, setDeferredSave] = useState(null);
+  // Engagement 1: anonymous players get a "Save your score" card (pick a name) when a run ends.
+  const [namePrompt, setNamePrompt] = useState(null);
+  const namePromptShownRef = useRef(new Set());
+  const isAnonymousPlayer = !currentUser?.verified;
+  const openBattleFromGame = useCallback(() => {
+    sfx.playToggle();
+    onOpenBattle?.();
+  }, [onOpenBattle]);
   const viewModeRef = useRef(viewMode);
   useEffect(() => {
     viewModeRef.current = viewMode;
@@ -398,6 +431,7 @@ export default function GameRouter({
     setMpPrevView(viewMode);
     setMpRoom(roomFromUrl(viewMode));
     setDeferredSave(null);
+    setNamePrompt(null);
   }
   const activeRoom = mpRoom && mpRoom.viewMode === viewMode ? mpRoom : null;
   useEffect(() => {
@@ -500,6 +534,7 @@ export default function GameRouter({
       if (decision.action === 'open') {
         sessionLoggedPeakRef.current[gameId] = cleanScore;
         setDeferredSave(null);
+        setNamePrompt(null);
         setInitialsPrompt(decision.payload);
       } else if (decision.action === 'defer') {
         sessionLoggedPeakRef.current[gameId] = cleanScore;
@@ -523,10 +558,16 @@ export default function GameRouter({
         return;
       }
 
+      if (isAnonymousPlayer && !namePromptDismissed() && !namePromptShownRef.current.has(gameId)) {
+        namePromptShownRef.current.add(gameId);
+        setNamePrompt({ gameId, score: cleanScore });
+        pulse('feature_use', { feature: 'name_prompt_shown', game: gameId });
+      }
+
       if (cleanScore <= (sessionLoggedPeakRef.current[gameId] || 0)) return;
       await openInitialsForScore(gameId, cleanScore);
     },
-    [openInitialsForScore]
+    [isAnonymousPlayer, openInitialsForScore]
   );
 
   // T-030 (D-010 D3): the Vegas Room (casino-style games) is behind an 18+ self-declaration,
@@ -611,6 +652,7 @@ export default function GameRouter({
           ) : (
             <VegasBlackjackGame
               onPlayWithFriends={() => openMpRoom('blackjack')}
+              onOpenBattle={openBattleFromGame}
               tokens={tokens}
               centz={memeCentz}
               onSpendTokens={handleSpendTokens}
@@ -637,6 +679,7 @@ export default function GameRouter({
           ) : (
             <VegasPokerGame
               onPlayWithFriends={() => openMpRoom('poker')}
+              onOpenBattle={openBattleFromGame}
               tokens={tokens}
               centz={memeCentz}
               soundOn={soundOn}
@@ -868,6 +911,7 @@ export default function GameRouter({
             onRecordHighScore={handleRecordHighScore}
             onRunRestart={handleRunRestart}
             onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('invaders')}
+            onOpenBattle={openBattleFromGame}
             onBackToFeed={() => {
               sfx.playToggle();
               setViewMode('feed');
@@ -946,6 +990,30 @@ export default function GameRouter({
         </Suspense>
       )}
 
+      {viewMode === 'dyno' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <DynoDuelGame />
+        </Suspense>
+      )}
+
+      {viewMode === 'forehead' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <ForeheadGuessGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onBack={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
       {viewMode === 'void' && (
         <Suspense fallback={<MemeSkeletonGrid count={3} />}>
           <VectorVoidGame
@@ -985,6 +1053,93 @@ export default function GameRouter({
               setViewMode('feed');
             }}
           />
+        </Suspense>
+      )}
+
+      {viewMode === 'ghostlap' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <GhostLapGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onRecordHighScore={handleRecordHighScore}
+            onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('ghostlap')}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
+      {viewMode === 'defense' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <MemeDefenseGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onRecordHighScore={handleRecordHighScore}
+            onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('defense')}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
+      {viewMode === 'crossing' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <MemeCrossingGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onRecordHighScore={handleRecordHighScore}
+            onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('crossing')}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
+      {viewMode === 'wreckers' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          {activeRoom ? (
+            <MultiplayerRoom key={activeRoom.code} game={activeRoom.game} code={activeRoom.code} onLeave={leaveMpRoom} />
+          ) : (
+            <NeonWreckersGame
+              onPlayWithFriends={() => openMpRoom('wreckers')}
+              soundOn={soundOn}
+              onToggleSound={() => {
+                const nextState = !soundOn;
+                sfx.enabled = nextState;
+                setSoundOn(nextState);
+                if (nextState) sfx.playToggle();
+              }}
+              onRunRestart={handleRunRestart}
+              onBackToFeed={() => {
+                sfx.playToggle();
+                setViewMode('feed');
+              }}
+            />
+          )}
         </Suspense>
       )}
 
@@ -1088,9 +1243,39 @@ export default function GameRouter({
         </div>
       )}
 
+      {namePrompt &&
+        namePrompt.gameId === viewMode &&
+        isAnonymousPlayer &&
+        !initialsPrompt &&
+        !deferredSave && (
+          <Suspense fallback={null}>
+            <GameOverNamePrompt
+              score={namePrompt.score}
+              unit={getLeaderboardUnit(namePrompt.gameId)}
+              anonHandle={anonHandle}
+              onPickName={() => {
+                pulse('feature_use', { feature: 'name_prompt_click', game: namePrompt.gameId });
+                sfx.playToggle();
+                setNamePrompt(null);
+                onRequireAuth?.('signup');
+              }}
+              onDismiss={() => {
+                rememberNamePromptDismissed();
+                setNamePrompt(null);
+              }}
+            />
+          </Suspense>
+        )}
+
       {initialsPrompt && (
         <Suspense fallback={null}>
           <ArcadeInitialsModal
+            isAnonymous={isAnonymousPlayer}
+            onPickName={() => {
+              pulse('feature_use', { feature: 'name_prompt_click', game: initialsPrompt.gameId });
+              setInitialsPrompt(null);
+              onRequireAuth?.('signup');
+            }}
             gameId={initialsPrompt.gameId}
             score={initialsPrompt.score}
             sessionId={initialsPrompt.sessionId}

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import GameShell from './GameShell';
 import ThousandTable from './thousand/ThousandTable';
+import { WinConfetti } from './thousand/ThousandFx';
 import { sfx } from '../utils/soundEngine';
 import { pulse } from '../utils/analytics';
 import { thousandStart, thousandReduce, thousandTick } from '../utils/thousand/thousandEngine';
@@ -255,6 +256,7 @@ export default function ThousandGame({ soundOn, onToggleSound, onBackToFeed, onP
             />
             {state.phase === 'over' && (
               <div className="tk-over" data-testid="tk-over">
+                {state.winnerId === ME && <WinConfetti />}
                 <p className="tk-over-title">
                   {state.winnerId === ME
                     ? '🏆 You win!'

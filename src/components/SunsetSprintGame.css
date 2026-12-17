@@ -19,7 +19,7 @@
     color-mix(in srgb, var(--tm-night-1) 96%, transparent),
     color-mix(in srgb, var(--tm-pink-off) 75%, var(--tm-night-2))
   );
-  border: 1px solid color-mix(in srgb, var(--tm-amber) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-pink) 45%, transparent);
   box-shadow: var(--tm-shadow-2);
 }
 
@@ -51,11 +51,27 @@
 }
 
 .tm-sunset-stat-val.orange {
-  color: var(--tm-amber);
+  color: var(--tm-cyan);
 }
 
 .tm-sunset-stat-val.gold {
-  color: var(--tm-amber-hot);
+  color: var(--tm-pink);
+}
+
+.tm-sunset-boost-track {
+  width: 68px;
+  height: 10px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 55%, transparent);
+  background: var(--tm-night-0);
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.tm-sunset-boost-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--tm-cyan), var(--tm-pink));
+  transition: width 80ms linear;
 }
 
 .tm-sunset-stat-val.urgent {
@@ -94,7 +110,12 @@
 }
 
 .tm-sunset-car-pill {
-  padding: var(--tm-space-1) var(--tm-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: var(--tm-space-2) var(--tm-space-3);
   border-radius: var(--tm-radius-pill);
   border: 1px solid color-mix(in srgb, var(--tm-text-dim) 35%, transparent);
   background: color-mix(in srgb, var(--tm-night-1) 88%, transparent);
@@ -120,20 +141,20 @@
   border-radius: var(--tm-radius-btn);
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--tm-amber) 14%, transparent),
+    color-mix(in srgb, var(--tm-cyan) 14%, transparent),
     color-mix(in srgb, var(--tm-pink) 16%, transparent)
   );
-  border: 1px solid color-mix(in srgb, var(--tm-amber) 42%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-pink) 42%, transparent);
   font-size: var(--tm-text-sm);
-  color: var(--tm-amber-hot);
+  color: var(--tm-text);
 }
 
 .tm-sunset-radio-btn {
   padding: var(--tm-space-1) 10px;
   border-radius: var(--tm-radius-pill);
-  border: 1px solid color-mix(in srgb, var(--tm-amber) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 55%, transparent);
   background: color-mix(in srgb, var(--tm-night-1) 92%, transparent);
-  color: var(--tm-amber);
+  color: var(--tm-cyan);
   font-size: var(--tm-text-xs);
   font-weight: 800;
   cursor: pointer;
@@ -148,9 +169,9 @@
   aspect-ratio: 4 / 5;
   border-radius: var(--tm-radius-card);
   overflow: hidden;
-  border: 2px solid color-mix(in srgb, var(--tm-amber) 55%, transparent);
+  border: 2px solid color-mix(in srgb, var(--tm-pink) 55%, transparent);
   background: var(--tm-night-1);
-  box-shadow: var(--tm-shadow-3), 0 0 28px color-mix(in srgb, var(--tm-amber) 18%, transparent);
+  box-shadow: var(--tm-shadow-3), 0 0 28px color-mix(in srgb, var(--tm-pink) 18%, transparent);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -183,8 +204,8 @@
   margin: 0;
   font-size: var(--tm-text-xl);
   font-weight: 900;
-  color: var(--tm-amber);
-  text-shadow: 0 0 14px color-mix(in srgb, var(--tm-amber) 55%, transparent);
+  color: var(--tm-pink);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--tm-pink) 55%, transparent);
 }
 
 .tm-sunset-overlay p {
@@ -196,7 +217,7 @@
 }
 
 .tm-sunset-final-score {
-  color: var(--tm-amber);
+  color: var(--tm-cyan);
 }
 
 .tm-sunset-overlay-actions {
@@ -208,8 +229,8 @@
 
 .tm-sunset-controls {
   display: grid;
-  grid-template-columns: 1fr 1.15fr 1fr;
-  gap: var(--tm-space-2);
+  grid-template-columns: 1fr 0.9fr 1fr 1fr;
+  gap: var(--tm-space-1);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -218,14 +239,14 @@
 .tm-sunset-pad-btn {
   min-height: 50px;
   border-radius: var(--tm-radius-btn);
-  border: 1.5px solid color-mix(in srgb, var(--tm-amber) 45%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--tm-pink) 45%, transparent);
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--tm-night-2) 96%, transparent),
     color-mix(in srgb, var(--tm-pink-off) 60%, var(--tm-night-1))
   );
   color: var(--tm-text);
-  font-size: var(--tm-text-base);
+  font-size: var(--tm-text-sm);
   font-weight: 900;
   cursor: pointer;
   touch-action: none;
@@ -235,7 +256,7 @@
 
 .tm-sunset-pad-btn:active {
   transform: translateY(1px);
-  background: color-mix(in srgb, var(--tm-amber) 25%, transparent);
+  background: color-mix(in srgb, var(--tm-pink) 25%, transparent);
 }
 
 .tm-sunset-pad-btn.nitro {
@@ -243,13 +264,31 @@
   color: var(--tm-cyan-hot);
 }
 
+.tm-sunset-pad-btn.drift {
+  border-color: color-mix(in srgb, var(--tm-pink) 65%, transparent);
+  color: var(--tm-pink);
+}
+
+.tm-sunset-pad-btn.drift.active {
+  background: color-mix(in srgb, var(--tm-pink) 28%, var(--tm-night-2));
+}
+
 .tm-lite-perf .tm-sunset-overlay {
   backdrop-filter: none;
+}
+
+.tm-lite-perf .tm-sunset-canvas-wrap,
+.tm-lite-perf .tm-sunset-hud {
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tm-sunset-pad-btn:active {
     transform: none;
+  }
+
+  .tm-sunset-boost-fill {
+    transition: none;
   }
 
   .tm-sunset-overlay {

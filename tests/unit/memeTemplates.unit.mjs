@@ -40,7 +40,7 @@ test('templates have unique slugs, sane caption boxes and examples that fit them
     }
     for (const ex of t.examples) assert.equal(ex.length, t.slots.length, `${t.slug} example length`);
     assert.ok(t.description.length <= 300 && t.meaning.length > 80, t.slug);
-    assert.equal(t.faq.length, 4);
+    assert.equal(t.faq.length, t.origin ? 5 : 4); // T-048: deep-dive templates add "Where does it come from?"
   }
 });
 
@@ -52,10 +52,10 @@ test('template titles lead with "<Name> Meme Generator" and keep the old URLs (T
     assert.ok(t.description.length <= 160, `${t.slug} description is ${t.description.length} chars`);
     assert.ok(t.title.endsWith('| THE MEMES.net'), t.slug);
     assert.equal(t.path, `/templates/${t.slug}-meme-template`);
-    assert.ok(t.description.startsWith(`Free ${name} meme generator.`), `${t.slug}: ${t.description}`);
+    assert.ok(t.description.startsWith(`${name} meme generator and template.`), `${t.slug}: ${t.description}`);
   }
-  assert.equal(buildTemplateTitle('Two Buttons'), 'Two Buttons Meme Generator — Free Template | THE MEMES.net');
-  assert.equal(buildTemplateTitle('This Is Fine (Everything Is Fine)'), 'This Is Fine Meme Generator — Free Template | THE MEMES.net');
+  assert.equal(buildTemplateTitle('Two Buttons'), 'Two Buttons Meme Generator & Blank Template | THE MEMES.net');
+  assert.equal(buildTemplateTitle('This Is Fine (Everything Is Fine)'), 'This Is Fine Meme Generator & Blank Template | THE MEMES.net');
   assert.equal(buildTemplateTitle('Boardroom Meeting Suggestion'), 'Boardroom Meeting Suggestion Meme Generator | THE MEMES.net');
   // A name too long for any suffix keeps the whole keyword instead of being cut.
   const long = 'An Extremely Long Meme Format Name That Goes On';

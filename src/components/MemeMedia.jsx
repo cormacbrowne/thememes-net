@@ -54,7 +54,10 @@ const MemeMedia = memo(function MemeMedia({
   const liveOverlay = isOverlayBurnedIn(meme) ? null : meme.overlay;
   const safeImageUrl = sanitizeMediaUrl(meme.image_url, '');
   const safePosterUrl = sanitizeMediaUrl(meme.poster_url, '');
-  const boxStyle = meme.width && meme.height ? { aspectRatio: `${meme.width} / ${meme.height}` } : undefined;
+  const boxStyle =
+    meme.width && meme.height
+      ? { aspectRatio: `${meme.width} / ${meme.height}`, '--tm-ar': meme.width / meme.height }
+      : undefined;
   const effectiveLoading = priority ? 'eager' : imgLoading;
 
   // D-003 C5: house memes and template memes sit on AI pictures. The note goes under the

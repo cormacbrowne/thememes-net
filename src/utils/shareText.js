@@ -57,3 +57,32 @@ export function ensureShareUrlInText(text, url = SITE_URL) {
   if (isHomepage && safe.includes(SITE_URL)) return safe;
   return `${safe} ${targetUrl}`;
 }
+
+/**
+ * Builds the payload for navigator.share when a `url` is passed.
+ * iOS (iMessage, WhatsApp, Notes) turns the `url` field AND any URL inside
+ * `text` into separate link previews, so the same card image shows twice.
+ * Here the link travels only in `url`: the text and title carry no links
+ * (brand/domain mentions become plain "THE MEMES"). Android appends `url`
+ * to `text`, so the message still has exactly one link everywhere.
+ * Use ensureShareUrlInText only for clipboard copies or text-only shares.
+ */
+export function nativeSharePayload({ title = '', text = '', url = SITE_URL } = {}) {
+  const targetUrl = canonicalShareUrl(url);
+  const unlink = (value) => {
+    if (typeof value !== 'string' || !value) return '';
+    return linkSafeShareText(value)
+      .replace(/https?:\/\/www\.thememes\.net\S*?(?=[.,!?;:)]*(?:\s|$))/gi, (m) =>
+        canonicalShareUrl(m) === targetUrl ? '' : BRAND_PLAIN
+      )
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/\s+([!?.,:;])/g, '$1')
+      .trim();
+  };
+  const payload = { url: targetUrl };
+  const safeTitle = unlink(title);
+  const safeText = unlink(text);
+  if (safeTitle) payload.title = safeTitle;
+  if (safeText) payload.text = safeText;
+  return payload;
+}

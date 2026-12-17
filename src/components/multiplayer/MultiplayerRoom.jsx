@@ -5,15 +5,16 @@ import { useGameRoom, loadMpProfile, saveMpProfile } from '../../hooks/useGameRo
 import { MP_AVATARS, buildInviteUrl, sanitizePlayerName, splitSeats } from '../../utils/multiplayer/roomCore';
 import { MP_GAMES } from '../../utils/multiplayer/mpGames';
 import './Multiplayer.css';
-import { SITE_URL, ensureShareUrlInText, linkSafeShareText } from '../../utils/shareText.js';
+import { SITE_URL, ensureShareUrlInText, nativeSharePayload } from '../../utils/shareText.js';
 
 const MpPokerTable = lazy(() => import('./MpPokerTable'));
 const MpTwentyOneTable = lazy(() => import('./MpTwentyOneTable'));
 const MpSerpentArena = lazy(() => import('./MpSerpentArena'));
+const MpWreckersArena = lazy(() => import('./MpWreckersArena'));
 const MpThousandTable = lazy(() => import('./MpThousandTable'));
 const ThousandRules = lazy(() => import('../thousand/ThousandRules'));
 
-const BOARDS = { poker: MpPokerTable, blackjack: MpTwentyOneTable, serpent: MpSerpentArena, thousand: MpThousandTable };
+const BOARDS = { poker: MpPokerTable, blackjack: MpTwentyOneTable, serpent: MpSerpentArena, thousand: MpThousandTable, wreckers: MpWreckersArena };
 const RULES = { thousand: ThousandRules };
 const HEARTBEAT_MS = 4000;
 
@@ -27,7 +28,7 @@ function InviteButton({ game, code, myName, compact = false }) {
     navigator.clipboard?.writeText(text).catch(() => {});
     if (typeof navigator.share === 'function') {
       pulse('share', { surface: 'mp_invite', method: 'native', game });
-      navigator.share({ title: linkSafeShareText(`${def.title} — THE MEMES.net`), text, url }).catch(() => {});
+      navigator.share(nativeSharePayload({ title: `${def.title} — THE MEMES.net`, text: def.invite(myName), url })).catch(() => {});
     } else {
       pulse('share', { surface: 'mp_invite', method: 'copy', game });
     }
@@ -51,7 +52,7 @@ export default function MultiplayerRoom({ game, code, onLeave }) {
   const def = MP_GAMES[game];
   const [profile, setProfile] = useState(loadMpProfile);
   const [nameDraft, setNameDraft] = useState(profile.name);
-  const room = useGameRoom({ game, code, profile });
+  const room = useGameRoom({ game, code, profile, privacy: def?.privacy || null });
   const {
     clientId,
     status,
@@ -333,6 +334,7 @@ export default function MultiplayerRoom({ game, code, onLeave }) {
             onRematch={startGame}
             onLobby={backToLobby}
             canRematch={isHost && tableSize >= def.minPlayers}
+            roomCode={code}
           />
         </Suspense>
       )}

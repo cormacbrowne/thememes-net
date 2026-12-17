@@ -2749,6 +2749,22 @@ html {
   }
 }
 
+/* T-056: on short screens the box used to shrink while the picture kept its height, so
+   overflow:hidden cut off the top/bottom captions. Size the box from the space left
+   (container height minus the AI note) and the picture's own ratio, so the whole meme fits. */
+.tm-reels-media-wrap {
+  container-type: size;
+}
+.tm-reels-media-wrap > .tm-media-box.tm-reels-img {
+  flex: 0 0 auto;
+  max-height: none;
+  width: min(100%, calc((100cqh - 28px) * var(--tm-ar, 1)));
+}
+.tm-reels-media-wrap > .tm-media-box.tm-reels-img img,
+.tm-reels-media-wrap > .tm-media-box.tm-reels-img video {
+  max-height: calc(100cqh - 28px);
+}
+
 .tm-reels-heart-burst {
   position: absolute;
   top: 50%;

@@ -21,7 +21,7 @@ test('arcade game count is calculated from the game list, never hard-coded', () 
   assert.equal(ARCADE_GAME_COUNT, VISIBLE_ARCADE_GAMES.length);
   const lobby = SEO_ROUTES.find((r) => r.path === '/games');
   const text = [lobby.h1, ...(lobby.introParagraphs || [])].join(' ');
-  assert.match(text, new RegExp(`\\b${ARCADE_GAME_COUNT} free`, 'i'));
+  assert.match(text, new RegExp(`\\b${ARCADE_GAME_COUNT} browser games`, 'i'));
 
   const files = ['src/data/seoRoutes.js', 'src/data/seoRouteCopy.js', 'scripts/generate-og-cards.mjs', 'scripts/prerender-seo.mjs', 'index.html'];
   for (const f of files) {

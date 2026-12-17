@@ -112,7 +112,8 @@ describe('analytics (plan 1.4, Umami + Vercel)', () => {
     const main = read('src/main.jsx');
     expect(main.match(/<Analytics\b/g)).toHaveLength(1);
     expect(main.match(/<SpeedInsights\b/g)).toHaveLength(1);
-    expect(main).toMatch(/import\.meta\.env\.PROD && <Analytics \/>/);
+    expect(main).toMatch(/import\.meta\.env\.PROD && <Analytics\b[^>]*\/>/);
+    expect(main).toMatch(/<Analytics beforeSend=\{redactCardUrl\}/);
     expect(read('index.html')).not.toMatch(/_vercel\/(insights|speed-insights)/);
   });
 });

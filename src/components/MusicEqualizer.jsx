@@ -390,10 +390,11 @@ export function FullscreenMusicEqualizer() {
 
   if (!radio.fullscreenEqOpen) return null;
 
-  const activeId = radio.activeStation || radio.station || 'synthwave';
+  const activeId = radio.activeStation || radio.station || 'italodisco';
   const station =
     RADIO_STATIONS.find((s) => s.id === activeId) ||
-    RADIO_STATIONS[0] || { id: 'synthwave', icon: '📼', name: 'Synthwave Drive' };
+    RADIO_STATIONS.find((s) => s.id === 'italodisco') ||
+    RADIO_STATIONS[0] || { id: 'italodisco', icon: '🪩', name: "Italo Disco '84" };
   const stationColor = STATION_ACCENTS[station.id] || '#00f3ff';
   const stations = getUnlockedStations({ includeMixtape: radio.favorites.length > 0 });
   const favorited = isTrackFavorited(radio.currentTrack, radio.favorites);
@@ -548,6 +549,7 @@ export function FullscreenMusicEqualizer() {
                 sfx.playClick();
                 setRadioOn(!radio.on);
               }}
+              aria-pressed={radio.on}
               aria-label={radio.on ? 'Pause radio' : 'Play radio'}
             >
               {radio.on ? '⏸ PAUSE' : '▶ PLAY'}

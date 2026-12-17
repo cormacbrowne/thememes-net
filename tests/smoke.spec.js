@@ -585,6 +585,8 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
     });
 
     await page.setViewportSize({ width: 1280, height: 800 });
+    // Start from a small balance so the 12 pulls still run out and test the Demo auto-switch (welcome is 200 since 7 Dec 2026)
+    await page.addInitScript(() => localStorage.setItem('tm_tokens_balance_v2', '20'));
     await page.goto('/games/slots', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.tm-slot-switcher-bar');
 
@@ -997,7 +999,7 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
 
     // Fake video-call boss screen (brand names removed from the UI; only the page title says "style")
     await page.goto('/fake-teams-zoom-call-screen', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveTitle(/Fake Video Call Screen \(Teams & Zoom Style\)/i);
+    await expect(page).toHaveTitle(/Fake Teams & Zoom-Style Call Screen/i);
     await expect(page.locator('.tm-boss-overlay')).toBeVisible();
     await expect(page.getByRole('button', { name: /Share Screen/i })).toBeVisible();
     await expect(page.getByText('Team Call', { exact: true }).first()).toBeVisible();
@@ -1014,7 +1016,7 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
 
     // Fake Enterprise AI Workspace Boss Screen
     await page.goto('/fake-ai-workspace-boss-screen', { waitUntil: 'domcontentloaded' });
-    await expect(page).toHaveTitle(/Fake Enterprise AI Workspace/i);
+    await expect(page).toHaveTitle(/Fake AI Dashboard/i);
     await expect(page.locator('.tm-boss-overlay')).toBeVisible();
     await expect(page.getByRole('button', { name: /Share Screen/i })).toBeVisible();
 
@@ -3310,6 +3312,41 @@ test.describe('Phase 33.24 — Grid Riders 1P & 2P light-trail arena', () => {
       expect(pageErrors).toEqual([]);
     });
   }
+
+  for (const vp of [
+    { name: 'mobile', width: 390, height: 844 },
+    { name: 'desktop', width: 1280, height: 800 }
+  ]) {
+    test(`Neon Wreckers route picks a driver, starts, pauses on blur and switches to 2P on ${vp.name}`, async ({
+      page
+    }) => {
+      const pageErrors = [];
+      page.on('pageerror', (err) => pageErrors.push(err?.message || String(err)));
+
+      await page.setViewportSize(vp);
+      await page.goto('/games/neon-wreckers', { waitUntil: 'domcontentloaded' });
+      await expect(page).toHaveTitle(/Neon Wreckers/i);
+      await expect(page.getByTestId('neon-wreckers-cabinet')).toBeVisible({ timeout: 15000 });
+      await expect(page.getByTestId('wreckers-canvas')).toBeVisible();
+
+      await page.getByTestId('wreckers-p1-chrome').click();
+      await expect(page.getByTestId('wreckers-p1-chrome')).toHaveAttribute('aria-checked', 'true');
+      await page.getByTestId('wreckers-start-btn').click();
+      await expect(page.getByTestId('wreckers-title-overlay')).toBeHidden();
+
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+      await expect(page.getByTestId('wreckers-pause-overlay')).toBeVisible({ timeout: 5000 });
+      await page.getByRole('button', { name: 'CHANGE DRIVERS' }).click();
+      await page.getByTestId('wreckers-mode-2p').click();
+      await expect(page.getByTestId('wreckers-p2-rae')).toBeVisible();
+      await page.getByTestId('wreckers-start-btn').click();
+      await expect(page.getByTestId('wreckers-pause-btn')).toBeVisible();
+
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(2);
+      expect(pageErrors).toEqual([]);
+    });
+  }
 });
 
 // The shared fixture answers the age gate for every other test, so check here that it still blocks.
@@ -3687,4 +3724,46 @@ test.describe('T-046 home, Reels and report fixes', () => {
     await expect(theater).toBeVisible();
     await expect(theater).toContainText('Meme Beta Stay Open');
   });
+});
+
+// Engagement 2 (7 Dec 2026): blackjack, poker and Invaders link to the Daily Caption Battle.
+test('Blackjack, poker and Invaders show a Caption Battle link', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [path, id] of [
+    ['/games/blackjack', 'blackjack'],
+    ['/games/poker', 'poker'],
+    ['/games/meme-invaders', 'invaders']
+  ]) {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId(`battle-link-${id}`)).toBeVisible({ timeout: 20000 });
+  }
+});
+
+// T-055: new Daily Run arcade games load, start and don't overflow on phone + desktop.
+test.describe('T-055 new arcade games', () => {
+  const games = [
+    { path: '/games/meme-crossing', title: /Meme Crossing/i, cabinet: 'meme-crossing-cabinet', canvas: 'meme-crossing-canvas', start: 'crossing-start-btn' },
+    { path: '/games/meme-defense', title: /Meme Defense/i, cabinet: 'meme-defense-cabinet', canvas: 'meme-defense-canvas', start: 'defense-start-endless-btn' },
+    { path: '/games/ghost-lap', title: /Ghost Lap/i, cabinet: 'ghost-lap-cabinet', canvas: 'ghost-lap-canvas', start: 'ghostlap-start-endless-btn' }
+  ];
+  for (const vp of [{ name: 'phone', width: 390, height: 844 }, { name: 'desktop', width: 1280, height: 800 }]) {
+    for (const g of games) {
+      test(`${g.path} loads and starts on ${vp.name}`, async ({ page }) => {
+        const pageErrors = [];
+        page.on('pageerror', (err) => pageErrors.push(err?.message || String(err)));
+        await page.setViewportSize(vp);
+        await page.goto(g.path, { waitUntil: 'domcontentloaded' });
+        await expect(page).toHaveTitle(g.title);
+        await expect(page.getByTestId(g.cabinet)).toBeVisible({ timeout: 15000 });
+        const canvas = page.getByTestId(g.canvas);
+        await expect(canvas).toBeVisible();
+        expect(await canvas.evaluate((el) => getComputedStyle(el).touchAction)).toBe('none');
+        await page.getByTestId(g.start).click();
+        await page.waitForTimeout(800);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow).toBeLessThanOrEqual(1);
+        expect(pageErrors).toEqual([]);
+      });
+    }
+  }
 });

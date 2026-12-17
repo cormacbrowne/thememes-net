@@ -162,6 +162,7 @@ Use your own long-standing Reddit account. If it's new or has little karma, comm
 | Grid Riders: vs AI or 2 players on one keyboard or one phone | `seoRouteCopy.js` `/games/grid-riders` |
 | Neon Serpent emoji power-ups | `seoRouteCopy.js` `/games/neon-serpent`; `src/data/arcadeGamesCatalog.js` |
 | Neon Meme Match: match-3, 10 levels | `seoRouteCopy.js` `/games/meme-crush` |
+| Neon Meme Match: match 4 makes a laser, match 5 makes a rainbow bomb | `MemeCrushGame.jsx` lines 317–358 |
 | Guess The Meme: 5 pixelated formats a day, same for everyone, share grid | `seoRouteCopy.js` `/games/guess-the-meme` |
 | Cracked screen prank: sparks, tap adds impacts, nothing installed or sent, triple-tap top-left to exit | `seoRouteCopy.js` `/fake-cracked-iphone-screen` |
 | 9 prank screens | `src/data/arcadeGamesCatalog.js` `BOSS_SCREENS_CATALOG` |

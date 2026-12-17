@@ -46,6 +46,8 @@ test('no reveal without picks, for another battle, or once seen', () => {
   recordBattlePick('b1', 'e1', true, s);
   markRevealSeen('b1', s);
   assert.equal(getPickReveal(prev([W]), loadPicks(s)), null);
+  // ...but stays up for the rest of the visit it was first shown in
+  assert.equal(getPickReveal(prev([W]), loadPicks(s), new Set(['b1'])).outcome, 'won');
 });
 
 test('keeps only the 5 most recent battles', () => {

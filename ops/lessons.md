@@ -105,4 +105,4 @@ Older lessons: `ops/archive/lessons-to-2026-12-05.md`.
 - Found: 100 deployments in 5 days (45 `main`, about 55 previews from `claude/…` branches), about 30 MB each. Assets in `public/` are all in use (thumbnails and OG names are built in code), so deleting files would have saved under 1 MB.
 - Did: `vercel.json` `git.deploymentEnabled` turns off auto-deploys for `claude/**` and `gemini/**`. That roughly halves new storage. QA runs locally, so it never used previews, and previews also used up Supabase egress (see the egress lesson above).
 - Routing note: storage limits come from how often we deploy, not from asset size. Check the deployment count first.
-- 2026-12-17: fix was left unmerged for two weeks; QA said SHIP and it went to `main`. Merge small infra fixes in the same task.
+- 2026-12-17: another session had already put the same fix on `main` (e1c59bd), so my branch copy was a duplicate. Check `main` before re-doing a fix.

@@ -59,10 +59,11 @@ export function recordBattlePick(battleId, entryId, funny = true, storage, now =
  * block and the stored picks. Returns null when there is nothing to show.
  * outcome: 'won' | 'placed' | 'lost'
  */
-export function getPickReveal(previous, picks) {
+export function getPickReveal(previous, picks, shownThisVisit) {
   if (!previous?.id) return null;
   const rec = picks?.[String(previous.id)];
-  if (!rec || rec.seen || !Array.isArray(rec.ids) || rec.ids.length === 0) return null;
+  const stillShowing = Boolean(shownThisVisit?.has?.(String(previous.id)));
+  if (!rec || (rec.seen && !stillShowing) || !Array.isArray(rec.ids) || rec.ids.length === 0) return null;
   const top = Array.isArray(previous.top) ? previous.top : [];
   const winner = top[0] || null;
   const mine = new Set(rec.ids.map(String));

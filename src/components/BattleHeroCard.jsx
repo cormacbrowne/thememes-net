@@ -13,6 +13,8 @@ import { track } from '../utils/analytics';
 import { comeBackLine, getPickReveal, loadPicks, markRevealSeen, recordBattlePick } from '../utils/battlePicks';
 import './BattleHeroCard.css';
 
+const REVEALED_THIS_VISIT = new Set();
+
 /**
  * Plan 2.1 / 2.7 / W2-1 — "Today's Caption Battle" hero card for the homepage:
  * image, countdown, entry count, 1-tap inline caption voting with instant feedback,
@@ -51,16 +53,21 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
   const state = localState || battleState || fetchedState;
   const battle = state?.battle;
   const winner = state?.previous?.top?.[0] || null;
-  // T-050: "did my pick win yesterday?" — read once per state change, device-only.
+  // T-050: "did my pick win yesterday?" (device-only). Marked seen as soon as it shows,
+  // so it won't come back next visit; REVEALED_THIS_VISIT keeps it up for this visit
+  // even when the battle state refreshes.
+  const previous = state?.previous;
   const reveal = useMemo(
-    () => (revealDismissed ? null : getPickReveal(state?.previous, loadPicks())),
-    [state?.previous, revealDismissed]
+    () => (revealDismissed ? null : getPickReveal(previous, loadPicks(), REVEALED_THIS_VISIT)),
+    [previous, revealDismissed]
   );
-  // Show the reveal for this visit only: mark it seen as soon as it renders.
   useEffect(() => {
-    if (reveal?.battleId) markRevealSeen(reveal.battleId);
+    if (!reveal?.battleId) return;
+    REVEALED_THIS_VISIT.add(reveal.battleId);
+    markRevealSeen(reveal.battleId);
   }, [reveal?.battleId]);
   const dismissReveal = () => {
+    if (reveal) REVEALED_THIS_VISIT.delete(reveal.battleId);
     setRevealDismissed(true);
   };
 

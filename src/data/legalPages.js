@@ -1,7 +1,7 @@
 // Phase 33 task 33.11: legal, safety, takedown, and contact pages.
 // Owner signed these off for publication on 16 Nov 2026 (draft labels removed).
 
-export const LEGAL_LAST_UPDATED = 'Last updated 17 December 2026';
+export const LEGAL_LAST_UPDATED = 'Last updated 18 December 2026';
 
 export const LEGAL_PAGES = {
   '/rules': {
@@ -36,6 +36,18 @@ export const LEGAL_PAGES = {
           'Every image, GIF, caption, and comment is screened automatically and queued for moderators if borderline.',
           '3 reports from distinct accounts (or 1 severe safety report) hides a post immediately until reviewed.',
           'Strike 1 = warning and post removal. Strike 2 = temporary 7-day posting pause. Strike 3 = permanent suspension.'
+        ]
+      },
+      {
+        heading: '⚔️ Daily Caption Battle Rules',
+        bullets: [
+          'Run by THE MEMES.net (Cormac). Free to enter: no purchase, no payment, ever.',
+          'Who can enter: anyone with a player session (16 or over to make an account). One caption per person per battle; you can edit it until the battle closes, which resets its votes.',
+          'Each battle opens at 09:00 UK time and closes at 09:00 UK time the next day. Captions must follow the House Rules and may be removed by moderators.',
+          'How the winner is picked: the caption with the most Funny votes wins. A tie, including a day with no votes, goes to the House Judge’s pick, drawn at random from people’s captions 3 hours before close; if that does not settle it, the earliest entry wins.',
+          'House captions (marked House) are just for fun: they never count towards the top 3 and can’t win.',
+          'Prizes: 1st gets the Battle Champion badge, the Caption King frame for a day and 50 M$; 2nd 25 M$ and 3rd 15 M$ with a Podium badge. MemeDollarz are free play-money with no cash value. They can’t be bought, swapped, transferred or cashed out.',
+          'Questions or complaints about a result: email contact@thememes.net within 7 days and we will reply.'
         ]
       }
     ]

@@ -9,8 +9,8 @@ alter table public.battles
     references public.caption_battle_entries(id) on delete set null,
   add column if not exists house_picked_at timestamptz;
 
--- Draw the House Judge's pick for one battle (idempotent; no-op once picked or with no
--- eligible human caption). Deterministic per battle+entry, so no entrant is favoured.
+-- Draw the House Judge's pick for one battle (idempotent: keeps an existing approved pick).
+-- Truly random (random()) and stored once, so nobody can work it out in advance (legal, 18 Dec).
 create or replace function public.house_judge_pick(p_battle_id uuid)
 returns uuid
 language plpgsql
@@ -32,13 +32,18 @@ begin
   from public.caption_battle_entries e
   where e.battle_id = p_battle_id and e.status = 'approved' and not e.is_house
     and not public.is_house_user(e.user_id)
-  order by md5(p_battle_id::text || ':' || e.id::text)
+  order by random()
   limit 1;
 
-  update public.battles
+  -- only write if nobody else drew a valid pick meanwhile (two ticks at once)
+  update public.battles b
   set house_pick_entry_id = v_pick,
       house_picked_at = case when v_pick is null then null else now() end
-  where id = p_battle_id;
+  where b.id = p_battle_id
+    and (b.house_pick_entry_id is null
+         or not exists (select 1 from public.caption_battle_entries x
+                        where x.id = b.house_pick_entry_id and x.status = 'approved'));
+  select house_pick_entry_id into v_pick from public.battles where id = p_battle_id;
   return v_pick;
 end;
 $function$;

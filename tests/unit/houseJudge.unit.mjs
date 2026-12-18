@@ -25,6 +25,13 @@ test('the pick never touches votes or scores', () => {
   assert.doesNotMatch(pick, /caption_battle_votes|score\s*=/);
 });
 
+test('the draw is truly random, stored once, and never overwrites a valid pick', () => {
+  const pick = sql.slice(sql.indexOf('function public.house_judge_pick'), sql.indexOf('revoke all'));
+  assert.match(pick, /order by random\(\)/);
+  assert.doesNotMatch(pick, /md5\(/);
+  assert.match(pick, /b\.house_pick_entry_id is null/);
+});
+
 test('the pick is drawn 3 hours before close and is not callable by players', () => {
   assert.match(sql, /ends_at - interval '3 hours' <= now\(\)/);
   assert.match(sql, /revoke all on function public\.house_judge_pick\(uuid\) from public, anon, authenticated/);

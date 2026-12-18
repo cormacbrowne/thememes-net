@@ -406,7 +406,10 @@ export function normalizeBattleState(data) {
     // House (MemeBot) seed entries are not counted here: "0 entries" becomes "Be the first to enter".
     humanEntryCount: Number(data.human_entry_count ?? data.entry_count) || 0,
     // T-051: honest activity line. voteCount stays null on an older server (no vote total shown).
-    houseEntryCount: Math.max(0, Number(data.house_entry_count) || 0),
+    houseEntryCount: Math.max(
+      0,
+      Number(data.house_entry_count ?? (Number(data.entry_count) || 0) - (Number(data.human_entry_count) || 0)) || 0
+    ),
     voteCount: data.vote_count == null ? null : Math.max(0, Number(data.vote_count) || 0),
     showTotals: Boolean(data.show_totals),
     votesNeeded: Math.max(0, Number(data.votes_needed) || 0),

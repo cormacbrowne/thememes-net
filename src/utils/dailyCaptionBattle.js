@@ -385,6 +385,8 @@ const EMPTY_STATE = Object.freeze({
   entries: [],
   entryCount: 0,
   humanEntryCount: 0,
+  houseEntryCount: 0,
+  voteCount: null,
   showTotals: false,
   votesNeeded: 0,
   myVotes: [],
@@ -403,6 +405,9 @@ export function normalizeBattleState(data) {
     entryCount: Number(data.entry_count) || 0,
     // House (MemeBot) seed entries are not counted here: "0 entries" becomes "Be the first to enter".
     humanEntryCount: Number(data.human_entry_count ?? data.entry_count) || 0,
+    // T-051: honest activity line. voteCount stays null on an older server (no vote total shown).
+    houseEntryCount: Math.max(0, Number(data.house_entry_count) || 0),
+    voteCount: data.vote_count == null ? null : Math.max(0, Number(data.vote_count) || 0),
     showTotals: Boolean(data.show_totals),
     votesNeeded: Math.max(0, Number(data.votes_needed) || 0),
     myVotes: (data.my_votes || []).map(String),

@@ -256,7 +256,7 @@ export default function DailyCaptionBattleModal({
       setMsg({ type: 'error', text: res.message || 'Could not record your vote.' });
       return;
     }
-    recordBattlePick(battle?.id, entry.id, funny);
+    recordBattlePick(battle?.id, entry.id, funny, { isHouse: Boolean(entry.is_house) });
     if (funny) {
       track('battle_vote', { battle: String(battle?.id || '') });
       setOptimisticVotes((prev) => new Set([...prev, idStr]));
@@ -487,8 +487,10 @@ export default function DailyCaptionBattleModal({
                     {busy ? '⏳ Checking…' : state.myEntry ? '✏️ Update my entry' : '⚔️ Enter the battle'}
                   </button>
                   <p className="tm-cb-fine">
-                    One entry each; you can edit it until the battle closes (editing resets its votes). Top 3 win a
-                    badge and play-money M$. By entering you agree to the <a href="/rules">House Rules</a>.
+                    One entry each; you can edit it until the battle closes (editing resets its votes). Votes pick the
+                    winner. A tie (including no votes) goes to the House Judge’s pick, drawn at random from people’s
+                    captions 3 hours before close, then to the earliest entry. House captions are just for fun and can’t
+                    win. Top 3 win a badge and play-money M$. By entering you agree to the <a href="/rules">House Rules</a>.
                   </p>
                   {state.myEntry?.status === 'pending' && (
                     <p className="tm-cb-fine">⏳ Your entry is waiting for a moderator.</p>

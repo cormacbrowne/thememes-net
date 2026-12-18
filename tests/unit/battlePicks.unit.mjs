@@ -8,7 +8,8 @@ import {
   getPickReveal,
   markRevealSeen,
   comeBackLine,
-  crownDayWord
+  crownDayWord,
+  battleActivityLine
 } from '../../src/utils/battlePicks.js';
 
 function memStorage() {
@@ -22,9 +23,9 @@ const S = { id: 'e2', rank: 2, author_name: 'b' };
 
 test('records funny votes and removes them on un-vote', () => {
   const s = memStorage();
-  recordBattlePick('b1', 'e1', true, s);
-  recordBattlePick('b1', 'e2', true, s);
-  recordBattlePick('b1', 'e2', false, s);
+  recordBattlePick('b1', 'e1', true, { storage: s });
+  recordBattlePick('b1', 'e2', true, { storage: s });
+  recordBattlePick('b1', 'e2', false, { storage: s });
   assert.deepEqual(loadPicks(s).b1.ids, ['e1']);
 });
 
@@ -43,7 +44,7 @@ test('no reveal without picks, for another battle, or once seen', () => {
   assert.equal(getPickReveal(prev([W]), { b2: { ids: ['e1'] } }), null);
   assert.equal(getPickReveal(null, { b1: { ids: ['e1'] } }), null);
   const s = memStorage();
-  recordBattlePick('b1', 'e1', true, s);
+  recordBattlePick('b1', 'e1', true, { storage: s });
   markRevealSeen('b1', s);
   assert.equal(getPickReveal(prev([W]), loadPicks(s)), null);
   // ...but stays up for the rest of the visit it was first shown in
@@ -52,7 +53,7 @@ test('no reveal without picks, for another battle, or once seen', () => {
 
 test('keeps only the 5 most recent battles', () => {
   const s = memStorage();
-  for (let i = 0; i < 8; i += 1) recordBattlePick(`b${i}`, 'e', true, s, 1000 + i);
+  for (let i = 0; i < 8; i += 1) recordBattlePick(`b${i}`, 'e', true, { storage: s, now: 1000 + i });
   const keys = Object.keys(loadPicks(s));
   assert.equal(keys.length, 5);
   assert.ok(keys.includes('b7') && !keys.includes('b0'));
@@ -77,4 +78,21 @@ test('says today before the crown time and tomorrow after it', () => {
   assert.equal(crownDayWord(ends, new Date(2026, 11, 17, 22, 0)), 'tomorrow');
   assert.match(comeBackLine(ends, 'en-GB', new Date(2026, 11, 18, 7, 0)), / today\. /);
   assert.equal(crownDayWord('bad'), 'tomorrow');
+});
+
+test('T-051: only house picks gives the "house" outcome; mixed picks use the human ones', () => {
+  const s = memStorage();
+  recordBattlePick('b1', 'h1', true, { storage: s, isHouse: true });
+  assert.equal(getPickReveal(prev([W]), loadPicks(s)).outcome, 'house');
+  recordBattlePick('b1', 'e1', true, { storage: s });
+  assert.equal(getPickReveal(prev([W]), loadPicks(s)).outcome, 'won');
+  recordBattlePick('b1', 'h1', false, { storage: s });
+  assert.deepEqual(loadPicks(s).b1.house, []);
+});
+
+test('T-051: activity line is honest about house captions and votes', () => {
+  assert.equal(battleActivityLine({ entryCount: 4, houseEntryCount: 3, voteCount: 2 }), '4 captions (3 house) · 2 votes');
+  assert.equal(battleActivityLine({ entryCount: 1, houseEntryCount: 0, voteCount: 1 }), '1 caption · 1 vote');
+  assert.equal(battleActivityLine({ entryCount: 2, houseEntryCount: 0, voteCount: null }), '2 captions');
+  assert.equal(battleActivityLine({ entryCount: 0 }), '');
 });

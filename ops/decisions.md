@@ -191,3 +191,10 @@ Cormac said yes to all six recommendations from the 15 Dec notes ("1 yes", then 
 4. **No drinking games:** under-18s use the site, so build an alcohol-free student party pack instead.
 5. **AI Christmas card:** reuses the existing `ai-caption` function unchanged, signed-in players only. No new AI cost.
 6. **MemeMotorZ:** drop the "Trumpz" name and use made-up cars only (no real makes, models or logos).
+
+## D-022
+**17 Dec 2026 · Cormac: "yes please" to the House Judge plan (T-051), including the database migration.**
+- Each Daily Caption Battle gets one labelled "House Judge's pick", drawn at random from people's captions 3 hours before close. It is never a vote: scores stay people-only.
+- The pick only breaks ties on votes (including 0-0), ahead of earliest entry. House captions still can never win.
+- The battle card shows an honest activity line ("N captions (H house) · V votes") and "No votes yet. Yours could decide it." when there are no votes.
+- Migration `20261217230000_t051_house_judge.sql` is approved for production once tech-lead and legal sign off.

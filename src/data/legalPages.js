@@ -46,6 +46,7 @@ export const LEGAL_PAGES = {
           'Each battle opens at 09:00 UK time and closes at 09:00 UK time the next day. Captions must follow the House Rules and may be removed by moderators.',
           'How the winner is picked: the caption with the most Funny votes wins. A tie, including a day with no votes, goes to the House Judge’s pick, drawn at random from people’s captions 3 hours before close; if that does not settle it, the earliest entry wins.',
           'House captions (marked House) are just for fun: they never count towards the top 3 and can’t win.',
+          'Site staff, including the owner’s own player account, can enter and win like anyone else, under the same rules.',
           'Prizes: 1st gets the Battle Champion badge, the Caption King frame for a day and 50 M$; 2nd 25 M$ and 3rd 15 M$ with a Podium badge. MemeDollarz are free play-money with no cash value. They can’t be bought, swapped, transferred or cashed out.',
           'Questions or complaints about a result: email contact@thememes.net within 7 days and we will reply.'
         ]

@@ -191,3 +191,16 @@ Cormac said yes to all six recommendations from the 15 Dec notes ("1 yes", then 
 4. **No drinking games:** under-18s use the site, so build an alcohol-free student party pack instead.
 5. **AI Christmas card:** reuses the existing `ai-caption` function unchanged, signed-in players only. No new AI cost.
 6. **MemeMotorZ:** drop the "Trumpz" name and use made-up cars only (no real makes, models or logos).
+
+## D-022
+**17 Dec 2026 · Cormac: "yes please" to the House Judge plan (T-051), including the database migration.**
+- Each Daily Caption Battle gets one labelled "House Judge's pick", drawn at random from people's captions 3 hours before close. It is never a vote: scores stay people-only.
+- The pick only breaks ties on votes (including 0-0), ahead of earliest entry. House captions still can never win.
+- The battle card shows an honest activity line ("N captions (H house) · V votes") and "No votes yet. Yours could decide it." when there are no votes.
+- Migration `20261217230000_t051_house_judge.sql` is approved for production once tech-lead and legal sign off.
+
+## D-023
+**18 Dec 2026 · Cormac: "Keep staff eligible" for Daily Caption Battle prizes.**
+- Legal (T-051) advised that under CAP Code s.8 staff shouldn't win their own contest's prizes. Cormac chose to keep staff, including his own account macmeme1000 (21 wins), eligible. Prizes are badges and play-money only (no cash value).
+- To keep it fair and open, /rules says plainly that staff and the owner's account can enter and win under the same rules. Past wins are unchanged.
+- Revisit before any real-value prize, sponsor or money feature (legal advice needed then anyway).

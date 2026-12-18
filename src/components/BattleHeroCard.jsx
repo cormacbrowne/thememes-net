@@ -10,7 +10,14 @@ import {
 } from '../utils/dailyCaptionBattle';
 import { AI_BATTLE_IMAGE_LABEL, isAiBattleImage } from '../utils/battleImages';
 import { track } from '../utils/analytics';
-import { comeBackLine, getPickReveal, loadPicks, markRevealSeen, recordBattlePick } from '../utils/battlePicks';
+import {
+  battleActivityLine,
+  comeBackLine,
+  getPickReveal,
+  loadPicks,
+  markRevealSeen,
+  recordBattlePick
+} from '../utils/battlePicks';
 import './BattleHeroCard.css';
 
 const REVEALED_THIS_VISIT = new Set();
@@ -111,7 +118,7 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
       }
       return;
     }
-    recordBattlePick(battle?.id, entry.id, funny);
+    recordBattlePick(battle?.id, entry.id, funny, { isHouse: Boolean(entry.is_house) });
     if (reveal) dismissReveal();
     if (funny) {
       track('battle_vote', { battle: String(battle?.id || ''), surface: 'hero_card' });
@@ -174,7 +181,8 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
                   Your pick didn’t win yesterday. 👑 “{entryCaption(reveal.winner)}” took it.
                 </>
               )}
-              {reveal.outcome === 'lost' && !reveal.winner && 'Yesterday’s results are in.'}{' '}
+              {reveal.outcome === 'lost' && !reveal.winner && 'Yesterday’s results are in.'}
+              {reveal.outcome === 'house' && 'You backed a house caption yesterday. They’re just for fun and can’t win.'}{' '}
               <strong>Pick today’s ↓</strong>
             </span>
             <button type="button" className="tm-battle-hero-reveal-x" onClick={dismissReveal} aria-label="Dismiss yesterday's result">
@@ -189,11 +197,25 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
           {battle && (
             <span className="tm-battle-hero-stat" data-testid="battle-hero-entries">
               {state.humanEntryCount > 0
-                ? `✍️ ${state.humanEntryCount} ${state.humanEntryCount === 1 ? 'entry' : 'entries'}`
+                ? `✍️ ${battleActivityLine(state)}`
                 : '✍️ Be the first to enter'}
             </span>
           )}
         </div>
+
+        {battle?.house_pick && (
+          <p className="tm-battle-hero-judge" data-testid="battle-hero-house-pick">
+            <span aria-hidden="true">🏠</span> <strong>House Judge likes:</strong>{' '}
+            <span className="tm-battle-hero-judge-caption">“{entryCaption(battle.house_pick)}”</span>{' '}
+            <span className="tm-battle-hero-judge-note">Votes still decide. The pick only breaks a tie.</span>
+          </p>
+        )}
+
+        {battle && state.voteCount === 0 && state.humanEntryCount > 0 && (
+          <p className="tm-battle-hero-nudge" data-testid="battle-hero-no-votes">
+            No votes yet. Yours could decide it.
+          </p>
+        )}
 
         {battle && featuredEntry && (
           <div className="tm-battle-hero-quickvote" data-testid="battle-hero-quickvote">

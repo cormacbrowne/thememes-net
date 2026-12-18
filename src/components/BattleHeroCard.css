@@ -358,6 +358,10 @@
 /* T-051: House Judge's pick and the no-votes nudge. */
 .tm-battle-hero-judge {
   margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: var(--tm-text-sm);
   line-height: 1.4;
   color: var(--tm-text);
@@ -374,5 +378,5 @@
 }
 
 .tm-battle-hero-nudge {
-  margin: 0;
+  margin: var(--tm-space-1) 0 0;
 }

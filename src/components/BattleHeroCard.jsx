@@ -205,7 +205,8 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
 
         {battle?.house_pick && (
           <p className="tm-battle-hero-judge" data-testid="battle-hero-house-pick">
-            🏠 <strong>House Judge likes:</strong> “{entryCaption(battle.house_pick)}”{' '}
+            <span aria-hidden="true">🏠</span> <strong>House Judge likes:</strong>{' '}
+            <span className="tm-battle-hero-judge-caption">“{entryCaption(battle.house_pick)}”</span>{' '}
             <span className="tm-battle-hero-judge-note">Votes still decide. The pick only breaks a tie.</span>
           </p>
         )}

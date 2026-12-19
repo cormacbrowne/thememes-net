@@ -1,6 +1,6 @@
 # Instagram post 01: Secret Santa prank (carousel)
 
-**Post:** Thu 17 or Fri 18 Dec 2026, 12:30–13:30 UK (office lunch break, the week of Christmas parties).
+**Post:** Mon 21 Dec 2026, 12:30–13:30 UK (office lunch break, last working week before Christmas). Today (Sat 19 Dec) is fine too, but weekday lunchtimes suit an office prank best.
 **Format:** 3-image carousel, 4:5 (1080×1350), in this order:
 1. `slide-1-hook.png`
 2. `slide-2-screen.png`

@@ -141,3 +141,52 @@
   font-weight: 500;
   color: var(--tm-text-dim);
 }
+
+/* Forgot password / set a new password (T-076) */
+.tm-auth-reset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tm-auth-reset-help {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tm-text-dim);
+}
+
+.tm-auth-reset-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tm-auth-reset-show {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tm-auth-reset-btn {
+  justify-content: center;
+  padding: 11px;
+}
+
+.tm-auth-forgot {
+  align-self: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  background: none;
+  border: none;
+  color: var(--tm-text);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}

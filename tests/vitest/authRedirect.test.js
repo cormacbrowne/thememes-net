@@ -97,4 +97,15 @@ describe('sign-in redirect handling', () => {
     await import('../../src/supabaseClient.js');
     expect(calls).toEqual([]);
   });
+
+  it('flags a password reset link, but not a normal sign-in or a failed link (T-076)', async () => {
+    const open = async (hash) => {
+      vi.resetModules();
+      fakeWindow(`https://www.thememes.net/${hash}`);
+      return (await import('../../src/supabaseClient.js')).isPasswordRecovery();
+    };
+    expect(await open('#access_token=ok&refresh_token=r&type=recovery')).toBe(true);
+    expect(await open('#access_token=ok&refresh_token=r')).toBe(false);
+    expect(await open('#access_token=bad&refresh_token=r&type=recovery')).toBe(false);
+  });
 });

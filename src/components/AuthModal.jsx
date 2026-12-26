@@ -77,6 +77,8 @@ export default function AuthModal({
   authMessage,
   onSocialOAuthLogin,
   onMagicLinkSubmit,
+  onForgotPasswordSubmit,
+  onNewPasswordSubmit,
   anonHandle = '',
   onAuthSubmit,
   onClose
@@ -86,6 +88,9 @@ export default function AuthModal({
   const [providerSettings, setProviderSettings] = useState(null);
   // T-030 (D-010 D2): self-declared 16+ before sign-up or sign-in on this device.
   const [ageOk, setAgeOk] = useState(() => getAgeStatus().status === 'ok');
+
+  // Reached from a "reset your password" email: only the new-password step matters.
+  const resettingPassword = authMode === 'newpassword' || authMode === 'passwordsaved';
 
   const pwStrength = useMemo(() => evaluatePasswordStrength(authPassword), [authPassword]);
 
@@ -126,7 +131,7 @@ export default function AuthModal({
               ← Back
             </button>
             <h2 style={{ margin: 0, fontSize: '18px' }}>
-              🛡️ Log In or Join the Arcade
+              {resettingPassword ? '🔑 Set a New Password' : '🛡️ Log In or Join the Arcade'}
             </h2>
           </div>
           <button type="button" className="tm-btn" onClick={onClose}>
@@ -134,114 +139,176 @@ export default function AuthModal({
           </button>
         </div>
 
-        {/* Honest Session / Upgrade Banner */}
-        <div className="tm-auth-security-banner">
-          {anonHandle ? (
-            <>
-              <span>
-                🕶️ Active session: <strong>@{anonHandle}</strong> — link an account to save your handle
-              </span>
-              <span className="tm-verified-pill">Anonymous</span>
-            </>
-          ) : (
-            <>
-              <span>🔒 Supabase Auth • Sign in with Email, Magic Link, or OAuth</span>
-              <span className="tm-verified-pill">🛡️ Verified Only</span>
-            </>
-          )}
-        </div>
-
-        {/* @handle first: used for Google/Discord sign-in and email sign-up alike. Shown on
-            everything you post instead of your real name. */}
-        <label className="tm-auth-handle-field">
-          <span>Your @handle <em>(shown on your memes, never your real name)</em></span>
-          <input
-            type="text"
-            autoComplete="username"
-            className="tm-input"
-            placeholder="e.g. MemeLord_99 (optional, 3–20 chars)"
-            maxLength={21}
-            value={authUsername}
-            onChange={(e) => setAuthUsername(e.target.value)}
-          />
-        </label>
-
-        {/* 1-CLICK SOCIAL OAUTH BUTTONS (GOOGLE, DISCORD) */}
-        <div className="tm-oauth-grid">
-          {SOCIAL_PROVIDERS.map((provider) => {
-            const isLiveOAuth = Boolean(providerSettings?.[provider.id]);
-            return (
-              <button
-                key={provider.id}
-                type="button"
-                className="tm-oauth-btn"
-                style={{
-                  background: provider.bg,
-                  color: provider.color,
-                  borderColor: provider.border,
-                  justifyContent: 'space-between'
-                }}
-                disabled={oauthLoadingProvider === provider.id}
-                onClick={() => handleProviderClick(provider)}
-              >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
-                  <span className="tm-oauth-icon">{provider.svg}</span>
+        {!resettingPassword && (
+          <>
+            {/* Honest Session / Upgrade Banner */}
+            <div className="tm-auth-security-banner">
+              {anonHandle ? (
+                <>
                   <span>
-                    {oauthLoadingProvider === provider.id
-                      ? `Connecting ${provider.shortName}...`
-                      : provider.name}
+                    🕶️ Active session: <strong>@{anonHandle}</strong> — link an account to save your handle
                   </span>
-                </span>
-                <span
-                  style={{
-                    fontSize: '10px',
-                    fontWeight: 900,
-                    padding: '2px 7px',
-                    borderRadius: '999px',
-                    background: isLiveOAuth
-                      ? 'rgba(34, 197, 94, 0.25)'
-                      : 'rgba(0, 0, 0, 0.28)',
-                    color: isLiveOAuth ? 'var(--tm-ok)' : 'inherit',
-                    opacity: 0.9
-                  }}
-                >
-                  +150 XP
-                </span>
+                  <span className="tm-verified-pill">Anonymous</span>
+                </>
+              ) : (
+                <>
+                  <span>🔒 Supabase Auth • Sign in with Email, Magic Link, or OAuth</span>
+                  <span className="tm-verified-pill">🛡️ Verified Only</span>
+                </>
+              )}
+            </div>
+
+            {/* @handle first: used for Google/Discord sign-in and email sign-up alike. Shown on
+                everything you post instead of your real name. */}
+            <label className="tm-auth-handle-field">
+              <span>Your @handle <em>(shown on your memes, never your real name)</em></span>
+              <input
+                type="text"
+                autoComplete="username"
+                className="tm-input"
+                placeholder="e.g. MemeLord_99 (optional, 3–20 chars)"
+                maxLength={21}
+                value={authUsername}
+                onChange={(e) => setAuthUsername(e.target.value)}
+              />
+            </label>
+
+            {/* 1-CLICK SOCIAL OAUTH BUTTONS (GOOGLE, DISCORD) */}
+            <div className="tm-oauth-grid">
+              {SOCIAL_PROVIDERS.map((provider) => {
+                const isLiveOAuth = Boolean(providerSettings?.[provider.id]);
+                return (
+                  <button
+                    key={provider.id}
+                    type="button"
+                    className="tm-oauth-btn"
+                    style={{
+                      background: provider.bg,
+                      color: provider.color,
+                      borderColor: provider.border,
+                      justifyContent: 'space-between'
+                    }}
+                    disabled={oauthLoadingProvider === provider.id}
+                    onClick={() => handleProviderClick(provider)}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                      <span className="tm-oauth-icon">{provider.svg}</span>
+                      <span>
+                        {oauthLoadingProvider === provider.id
+                          ? `Connecting ${provider.shortName}...`
+                          : provider.name}
+                      </span>
+                    </span>
+                    <span
+                      style={{
+                        fontSize: '10px',
+                        fontWeight: 900,
+                        padding: '2px 7px',
+                        borderRadius: '999px',
+                        background: isLiveOAuth
+                          ? 'rgba(34, 197, 94, 0.25)'
+                          : 'rgba(0, 0, 0, 0.28)',
+                        color: isLiveOAuth ? 'var(--tm-ok)' : 'inherit',
+                        opacity: 0.9
+                      }}
+                    >
+                      +150 XP
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="tm-auth-divider">
+              <span>OR EMAIL / PASSWORD / MAGIC LINK</span>
+            </div>
+
+            {/* Mode Switcher Tabs: Login / Sign Up / Magic Link */}
+            <div className="tm-auth-tabs">
+              <button
+                type="button"
+                className={`tm-auth-tab ${authMode === 'login' ? 'active' : ''}`}
+                onClick={() => setAuthMode('login')}
+              >
+                🔑 Log In
               </button>
-            );
-          })}
-        </div>
+              <button
+                type="button"
+                className={`tm-auth-tab ${authMode === 'signup' ? 'active' : ''}`}
+                onClick={() => setAuthMode('signup')}
+              >
+                🚀 Sign Up
+              </button>
+              <button
+                type="button"
+                className={`tm-auth-tab ${authMode === 'magic' ? 'active' : ''}`}
+                onClick={() => setAuthMode('magic')}
+              >
+                ✨ Magic Link
+              </button>
+            </div>
+          </>
+        )}
 
-        <div className="tm-auth-divider">
-          <span>OR EMAIL / PASSWORD / MAGIC LINK</span>
-        </div>
-
-        {/* Mode Switcher Tabs: Login / Sign Up / Magic Link */}
-        <div className="tm-auth-tabs">
-          <button
-            type="button"
-            className={`tm-auth-tab ${authMode === 'login' ? 'active' : ''}`}
-            onClick={() => setAuthMode('login')}
-          >
-            🔑 Log In
-          </button>
-          <button
-            type="button"
-            className={`tm-auth-tab ${authMode === 'signup' ? 'active' : ''}`}
-            onClick={() => setAuthMode('signup')}
-          >
-            🚀 Sign Up
-          </button>
-          <button
-            type="button"
-            className={`tm-auth-tab ${authMode === 'magic' ? 'active' : ''}`}
-            onClick={() => setAuthMode('magic')}
-          >
-            ✨ Magic Link
-          </button>
-        </div>
-
-        {authMode === 'magic' ? (
+        {authMode === 'passwordsaved' ? (
+          <div className="tm-auth-reset">
+            <div className="tm-auth-feedback" role="status">{authMessage}</div>
+            <button type="button" className="tm-btn tm-btn-primary tm-auth-reset-btn" onClick={onClose}>
+              Enter the Arcade
+            </button>
+          </div>
+        ) : authMode === 'newpassword' ? (
+          <form className="tm-auth-reset" onSubmit={onNewPasswordSubmit}>
+            <label className="tm-auth-reset-label">
+              <span>New password</span>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                className="tm-input"
+                placeholder="8+ characters, letter + number"
+                value={authPassword}
+                onChange={(e) => setAuthPassword(e.target.value)}
+              />
+            </label>
+            <label className="tm-auth-reset-show">
+              <input
+                type="checkbox"
+                checked={showPassword}
+                onChange={(e) => setShowPassword(e.target.checked)}
+              />
+              Show password
+            </label>
+            {authMessage && <div className="tm-auth-feedback" role="status">{authMessage}</div>}
+            <button type="submit" className="tm-btn tm-btn-primary tm-auth-reset-btn">
+              Save New Password
+            </button>
+          </form>
+        ) : authMode === 'forgot' ? (
+          <form className="tm-auth-reset" onSubmit={onForgotPasswordSubmit}>
+            <p className="tm-auth-reset-help">
+              Enter the email you signed up with. We’ll send a link to set a new password.
+            </p>
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              aria-label="Email address"
+              className="tm-input"
+              placeholder="Email address"
+              value={authEmail}
+              onChange={(e) => setAuthEmail(e.target.value)}
+            />
+            {authMessage && <div className="tm-auth-feedback" role="status">{authMessage}</div>}
+            <button type="submit" className="tm-btn tm-btn-primary tm-auth-reset-btn">
+              Email Me a Reset Link
+            </button>
+            <button type="button" className="tm-auth-forgot" onClick={() => setAuthMode('login')}>
+              Back to Log In
+            </button>
+          </form>
+        ) : authMode === 'magic' ? (
           <form
             onSubmit={onMagicLinkSubmit}
             style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
@@ -337,6 +404,11 @@ export default function AuthModal({
                 ? '🔒 Log In (+150 XP)'
                 : '🛡️ Create Verified Account (+150 XP)'}
             </button>
+            {authMode === 'login' && (
+              <button type="button" className="tm-auth-forgot" onClick={() => setAuthMode('forgot')}>
+                Forgot password?
+              </button>
+            )}
           </form>
         )}
       </div>

@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { createAuthStorage } from './utils/authStorage.js';
 
 export const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL || 'https://otvvphmjojqyjaznjzyo.supabase.co';
@@ -11,10 +12,11 @@ export const SUPABASE_OAUTH_CALLBACK_URL = `${SUPABASE_URL}/auth/v1/callback`;
 // supabase-js do it: it clears the tokens with `location.hash = ''`, which leaves a stray `#`
 // in the address bar and fires a popstate that the app's history handler treats as a Back press.
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { detectSessionInUrl: false }
+  auth: { detectSessionInUrl: false, storage: createAuthStorage() }
 });
 
 let authRedirectError = null;
+let passwordRecovery = false;
 let authRedirectReady = Promise.resolve();
 
 /**
@@ -52,6 +54,8 @@ function consumeAuthRedirect() {
       .then(({ error }) => {
         if (error) {
           authRedirectError = { code: error.code || 'session_failed', description: error.message || '' };
+        } else if (params.get('type') === 'recovery') {
+          passwordRecovery = true;
         }
       })
       .catch(() => {});
@@ -75,6 +79,12 @@ export function getAuthRedirectError() {
   return authRedirectError;
 }
 
+/** True once this page was opened from a working "reset your password" email link. */
+export async function isPasswordRecovery() {
+  await authRedirectReady;
+  return passwordRecovery;
+}
+
 export function getSupabaseClient() {
   return supabase;
 }
@@ -83,7 +93,7 @@ let cachedAuthSettings = null;
 
 /**
  * Queries Supabase GoTrue `/auth/v1/settings` to inspect which OAuth providers
- * (google, apple, discord, facebook, email) are currently enabled on the project.
+ * (google, discord, email) are currently enabled on the project.
  * Prevents redirecting users to a raw 400 JSON error page when a provider hasn't
  * had its Client ID / Secret pasted into the Supabase Dashboard yet.
  */

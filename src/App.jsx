@@ -416,6 +416,8 @@ export default function App() {
     authMessage,
     handleSocialOAuthLogin,
     handleMagicLinkSubmit,
+    handleForgotPasswordSubmit,
+    handleNewPasswordSubmit,
     handleAuthSubmit,
     handleClaimUsername,
     setUserAvatarId,
@@ -2107,6 +2109,8 @@ export default function App() {
             authMessage={authMessage}
             onSocialOAuthLogin={handleSocialOAuthLogin}
             onMagicLinkSubmit={handleMagicLinkSubmit}
+            onForgotPasswordSubmit={handleForgotPasswordSubmit}
+            onNewPasswordSubmit={handleNewPasswordSubmit}
             anonHandle={anonHandle}
             onAuthSubmit={handleAuthSubmit}
             onClose={() => setShowAuthModal(false)}

@@ -117,3 +117,7 @@ The live `ai-caption` is a hand-made single-file build, so compare it with the r
 **2026-12-26 · T-073 login lost across tabs.** supabase-js tells other tabs about a sign-in before their localStorage has caught up, so `getSession()` there can briefly say "no session".
 Never call `ensureWriteSession` from page load or `onAuthStateChange`: it makes a guest session that overwrites the real login in every tab. Only call it from a user action. Known exception to fix: `GameRouter.jsx` starts a game session on load.
 One-tab tests miss this. Test sign-in with a second tab open, and delay storage reads in it.
+
+**2026-12-26 · T-075 login lost with full storage.** The real cause behind T-073: one old item, `thememes_posts` (5.1 MB), fills localStorage on Cormac's PC, and storageGuard skips saves silently, so the login was never saved.
+Logins now go through `src/utils/authStorage.js`, which checks the save and falls back to IndexedDB. Do not point supabase-js back at plain localStorage.
+Check Pulse `client_error` rows with `where = storage` first when "it forgets me" is reported: they name the biggest keys.

@@ -1,5 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { getSupabaseClient, fetchSupabaseAuthSettings, getAuthRedirectError } from '../supabaseClient';
+import {
+  getSupabaseClient,
+  fetchSupabaseAuthSettings,
+  getAuthRedirectError,
+  isPasswordRecovery
+} from '../supabaseClient';
+import { isStrongEnoughPassword, passwordResetMessage, savePassword } from '../utils/passwordReset';
 import { anonymousHandleFor, validateUsername } from '../../supabase/functions/_shared/identity.js';
 import { claimUsername, USERNAME_ERROR_MESSAGES, textRejectionMessage } from '../utils/serverWrites';
 import { sfx } from '../utils/soundEngine';
@@ -177,6 +183,20 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
     if (authRedirectMessage) setShowAuthModal(true);
   }, [authRedirectMessage, setShowAuthModal]);
 
+  // Opened from a "reset your password" email: ask for the new password straight away.
+  useEffect(() => {
+    let active = true;
+    isPasswordRecovery().then((recovering) => {
+      if (!active || !recovering) return;
+      setAuthMode('newpassword');
+      setAuthMessage('');
+      setShowAuthModal(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [setShowAuthModal]);
+
   useEffect(() => {
     const client = getSupabaseClient();
     let authSub = null;
@@ -350,6 +370,49 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
     }
   };
 
+  const handleForgotPasswordSubmit = async (e) => {
+    e.preventDefault();
+    const email = authEmail.trim();
+    if (!email || !email.includes('@')) {
+      setAuthMessage('⚠️ Enter a valid email address first.');
+      return;
+    }
+    const client = getSupabaseClient();
+    if (!client?.auth?.resetPasswordForEmail) {
+      setAuthMessage('📡 Auth service is unavailable right now. Please try again shortly.');
+      return;
+    }
+    setAuthMessage('✉️ Sending your reset link...');
+    try {
+      const captchaToken = await getTurnstileToken('signup');
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin,
+        ...(captchaToken ? { captchaToken } : {})
+      });
+      setAuthMessage(passwordResetMessage(error));
+    } catch {
+      setAuthMessage('📡 Could not reach the auth server. Check your connection and try again.');
+    }
+  };
+
+  const handleNewPasswordSubmit = async (e) => {
+    e.preventDefault();
+    if (!isStrongEnoughPassword(authPassword)) {
+      setAuthMessage('⚠️ Password needs at least 8 characters, with a letter and a number.');
+      return;
+    }
+    setAuthMessage('🔒 Saving your new password...');
+    const res = await savePassword(getSupabaseClient(), authPassword);
+    setAuthMessage(res.message);
+    if (!res.ok) {
+      sfx.playSadTrombone();
+      return;
+    }
+    setAuthPassword('');
+    setAuthMode('passwordsaved');
+    sfx.playLevelUp();
+  };
+
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     const now = Date.now();
@@ -368,7 +431,7 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
     // New passwords must match the Supabase Auth policy (8+ chars, a letter and a digit).
     // Sign-in keeps the old 6-char floor so existing accounts are never locked out.
     if (authMode === 'signup') {
-      if (authPassword.length < 8 || !/[A-Za-z]/.test(authPassword) || !/[0-9]/.test(authPassword)) {
+      if (!isStrongEnoughPassword(authPassword)) {
         setAuthMessage('⚠️ Password needs at least 8 characters, with a letter and a number.');
         return;
       }
@@ -575,6 +638,8 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
     authMessage,
     handleSocialOAuthLogin,
     handleMagicLinkSubmit,
+    handleForgotPasswordSubmit,
+    handleNewPasswordSubmit,
     handleAuthSubmit,
     handleClaimUsername,
     setUserAvatarId,

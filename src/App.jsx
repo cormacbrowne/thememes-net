@@ -2092,7 +2092,7 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* MODAL 3: HARDENED OAUTH 2.0 (APPLE / GOOGLE / FACEBOOK / DISCORD) & MAGIC LINK AUTH */}
+      {/* MODAL 3: HARDENED OAUTH 2.0 (GOOGLE / DISCORD) & MAGIC LINK AUTH */}
       {showAuthModal && (
         <Suspense fallback={MODAL_SKELETON_FALLBACK}>
           <AuthModal

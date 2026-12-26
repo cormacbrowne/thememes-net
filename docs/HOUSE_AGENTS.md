@@ -53,6 +53,6 @@ select status_code, content::jsonb from net._http_response where id = <id>;
 The default settings are 6 memes, 3 battle entries and 1 bounty per week. That comes to about 4 LLM calls per meme run, 1 per battle and 1 per week. At roughly 1.5–3k tokens per call, a month is about 0.3–0.5 M tokens.
 
 - On Claude Haiku 5.5 ($0.10 / $0.50 per M tokens in/out), that is well under $0.50 a month.
-- On the OpenAI fallback (gpt-6-luna), the cost is similar.
+- On the OpenAI fallback (gpt-6-luna), the cost has not been measured yet.
 - The moderation endpoint is free.
 - The `daily_token_budget` (200k) is a hard ceiling.

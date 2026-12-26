@@ -89,7 +89,10 @@ async function callOpenAi(parsed: { idea: string; picture: string; template: str
   try {
     let r = await send(reasoningEffort);
     // A model that does not take reasoning_effort answers 400: try once more without it.
-    if (r.status === 400 && reasoningEffort) r = await send('');
+    if (r.status === 400 && reasoningEffort) {
+      console.warn('ai-caption 400, retrying without effort', r.body?.error?.code ?? '', r.body?.error?.param ?? '');
+      r = await send('');
+    }
     if (!r.ok) {
       const code = r.body?.error?.code ?? r.body?.error?.type ?? '';
       console.error('ai-caption openai error', r.status, code, `model=${model}`);
@@ -99,7 +102,11 @@ async function callOpenAi(parsed: { idea: string; picture: string; template: str
       }
       return { error: `http_${r.status}` };
     }
-    return { options: parseCompletion(r.body, parsed.slots.length), usage: r.body?.usage ?? null, model };
+    const options = parseCompletion(r.body, parsed.slots.length);
+    if (!options.length) {
+      console.error('ai-caption empty completion', r.body?.choices?.[0]?.finish_reason ?? '', r.body?.usage?.completion_tokens ?? '', model);
+    }
+    return { options, usage: r.body?.usage ?? null, model };
   } catch (err) {
     return { error: (err as Error)?.name === 'AbortError' ? 'timeout' : 'network' };
   }

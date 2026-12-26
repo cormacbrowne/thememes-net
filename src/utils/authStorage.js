@@ -6,7 +6,7 @@
  * landed and, if not, keeps the login in IndexedDB, which has far more room and is also shared
  * between tabs. Memory is the last resort (login lasts until the page closes).
  *
- * localStorage is always read first, so existing logins keep working, and a key only ever lives
+ * localStorage is read before IndexedDB, so existing logins keep working, and a key only ever lives
  * in one place: a stale copy could bring back an old login.
  */
 const DB_NAME = 'tm_auth';
@@ -95,7 +95,8 @@ export function createAuthStorage({ getLocal = browserLocalStorage, idb = idbSto
 
   return {
     async getItem(key) {
-      return readLocal(key) ?? (await idb.get(key)) ?? memory.get(key) ?? null;
+      // Memory only holds a login that is still being saved, or that could not be saved anywhere.
+      return memory.get(key) ?? readLocal(key) ?? (await idb.get(key)) ?? null;
     },
     async setItem(key, value) {
       if (writeLocal(key, value)) {
@@ -103,9 +104,12 @@ export function createAuthStorage({ getLocal = browserLocalStorage, idb = idbSto
         await idb.remove(key);
         return;
       }
-      removeLocal(key);
-      if (await idb.set(key, value)) memory.delete(key);
-      else memory.set(key, value);
+      // Readable from memory until the slower save lands, so nobody sees "not signed in" meanwhile.
+      const old = readLocal(key);
+      memory.set(key, value);
+      const saved = await idb.set(key, value);
+      if (old !== null && readLocal(key) === old) removeLocal(key);
+      if (saved && memory.get(key) === value) memory.delete(key);
     },
     async removeItem(key) {
       memory.delete(key);

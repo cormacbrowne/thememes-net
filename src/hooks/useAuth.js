@@ -80,6 +80,8 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
       setAnonHandle('');
       setProfileStatus(null);
       clearStoredUser();
+      // Signed out: the set-a-new-password screens no longer apply.
+      setAuthMode((mode) => (mode === 'newpassword' || mode === 'passwordsaved' ? 'login' : mode));
       return null;
     }
 
@@ -239,6 +241,12 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
       }
     };
   }, [syncAuthSession]);
+
+  // Switching between log in, sign up, reset... drops the previous form's message.
+  const changeAuthMode = useCallback((mode) => {
+    setAuthMode(mode);
+    setAuthMessage('');
+  }, []);
 
   const handleSocialOAuthLogin = async (provider) => {
     setAuthMessage(`🔐 Checking ${provider.shortName} sign-in...`);
@@ -628,7 +636,7 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
     anonHandle,
     profileStatus,
     authMode,
-    setAuthMode,
+    setAuthMode: changeAuthMode,
     authEmail,
     setAuthEmail,
     authPassword,

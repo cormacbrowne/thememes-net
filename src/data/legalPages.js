@@ -1,7 +1,7 @@
 // Phase 33 task 33.11: legal, safety, takedown, and contact pages.
 // Owner signed these off for publication on 16 Nov 2026 (draft labels removed).
 
-export const LEGAL_LAST_UPDATED = 'Last updated 18 December 2026';
+export const LEGAL_LAST_UPDATED = 'Last updated 26 December 2026';
 
 export const LEGAL_PAGES = {
   '/rules': {
@@ -111,7 +111,8 @@ export const LEGAL_PAGES = {
       {
         heading: '📦 What We Store',
         bullets: [
-          'Account data: if you sign in via Magic Link or OAuth, Supabase stores your email/provider ID and chosen handle. First-time commenters/voters may use an anonymous Supabase session ID.',
+          'Account data: if you sign in with an email and password, Magic Link or OAuth (such as Google), Supabase stores your email/provider ID and chosen handle, and a scrambled (hashed) copy of any password you set. If you ask for a password reset, we use your email address to send the link. First-time commenters/voters may use an anonymous Supabase session ID.',
+          'Staying signed in: your browser keeps a login token in localStorage, or in IndexedDB (another kind of browser storage) if localStorage is full. It keeps you signed in between visits and is not used for ads or tracking. It is removed when you sign out or clear your browser data.',
           'Browser localStorage: saves pretend MemeDollarz balances, game scores, progress and cars you build in game garages (e.g. Neon Dyno Duel; car share links contain only the car’s name, plate, shape and stats, and we don’t store them or log who opens them), sound, display and layout settings, muted categories, and bookmarked memes, the Daily Caption Battle captions you voted Funny on (last 5 battles, so we can show how your pick did) on your device. Age checks (16+ for accounts and uploads, 18+ for the Vegas Room) save only your yes/no answer and the time on this device, never your age or date of birth. When you first upload a picture or video, your 16+ answer and the time are also saved on your account, so we can show we checked; the 18+ answer stays on your device.',
           'Christmas and New Year e-cards: we do not save the To, From, message or sticker choices on our servers. They are packed into the card link itself, so anyone you share the link with can read them, and our server reads them only to build the link preview and check the words against the House Rules.',
           'Motion sensors (Forehead Flash): only after you tap Tilt, the game reads your device’s tilt to score cards. This happens on your device only; the readings are never stored or sent to us or anyone else.',

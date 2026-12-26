@@ -3,13 +3,13 @@ export function isStrongEnoughPassword(password = '') {
   return password.length >= 8 && /[A-Za-z]/.test(password) && /[0-9]/.test(password);
 }
 
-/** Message after asking for a reset link. Never says whether the email has an account. */
+/**
+ * Message after asking for a reset link. Never says whether the email has an account: a "wait
+ * before asking again" reply (429) only happens for real accounts, so it gets the same words.
+ */
 export function passwordResetMessage(error) {
-  if (!error) {
-    return '✅ If that email has an account, a reset link is on its way. Check your spam folder too.';
-  }
-  if (error.status === 429 || /rate limit|too many|security purposes/i.test(error.message || '')) {
-    return '⏳ Too many emails sent just now. Please wait a few minutes and try again.';
+  if (!error || error.status === 429) {
+    return '✅ If that email has an account, a reset link is on its way. Nothing after a few minutes? Check your spam folder, then try again later.';
   }
   return '⚠️ Could not send the reset link. Please try again soon.';
 }
@@ -37,7 +37,7 @@ export async function savePassword(client, password) {
     return {
       ok: true,
       message: othersOut
-        ? '✅ New password saved. You’re signed in here, and signed out everywhere else.'
+        ? '✅ New password saved. You’re signed in here. Other devices will be signed out.'
         : '✅ New password saved. You’re signed in.'
     };
   } catch {

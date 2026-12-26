@@ -10,7 +10,7 @@ describe('password reset (T-076)', () => {
   it('never reveals whether an email has an account', () => {
     expect(passwordResetMessage(null)).toMatch(/^✅ If that email has an account/);
     expect(passwordResetMessage({ message: 'User not found' })).not.toMatch(/not found/i);
-    expect(passwordResetMessage({ status: 429 })).toMatch(/wait/);
+    expect(passwordResetMessage({ status: 429 })).toBe(passwordResetMessage(null));
   });
 
   it('saves the password, then signs out other devices only', async () => {
@@ -25,7 +25,7 @@ describe('password reset (T-076)', () => {
     const auth = { updateUser: async () => ({ error: null }), signOut: async () => ({ error: { status: 500 } }) };
     const res = await savePassword({ auth }, 'arcade86');
     expect(res.ok).toBe(true);
-    expect(res.message).not.toMatch(/everywhere else/);
+    expect(res.message).not.toMatch(/other devices/i);
   });
 
   it('signs nobody out when saving fails', async () => {

@@ -74,4 +74,27 @@ describe('auth storage (T-075)', () => {
     await s.removeItem('k');
     expect(await s.getItem('k')).toBeNull();
   });
+
+  it('still returns the new login while a slow save is running', async () => {
+    const local = fakeLocal('silent');
+    local.map.set('k', 'old guest');
+    const idb = fakeIdb();
+    let finish;
+    idb.set = (k, v) => new Promise((r) => { finish = () => { idb.map.set(k, v); r(true); }; });
+    const s = createAuthStorage({ getLocal: () => local, idb });
+    const saving = s.setItem('k', 'login');
+    expect(await s.getItem('k')).toBe('login');
+    finish();
+    await saving;
+    expect(local.map.has('k')).toBe(false);
+    expect(await s.getItem('k')).toBe('login');
+  });
+
+  it('prefers the new login over an older saved one when saving fails', async () => {
+    const idb = fakeIdb(false);
+    idb.map.set('k', 'old');
+    const s = createAuthStorage({ getLocal: () => fakeLocal('silent'), idb });
+    await s.setItem('k', 'login');
+    expect(await s.getItem('k')).toBe('login');
+  });
 });

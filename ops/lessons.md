@@ -112,4 +112,4 @@ A "show once" flag written while the thing is on screen will hide it again as so
 
 **2026-12-26 · T-072 AI captions down.** OpenAI retired `gpt-5-nano` on 11 Dec and every AI caption/card failed with a 404 for two weeks unnoticed.
 Look for "ai-caption ACTION NEEDED" in the function logs; swap models without a deploy via the `AI_CAPTION_MODEL` secret.
-The live `ai-caption` is a hand-made single-file build: the repo also has an `illicit` moderation category that is not live there yet.
+The live `ai-caption` is a hand-made single-file build, so compare it with the repo before each deploy (v7 added the `illicit` check that had been missed). gpt-6-luna rejects `reasoning_effort: minimal`.

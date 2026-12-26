@@ -24,10 +24,15 @@ export function aiCaptionMessage(error, quota) {
   return AI_CAPTION_MESSAGES[error] || BOT_ERROR_MESSAGES[error] || AI_CAPTION_MESSAGES.network;
 }
 
-/** How many free AI captions are left (does not use one). → quota | null */
+/**
+ * How many free AI captions are left (does not use one). → quota | null
+ * Read-only, so it never creates a session: right after a sign-in in another tab this tab can
+ * briefly read "no session", and an anonymous one made here would replace the real login (T-073).
+ */
 export async function fetchAiCaptionQuota(client) {
   try {
-    if (!(await ensureWriteSession(client))) return null;
+    const { data: current } = await client.auth.getSession();
+    if (!current?.session) return null;
     const { data, error } = await client.functions.invoke(AI_CAPTION_FUNCTION, { body: { action: 'quota' } });
     return !error && data?.quota ? data.quota : null;
   } catch {

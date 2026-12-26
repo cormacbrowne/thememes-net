@@ -3,7 +3,7 @@ import BattleHeroCard from './BattleHeroCard';
 import WeeklyBountyCard from './WeeklyBountyCard';
 import { fetchBattleState, entryCaption } from '../utils/dailyCaptionBattle';
 import { getLocalDateKey, getPuzzleNumber, loadGuessState } from '../utils/guessTheMeme';
-import { isCardSeason } from '../utils/cardSeason';
+import { isCardSeason, isNewYearCardSeason } from '../utils/cardSeason';
 import './HomeDailyHub.css';
 
 /**
@@ -103,22 +103,33 @@ export default function HomeDailyHub({ onOpenBattle, onOpenGuess, onAcceptBounty
           {guessInfo.doneToday ? 'View →' : 'Play →'}
         </span>
       </button>
-      {/* T-057: Christmas card tile, December only */}
-      {isCardSeason() && (
-        <a
-          href="/cards/christmas"
-          className="tm-daily-guess-tile tm-xmas-card-tile"
-          data-testid="home-xmas-card-tile"
-          aria-label="Make a meme Christmas card"
-        >
-          <div className="tm-daily-guess-left">
-            <span className="tm-daily-guess-badge">🎄 MEME CHRISTMAS CARDS</span>
-            <strong className="tm-daily-guess-title">Make a funny card and send the link</strong>
-            <span className="tm-daily-guess-sub">Pick a picture, write the joke, send it on WhatsApp</span>
-          </div>
-          <span className="tm-btn tm-daily-guess-cta tm-xmas-card-cta">Make one →</span>
-        </a>
-      )}
+      {/* T-057: Seasonal card tile (Christmas Dec 1–25, 2027 New Year's Dec 26–Jan 7) */}
+      {isCardSeason() && (() => {
+        const ny = isNewYearCardSeason();
+        return (
+          <a
+            href="/cards/christmas"
+            className="tm-daily-guess-tile tm-xmas-card-tile"
+            data-testid="home-xmas-card-tile"
+            aria-label={ny ? 'Make a 2027 New Year meme card' : 'Make a meme Christmas card'}
+          >
+            <div className="tm-daily-guess-left">
+              <span className="tm-daily-guess-badge">
+                {ny ? '🎆 2027 NEW YEAR’S CARDS' : '🎄 MEME CHRISTMAS CARDS'}
+              </span>
+              <strong className="tm-daily-guess-title">
+                {ny ? 'Make a funny 2027 New Year card & send the link' : 'Make a funny card and send the link'}
+              </strong>
+              <span className="tm-daily-guess-sub">
+                {ny
+                  ? 'Pick a 2027 picture, add neon stickers & your joke, send on WhatsApp'
+                  : 'Pick a picture, write the joke, send it on WhatsApp'}
+              </span>
+            </div>
+            <span className="tm-btn tm-daily-guess-cta tm-xmas-card-cta">Make one →</span>
+          </a>
+        );
+      })()}
     </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   rememberMadeCard
 } from '../data/xmasCards.js';
 import { loadTokenBalance, saveTokenBalance, getTodayDateString } from '../utils/tokenEconomy.js';
+import { isNewYearCardSeason } from '../utils/cardSeason.js';
 import { track } from '../utils/analytics.js';
 import { sfx } from '../utils/soundEngine.js';
 import StickerStage from './cards/StickerStage.jsx';
@@ -340,24 +341,49 @@ function Creator({ initialTheme = 'xmas' }) {
     <section className="tm-xc-maker" aria-label="Make your card">
       <div className="tm-xc-preview">
         <div className="tm-xc-theme-bar" role="tablist" aria-label="Card season theme">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={theme === 'xmas'}
-            className={`tm-xc-theme-tab ${theme === 'xmas' ? 'is-on' : ''}`}
-            onClick={() => switchTheme('xmas')}
-          >
-            Christmas
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={theme === 'newyear'}
-            className={`tm-xc-theme-tab ${theme === 'newyear' ? 'is-on' : ''}`}
-            onClick={() => switchTheme('newyear')}
-          >
-            New Year 2027
-          </button>
+          {isNewYearCardSeason() ? (
+            <>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={theme === 'newyear'}
+                className={`tm-xc-theme-tab ${theme === 'newyear' ? 'is-on' : ''}`}
+                onClick={() => switchTheme('newyear')}
+              >
+                New Year 2027
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={theme === 'xmas'}
+                className={`tm-xc-theme-tab ${theme === 'xmas' ? 'is-on' : ''}`}
+                onClick={() => switchTheme('xmas')}
+              >
+                Christmas
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={theme === 'xmas'}
+                className={`tm-xc-theme-tab ${theme === 'xmas' ? 'is-on' : ''}`}
+                onClick={() => switchTheme('xmas')}
+              >
+                Christmas
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={theme === 'newyear'}
+                className={`tm-xc-theme-tab ${theme === 'newyear' ? 'is-on' : ''}`}
+                onClick={() => switchTheme('newyear')}
+              >
+                New Year 2027
+              </button>
+            </>
+          )}
         </div>
         <CardFace
           card={{ ...card, to: to.trim(), from: from.trim() }}
@@ -656,10 +682,13 @@ export default function XmasCardsPage({ pathname = '' }) {
     );
   }
 
-  const initialTheme =
-    typeof window !== 'undefined' && window.location?.search?.includes('theme=newyear')
-      ? 'newyear'
-      : 'xmas';
+  const nySeason = isNewYearCardSeason();
+  const search = typeof window !== 'undefined' ? window.location?.search || '' : '';
+  const initialTheme = search.includes('theme=xmas')
+    ? 'xmas'
+    : search.includes('theme=newyear') || nySeason
+    ? 'newyear'
+    : 'xmas';
 
   return (
     <div className="tm-hof-page">
@@ -673,7 +702,7 @@ export default function XmasCardsPage({ pathname = '' }) {
           </a>
         </div>
         <header className="tm-hof-hero tm-xc-hero">
-          <h1>Meme Christmas &amp; New Year 2027 Cards</h1>
+          <h1>{nySeason ? '2027 New Year’s & Festive Meme Cards' : 'Meme Christmas & New Year 2027 Cards'}</h1>
           <p>{CARDS_INTRO[0]}</p>
         </header>
         <Creator initialTheme={initialTheme} />

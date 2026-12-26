@@ -123,18 +123,18 @@ export default function SeoDiscoveryFooter({
                 #Dank Memes &amp; Chaos
               </a>
               <a
-                href="/memes/programming"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectCategory('tech'))}
-              >
-                #Programming, Coding &amp; Tech Memes
-              </a>
-              <a
                 href="/memes/gaming"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectCategory('gaming'))}
               >
                 #Gaming &amp; Esports Memes
+              </a>
+              <a
+                href="/memes/programming"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectCategory('tech'))}
+              >
+                #Programming, Coding &amp; Tech Memes
               </a>
               <a
                 href="/memes/relatable"
@@ -150,45 +150,48 @@ export default function SeoDiscoveryFooter({
               >
                 #Wholesome &amp; Feel-Good Memes
               </a>
+            </div>
+            <h3 className="tm-seo-heading">🛠️ Tools</h3>
+            <div className="tm-seo-links">
+              <a
+                href="/gif-meme-maker"
+                className="tm-seo-link"
+              >
+                🎞️ Free GIF Meme Maker
+              </a>
               <a
                 href="/reels"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('reels'))}
               >
-                🎬 Meme Reels (Fullscreen Swipe Feed)
-              </a>
-              <a
-                href="/meme-generator"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, onOpenBlankStudio)}
-              >
-                🎨 Online Meme Generator (Top &amp; Bottom Text)
-              </a>
-              <a
-                href="/gif-meme-maker"
-                className="tm-seo-link"
-              >
-                🎞️ Free GIF Meme Maker (Add Text to Animated GIFs)
+                🎬 Meme Reels (Fullscreen Feed)
               </a>
               <a
                 href="/templates"
                 className="tm-seo-link"
                 onClick={(e) => (onOpenTemplates ? handleSpaLinkClick(e, onOpenTemplates) : undefined)}
               >
-                🖼️ Meme Templates (Two Buttons, Expanding Brain, IQ Bell Curve…)
+                🖼️ Meme Templates
+              </a>
+              <a
+                href="/meme-generator"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, onOpenBlankStudio)}
+              >
+                🎨 Online Meme Generator
               </a>
               <a
                 href="/meme-soundboard"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, onOpenSoundboard)}
               >
-                🎹 Vine Boom &amp; 16-Pad Meme Soundboard
+                🎹 Vine Boom &amp; 16-Pad Soundboard
               </a>
             </div>
           </div>
 
           <div>
-            <h3 className="tm-seo-heading">🕹️ Retro Arcade Games &amp; Prank Screens</h3>
+            <h3 className="tm-seo-heading">🕹️ Arcade &amp; Skill Games (A–Z)</h3>
             <div className="tm-seo-links">
               <a
                 href="/games"
@@ -198,81 +201,67 @@ export default function SeoDiscoveryFooter({
                 🕹️ Cyber-Arcade Lobby (All {ARCADE_GAMES_CATALOG.length} Games)
               </a>
               <a
-                href="/prank-screens"
+                href="/games/1000-card-game"
                 className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pranks'))}
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('thousand'))}
               >
-                😈 All Fake Prank Screens (Update, Crash, Cracked Phone…)
-              </a>
-              <a
-                href="/games/meme-invaders"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('invaders'))}
-              >
-                👾 Meme Invaders &apos;86 (Space Shooter)
-              </a>
-              <a
-                href="/games/neon-serpent"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('serpent'))}
-              >
-                🐍 Neon Serpent (Synthwave Reaction Snake)
+                🃏 1000 (Tysiąc) Card Game
               </a>
               <a
                 href="/games/brick-blaster"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('blaster'))}
               >
-                🧱 Brick Blaster (Word &amp; Pixel-Face Breaker)
-              </a>
-              <a
-                href="/games/sunset-sprint"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('sunset'))}
-              >
-                🌅 Sunset Sprint (80s Neon Highway Racer)
-              </a>
-              <a
-                href="/games/vector-void"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('void'))}
-              >
-                🛸 Vector Void (Twin-Stick Space Shooter)
-              </a>
-              <a
-                href="/games/grid-riders"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('riders'))}
-              >
-                🏍️ Grid Riders (1P &amp; 2P Light-Trail Duel)
+                🧱 Brick Blaster
               </a>
               <a
                 href="/games/ghost-lap"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('ghostlap'))}
               >
-                👻 Ghost Lap (Dodge Your Own Ghost Laps)
+                👻 Ghost Lap
               </a>
               <a
-                href="/games/meme-defense"
+                href="/games/grid-riders"
                 className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('defense'))}
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('riders'))}
               >
-                🛡️ Meme Defense (Pop the Cringe Arcade Game)
+                🏍️ Grid Riders (1P &amp; 2P)
               </a>
               <a
                 href="/games/meme-crossing"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('crossing'))}
               >
-                🤖 Meme Crossing (Neon Road Crossing Game)
+                🤖 Meme Crossing
               </a>
               <a
-                href="/games/neon-wreckers"
+                href="/games/meme-defense"
                 className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('wreckers'))}
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('defense'))}
               >
-                🏎️ Neon Wreckers &apos;86 (3D Car Combat)
+                🛡️ Meme Defense
+              </a>
+              <a
+                href="/games/meme-invaders"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('invaders'))}
+              >
+                👾 Meme Invaders &apos;86
+              </a>
+              <a
+                href="/games/dyno-duel"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('dyno'))}
+              >
+                🏎️ Neon Dyno Duel
+              </a>
+              <a
+                href="/games/meme-crush"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('crush'))}
+              >
+                🍬 Neon Meme Match (Match-3)
               </a>
               <a
                 href="/games/pinball"
@@ -282,187 +271,225 @@ export default function SeoDiscoveryFooter({
                 🛸 Neon Pinball &apos;86 (5 Tables)
               </a>
               <a
+                href="/games/neon-serpent"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('serpent'))}
+              >
+                🐍 Neon Serpent
+              </a>
+              <a
+                href="/games/neon-wreckers"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('wreckers'))}
+              >
+                💥 Neon Wreckers &apos;86 (3D Combat)
+              </a>
+              <a
+                href="/games/sunset-sprint"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('sunset'))}
+              >
+                🌅 Sunset Sprint
+              </a>
+              <a
+                href="/games/vector-void"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('void'))}
+              >
+                🛸 Vector Void
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="tm-seo-heading">🎯 Daily &amp; Party Meme Games (A–Z)</h3>
+            <div className="tm-seo-links">
+              <a
+                href="/games/meme-battle-arena"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('battle'))}
+              >
+                ⚔️ 1v1 Meme Battle Arena
+              </a>
+              <a
+                href="/games/forehead-flash"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('forehead'))}
+              >
+                🤳 Forehead Flash
+              </a>
+              <a
                 href="/games/guess-the-meme"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('guess'))}
               >
-                🧠 Guess The Meme Daily Pixel Puzzle
+                🧠 Guess The Meme Daily
               </a>
               <a
                 href="/games/higher-or-lower"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('hilow'))}
               >
-                ⬆️ Higher or Lower Meme Score Streak
-              </a>
-              <a
-                href="/games/1000-card-game"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('thousand'))}
-              >
-                🃏 1000 (Tysiąc) Card Game — vs Computer or Friends
-              </a>
-              <a
-                href="/games/meme-crush"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('crush'))}
-              >
-                🍬 Neon Meme Match (Match-3 Jelly Puzzle)
+                ⬆️ Higher or Lower
               </a>
               <a
                 href="/games/meme-stock-market"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('stocks'))}
               >
-                📈 MEMEDAQ &apos;86 Meme Stock Market Simulator
+                📈 MEMEDAQ &apos;86 Stock Market
               </a>
               <a
                 href="/games/speed-swipe"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('swipe'))}
               >
-                ⚡ Meme Speed Swipe (Fast Meme Rating)
+                ⚡ Meme Speed Swipe
               </a>
+            </div>
+            <h3 className="tm-seo-heading">😈 Prank &amp; Boss Screens (A–Z)</h3>
+            <div className="tm-seo-links">
               <a
-                href="/games/meme-battle-arena"
+                href="/prank-screens"
                 className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('battle'))}
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pranks'))}
               >
-                ⚔️ 1v1 King of the Hill Meme Arena
-              </a>
-              <a
-                href="/fake-teams-zoom-call-screen"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('zoom'))}
-              >
-                📹 Fake Teams &amp; Zoom Call Screen &amp; Screenshot Prank
-              </a>
-              <a
-                href="/fake-cracked-iphone-screen"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('crackphone'))}
-              >
-                📱 Fake Cracked iPhone Screen Prank
-              </a>
-              <a
-                href="/fake-cracked-ipad-screen"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('crackpad'))}
-              >
-                📲 Fake Cracked iPad Screen Prank
-              </a>
-              <a
-                href="/fake-secret-santa-prank"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('secretsanta'))}
-              >
-                🎅 Office Secret Santa Prank Draw
-              </a>
-              <a
-                href="/fake-excel-boss-screen"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('excel'))}
-              >
-                📊 Fake Excel Boss Key Screen Disguise
-              </a>
-              <a
-                href="/fake-blue-screen-prank"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('bsod'))}
-              >
-                💀 Fake Blue Screen of Death (BSOD Prank)
-              </a>
-              <a
-                href="/fake-windows-update-screen"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('update'))}
-              >
-                🔄 Fake Windows Update Screen (F11 Prank)
-              </a>
-              <a
-                href="/fake-hacker-terminal-screen"
-                className="tm-seo-link"
-                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('terminal'))}
-              >
-                💻 Fake Hacker &amp; DevOps Linux Terminal Screen
+                😈 All Fake Prank Screens
               </a>
               <a
                 href="/fake-ai-workspace-boss-screen"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('ai'))}
               >
-                🤖 Fake Enterprise AI Workspace Boss Screen
+                🤖 Fake AI Workspace
+              </a>
+              <a
+                href="/fake-blue-screen-prank"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('bsod'))}
+              >
+                💀 Fake Blue Screen (BSOD)
+              </a>
+              <a
+                href="/fake-cracked-ipad-screen"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('crackpad'))}
+              >
+                📲 Fake Cracked iPad
+              </a>
+              <a
+                href="/fake-cracked-iphone-screen"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('crackphone'))}
+              >
+                📱 Fake Cracked iPhone
+              </a>
+              <a
+                href="/fake-excel-boss-screen"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('excel'))}
+              >
+                📊 Fake Excel Boss Screen
+              </a>
+              <a
+                href="/fake-hacker-terminal-screen"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('terminal'))}
+              >
+                💻 Fake Hacker Terminal
+              </a>
+              <a
+                href="/fake-teams-zoom-call-screen"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('zoom'))}
+              >
+                📹 Fake Teams &amp; Zoom Call &amp; Screenshot
+              </a>
+              <a
+                href="/fake-windows-update-screen"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('update'))}
+              >
+                🔄 Fake Windows Update
+              </a>
+              <a
+                href="/fake-secret-santa-prank"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('secretsanta'))}
+              >
+                🎅 Office Secret Santa Prank
               </a>
               <button type="button" className="tm-seo-link" onClick={onOpenRewards}>
                 🏆 Fair Token Vault &amp; Daily Quests
               </button>
             </div>
-            {/* Plan 1.6: casino games sit apart, last, and only while FEATURE_CASINO_GAMES is on. */}
-            {FEATURE_CASINO_GAMES && (
-              <>
-                <h3 className="tm-seo-heading">🎲 Retro Casino (just for fun, no real money)</h3>
-                <p className="tm-seo-desc">{CASINO_DISCLAIMER}</p>
-                <div className="tm-seo-links">
-                  <a
-                    href="/games/neon-bingo"
-                    className="tm-seo-link"
-                    onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('bingo'))}
-                  >
-                    🎱 Neon Bingo &apos;86 (80s Caller &amp; UV Dabber)
-                  </a>
-                  <a
-                    href="/games/coin-pusher"
-                    className="tm-seo-link"
-                    onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pusher'))}
-                  >
-                    🎰 Neon Coin Dozer &apos;86 (Coin Pusher Online)
-                  </a>
-                  <a
-                    href="/games/magic-8-ball"
-                    className="tm-seo-link"
-                    onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('eightball'))}
-                  >
-                    🎱 80s Neon Oracle Ball Fortune Teller
-                  </a>
-                  <a
-                    href="/games/horse-racing"
-                    className="tm-seo-link"
-                    onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('derby'))}
-                  >
-                    🏇 Neon Derby &apos;86 Synthwave Horse Racing
-                  </a>
-                  <a
-                    href="/games/slots"
-                    className="tm-seo-link"
-                    onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('slots'))}
-                  >
-                    🎰 Neon Slots &apos;86 (Just for Fun)
-                  </a>
-                  <a
-                    href="/games/blackjack"
-                    className="tm-seo-link"
-                    onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('blackjack'))}
-                  >
-                    🃏 Neon 21&apos;s Blackjack vs Dealer Bot &apos;86
-                  </a>
-                  <a
-                    href="/games/poker"
-                    className="tm-seo-link"
-                    onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('poker'))}
-                  >
-                    🟡 Neon Hold&apos;em &apos;86 Texas Poker (Chips &amp; Tokens)
-                  </a>
-                  <a
-                    href="/games/roulette"
-                    className="tm-seo-link"
-                    onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('roulette'))}
-                  >
-                    🎡 Neon Strike Roulette &apos;86
-                  </a>
-                </div>
-              </>
-            )}
           </div>
+
+          {/* Plan 1.6: casino games sit apart, last, and only while FEATURE_CASINO_GAMES is on. */}
+          {FEATURE_CASINO_GAMES && (
+            <div>
+              <h3 className="tm-seo-heading">🎲 Retro Casino (just for fun, no real money)</h3>
+              <p className="tm-seo-desc">{CASINO_DISCLAIMER}</p>
+              <div className="tm-seo-links">
+                <a
+                  href="/games/magic-8-ball"
+                  className="tm-seo-link"
+                  onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('eightball'))}
+                >
+                  🎱 80s Neon Oracle Ball
+                </a>
+                <a
+                  href="/games/blackjack"
+                  className="tm-seo-link"
+                  onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('blackjack'))}
+                >
+                  🃏 Neon 21&apos;s Blackjack
+                </a>
+                <a
+                  href="/games/neon-bingo"
+                  className="tm-seo-link"
+                  onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('bingo'))}
+                >
+                  🎱 Neon Bingo &apos;86
+                </a>
+                <a
+                  href="/games/coin-pusher"
+                  className="tm-seo-link"
+                  onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('pusher'))}
+                >
+                  🎰 Neon Coin Dozer &apos;86
+                </a>
+                <a
+                  href="/games/horse-racing"
+                  className="tm-seo-link"
+                  onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('derby'))}
+                >
+                  🏇 Neon Derby &apos;86 Horse Racing
+                </a>
+                <a
+                  href="/games/poker"
+                  className="tm-seo-link"
+                  onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('poker'))}
+                >
+                  🟡 Neon Hold&apos;em &apos;86 Texas Poker
+                </a>
+                <a
+                  href="/games/slots"
+                  className="tm-seo-link"
+                  onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('slots'))}
+                >
+                  🎰 Neon Slots &apos;86 (Just for Fun)
+                </a>
+                <a
+                  href="/games/roulette"
+                  className="tm-seo-link"
+                  onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('roulette'))}
+                >
+                  🎡 Neon Strike Roulette &apos;86
+                </a>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Crawlable FAQ Accordion for Google Rich Snippets */}

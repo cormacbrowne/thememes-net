@@ -109,3 +109,7 @@ Older lessons: `ops/archive/lessons-to-2026-12-05.md`.
 
 **2026-12-17 · T-050 retention.** Pulse visitor hashes are re-salted every UTC day, so a visitor can never be followed across days: measure returns with `returning_visitor` / `return_visit`, never by joining `visitor` across days.
 A "show once" flag written while the thing is on screen will hide it again as soon as the data refreshes. Keep a per-visit memory of what has been shown, and check the live site after deploy: the local check missed this.
+
+**2026-12-26 · T-072 AI captions down.** OpenAI retired `gpt-5-nano` on 11 Dec and every AI caption/card failed with a 404 for two weeks unnoticed.
+Look for "ai-caption ACTION NEEDED" in the function logs; swap models without a deploy via the `AI_CAPTION_MODEL` secret.
+The live `ai-caption` is a hand-made single-file build: the repo also has an `illicit` moderation category that is not live there yet.

@@ -115,5 +115,5 @@ Look for "ai-caption ACTION NEEDED" in the function logs; swap models without a 
 The live `ai-caption` is a hand-made single-file build, so compare it with the repo before each deploy (v7 added the `illicit` check that had been missed). gpt-6-luna rejects `reasoning_effort: minimal`.
 
 **2026-12-26 · T-073 login lost across tabs.** supabase-js tells other tabs about a sign-in before their localStorage has caught up, so `getSession()` there can briefly say "no session".
-Never call `ensureWriteSession` from page load or `onAuthStateChange`: it makes a guest session that overwrites the real login in every tab. Only call it from a user action.
+Never call `ensureWriteSession` from page load or `onAuthStateChange`: it makes a guest session that overwrites the real login in every tab. Only call it from a user action. Known exception to fix: `GameRouter.jsx` starts a game session on load.
 One-tab tests miss this. Test sign-in with a second tab open, and delay storage reads in it.

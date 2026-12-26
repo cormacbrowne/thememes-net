@@ -18,7 +18,7 @@
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (automatic), OPENAI_API_KEY (secret, already used
 // for moderation), optional AI_CAPTION_MODEL (default gpt-6-luna), AI_CAPTION_REASONING_EFFORT
-// (default 'minimal'; set to 'none' to omit), TURNSTILE_SECRET_KEY, PUBLISH_ALLOWED_ORIGINS.
+// (omitted unless set), TURNSTILE_SECRET_KEY, PUBLISH_ALLOWED_ORIGINS.
 // ==========================================
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { moderateText } from '../_shared/moderation.js';
@@ -66,8 +66,9 @@ async function callOpenAi(parsed: { idea: string; picture: string; template: str
   const key = Deno.env.get('OPENAI_API_KEY');
   if (!key) return { error: 'missing_api_key' };
   const model = Deno.env.get('AI_CAPTION_MODEL') || AI_CAPTION.defaultModel;
-  const effortEnv = Deno.env.get('AI_CAPTION_REASONING_EFFORT');
-  const reasoningEffort = effortEnv === 'none' ? '' : effortEnv || 'minimal';
+  // Sent only when the secret is set: gpt-6-luna rejects 'minimal', which cost a wasted call each time.
+  const effortEnv = Deno.env.get('AI_CAPTION_REASONING_EFFORT') ?? '';
+  const reasoningEffort = effortEnv === 'none' ? '' : effortEnv;
 
   const send = async (effort: string) => {
     const ctrl = new AbortController();

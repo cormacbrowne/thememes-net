@@ -84,6 +84,8 @@ export default function AuthModal({
   onClose
 }) {
   const [showPassword, setShowPassword] = useState(false);
+  // Keeps keyboard focus in the form when "Back to Log In" swaps the step.
+  const [fromForgot, setFromForgot] = useState(false);
   const [oauthLoadingProvider, setOauthLoadingProvider] = useState(null);
   const [providerSettings, setProviderSettings] = useState(null);
   // T-030 (D-010 D2): self-declared 16+ before sign-up or sign-in on this device.
@@ -131,7 +133,11 @@ export default function AuthModal({
               ← Back
             </button>
             <h2 style={{ margin: 0, fontSize: '18px' }}>
-              {resettingPassword ? '🔑 Set a New Password' : '🛡️ Log In or Join the Arcade'}
+              {authMode === 'passwordsaved'
+                ? '✅ Password Saved'
+                : resettingPassword
+                  ? '🔑 Set a New Password'
+                  : '🛡️ Log In or Join the Arcade'}
             </h2>
           </div>
           <button type="button" className="tm-btn" onClick={onClose}>
@@ -252,8 +258,14 @@ export default function AuthModal({
 
         {authMode === 'passwordsaved' ? (
           <div className="tm-auth-reset">
-            <div className="tm-auth-feedback" role="status">{authMessage}</div>
-            <button type="button" className="tm-btn tm-btn-primary tm-auth-reset-btn" onClick={onClose}>
+            <div id="tm-auth-saved" className="tm-auth-feedback" role="status">{authMessage}</div>
+            <button
+              type="button"
+              autoFocus
+              aria-describedby="tm-auth-saved"
+              className="tm-btn tm-btn-primary tm-auth-reset-btn"
+              onClick={onClose}
+            >
               Enter the Arcade
             </button>
           </div>
@@ -264,6 +276,7 @@ export default function AuthModal({
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
+                autoFocus
                 minLength={8}
                 autoComplete="new-password"
                 className="tm-input"
@@ -293,6 +306,7 @@ export default function AuthModal({
             <input
               type="email"
               required
+              autoFocus
               autoComplete="email"
               aria-label="Email address"
               className="tm-input"
@@ -304,7 +318,14 @@ export default function AuthModal({
             <button type="submit" className="tm-btn tm-btn-primary tm-auth-reset-btn">
               Email Me a Reset Link
             </button>
-            <button type="button" className="tm-auth-forgot" onClick={() => setAuthMode('login')}>
+            <button
+              type="button"
+              className="tm-auth-forgot"
+              onClick={() => {
+                setFromForgot(true);
+                setAuthMode('login');
+              }}
+            >
               Back to Log In
             </button>
           </form>
@@ -338,6 +359,7 @@ export default function AuthModal({
           >
             <input
               type="email"
+              autoFocus={fromForgot}
               required
               autoComplete="email"
               className="tm-input"
@@ -405,7 +427,14 @@ export default function AuthModal({
                 : '🛡️ Create Verified Account (+150 XP)'}
             </button>
             {authMode === 'login' && (
-              <button type="button" className="tm-auth-forgot" onClick={() => setAuthMode('forgot')}>
+              <button
+                type="button"
+                className="tm-auth-forgot"
+                onClick={() => {
+                  setFromForgot(false);
+                  setAuthMode('forgot');
+                }}
+              >
                 Forgot password?
               </button>
             )}

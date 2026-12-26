@@ -151,7 +151,7 @@
 
 .tm-auth-reset-help {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--tm-text-base);
   line-height: 1.5;
   color: var(--tm-text-dim);
 }
@@ -160,7 +160,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 13px;
+  font-size: var(--tm-text-base);
   font-weight: 700;
 }
 
@@ -169,7 +169,7 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  font-size: 13px;
+  font-size: var(--tm-text-base);
   cursor: pointer;
 }
 
@@ -186,7 +186,7 @@
   border: none;
   color: var(--tm-text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--tm-text-base);
   text-decoration: underline;
   cursor: pointer;
 }

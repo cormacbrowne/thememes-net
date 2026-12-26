@@ -546,6 +546,7 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
 
         await syncAuthSession(data.session.user);
         setShowAuthModal(false);
+        setAuthPassword('');
         setAuthMessage('');
         sfx.playLevelUp();
         awardXpAndCombo(150, e, '🛡️');
@@ -578,6 +579,7 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
       failedAuthRef.current = { count: 0, lockUntil: 0 };
       await syncAuthSession(data.session.user);
       setShowAuthModal(false);
+      setAuthPassword('');
       setAuthMessage('');
       sfx.playLevelUp();
       awardXpAndCombo(150, e, '🛡️');
@@ -620,6 +622,7 @@ export function useAuth({ setShowAuthModal, awardXpAndCombo }) {
   const handleLogout = async () => {
     const client = getSupabaseClient();
     try {
+      setAuthPassword('');
       await client?.auth?.signOut?.();
     } catch {
       // Ignore network error during local sign-out

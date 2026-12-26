@@ -21,7 +21,7 @@ export const AI_CAPTION = {
   options: 3,
   timeoutMs: 20000,
   /** Overridden by the AI_CAPTION_MODEL secret. A small, cheap model is plenty for captions. */
-  defaultModel: 'gpt-5-nano'
+  defaultModel: 'gpt-6-luna'
 };
 
 export const DEFAULT_SLOTS = ['Top line (setup)', 'Bottom line (punchline)'];

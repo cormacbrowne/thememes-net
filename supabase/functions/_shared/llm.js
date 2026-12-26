@@ -6,7 +6,7 @@
 //
 // Provider: Anthropic when ANTHROPIC_API_KEY is set (model AGENT_MODEL, default claude-haiku-5-5,
 // structured output via output_config.format), otherwise OpenAI chat completions with the existing
-// OPENAI_API_KEY (model AGENT_MODEL or AI_CAPTION_MODEL, default gpt-5-nano, json_schema output).
+// OPENAI_API_KEY (model AGENT_MODEL or AI_CAPTION_MODEL, default gpt-6-luna, json_schema output).
 // 30 s timeout, one retry. Throws LlmError('budget_exceeded') before calling when the day's token
 // budget is used up, and after a call that would overshoot it.
 //
@@ -16,7 +16,7 @@
 
 export const LLM_DEFAULTS = {
   anthropicModel: 'claude-haiku-5-5',
-  openaiModel: 'gpt-5-nano',
+  openaiModel: 'gpt-6-luna',
   timeoutMs: 30000,
   retries: 1,
   maxTokens: 4000

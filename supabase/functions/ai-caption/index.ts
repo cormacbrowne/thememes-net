@@ -17,7 +17,7 @@
 //   7. no usable captions / AI error → the use is refunded
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (automatic), OPENAI_API_KEY (secret, already used
-// for moderation), optional AI_CAPTION_MODEL (default gpt-5-nano), AI_CAPTION_REASONING_EFFORT
+// for moderation), optional AI_CAPTION_MODEL (default gpt-6-luna), AI_CAPTION_REASONING_EFFORT
 // (default 'minimal'; set to 'none' to omit), TURNSTILE_SECRET_KEY, PUBLISH_ALLOWED_ORIGINS.
 // ==========================================
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
@@ -91,7 +91,12 @@ async function callOpenAi(parsed: { idea: string; picture: string; template: str
     // A model that does not take reasoning_effort answers 400: try once more without it.
     if (r.status === 400 && reasoningEffort) r = await send('');
     if (!r.ok) {
-      console.error('ai-caption openai error', r.status, r.body?.error?.code ?? r.body?.error?.type ?? '');
+      const code = r.body?.error?.code ?? r.body?.error?.type ?? '';
+      console.error('ai-caption openai error', r.status, code, `model=${model}`);
+      // 404 = the model was retired or renamed, so every request fails until someone changes it.
+      if (r.status === 404) {
+        console.error(`ai-caption ACTION NEEDED: OpenAI no longer serves "${model}". Set the AI_CAPTION_MODEL secret to a current model.`);
+      }
       return { error: `http_${r.status}` };
     }
     return { options: parseCompletion(r.body, parsed.slots.length), usage: r.body?.usage ?? null, model };

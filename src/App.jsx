@@ -1309,8 +1309,6 @@ export default function App() {
           </div>
 
           <div className="tm-home-feed">
-            {isWideDesktop && <LazyCompanionRow collapsible />}
-
             {/* STREAMLINED FEED FILTER BAR */}
             <section
               id="tm-memes-feed-start"
@@ -1488,6 +1486,11 @@ export default function App() {
           <QuickUploadBar
             onQuickPublishFile={handleQuickPublishFile}
             onRequireAuth={() => setShowAuthModal(true)}
+            onOpenTemplates={() => {
+              sfx.playToggle?.();
+              closeAllModals();
+              openTemplatePage(null);
+            }}
             onOpenStudioWithFile={(file) => {
               closeAllModals();
               loadFileIntoStudio(file);
@@ -1687,6 +1690,7 @@ export default function App() {
             />
             </Suspense>
           </div>
+          {isWideDesktop && <LazyCompanionRow collapsible />}
           </div>
 
           <div className="tm-home-extras">

@@ -99,7 +99,7 @@ export default function HomeDailyHub({ onOpenBattle, onOpenGuess, onAcceptBounty
               : 'Build a daily streak & share your score grid'}
           </span>
         </div>
-        <span className="tm-btn tm-btn-primary tm-daily-guess-cta">
+        <span className="tm-btn tm-daily-guess-cta">
           {guessInfo.doneToday ? 'View →' : 'Play →'}
         </span>
       </button>

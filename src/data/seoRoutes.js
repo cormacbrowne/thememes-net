@@ -155,9 +155,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/meme-generator',
-    title: 'Meme Generator: AI Writes the Joke, GIFs Too | THE MEMES.net',
+    title: 'Free Online Meme Generator — Images, GIFs & AI | THE MEMES.net',
     description:
-      'Pick a template or drop in your own pic or GIF, tap AI for a punchline, then download or share. No account, no app, done in seconds.',
+      'Make memes online for free in seconds. Pick from 29 blank templates or upload your own photo or GIF, let AI suggest punchlines, and download or share — no sign-up needed.',
     h1: 'Meme Generator & GIF Maker',
     kicker: 'THE MEMES.net // Simple Image & GIF Meme Maker',
     changefreq: 'daily',
@@ -170,9 +170,9 @@ const ALL_SEO_ROUTES = [
   {
     // D-012 (29 Nov 2026): own page again; 5 of the top 16 GSC queries are GIF variants.
     path: '/gif-meme-maker',
-    title: 'GIF Meme Maker: Add Text to Any GIF Online | THE MEMES.net',
+    title: 'Free GIF Meme Maker — Add Text to Any GIF Online | THE MEMES.net',
     description:
-      'Add top and bottom text to any animated GIF. Every frame keeps moving, no sign-up, no app. Download the GIF or share it in seconds.',
+      'Add classic top and bottom meme text to any animated GIF online for free. Every frame stays animated, works on iPhone, Android & desktop — no app or sign-up.',
     h1: 'GIF Meme Maker: Add Text to Any GIF',
     kicker: 'THE MEMES.net // Animated GIF Caption Maker',
     changefreq: 'weekly',
@@ -769,9 +769,9 @@ const ALL_SEO_ROUTES = [
   },
   {
     path: '/fake-teams-zoom-call-screen',
-    title: 'Fake Teams & Zoom-Style Call Screen Prank | THE MEMES.net',
+    title: 'Fake Teams & Zoom Call Screen & Screenshot Prank | THE MEMES.net',
     description:
-      'Open a realistic fake Teams- or Zoom-style standup video call screen with 4 coworkers, live corporate transcript captions, incoming Boss Call ringtone prank, and Wi-Fi freeze button.',
+      'Launch a realistic fake Teams or Zoom video call screen — go fullscreen for an instant boss-key prank or download a clean fake call screenshot (PNG). Free, no download.',
     h1: 'Fake Video Call Screen (Teams & Zoom Style) — Boss Key Meeting Prank',
     kicker: 'Boss Key Panic Suite // Fake Video Call & Incoming Boss Ringer',
     changefreq: 'weekly',

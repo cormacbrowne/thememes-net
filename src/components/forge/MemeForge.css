@@ -822,3 +822,108 @@
   line-height: 1.55;
   color: var(--tm-text-soft);
 }
+
+/* Quick-start template strip on empty editor */
+.tm-forge-empty-col {
+  width: 100%;
+  display: grid;
+  gap: var(--tm-space-3);
+}
+
+.tm-forge-starter-strip {
+  display: grid;
+  gap: var(--tm-space-2);
+  padding: var(--tm-space-2) var(--tm-space-3) var(--tm-space-3);
+  border-radius: var(--tm-radius-card);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-1);
+}
+
+.tm-forge-starter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tm-space-2);
+  font-size: var(--tm-text-xs);
+  font-weight: 700;
+  color: var(--tm-text-dim);
+}
+
+.tm-forge-starter-all {
+  min-height: 36px;
+  padding: 0 var(--tm-space-2);
+  border: none;
+  background: transparent;
+  color: var(--tm-cyan);
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tm-forge-starter-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--tm-space-2);
+}
+
+@media (max-width: 780px) {
+  .tm-forge-starter-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tm-forge-starter-card {
+  display: grid;
+  gap: var(--tm-space-1);
+  padding: var(--tm-space-1);
+  border-radius: var(--tm-radius-btn);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-0);
+  color: var(--tm-text-soft);
+  font-size: var(--tm-text-xs);
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--tm-dur-fast) ease-out;
+}
+
+.tm-forge-starter-card:hover {
+  border-color: var(--tm-cyan);
+  color: var(--tm-text);
+}
+
+.tm-forge-starter-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 86px;
+  object-fit: cover;
+  border-radius: calc(var(--tm-radius-btn) - 2px);
+  display: block;
+}
+
+.tm-forge-starter-card span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Post-download next steps bar */
+.tm-forge-next-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--tm-space-2);
+  margin-top: var(--tm-space-2);
+  padding: var(--tm-space-2) var(--tm-space-3);
+  border-radius: var(--tm-radius-card);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 42%, var(--tm-night-3));
+  background: var(--tm-night-1);
+}
+
+.tm-forge-next-label {
+  font-size: var(--tm-text-sm);
+  font-weight: 800;
+  color: var(--tm-cyan);
+}

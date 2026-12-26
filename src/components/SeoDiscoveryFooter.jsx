@@ -165,6 +165,12 @@ export default function SeoDiscoveryFooter({
                 🎨 Online Meme Generator (Top &amp; Bottom Text)
               </a>
               <a
+                href="/gif-meme-maker"
+                className="tm-seo-link"
+              >
+                🎞️ Free GIF Meme Maker (Add Text to Animated GIFs)
+              </a>
+              <a
                 href="/templates"
                 className="tm-seo-link"
                 onClick={(e) => (onOpenTemplates ? handleSpaLinkClick(e, onOpenTemplates) : undefined)}
@@ -329,7 +335,28 @@ export default function SeoDiscoveryFooter({
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('zoom'))}
               >
-                📹 Fake Microsoft Teams &amp; Zoom Call Screen (Boss Key)
+                📹 Fake Teams &amp; Zoom Call Screen &amp; Screenshot Prank
+              </a>
+              <a
+                href="/fake-cracked-iphone-screen"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('crackphone'))}
+              >
+                📱 Fake Cracked iPhone Screen Prank
+              </a>
+              <a
+                href="/fake-cracked-ipad-screen"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('crackpad'))}
+              >
+                📲 Fake Cracked iPad Screen Prank
+              </a>
+              <a
+                href="/fake-secret-santa-prank"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenPrankDisguise?.('secretsanta'))}
+              >
+                🎅 Office Secret Santa Prank Draw
               </a>
               <a
                 href="/fake-excel-boss-screen"

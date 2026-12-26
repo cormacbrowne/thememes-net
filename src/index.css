@@ -4597,7 +4597,7 @@ html[data-device="iphone-duo"] button {
   .tm-nav-mode-pill,
   .tm-nav-create-btn,
   .tm-nav-compact-btn {
-    padding: 6px 10px;
+    padding: 6px 9px;
   }
   .tm-hud {
     gap: 6px;
@@ -5410,8 +5410,31 @@ a.tm-btn {
   }
 
   .tm-home-feed .tm-quick-upload-bar {
-    padding: 10px 14px;
+    padding: 8px 12px;
+    gap: 10px;
   }
+
+  .tm-home-feed .tm-quick-upload-sub {
+    display: none;
+  }
+
+  .tm-home-feed .tm-quick-upload-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+}
+
+.tm-quick-upload-cta {
+  border-color: var(--tm-cyan);
+  background: color-mix(in srgb, var(--tm-cyan) 12%, var(--tm-night-2));
+  color: var(--tm-cyan-hot);
+  font-weight: 800;
+}
+
+.tm-quick-upload-cta:hover {
+  border-color: var(--tm-cyan-hot);
+  background: color-mix(in srgb, var(--tm-cyan) 20%, var(--tm-night-2));
 }
 
 @media (min-width: 1220px) {

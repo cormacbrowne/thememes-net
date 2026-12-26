@@ -24,12 +24,15 @@ export function buildMemeJsonLd(meme = {}, canonicalUrl, imageUrl) {
   const cat = categoryLabel(meme);
   const isVideo = meme.media_type === 'video';
   const description = memeSeoDescription(meme);
+  const rawVideoUrl = isVideo ? String(meme.image_url || '').trim() : '';
+  const validVideoUrl = /^https:\/\/[^\s"<>]+$/.test(rawVideoUrl) && !rawVideoUrl.includes('..') ? rawVideoUrl : '';
   const media = isVideo
     ? {
         '@type': 'VideoObject',
         name: title,
         description,
         thumbnailUrl: imageUrl,
+        ...(validVideoUrl ? { contentUrl: validVideoUrl } : {}),
         ...(meme.created_at ? { uploadDate: meme.created_at } : {})
       }
     : {

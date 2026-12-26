@@ -36,6 +36,7 @@ import { SITE_URL } from '../utils/shareText.js';
 export default function QuickUploadBar({
   onQuickPublishFile,
   onOpenStudioWithFile,
+  onOpenTemplates,
   onRequireAuth
 }) {
   const formRef = useRef(null);
@@ -319,10 +320,10 @@ export default function QuickUploadBar({
             </span>
             <div>
               <div className="tm-quick-upload-title">
-                Upload an image, GIF or video (up to 30s), add top &amp; bottom meme text
+                Make a meme or GIF — drop, paste (Ctrl+V), or upload
               </div>
               <div className="tm-quick-upload-sub">
-                Drag it here, pick a file or paste with Ctrl+V. Top and bottom text, instant download, share anywhere.
+                Instant top &amp; bottom text, no account needed.
               </div>
             </div>
           </div>
@@ -330,12 +331,23 @@ export default function QuickUploadBar({
           <div className="tm-quick-upload-actions">
             <button
               type="button"
-              className="tm-btn tm-btn-primary"
+              className="tm-btn tm-quick-upload-cta"
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload size={16} strokeWidth={2.25} aria-hidden="true" />
               Upload image / GIF
             </button>
+
+            {onOpenTemplates && (
+              <button
+                type="button"
+                className="tm-btn"
+                onClick={onOpenTemplates}
+                title="Browse blank meme templates"
+              >
+                Templates
+              </button>
+            )}
 
             <button
               type="button"

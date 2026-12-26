@@ -14,6 +14,10 @@
   .tm-daily-hub .tm-battle-hero {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .tm-daily-hub .tm-battle-hero-media {
+    aspect-ratio: 4 / 3;
+  }
 }
 
 /* T-037: on phones the daily cards swipe sideways (battle first, the next card peeks in),
@@ -134,21 +138,24 @@
 }
 
 .tm-daily-guess-title {
-  font-size: 15px;
-  color: #fff;
+  font-size: var(--tm-text-base);
+  color: var(--tm-text);
   line-height: 1.25;
 }
 
 .tm-daily-guess-sub {
-  font-size: 12px;
+  font-size: var(--tm-text-xs);
   color: var(--tm-text-dim);
 }
 
 .tm-daily-guess-cta {
   flex-shrink: 0;
   min-height: 44px;
-  padding: 0 14px;
-  font-size: 13px;
+  padding: 0 var(--tm-space-3);
+  border: 1px solid var(--tm-cyan);
+  background: color-mix(in srgb, var(--tm-cyan) 10%, var(--tm-night-1));
+  color: var(--tm-cyan-hot);
+  font-size: var(--tm-text-sm);
 }
 
 /* T-057: Christmas card tile (pink, the cards page colour; amber stays for money) */

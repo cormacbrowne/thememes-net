@@ -38,6 +38,26 @@ export const SEO_ROUTE_FAQ = {
     { q: 'What kind of programming memes are here?', a: 'Developer life: production deploys on a Friday, merge conflicts, CSS centring, dependency trees and too many open tabs.' },
     { q: 'Can I share programming memes to Slack or Teams?', a: 'Yes. Every meme has its own link, and downloads are PNGs you can paste into any chat.' }
   ],
+  ['/gif-meme-maker']: [
+    { q: 'How do I add text to a GIF online?', a: 'Upload, drop, or paste (Ctrl+V) an animated GIF into the GIF Meme Maker, type your top and bottom captions, and hit Download. Every frame stays animated right in your browser.' },
+    { q: 'Does the GIF stay animated on iPhone and Android?', a: 'Yes. Captions are burned into every frame client-side in your browser, so the downloaded GIF plays smoothly on iPhone, Android, Discord, WhatsApp and desktop.' },
+    { q: 'Is the GIF meme maker free and is there a file limit?', a: 'Yes, it is free with no account needed to make and download GIFs (downloads carry a small www.thememes.net watermark). GIFs posted to the community feed must be under 8 MB.' }
+  ],
+  ['/fake-teams-zoom-call-screen']: [
+    { q: 'Can I download a fake call screenshot?', a: 'Yes. Tap Save Screenshot (PNG) in the call header bar to save a clean 1280×720 fake video call screenshot directly to your device.' },
+    { q: 'How do I go fullscreen and exit the prank?', a: 'Press F11 or click Fullscreen, then Hide Bar for an edge-to-edge call screen. Press Esc or tap Coast is Clear anytime to return immediately.' },
+    { q: 'Can I switch between Team Call and Video Meeting styles?', a: 'Yes. Use the style toggle button in the top call bar to switch between dark slate Team Call and navy Video Meeting layouts, or trigger an incoming Boss Call ringtone.' }
+  ],
+  ['/meme-soundboard']: [
+    { q: 'Which meme sound effects are on the soundboard?', a: 'All 16 pads are built in: Vine Boom 808 Drop, Triple Airhorn, Clown Honk, Cartoon Spring Boing, Whoopee Cushion, Sad Trombone, Anime Impact, Coin Jackpot, Dank Police Siren, Rubber Duck Army, World’s Smallest Violin, Emotional Damage Gong, Falling Metal Pipe Clang, Cartoon Run Bongos, UFO Brain-Ray and Retro OS Crash.' },
+    { q: 'Does the meme soundboard work on iPhone with silent mode on?', a: 'Yes. Every sound is synthesized live with Web Audio and unlocks cleanly on iOS Safari after your first tap, with zero slow MP3 downloads.' },
+    { q: 'Is the soundboard free to use?', a: 'Yes. Tap any pad instantly in your browser on phone, tablet or desktop — no download, app or account required.' }
+  ],
+  ['/games/guess-the-meme']: [
+    { q: 'How does Guess the Meme Daily work?', a: 'Each daily puzzle gives you five classic pixelated meme formats. Pick from four choices while the image is still blurry for up to 100 points per round, or sharpen the image for extra clues.' },
+    { q: 'Can I share my daily score and keep a streak?', a: 'Yes. Finishing all five memes saves your daily streak on your device and unlocks a spoiler-free emoji score grid to share with friends.' },
+    { q: 'Is Guess the Meme free with no sign-up?', a: 'Yes. Everyone gets the same daily puzzle with zero cost, downloads or login required, plus endless practice rounds anytime.' }
+  ],
   ['/memes/christmas']: CHRISTMAS_FAQ,
   ['/cards/christmas']: CARDS_FAQ
 };

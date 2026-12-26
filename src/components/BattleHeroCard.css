@@ -380,3 +380,22 @@
 .tm-battle-hero-nudge {
   margin: var(--tm-space-1) 0 0;
 }
+
+@media (max-width: 860px) {
+  .tm-battle-hero-media {
+    aspect-ratio: 16 / 9;
+    max-height: 185px;
+  }
+
+  .tm-battle-hero-media img {
+    object-position: center 18%;
+  }
+
+  .tm-battle-hero-body {
+    padding: var(--tm-space-2) var(--tm-space-3);
+  }
+
+  .tm-battle-hero-quickvote {
+    padding: var(--tm-space-2);
+  }
+}

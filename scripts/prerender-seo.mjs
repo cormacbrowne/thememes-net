@@ -141,6 +141,58 @@ function buildPrerenderMainHtml(route) {
         <h2 style="font-size:20px;margin:0 0 6px;color:#ffb800;">Meme generator FAQ</h2>
         ${faqHtml}
       </section>`;
+  } else if (route.path === '/gif-meme-maker') {
+    const gifTplCards = MEME_GENERATOR_HUB_TEMPLATES.slice(0, 6)
+      .map(
+        (t, idx) => `
+          <a href="${escapeHtml(t.path)}" style="display:block;background:#110d22;border:1px solid #2c2452;border-radius:12px;overflow:hidden;color:inherit;text-decoration:none;">
+            <img src="${escapeHtml(t.thumb)}" alt="${escapeHtml(t.name)} meme template" width="360" height="360" loading="${idx < 4 ? 'eager' : 'lazy'}" style="display:block;width:100%;height:auto;aspect-ratio:1/1;background:#07060f;" />
+            <span style="display:block;padding:8px 10px;font-size:14px;color:#fff;font-weight:700;">${escapeHtml(templateSearchName(t.name))} meme template</span>
+          </a>`
+      )
+      .join('');
+    showcaseHtml = `
+      <section aria-label="How GIF captioning works" style="margin-top:24px;">
+        <h2 style="font-size:20px;margin:0 0 12px;color:#ffb800;">How GIF captioning works</h2>
+        <ol style="margin:0 0 16px;padding-left:20px;line-height:1.7;color:#cbd5e1;font-size:16px;">
+          <li>Upload, drop, or paste (Ctrl+V) any animated GIF from your phone or computer.</li>
+          <li>Type classic top and bottom meme text — pick Impact or Clean style, resize, or tap AI for a punchline.</li>
+          <li>Download or share: captions are burned into every frame right in your browser so the GIF stays animated.</li>
+        </ol>
+        <p style="margin:0 0 18px;"><a href="${MEME_GENERATOR_PATH}" style="color:#19f0ff;font-weight:700;text-decoration:none;">Open the full Meme Generator →</a> · <a href="${TEMPLATES_INDEX_PATH}" style="color:#19f0ff;font-weight:700;text-decoration:none;">Browse all ${MEME_TEMPLATES.length} meme templates →</a></p>
+        <h2 style="font-size:20px;margin:0 0 14px;color:#ffb800;">Popular meme templates</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;">${gifTplCards}</div>
+      </section>`;
+  } else if (route.path === '/meme-soundboard') {
+    const pads = [
+      'Vine Boom 808 Drop',
+      'Triple Airhorn',
+      'Clown Honk',
+      'Cartoon Spring Boing',
+      'Whoopee Cushion',
+      'Sad Trombone',
+      'Anime Impact',
+      'Coin Jackpot',
+      'Dank Police Siren',
+      'Rubber Duck Army',
+      'World’s Smallest Violin',
+      'Emotional Damage Gong',
+      'Falling Metal Pipe Clang',
+      'Cartoon Run Bongos',
+      'UFO Brain-Ray',
+      'Retro OS Crash'
+    ];
+    const padCards = pads
+      .map(
+        (name) => `
+          <div style="background:#110d22;border:1px solid #2c2452;border-radius:12px;padding:12px 14px;color:#fff;font-size:14px;font-weight:700;">🔊 ${escapeHtml(name)}</div>`
+      )
+      .join('');
+    showcaseHtml = `
+      <section aria-label="16 Meme Soundboard Pads" style="margin-top:24px;">
+        <h2 style="font-size:20px;margin:0 0 14px;color:#ffb800;">All 16 Built-In Meme Sound Effects</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">${padCards}</div>
+      </section>`;
   } else if (route.path === '/' || route.path === '/reels') {
     // Reels: two from each category, so it isn't the home page's list again.
     const topPreviewMemes =
@@ -241,8 +293,8 @@ function bootSplashHtml() {
   const signSvg = buildChromeSignSvg({ uid: 'tmboot', showFlow: true });
   return `<style>
 @font-face{font-family:'TM Logo';font-style:normal;font-weight:400 900;font-display:block;src:url('/fonts/orbitron-latin-wght.woff2') format('woff2')}
-.tm-boot{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:radial-gradient(70% 50% at 50% 42%,rgba(255,46,136,.12),transparent 70%),#07060f}
-.tm-boot svg{width:min(480px,88vw);height:auto;overflow:visible}
+.tm-boot{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px 18px 8px;background:radial-gradient(70% 50% at 50% 42%,rgba(255,46,136,.12),transparent 70%),#07060f}
+.tm-boot svg{width:min(240px,56vw);height:auto;overflow:visible}
 .tm-boot .tm-chrome-sheen{animation:tmBootSheen 4.8s ease-in-out infinite}
 .tm-boot .tm-chrome-star-1{transform-origin:122px 76px;animation:tmBootTwinkle 2.8s ease-in-out infinite}
 .tm-boot .tm-chrome-star-2{transform-origin:558px 80px;animation:tmBootTwinkle 3.4s ease-in-out 1.1s infinite}

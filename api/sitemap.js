@@ -1,8 +1,6 @@
 import process from 'node:process';
 import { SEO_ROUTES, SITE_ORIGIN } from '../src/data/seoRoutes.js';
-import { STARTER_MEMES } from '../src/data/starterMemes.js';
 import { MEME_TEMPLATES, TEMPLATES_INDEX_PATH } from '../src/data/memeTemplates.js';
-import { extractUniqueCreatorHandles } from '../src/utils/creatorProfiles.js';
 import { memePath } from '../src/utils/memeSeo.js';
 import { christmasGalleryUpTo } from '../src/data/christmasGallery.js';
 
@@ -15,7 +13,7 @@ function escapeXml(value = '') {
     .replaceAll("'", '&#39;');
 }
 
-async function fetchLiveMemeEntries(limit = 500) {
+async function fetchLiveMemeEntries(limit = 40) {
   const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
   const supabaseKey =
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
@@ -24,7 +22,7 @@ async function fetchLiveMemeEntries(limit = 500) {
   if (!supabaseUrl || !supabaseKey) return [];
 
   try {
-    const endpoint = `${supabaseUrl.replace(/\/+$/, '')}/rest/v1/memes?status=eq.approved&select=id,created_at,score,title,author_name,image_url,poster_url,media_type&order=score.desc&limit=${limit}`;
+    const endpoint = `${supabaseUrl.replace(/\/+$/, '')}/rest/v1/memes?status=eq.approved&select=id,created_at,score,title,author_name,image_url,poster_url,media_type&order=score.desc,created_at.desc&limit=${limit}`;
     const res = await fetch(endpoint, {
       headers: {
         apikey: supabaseKey,
@@ -67,8 +65,8 @@ async function fetchBattleEntries(limit = 100) {
 
 export default async function handler(req, res) {
   const [liveRows, battleRows] = await Promise.all([
-    fetchLiveMemeEntries(200), // T-056: fewer UGC URLs so Google spends crawl on tool, template and game pages
-    fetchBattleEntries(14)
+    fetchLiveMemeEntries(40), // Concentrate crawl budget on tool, template, game, and top UGC pages
+    fetchBattleEntries(1) // Only the latest active battle; older winners live on /hall-of-fame
   ]);
   // Google only trusts <lastmod> when it is accurate, so never stamp "today" on everything:
   // memes use their own date, the home feed uses the newest meme's date, other pages omit it.
@@ -142,31 +140,25 @@ export default async function handler(req, res) {
   </url>`);
   }
 
-  for (const seed of STARTER_MEMES) {
-    const idStr = String(seed.id);
-    if (seenIds.has(idStr)) continue;
-    seenIds.add(idStr);
-    memeUrlXml.push(`  <url>
-    <loc>${escapeXml(`${SITE_ORIGIN}/m/${encodeURIComponent(idStr)}`)}</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>${imageTag(seed)}
-  </url>`);
-  }
-
-  // Creator pages: the starter account plus everyone with an approved meme.
-  const handles = new Map();
-  for (const c of extractUniqueCreatorHandles(STARTER_MEMES)) handles.set(c.handle.toLowerCase(), c.handle);
+  // Creator pages: only include active live creators with at least 3 approved memes.
+  const handleCounts = new Map();
+  const handleDisplay = new Map();
   for (const row of liveRows) {
     const h = String(row?.author_name || '').trim();
-    if (/^[a-zA-Z0-9_-]{2,32}$/.test(h) && !handles.has(h.toLowerCase())) handles.set(h.toLowerCase(), h);
+    if (!/^[a-zA-Z0-9_-]{2,32}$/.test(h)) continue;
+    const key = h.toLowerCase();
+    handleCounts.set(key, (handleCounts.get(key) || 0) + 1);
+    if (!handleDisplay.has(key)) handleDisplay.set(key, h);
   }
-  const creatorUrlsXml = [...handles.values()].map(
-    (handle) => `  <url>
-    <loc>${escapeXml(`${SITE_ORIGIN}/u/${encodeURIComponent(handle.toLowerCase())}`)}</loc>
+  const creatorUrlsXml = [...handleCounts.entries()]
+    .filter(([, count]) => count >= 3)
+    .map(
+      ([key]) => `  <url>
+    <loc>${escapeXml(`${SITE_ORIGIN}/u/${encodeURIComponent(key)}`)}</loc>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`
-  );
+    );
 
   const battleUrlsXml = battleRows
     .filter((b) => b?.id)

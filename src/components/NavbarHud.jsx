@@ -180,17 +180,19 @@ export default function NavbarHud({
           </button>
 
           {/* 1.9 DAILY STREAK PILL */}
-          <button
-            type="button"
-            className="tm-streak-pill"
-            data-testid="navbar-streak-pill"
-            onClick={onOpenRewards}
-            title={`Daily activity streak: ${streakDays} day${streakDays === 1 ? '' : 's'} (${streakFreezeAvailable ? 'Weekly Streak Freeze ready ❄️' : 'Weekly Streak Freeze used this week'})`}
-            aria-label={`Daily activity streak: ${streakDays} days`}
-          >
-            <span aria-hidden="true">🔥</span>
-            {streakDays > 0 && <span>{streakDays}</span>}
-          </button>
+          {(user || streakDays > 0) && (
+            <button
+              type="button"
+              className="tm-streak-pill"
+              data-testid="navbar-streak-pill"
+              onClick={onOpenRewards}
+              title={`Daily activity streak: ${streakDays} day${streakDays === 1 ? '' : 's'} (${streakFreezeAvailable ? 'Weekly Streak Freeze ready ❄️' : 'Weekly Streak Freeze used this week'})`}
+              aria-label={`Daily activity streak: ${streakDays} days`}
+            >
+              <span aria-hidden="true">🔥</span>
+              {streakDays > 0 && <span>{streakDays}</span>}
+            </button>
+          )}
 
           {/* 2. UNIFIED MEMEDOLLARZ & MEMECENTZ WALLET PILL */}
           <Wallet
@@ -212,7 +214,7 @@ export default function NavbarHud({
                 : `MemeDollarz Wallet & Vault: ${formatMoney(tokens, { centz: memeCentz, zero: 'balance' })} (Lv.${currentRank?.level || 1} • Max ${formatMoney(ARCADE_ECONOMY_RULES.MAX_DAILY_EARNED_TOKENS)}/day)`
             }
             badge={
-              (unclaimedRewardsCount > 0 || reactorReadyTokens > 0) && (
+              ((user && unclaimedRewardsCount > 0) || reactorReadyTokens > 0) && (
                 <span className="tm-reward-alert-dot">
                   {reactorReadyTokens > 0 ? `+${formatMoney(reactorReadyTokens)}` : unclaimedRewardsCount}
                 </span>

@@ -29,9 +29,9 @@ import {
   canvasToCompressedBlob,
   makePoster
 } from '../../utils/mediaPipeline';
-import { MEME_GENERATOR_FAQ } from '../../utils/templateSeo.js';
+import { MEME_GENERATOR_FAQ, MEME_GENERATOR_HUB_TEMPLATES } from '../../utils/templateSeo.js';
 import { VIRAL_CAPTIONS } from '../../data/starterMemes';
-import { getTemplateById, getTemplateBySlug, templateTextLayers } from '../../data/memeTemplates';
+import { getTemplateById, getTemplateBySlug, templateTextLayers, MEME_TEMPLATES } from '../../data/memeTemplates';
 import {
   publishErrorMessage,
   CHECKING_MESSAGE,
@@ -224,6 +224,7 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
   const [imageVersion, setImageVersion] = useState(0);
   const [images, setImages] = useState(() => new Map());
   const [template, setTemplate] = useState(null);
+  const [justDownloaded, setJustDownloaded] = useState(false);
   const inFlightRef = useRef(new Set());
   const fileRef = useRef(null);
   const stickerRef = useRef(null);
@@ -243,6 +244,7 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
       setError(res.error);
       setStatus(res.tip);
       setTemplate(res.template || null);
+      setJustDownloaded(false);
       const firstText = res.doc?.layers?.find((l) => l.type === 'text');
       if (firstText) setSelectedId(firstText.id);
       const saved = await loadDraft();
@@ -302,6 +304,7 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
       }
       setError('');
       setStatus(v.tip || '');
+      setJustDownloaded(false);
       sfx.playMutate();
       if (v.kind === 'image') {
         const src = URL.createObjectURL(file);
@@ -472,6 +475,7 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
             ? '✅ Animated GIF downloaded with captions & www.thememes.net watermark!'
             : '✅ Meme downloaded with www.thememes.net watermark!'
         );
+        setJustDownloaded(true);
         sfx.playPop(2);
       } else if (doc.base?.url) {
         window.open(doc.base.url, '_blank', 'noopener');
@@ -762,6 +766,36 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
     [activePanel, removeSelected, handleRandomizeCaption, applyCaption, onRequireAuth, onBrowseTemplates, template]
   );
 
+  const handleLoadStarterTemplate = useCallback(
+    (slug) => {
+      const tpl = getTemplateBySlug(slug);
+      if (!tpl) return;
+      setError('');
+      setJustDownloaded(false);
+      setTemplate(tpl);
+      setCategory(tpl.category || 'dank');
+      setTitle('');
+      setStatus(`🖼️ ${tpl.name}: type in the boxes, or let the AI Caption Writer fill them in!`);
+      reset(
+        makeDoc({
+          panels: [{ src: tpl.image }],
+          layers: templateTextLayers(tpl, makeTextLayer, [])
+        })
+      );
+      sfx.playPop?.(2);
+    },
+    [reset]
+  );
+
+  const handleClearEditor = useCallback(() => {
+    setError('');
+    setStatus('');
+    setTitle('');
+    setTemplate(null);
+    setJustDownloaded(false);
+    reset(makeDoc());
+  }, [reset]);
+
   const handleDropFile = (e) => {
     e.preventDefault();
     const f = e.dataTransfer?.files?.[0];
@@ -851,27 +885,68 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
         <div className="tm-forge-body">
           <div className="tm-forge-main">
             {!hasMedia ? (
-              <div
-                className="tm-forge-upload-hub"
-                role="button"
-                tabIndex={0}
-                onClick={() => fileRef.current?.click()}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    fileRef.current?.click();
-                  }
-                }}
-              >
-                <span style={{ fontSize: 34 }}>📸</span>
-                <strong className="tm-forge-upload-title">Upload, Drop, or Paste an Image or GIF</strong>
-                <span className="tm-forge-upload-sub">
-                  Add classic Top &amp; Bottom meme text in seconds — shares &amp; downloads stamp a clean{' '}
-                  <code>www.thememes.net</code> watermark.
-                </span>
-                <button type="button" className="tm-btn tm-btn-primary">
-                  Choose Image / GIF
-                </button>
+              <div className="tm-forge-empty-col">
+                <div
+                  className="tm-forge-upload-hub"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => fileRef.current?.click()}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      fileRef.current?.click();
+                    }
+                  }}
+                >
+                  <span style={{ fontSize: 34 }}>📸</span>
+                  <strong className="tm-forge-upload-title">Upload, Drop, or Paste an Image or GIF</strong>
+                  <span className="tm-forge-upload-sub">
+                    Add classic Top &amp; Bottom meme text in seconds — shares &amp; downloads stamp a clean{' '}
+                    <code>www.thememes.net</code> watermark.
+                  </span>
+                  <button type="button" className="tm-btn tm-btn-primary">
+                    Choose Image / GIF
+                  </button>
+                </div>
+                <div className="tm-forge-starter-strip" aria-label="Quick-start meme templates">
+                  <div className="tm-forge-starter-head">
+                    <span>Or start with a popular template:</span>
+                    {onBrowseTemplates && (
+                      <button
+                        type="button"
+                        className="tm-forge-starter-all"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onBrowseTemplates();
+                        }}
+                      >
+                        All {MEME_TEMPLATES.length} templates →
+                      </button>
+                    )}
+                  </div>
+                  <div className="tm-forge-starter-grid">
+                    {MEME_GENERATOR_HUB_TEMPLATES.slice(0, 6).map((tpl) => (
+                      <button
+                        key={tpl.slug}
+                        type="button"
+                        className="tm-forge-starter-card"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleLoadStarterTemplate(tpl.slug);
+                        }}
+                      >
+                        <img
+                          src={tpl.thumb}
+                          alt={`${tpl.name} meme template`}
+                          width="120"
+                          height="120"
+                          loading="lazy"
+                        />
+                        <span>{tpl.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             ) : (
               <ForgeStage
@@ -900,6 +975,35 @@ export default function MemeForge({ intent, user, onClose, onPublish, onRequireA
                     <a href={APPEAL_PATH}>Appeal</a>
                   </>
                 )}
+              </div>
+            )}
+            {justDownloaded && hasMedia && (
+              <div className="tm-forge-next-bar" role="region" aria-label="Next steps after download">
+                <span className="tm-forge-next-label">Saved! What next?</span>
+                <button
+                  type="button"
+                  className="tm-btn tm-btn-primary"
+                  disabled={busy}
+                  onClick={handlePublish}
+                >
+                  🚀 Post to Feed
+                </button>
+                {onBrowseTemplates && (
+                  <button
+                    type="button"
+                    className="tm-btn"
+                    onClick={onBrowseTemplates}
+                  >
+                    🖼️ Try Another Template
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="tm-btn"
+                  onClick={handleClearEditor}
+                >
+                  ✕ Clear / New
+                </button>
               </div>
             )}
             {showAgeGate && (

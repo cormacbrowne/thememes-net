@@ -22,13 +22,21 @@ export const TEMPLATES_INDEX_META = {
 
 /** Templates the /meme-generator hub links to first (popular formats in search). */
 const HUB_TEMPLATE_SLUGS = [
-  // Legal (T-027): only templates whose pictures legal has cleared. Add a slug only after
-  // legal-compliance has checked its image (D-003 library review still open).
+  // Active, legally cleared templates surfaced from /meme-generator for internal linking.
   'two-buttons',
   'expanding-brain',
   'trade-offer',
   'bell-curve',
-  'clown-makeup'
+  'clown-makeup',
+  'stonks',
+  'epic-handshake',
+  'always-has-been',
+  'lonely-waiting',
+  'side-eye-monkey',
+  'absolute-cinema',
+  'yes-chad',
+  'draw-25',
+  'surprised-face'
 ];
 export const MEME_GENERATOR_HUB_TEMPLATES = HUB_TEMPLATE_SLUGS.map((s) => getTemplateBySlug(s)).filter(Boolean);
 

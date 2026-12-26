@@ -123,6 +123,7 @@ export default function BossKeyOverlay({
   const [incomingBossCall, setIncomingBossCall] = useState(false);
   const [callReplyToast, setCallReplyToast] = useState('');
   const [copiedPrankLink, setCopiedPrankLink] = useState(false);
+  const [savedCallShot, setSavedCallShot] = useState(false);
   const [aiMessages, setAiMessages] = useState([AI_COPILOT_MEMOS[0]]);
   const [bsodPct, setBsodPct] = useState(42);
   const [santaRedraws, setSantaRedraws] = useState(0);
@@ -170,6 +171,119 @@ export default function BossKeyOverlay({
     if (nextId === 'bsod') sfx.playXpCrash();
     if (nextId === 'secretsanta') sfx.playJingleBells();
     if (onDisguiseChange) onDisguiseChange(nextId);
+  };
+
+  const handleDownloadCallScreenshot = () => {
+    if (typeof document === 'undefined') return;
+    const isTeams = meetingApp === 'teams';
+    const canvas = document.createElement('canvas');
+    canvas.width = 1280;
+    canvas.height = 720;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Background
+    ctx.fillStyle = isTeams ? '#141418' : '#0f172a';
+    ctx.fillRect(0, 0, 1280, 720);
+
+    // Top call header bar
+    ctx.fillStyle = isTeams ? '#29293a' : '#1e293b';
+    ctx.fillRect(24, 20, 1232, 54);
+    ctx.strokeStyle = isTeams ? '#6d4fc2' : '#2563eb';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 20, 1232, 54);
+
+    // Badge pill
+    ctx.fillStyle = isTeams ? '#6d4fc2' : '#2d8cff';
+    ctx.fillRect(42, 34, isTeams ? 104 : 138, 26);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+    ctx.fillText(isTeams ? 'Team Call' : 'Video Meeting', 54, 52);
+
+    ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText('● REC 00:42:19 · Q4 Architecture & Budget Alignment (4)', isTeams ? 166 : 200, 53);
+
+    // 4 participant tiles (2x2)
+    const tiles = [
+      { name: 'Sarah Jenkins (VP of Synergy)', status: '● Speaking...', initials: 'SJ', bg: '#1e3a8a', speaking: true },
+      { name: 'Dave (Compliance & Legal)', status: 'Muted', initials: 'DC', bg: '#334155', speaking: false },
+      { name: 'Kevin (Principal Architect)', status: 'Sharing Screen', initials: 'KP', bg: '#1e293b', speaking: false },
+      {
+        name: 'You (Senior IC)',
+        status: webcamFrozen ? 'Reconnecting (Poor Bandwidth...)' : 'Muted • Camera Off',
+        initials: 'ME',
+        bg: webcamFrozen ? '#7c2d12' : '#064e3b',
+        speaking: false
+      }
+    ];
+
+    const tileW = 606;
+    const tileH = 240;
+    tiles.forEach((tile, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const x = 24 + col * (tileW + 20);
+      const y = 92 + row * (tileH + 18);
+
+      ctx.fillStyle = tile.bg;
+      ctx.fillRect(x, y, tileW, tileH);
+      ctx.strokeStyle = tile.speaking ? (isTeams ? '#8b6ff0' : '#38bdf8') : 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = tile.speaking ? 3 : 1;
+      ctx.strokeRect(x, y, tileW, tileH);
+
+      // Avatar circle
+      ctx.beginPath();
+      ctx.arc(x + tileW / 2, y + tileH / 2 - 14, 42, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.32)';
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(tile.initials, x + tileW / 2, y + tileH / 2 - 4);
+      ctx.textAlign = 'left';
+
+      // Name pill at bottom-left
+      ctx.fillStyle = 'rgba(0,0,0,0.52)';
+      ctx.fillRect(x + 12, y + tileH - 44, tileW - 24, 32);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 14px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`${tile.name}  —  ${tile.status}`, x + 22, y + tileH - 23);
+    });
+
+    // Live caption bar
+    ctx.fillStyle = 'rgba(0,0,0,0.62)';
+    ctx.fillRect(24, 608, 1232, 46);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'italic 16px system-ui, -apple-system, sans-serif';
+    const caption = `CC: ${String(activeBuzzword || BUZZWORD_EXCUSES[0]).slice(0, 118)}`;
+    ctx.fillText(caption, 42, 637);
+
+    // Bottom meeting controls strip
+    ctx.fillStyle = isTeams ? '#1f1f2c' : '#111827';
+    ctx.fillRect(0, 670, 1280, 50);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(1080, 680, 176, 30);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Leave Meeting', 1122, 700);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('Mic Off   ·   Camera Off   ·   Share Screen   ·   Participants (4)   ·   Live Captions ON', 40, 700);
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fake-call-screenshot.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      sfx.playPop?.(2);
+      setSavedCallShot(true);
+      setTimeout(() => setSavedCallShot(false), 2200);
+    }, 'image/png');
   };
 
   const handleToggleFullscreen = () => {
@@ -529,7 +643,13 @@ export default function BossKeyOverlay({
       {showFullscreenTip && !toolbarHidden && (
         <div className="tm-boss-prank-tip">
           <span>
-            💡 <strong>Fullscreen Prank Tip:</strong> Press <strong>F11</strong> (or <strong>Ctrl+Cmd+F</strong> on Mac) or tap <strong>⛶ F11 Fullscreen</strong> + <strong>👁️ Hide Bar</strong> for an authentic edge-to-edge screen. Click anywhere to advance %, or press <strong>Esc</strong> to exit to THE MEMES.net.
+            💡 <strong>Fullscreen Prank Tip:</strong> Press <strong>F11</strong> (or <strong>Ctrl+Cmd+F</strong> on Mac) or tap <strong>⛶ F11 Fullscreen</strong> + <strong>👁️ Hide Bar</strong> for an authentic edge-to-edge screen.{' '}
+            {disguise === 'update' || disguise === 'bsod'
+              ? 'Click anywhere to advance %, or press '
+              : disguise === 'zoom'
+              ? 'Switch call styles, trigger an incoming boss call, or save a PNG screenshot. Press '
+              : 'Press '}
+            <strong>Esc</strong> to exit to THE MEMES.net.
           </span>
           <div className="tm-boss-prank-tip-actions">
             <button
@@ -741,7 +861,23 @@ export default function BossKeyOverlay({
               </span>
               <span>🔴 REC 00:42:19 · Q4 Architecture &amp; Budget Alignment (4)</span>
             </div>
-            <div style={{ display: 'flex', gap: '6px' }}>
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={handleDownloadCallScreenshot}
+                style={{
+                  background: 'rgba(255,255,255,0.16)',
+                  color: '#fff',
+                  border: '1px solid rgba(255,255,255,0.28)',
+                  padding: '4px 10px',
+                  borderRadius: '6px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                {savedCallShot ? '✅ Screenshot Saved!' : '📸 Save Screenshot (PNG)'}
+              </button>
               <button
                 type="button"
                 onClick={() => setMeetingApp((app) => (app === 'teams' ? 'zoom' : 'teams'))}

@@ -6,8 +6,8 @@
 // ==========================================
 
 export const SOCIAL_LINKS = {
-  tiktok: '',
-  instagram: '',
+  tiktok: 'https://www.tiktok.com/@thememes_net',
+  instagram: 'https://www.instagram.com/thememes_net/',
   x: '',
   youtube: '',
   discord: ''

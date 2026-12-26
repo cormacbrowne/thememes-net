@@ -359,13 +359,19 @@ export default async function handler(req, res) {
     );
 
     const catSlug = CATEGORY_ID_TO_SLUG[String(meme.category || '').toLowerCase()] || '';
+    const isVideoMeme = meme.media_type === 'video';
+    const videoSrc = isVideoMeme ? toAbsoluteUrl(meme.image_url) : '';
+    const hasSafeVideo = isVideoMeme && videoSrc && videoSrc !== DEFAULT_OG_IMAGE;
+    const mediaMarkup = hasSafeVideo
+      ? `<video controls playsinline preload="metadata" poster="${safeImg}" style="max-width:100%;height:auto;border-radius:12px;display:block;margin-bottom:16px;"><source src="${escapeHtml(videoSrc)}" type="video/mp4" /></video>`
+      : `<img src="${safeImg}" alt="${escapeHtml(/^seed-/i.test(String(meme.id)) || memeUsesAiPicture(meme) ? `${meme.title || 'Meme'} (AI-generated image)` : meme.title || 'Meme')}" style="max-width:100%;height:auto;border-radius:12px;display:block;margin-bottom:16px;" />`;
     const articleMarkup = `<main class="tm-seo-prerender" data-meme-id="${escapeHtml(String(meme.id))}" style="min-height:100vh;background:#070810;color:#f8fafc;padding:32px 18px 64px;font-family:system-ui,-apple-system,sans-serif;"><article style="max-width:720px;margin:0 auto;"><h1 style="margin:0 0 12px;font-size:28px;">${escapeHtml(meme.title || 'Meme')}</h1><p style="color:#94a3b8;margin:0 0 16px;">By <a href="/u/${escapeHtml(encodeURIComponent(String(meme.author_name || 'Anon').toLowerCase()))}" style="color:#00f5ff;">@${escapeHtml(meme.author_name || 'Anon')}</a> · ${
       catSlug
         ? `<a href="/memes/${catSlug}" style="color:#00f5ff;">#${escapeHtml(meme.category)} memes</a>`
         : `#${escapeHtml(meme.category || 'meme')}`
     } · Score ${Number(meme.score || 1)}${
       meme.created_at ? ` · <time datetime="${escapeHtml(meme.created_at)}">${escapeHtml(String(meme.created_at).slice(0, 10))}</time>` : ''
-    }</p><img src="${safeImg}" alt="${escapeHtml(/^seed-/i.test(String(meme.id)) || memeUsesAiPicture(meme) ? `${meme.title || 'Meme'} (AI-generated image)` : meme.title || 'Meme')}" style="max-width:100%;height:auto;border-radius:12px;display:block;margin-bottom:16px;" />${
+    }</p>${mediaMarkup}${
       /^seed-/i.test(String(meme.id)) || memeUsesAiPicture(meme)
         ? '<p style="margin:-10px 0 16px;color:#94a3b8;font-size:12px;">AI-generated image</p>'
         : ''

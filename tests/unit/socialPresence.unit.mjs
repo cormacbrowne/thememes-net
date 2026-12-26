@@ -17,9 +17,19 @@ test('SOCIAL_LINKS config hides empty URLs and validates https URLs across all 5
     ['tiktok', 'instagram', 'x', 'youtube', 'discord']
   );
 
-  // Default empty config hides everything
-  assert.deepEqual(getActiveSocialLinks(SOCIAL_LINKS), []);
-  assert.deepEqual(socialSameAs(SOCIAL_LINKS), []);
+  // Empty config hides everything
+  assert.deepEqual(getActiveSocialLinks({ tiktok: '', instagram: '', x: '', youtube: '', discord: '' }), []);
+  assert.deepEqual(socialSameAs({ tiktok: '', instagram: '', x: '', youtube: '', discord: '' }), []);
+
+  // Live configured brand accounts
+  assert.deepEqual(
+    getActiveSocialLinks(SOCIAL_LINKS).map((item) => item.id),
+    ['tiktok', 'instagram']
+  );
+  assert.deepEqual(socialSameAs(SOCIAL_LINKS), [
+    'https://www.tiktok.com/@thememes_net',
+    'https://www.instagram.com/thememes_net/'
+  ]);
 
   const configured = getActiveSocialLinks({
     tiktok: 'https://www.tiktok.com/@thememesnet',

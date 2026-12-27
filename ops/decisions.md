@@ -185,7 +185,7 @@ Cormac: "yes, turn on global leaderboards of course!" Production migration `2026
 
 ## D-021: Six winter wish-list calls (Cormac, 16 Dec 2026)
 Cormac said yes to all six recommendations from the 15 Dec notes ("1 yes", then "2 yes … 6 yes!"):
-1. **Air-walk GIF in the feed:** posted once as a MemeBot house meme on 27 Dec (start of New Year week; scheduled task trig_017cFm1ANiaQkyf1LtML4gJ7). Image is `/seed/meme-airwalk-2026.gif`, drawn in code, so no AI label.
+1. **Air-walk GIF in the feed:** posted once as a MemeBot house meme on 27 Dec (start of New Year week; scheduled task trig_017cFm1ANiaQkyf1LtML4gJ7). Image is `/seed/meme-airwalk-2026.gif`, drawn in code, so no AI label. **Posted 27 Dec 2026:** meme id `c7fdcb35-2800-445f-aca6-75e72ace85f3`, shows in the hot feed and Relatable.
 2. **Craps:** MemeDollarz play-money only, payouts through `validateStakedGamePayout`, and legal-compliance signs off before it goes live.
 3. **Time capsule:** client-only. The photo stays on the player's device and is never uploaded.
 4. **No drinking games:** under-18s use the site, so build an alcohol-free student party pack instead.

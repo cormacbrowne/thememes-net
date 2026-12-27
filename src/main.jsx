@@ -30,6 +30,8 @@ const YearInMemesPage = lazy(() => import('./components/YearInMemesPage.jsx'))
 const ChristmasMemesPage = lazy(() => import('./components/ChristmasMemesPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
 const XmasCardsPage = lazy(() => import('./components/XmasCardsPage.jsx'))
+// eslint-disable-next-line react-refresh/only-export-components
+const TimeCapsulePage = lazy(() => import('./components/TimeCapsule2026.jsx'))
 // Card links (/c/<code>) carry the card text, so analytics only ever sees /c/:id.
 // Card ids and Dyno Duel share links (?car=) never reach analytics.
 const redactCardUrl = (e) => ({
@@ -48,6 +50,7 @@ const isHouseAdminRoute = /^\/admin\/house\/?$/i.test(pathname)
 const isLegalRoute = /^\/(?:rules|terms|privacy|takedown|contact)\/?$/i.test(pathname)
 const isHallOfFameRoute = /^\/hall-of-fame\/?$/i.test(pathname)
 const isYearInMemesRoute = /^\/year-in-memes\/?$/i.test(pathname)
+const isTimeCapsuleRoute = /^\/time-capsule\/?$/i.test(pathname)
 const isChristmasRoute = /^\/memes\/christmas\/?$/i.test(pathname)
 const isCardsRoute = /^\/(?:cards\/christmas|c\/[A-Za-z0-9_-]+)\/?$/.test(pathname)
 const isUiKitRoute = Boolean(import.meta.env.DEV && UiKitPage && /^\/__ui\/?$/i.test(pathname))
@@ -96,6 +99,10 @@ createRoot(document.getElementById('root')).render(
     ) : isYearInMemesRoute ? (
       <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--tm-night-0)' }} />}>
         <YearInMemesPage />
+      </Suspense>
+    ) : isTimeCapsuleRoute ? (
+      <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--tm-night-0)' }} />}>
+        <TimeCapsulePage />
       </Suspense>
     ) : isCardsRoute ? (
       <Suspense fallback={<div style={{ minHeight: '100dvh', background: 'var(--tm-night-0)' }} />}>

@@ -941,6 +941,20 @@ const ALL_SEO_ROUTES = [
       'TheMemes.net annual retrospective: top community memes by real upvotes, Daily Caption Battle champions, and Creators of the Year.',
     ogImage: 'https://www.thememes.net/og-card.png',
     h1: 'Year in Memes — Best Community Comedy of the Year',
+  },
+  {
+    path: '/time-capsule',
+    category: null,
+    tag: null,
+    sortBy: 'top',
+    title: 'Time Capsule 2026: Photo Meme Maker | THE MEMES.net',
+    kicker: 'New Year 2027 // Seal Your 2026',
+    changefreq: 'weekly',
+    priority: '0.6',
+    description:
+      'Turn a 2026 photo into a cryo-sealed time capsule meme for New Year 2027: add top and bottom captions and a tag, then save it as a PNG.',
+    ogImage: 'https://www.thememes.net/og-card.png',
+    h1: 'Time Capsule 2026 — Seal Your Year as a Meme',
   }
 ];
 

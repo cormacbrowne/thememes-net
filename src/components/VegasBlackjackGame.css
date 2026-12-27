@@ -1302,7 +1302,7 @@ html.tm-game-fs .tm-bj-stage {
 }
 
 /* Phones: the felt needs this height, or the bottom of the player's cards is clipped mid-hand. */
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 500px) {
   .tm-bj-stage > .tm-upnext {
     display: none;
   }

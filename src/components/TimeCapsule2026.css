@@ -138,7 +138,7 @@
   margin: 0;
   text-align: center;
   font-family: 'Anton', Impact, 'Arial Black', sans-serif;
-  font-size: clamp(20px, 6.4cqw, 38px);
+  font-size: clamp(var(--tm-text-lg), 6.4cqw, var(--tm-text-3xl));
   line-height: 1.1;
   text-transform: uppercase;
   color: var(--tm-text);
@@ -348,9 +348,16 @@
 .tm-tc-btn:focus-visible,
 .tm-tc-tag-btn:focus-visible,
 .tm-tc-back:focus-visible,
-.tm-tc-dropzone:focus-within {
+.tm-tc-dropzone:focus-within,
+.tm-tc-field input:focus-visible {
   outline: 2px solid var(--tm-cyan);
   outline-offset: 2px;
+}
+
+.tm-tc-rights {
+  margin: 0;
+  font-size: var(--tm-text-sm);
+  color: var(--tm-text-dim);
 }
 
 .tm-tc-status {

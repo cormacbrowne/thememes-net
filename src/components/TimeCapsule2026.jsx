@@ -178,7 +178,6 @@ export default function TimeCapsule2026() {
                 ref={fileInputRef}
                 type="file"
                 accept="image/*"
-                capture="user"
                 className="tm-tc-file-input"
                 onChange={(e) => loadFile(e.target.files?.[0])}
                 data-testid="tc-file-input"
@@ -186,6 +185,9 @@ export default function TimeCapsule2026() {
               <strong>{photoName ? `Loaded: ${photoName}` : 'Tap to pick or take a photo'}</strong>
               <span>Or drag &amp; drop an image here</span>
             </label>
+            <p className="tm-tc-rights">
+              Only use photos you took or have permission to use, and ask friends before adding their faces.
+            </p>
 
             <h2>2. Caption &amp; 2026 tag</h2>
             <label className="tm-tc-field">

@@ -314,7 +314,7 @@ export const SEO_ROUTE_INTRO_PARAGRAPHS = {
   ],
   ['/time-capsule']: [
     'Time Capsule 2026 turns one photo from your year into a neon, cryo-sealed meme you can open again next New Year. Pick a picture from your phone or computer, write a top and bottom caption about how 2026 really went, and choose a tag such as Survived 2026, Plot Twist Year or Main Character Energy.',
-    'The capsule is built entirely in your browser. Your photo is never uploaded to THE MEMES.net, never stored on our servers and never shared unless you choose to send the finished picture yourself. When you press save, your device draws the capsule and downloads it as a PNG with a CRYO-SEALED: OPEN 2027-12-31 badge and a small thememes.net stamp in the corner.',
+    'The capsule is built entirely in your browser. Your photo is never uploaded to THE MEMES.net, never stored on our servers and never shared unless you choose to send the finished picture yourself. When you press Stamp & Seal, your device draws the capsule and downloads it as a PNG with a CRYO-SEALED: OPEN 2027-12-31 badge and a www.thememes.net stamp along the bottom.',
     'Captions follow the same House Rules as the rest of the site, so keep them funny rather than cruel. Only use photos you took or have permission to use, and ask friends before you put their faces in a capsule. Send yours to the group chat on New Year’s Eve, save it somewhere safe, and open it again at the end of 2027 to see how much has changed. Want more? Make a New Year card in the card maker or browse the best community memes of the year.'
   ]
 };

@@ -435,3 +435,89 @@ export function thousandSyncPlayers(prev, players) {
   });
   return changed ? s : null;
 }
+
+// ---------------------------------------------------------------- privacy (16 Dec 2026)
+// Every player's hand, face-down musiks, 2p discards (until handDone/over), and the declarer's
+// `gave` record stay hidden from the public broadcast. `musikShown` is public once flipped.
+
+/** { pub, secrets }: pub masks all concealed cards as nulls; secrets holds each human's private data. */
+export function thousandRedact(state) {
+  if (!state || !Array.isArray(state.seats)) return { pub: state, secrets: {} };
+  const revealDiscards = state.phase === 'handDone' || state.phase === 'over';
+  const secrets = {};
+
+  state.seats.forEach((x, idx) => {
+    if (x.bot) return;
+    const hand = Array.isArray(x.hand) ? x.hand : [];
+    const isDeclarer = idx === state.declarer;
+    const secretDiscards = isDeclarer && !revealDiscards ? state.discards || [] : null;
+    const secretGave = isDeclarer ? state.gave || {} : null;
+    if (
+      hand.length > 0 ||
+      (isDeclarer && ((secretDiscards && secretDiscards.length > 0) || Object.keys(secretGave || {}).length > 0))
+    ) {
+      secrets[x.id] = isDeclarer
+        ? { hand, discards: secretDiscards || [], gave: secretGave || {} }
+        : { hand };
+    }
+  });
+
+  const pub = {
+    ...state,
+    redacted: true,
+    musik: Array.isArray(state.musik) ? state.musik.map((pile) => (Array.isArray(pile) ? pile.map(() => null) : [])) : [],
+    discards: revealDiscards
+      ? state.discards
+      : Array.isArray(state.discards)
+        ? state.discards.map(() => null)
+        : [],
+    gave: {},
+    seats: state.seats.map((x) => ({
+      ...x,
+      hand: Array.isArray(x.hand) ? x.hand.map(() => null) : []
+    }))
+  };
+
+  return { pub, secrets };
+}
+
+/** Puts my own hand (and declarer's private discards/gave) back into the public table I received. */
+export function thousandMergeSecret(pub, playerId, secret) {
+  if (!pub || !Array.isArray(pub.seats) || !secret) return pub;
+  const i = pub.seats.findIndex((x) => x.id === playerId);
+  if (i < 0) return pub;
+
+  const hand = Array.isArray(secret) ? secret : secret.hand;
+  const seats = pub.seats.slice();
+  if (Array.isArray(hand) && Array.isArray(seats[i].hand) && seats[i].hand.length === hand.length) {
+    seats[i] = { ...seats[i], hand };
+  }
+
+  const next = { ...pub, seats };
+  if (i === pub.declarer && !Array.isArray(secret)) {
+    if (Array.isArray(secret.discards) && Array.isArray(pub.discards) && secret.discards.length === pub.discards.length) {
+      next.discards = secret.discards;
+    }
+    if (secret.gave && typeof secret.gave === 'object') {
+      next.gave = secret.gave;
+    }
+  }
+  return next;
+}
+
+/**
+ * A new host only has the public table (no one else's cards or concealed musik).
+ * Mid-hand, cancels the hand fairly (keeping scores and scoreSheet intact) and deals a fresh
+ * hand from the same dealer. Between hands (`handDone` / `over`), carries on as it is.
+ */
+export function thousandRecover(pub, now = Date.now()) {
+  if (!pub || !Array.isArray(pub.seats)) return pub;
+  const s = clone(pub);
+  delete s.redacted;
+  if (s.phase === 'handDone' || s.phase === 'over') {
+    return s;
+  }
+  const next = startHand(s, now);
+  next.headline = `🔁 New host: last hand cancelled, fresh hand dealt. ${next.headline}`;
+  return next;
+}

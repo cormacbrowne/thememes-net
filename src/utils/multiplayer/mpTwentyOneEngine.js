@@ -304,3 +304,47 @@ export function twentyOneSyncPlayers(prev, players) {
   });
   return changed ? s : null;
 }
+
+// ---------------------------------------------------------------- privacy (16 Dec 2026)
+// Players' hands in 21's are face-up, while the shoe (`deck`) and the dealer's hole card during
+// `playing` must stay hidden from the public broadcast until the dealer reveals.
+
+/** { pub, secrets }: pub empties `deck` and hides dealer's face-down hole card during `playing`. */
+export function twentyOneRedact(state) {
+  if (!state || !Array.isArray(state.seats)) return { pub: state, secrets: {} };
+  const hideHole = state.phase === 'playing' && Array.isArray(state.dealer) && state.dealer.length > 1;
+  const pub = {
+    ...state,
+    deck: [],
+    redacted: true,
+    dealer: hideHole ? state.dealer.map((c, i) => (i === 1 ? null : c)) : state.dealer
+  };
+  return { pub, secrets: {} };
+}
+
+/** 21's has no per-player secret cards; returns `pub` safely. */
+export function twentyOneMergeSecret(pub) {
+  return pub;
+}
+
+/**
+ * A new host only has the public table (no deck, and mid-hand no dealer hole card).
+ * Mid-hand (`playing` / `dealer`), cancels the round fairly with chips intact and deals a fresh
+ * hand. Between hands, refills the deck and carries on as it is.
+ */
+export function twentyOneRecover(pub, now = Date.now()) {
+  if (!pub || !Array.isArray(pub.seats)) return pub;
+  const s = clone(pub);
+  delete s.redacted;
+  s.deck = [...createShuffledDeck(), ...createShuffledDeck()];
+  if (s.phase !== 'playing' && s.phase !== 'dealer') {
+    return s;
+  }
+  s.seats.forEach((x) => {
+    x.bet = Math.max(MP_21.minBet, Math.min(x.bet || MP_21.minBet, x.chips));
+  });
+  s.dealer = [];
+  const next = deal(s, now);
+  next.headline = '🔁 New host: last hand cancelled, fresh hand dealt.';
+  return next;
+}

@@ -6,20 +6,43 @@
 // ==========================================
 
 export const STAGE_COUNT = 12;
+export const SERIES_SIZE = 3;
+export const WIND_ACCEL_SCALE = 0.85;
 export const PEDESTAL_HALF_X = 4.2;
 export const PEDESTAL_Z_MIN = 5.4;
 export const PEDESTAL_Z_MAX = 11.4;
 export const PEDESTAL_CENTER_Z = (PEDESTAL_Z_MIN + PEDESTAL_Z_MAX) * 0.5;
-export const SNOWBALL_R = 0.42;
+export const SNOWBALL_R = 0.37;
 export const GRAVITY = 24;
 export const THROW_ORIGIN = { x: 0, y: 2.2, z: -7.2 };
 export const DEFAULT_FLIGHT_TIME = 0.86;
-export const CRYO_BLAST_RADIUS = 3.6;
+export const CRYO_BLAST_RADIUS = 2.65;
+
+export const SNOWBALL_SERIES = [
+  { id: 'glacier', index: 0, name: 'Glacier Warmup', shortName: 'S1 Warmup', multiplier: 1.0, stageStart: 0 },
+  { id: 'iron', index: 1, name: 'Iron & Dominoes', shortName: 'S2 Iron', multiplier: 1.2, stageStart: 3 },
+  { id: 'crosswind', index: 2, name: 'Crosswind Gauntlet', shortName: 'S3 Wind', multiplier: 1.4, stageStart: 6 },
+  { id: 'citadel', index: 3, name: 'Frozen Citadel', shortName: 'S4 Citadel', multiplier: 1.65, stageStart: 9 }
+];
+
+export function getSeriesInfo(stageIndex = 0) {
+  const safeStage = Math.max(0, Math.floor(Number(stageIndex) || 0));
+  const seriesIndex = Math.floor(safeStage / SERIES_SIZE);
+  if (seriesIndex < SNOWBALL_SERIES.length) return SNOWBALL_SERIES[seriesIndex];
+  return {
+    id: `endless-${seriesIndex + 1}`,
+    index: seriesIndex,
+    name: `Endless Frost #${seriesIndex - 3}`,
+    shortName: `S${seriesIndex + 1}`,
+    multiplier: Number((1.65 + (seriesIndex - 3) * 0.2).toFixed(2)),
+    stageStart: seriesIndex * SERIES_SIZE
+  };
+}
 
 export const BLOCK_MATERIALS = {
   ice: {
     id: 'ice',
-    mass: 1.0,
+    mass: 1.1,
     points: 100,
     fill: '#67e8f9',
     shade: '#0891b2',
@@ -29,7 +52,7 @@ export const BLOCK_MATERIALS = {
   },
   neonWood: {
     id: 'neonWood',
-    mass: 1.45,
+    mass: 1.65,
     points: 120,
     fill: '#f472b6',
     shade: '#be185d',
@@ -39,7 +62,7 @@ export const BLOCK_MATERIALS = {
   },
   chrome: {
     id: 'chrome',
-    mass: 2.6,
+    mass: 3.4,
     points: 160,
     fill: '#94a3b8',
     shade: '#334155',
@@ -68,6 +91,17 @@ export const BLOCK_MATERIALS = {
     edge: '#fde047',
     alpha: 1,
     gold: true
+  },
+  patrolShield: {
+    id: 'patrolShield',
+    mass: 99,
+    points: 0,
+    fill: '#334155',
+    shade: '#0f172a',
+    top: '#64748b',
+    edge: '#ff2e88',
+    alpha: 1,
+    obstacle: true
   }
 };
 
@@ -91,12 +125,12 @@ function hashString(str) {
   return h >>> 0;
 }
 
-function blk(x, y, z, w, h, d, mat = 'ice') {
-  return { x, y, z, w, h, d, mat };
+function blk(x, y, z, w, h, d, mat = 'ice', extra = null) {
+  return extra ? { x, y, z, w, h, d, mat, ...extra } : { x, y, z, w, h, d, mat };
 }
 
 /**
- * 12 hand-crafted architectural structures.
+ * 12 hand-crafted architectural structures grouped into 4 three-structure series.
  * Every block's center `y` is placed cleanly on top of the pedestal (y=0) or its lower layer
  * so towers stand rock-steady until a snowball disturbs them.
  */
@@ -104,9 +138,9 @@ export const SNOWBALL_STAGES = [
   {
     name: 'Ice Pillars',
     par: 1,
-    balls: 4,
+    balls: 3,
     wind: 0,
-    tip: 'Hit the center column or sweep the beam!',
+    tip: 'Hit the center column or sweep the beam cleanly!',
     blocks: [
       blk(-1.8, 1.0, 8.2, 0.75, 2.0, 0.75, 'ice'),
       blk(0, 1.0, 8.2, 0.75, 2.0, 0.75, 'neonWood'),
@@ -119,54 +153,55 @@ export const SNOWBALL_STAGES = [
   {
     name: 'Twin Towers',
     par: 2,
-    balls: 5,
+    balls: 3,
     wind: 0,
-    tip: 'Undercut the base legs to tip both towers together.',
+    tip: 'Undercut the base legs — only 3 snowballs to clear both towers.',
     blocks: [
-      blk(-1.8, 0.9, 8.4, 0.85, 1.8, 0.85, 'neonWood'),
-      blk(-1.8, 2.7, 8.4, 0.85, 1.8, 0.85, 'ice'),
-      blk(1.8, 0.9, 8.4, 0.85, 1.8, 0.85, 'neonWood'),
-      blk(1.8, 2.7, 8.4, 0.85, 1.8, 0.85, 'ice'),
-      blk(0, 3.85, 8.4, 4.4, 0.5, 0.9, 'neonWood'),
-      blk(0, 4.6, 8.4, 0.95, 1.0, 0.95, 'goldTarget')
+      blk(-1.85, 0.95, 8.4, 0.85, 1.9, 0.85, 'neonWood'),
+      blk(-1.85, 2.8, 8.4, 0.85, 1.8, 0.85, 'ice'),
+      blk(1.85, 0.95, 8.4, 0.85, 1.9, 0.85, 'neonWood'),
+      blk(1.85, 2.8, 8.4, 0.85, 1.8, 0.85, 'ice'),
+      blk(0, 3.95, 8.4, 4.5, 0.5, 0.9, 'neonWood'),
+      blk(0, 4.7, 8.4, 0.95, 1.0, 0.95, 'goldTarget')
     ]
   },
   {
     name: 'Frost Pyramid',
     par: 2,
-    balls: 5,
+    balls: 4,
     wind: 0,
-    tip: 'Nail the glowing Cryo Core inside the base!',
+    tip: 'Lob over the front guard or smash through to reach the Cryo Core!',
     blocks: [
-      blk(-1.45, 0.55, 8.5, 1.25, 1.1, 1.0, 'neonWood'),
-      blk(0, 0.55, 8.5, 1.15, 1.1, 1.0, 'tntFrost'),
-      blk(1.45, 0.55, 8.5, 1.25, 1.1, 1.0, 'neonWood'),
-      blk(-0.72, 1.65, 8.5, 1.15, 1.1, 0.95, 'ice'),
-      blk(0.72, 1.65, 8.5, 1.15, 1.1, 0.95, 'ice'),
-      blk(0, 2.75, 8.5, 1.05, 1.1, 0.95, 'goldTarget')
+      blk(0, 0.55, 7.35, 1.2, 1.1, 0.65, 'neonWood'),
+      blk(-1.45, 0.55, 8.9, 1.25, 1.1, 1.0, 'neonWood'),
+      blk(0, 0.55, 8.9, 1.15, 1.1, 1.0, 'tntFrost'),
+      blk(1.45, 0.55, 8.9, 1.25, 1.1, 1.0, 'neonWood'),
+      blk(-0.72, 1.65, 8.9, 1.15, 1.1, 0.95, 'ice'),
+      blk(0.72, 1.65, 8.9, 1.15, 1.1, 0.95, 'ice'),
+      blk(0, 2.75, 8.9, 1.05, 1.1, 0.95, 'goldTarget')
     ]
   },
   {
     name: 'Domino Deck',
     par: 1,
-    balls: 4,
+    balls: 3,
     wind: 0,
-    tip: 'One clean strike on the front slab starts a 3D domino wave.',
+    tip: 'Narrower slabs — nail the front slab dead-center for a domino sweep.',
     blocks: [
-      blk(0, 1.15, 6.2, 1.7, 2.3, 0.42, 'ice'),
-      blk(0, 1.15, 7.15, 1.7, 2.3, 0.42, 'neonWood'),
-      blk(0, 1.15, 8.1, 1.7, 2.3, 0.42, 'ice'),
-      blk(0, 1.15, 9.05, 1.7, 2.3, 0.42, 'neonWood'),
-      blk(0, 1.15, 10.0, 1.7, 2.3, 0.42, 'ice'),
-      blk(0, 1.25, 10.95, 1.5, 2.5, 0.52, 'goldTarget')
+      blk(0, 1.15, 6.2, 1.35, 2.3, 0.42, 'ice'),
+      blk(0, 1.15, 7.15, 1.35, 2.3, 0.42, 'neonWood'),
+      blk(0, 1.15, 8.1, 1.35, 2.3, 0.42, 'ice'),
+      blk(0, 1.15, 9.05, 1.35, 2.3, 0.42, 'neonWood'),
+      blk(0, 1.15, 10.0, 1.35, 2.3, 0.42, 'ice'),
+      blk(0, 1.25, 10.95, 1.35, 2.5, 0.52, 'goldTarget')
     ]
   },
   {
     name: 'The Neon Arch',
     par: 2,
-    balls: 5,
-    wind: 0,
-    tip: 'Chrome legs are heavy — aim high or shatter the crown.',
+    balls: 4,
+    wind: 1.4,
+    tip: 'Light crosswind pushes right — aim slightly left of the crown.',
     blocks: [
       blk(-2.1, 1.1, 8.6, 0.85, 2.2, 0.95, 'chrome'),
       blk(2.1, 1.1, 8.6, 0.85, 2.2, 0.95, 'chrome'),
@@ -181,55 +216,59 @@ export const SNOWBALL_STAGES = [
   {
     name: 'Cryo Fortress',
     par: 2,
-    balls: 5,
-    wind: 0,
-    tip: 'Trigger either Cryo Core to chain-blast the whole wall.',
+    balls: 4,
+    wind: -1.8,
+    tip: 'Chrome bumper shields the center — curve around into a Cryo Core!',
     blocks: [
-      blk(-2.4, 0.75, 8.4, 0.9, 1.5, 0.9, 'chrome'),
-      blk(-1.2, 0.65, 8.4, 0.9, 1.3, 0.9, 'tntFrost'),
-      blk(0, 0.75, 8.4, 0.9, 1.5, 0.9, 'neonWood'),
-      blk(1.2, 0.65, 8.4, 0.9, 1.3, 0.9, 'tntFrost'),
-      blk(2.4, 0.75, 8.4, 0.9, 1.5, 0.9, 'chrome'),
-      blk(-1.2, 1.75, 8.4, 1.9, 0.5, 0.85, 'ice'),
-      blk(1.2, 1.75, 8.4, 1.9, 0.5, 0.85, 'ice'),
-      blk(0, 2.55, 8.4, 1.0, 1.1, 0.9, 'goldTarget')
+      blk(0, 0.6, 7.1, 1.35, 1.2, 0.55, 'chrome'),
+      blk(-2.4, 0.75, 8.7, 0.9, 1.5, 0.9, 'chrome'),
+      blk(-1.2, 0.65, 8.7, 0.9, 1.3, 0.9, 'tntFrost'),
+      blk(0, 0.75, 8.7, 0.9, 1.5, 0.9, 'neonWood'),
+      blk(1.2, 0.65, 8.7, 0.9, 1.3, 0.9, 'tntFrost'),
+      blk(2.4, 0.75, 8.7, 0.9, 1.5, 0.9, 'chrome'),
+      blk(-1.2, 1.75, 8.7, 1.9, 0.5, 0.85, 'ice'),
+      blk(1.2, 1.75, 8.7, 1.9, 0.5, 0.85, 'ice'),
+      blk(0, 2.55, 8.7, 1.0, 1.1, 0.9, 'goldTarget')
     ]
   },
   {
     name: 'Skyscraper Stack',
     par: 2,
-    balls: 5,
-    wind: 0,
-    tip: 'Sweep the lower neon wood block to buckle the spire.',
+    balls: 4,
+    wind: 2.5,
+    tip: 'Time your throw past the moving patrol shield & adjust for right wind!',
     blocks: [
-      blk(0, 0.55, 8.3, 2.0, 1.1, 1.1, 'chrome'),
-      blk(0, 1.6, 8.3, 1.6, 1.0, 0.95, 'neonWood'),
-      blk(0, 2.6, 8.3, 1.2, 1.0, 0.85, 'ice'),
-      blk(0, 3.6, 8.3, 0.95, 1.0, 0.85, 'tntFrost'),
-      blk(0, 4.65, 8.3, 0.9, 1.1, 0.85, 'goldTarget')
+      blk(0, 1.15, 6.3, 1.35, 1.9, 0.42, 'patrolShield', {
+        patrol: { minX: -2.4, maxX: 2.4, speed: 2.1, phase: 0 }
+      }),
+      blk(0, 0.55, 8.5, 2.0, 1.1, 1.1, 'chrome'),
+      blk(0, 1.6, 8.5, 1.6, 1.0, 0.95, 'neonWood'),
+      blk(0, 2.6, 8.5, 1.2, 1.0, 0.85, 'ice'),
+      blk(0, 3.6, 8.5, 0.95, 1.0, 0.85, 'tntFrost'),
+      blk(0, 4.65, 8.5, 0.9, 1.1, 0.85, 'goldTarget')
     ]
   },
   {
     name: 'Split Citadel',
     par: 3,
-    balls: 6,
-    wind: 0,
-    tip: 'Three clusters across the ledge — pick off each base low.',
+    balls: 4,
+    wind: -2.8,
+    tip: 'Three separated islands and only 4 snowballs — lead into the left wind.',
     blocks: [
-      blk(-2.8, 0.85, 8.0, 0.95, 1.7, 0.9, 'neonWood'),
-      blk(-2.8, 2.2, 8.0, 0.8, 1.0, 0.8, 'ice'),
+      blk(-2.9, 0.85, 8.0, 0.95, 1.7, 0.9, 'neonWood'),
+      blk(-2.9, 2.2, 8.0, 0.8, 1.0, 0.8, 'ice'),
       blk(0, 0.85, 9.2, 1.0, 1.7, 0.95, 'tntFrost'),
       blk(0, 2.25, 9.2, 0.95, 1.1, 0.9, 'goldTarget'),
-      blk(2.8, 0.85, 8.0, 0.95, 1.7, 0.9, 'neonWood'),
-      blk(2.8, 2.2, 8.0, 0.8, 1.0, 0.8, 'ice')
+      blk(2.9, 0.85, 8.0, 0.95, 1.7, 0.9, 'neonWood'),
+      blk(2.9, 2.2, 8.0, 0.8, 1.0, 0.8, 'ice')
     ]
   },
   {
     name: 'Wind Tunnel',
     par: 2,
-    balls: 6,
-    wind: 2.8,
-    tip: 'Crosswind active! Aim slightly into the breeze.',
+    balls: 4,
+    wind: 4.0,
+    tip: 'Strong crosswind! Aim well left of the Cryo Core to bend it in.',
     blocks: [
       blk(-1.3, 0.9, 8.6, 0.8, 1.8, 0.8, 'ice'),
       blk(0, 0.9, 8.6, 0.8, 1.8, 0.8, 'tntFrost'),
@@ -243,67 +282,87 @@ export const SNOWBALL_STAGES = [
   {
     name: 'The Vault',
     par: 3,
-    balls: 6,
-    wind: -2.2,
-    tip: 'Lob a snowball over the chrome shield or blast around the side.',
+    balls: 5,
+    wind: -3.2,
+    tip: 'Lob over the twin chrome shields or curve around using the left wind.',
     blocks: [
-      blk(-1.1, 0.95, 6.8, 1.5, 1.9, 0.65, 'chrome'),
-      blk(1.1, 0.95, 6.8, 1.5, 1.9, 0.65, 'chrome'),
-      blk(-1.3, 0.8, 9.0, 0.95, 1.6, 0.95, 'tntFrost'),
-      blk(1.3, 0.8, 9.0, 0.95, 1.6, 0.95, 'tntFrost'),
-      blk(0, 0.85, 9.0, 1.0, 1.7, 0.9, 'neonWood'),
-      blk(0, 2.15, 9.0, 1.1, 0.9, 0.9, 'goldTarget')
+      blk(-1.1, 0.95, 6.7, 1.5, 1.9, 0.65, 'chrome'),
+      blk(1.1, 0.95, 6.7, 1.5, 1.9, 0.65, 'chrome'),
+      blk(-1.3, 0.8, 9.2, 0.95, 1.6, 0.95, 'tntFrost'),
+      blk(1.3, 0.8, 9.2, 0.95, 1.6, 0.95, 'tntFrost'),
+      blk(0, 0.85, 9.2, 1.0, 1.7, 0.9, 'neonWood'),
+      blk(0, 2.15, 9.2, 1.1, 0.9, 0.9, 'goldTarget')
     ]
   },
   {
     name: 'Domino Spiral',
     par: 2,
-    balls: 6,
-    wind: 0,
-    tip: 'Clip the front-left slab to sweep the whole arc into the core.',
+    balls: 4,
+    wind: 3.0,
+    tip: 'Wait for the patrol shield to clear, then sweep the spiral into the core!',
     blocks: [
-      blk(-2.5, 1.05, 6.7, 0.55, 2.1, 1.05, 'ice'),
-      blk(-1.7, 1.05, 7.6, 0.55, 2.1, 1.05, 'neonWood'),
-      blk(-0.6, 1.05, 8.2, 0.65, 2.1, 1.05, 'ice'),
-      blk(0.6, 1.05, 8.2, 0.65, 2.1, 1.05, 'neonWood'),
-      blk(1.7, 1.05, 7.6, 0.55, 2.1, 1.05, 'ice'),
-      blk(2.5, 1.05, 6.7, 0.55, 2.1, 1.05, 'neonWood'),
-      blk(0, 1.1, 9.6, 1.0, 2.2, 1.0, 'tntFrost'),
-      blk(0, 2.75, 9.6, 0.95, 1.1, 0.95, 'goldTarget')
+      blk(0, 1.05, 5.65, 1.3, 1.7, 0.36, 'patrolShield', {
+        patrol: { minX: -2.6, maxX: 2.6, speed: 2.4, phase: 1.1 }
+      }),
+      blk(-2.5, 1.05, 6.9, 0.55, 2.1, 1.05, 'ice'),
+      blk(-1.7, 1.05, 7.8, 0.55, 2.1, 1.05, 'neonWood'),
+      blk(-0.6, 1.05, 8.4, 0.65, 2.1, 1.05, 'ice'),
+      blk(0.6, 1.05, 8.4, 0.65, 2.1, 1.05, 'neonWood'),
+      blk(1.7, 1.05, 7.8, 0.55, 2.1, 1.05, 'ice'),
+      blk(2.5, 1.05, 6.9, 0.55, 2.1, 1.05, 'neonWood'),
+      blk(0, 1.1, 9.8, 1.0, 2.2, 1.0, 'tntFrost'),
+      blk(0, 2.75, 9.8, 0.95, 1.1, 0.95, 'goldTarget')
     ]
   },
   {
     name: 'Synthwave Castle',
     par: 3,
-    balls: 7,
-    wind: 1.9,
-    tip: 'Crack the central cryo tower and watch the wings collapse.',
+    balls: 5,
+    wind: -3.6,
+    tip: 'Final citadel test: moving shield + strong left wind. Hold to power drive!',
     blocks: [
-      blk(-2.6, 0.9, 8.4, 0.9, 1.8, 0.9, 'chrome'),
-      blk(-2.6, 2.35, 8.4, 0.85, 1.1, 0.85, 'neonWood'),
-      blk(-2.6, 3.35, 8.4, 0.75, 0.9, 0.75, 'ice'),
-      blk(2.6, 0.9, 8.4, 0.9, 1.8, 0.9, 'chrome'),
-      blk(2.6, 2.35, 8.4, 0.85, 1.1, 0.85, 'neonWood'),
-      blk(2.6, 3.35, 8.4, 0.75, 0.9, 0.75, 'ice'),
-      blk(-0.9, 0.8, 8.4, 0.9, 1.6, 0.9, 'tntFrost'),
-      blk(0.9, 0.8, 8.4, 0.9, 1.6, 0.9, 'tntFrost'),
-      blk(0, 1.9, 8.4, 2.9, 0.6, 0.95, 'neonWood'),
-      blk(0, 2.8, 8.4, 1.0, 1.2, 0.9, 'goldTarget')
+      blk(0, 1.2, 6.35, 1.45, 2.0, 0.42, 'patrolShield', {
+        patrol: { minX: -2.5, maxX: 2.5, speed: 2.75, phase: 0.5 }
+      }),
+      blk(-2.6, 0.9, 8.6, 0.9, 1.8, 0.9, 'chrome'),
+      blk(-2.6, 2.35, 8.6, 0.85, 1.1, 0.85, 'neonWood'),
+      blk(-2.6, 3.35, 8.6, 0.75, 0.9, 0.75, 'ice'),
+      blk(2.6, 0.9, 8.6, 0.9, 1.8, 0.9, 'chrome'),
+      blk(2.6, 2.35, 8.6, 0.85, 1.1, 0.85, 'neonWood'),
+      blk(2.6, 3.35, 8.6, 0.75, 0.9, 0.75, 'ice'),
+      blk(-0.9, 0.8, 8.6, 0.9, 1.6, 0.9, 'tntFrost'),
+      blk(0.9, 0.8, 8.6, 0.9, 1.6, 0.9, 'tntFrost'),
+      blk(0, 1.9, 8.6, 2.9, 0.6, 0.95, 'neonWood'),
+      blk(0, 2.8, 8.6, 1.0, 1.2, 0.9, 'goldTarget')
     ]
   }
 ];
 
 export function buildProceduralStage(stageIndex, rng = createSeededRng(stageIndex * 997 + 17)) {
-  const windMag = stageIndex >= 4 ? (rng() * 5.2 - 2.6) : 0;
+  const rawMag = 1.8 + rng() * 2.7;
+  const windMag = (rng() > 0.5 ? 1 : -1) * rawMag;
   const cols = 3 + (rng() > 0.5 ? 1 : 0);
   const spread = cols === 4 ? 1.55 : 1.9;
-  const zBase = 7.4 + rng() * 1.8;
+  const zBase = 7.6 + rng() * 1.6;
   const blocks = [];
+
+  if (stageIndex % 2 === 1) {
+    blocks.push(
+      blk(0, 1.1, 6.0, 1.35, 1.8, 0.38, 'patrolShield', {
+        patrol: {
+          minX: -2.45,
+          maxX: 2.45,
+          speed: Math.min(3.1, 2.1 + (stageIndex - 12) * 0.08),
+          phase: rng() * Math.PI * 2
+        }
+      })
+    );
+  }
 
   for (let c = 0; c < cols; c += 1) {
     const x = (c - (cols - 1) * 0.5) * spread;
     const h1 = 1.5 + rng() * 0.5;
-    const mat1 = c === Math.floor(cols / 2) ? 'tntFrost' : rng() > 0.65 ? 'chrome' : 'neonWood';
+    const mat1 = c === Math.floor(cols / 2) ? 'tntFrost' : rng() > 0.6 ? 'chrome' : 'neonWood';
     blocks.push(blk(x, h1 * 0.5, zBase, 0.85, h1, 0.85, mat1));
     if (rng() > 0.25) {
       const h2 = 1.0 + rng() * 0.35;
@@ -315,9 +374,9 @@ export function buildProceduralStage(stageIndex, rng = createSeededRng(stageInde
   return {
     name: `Frost Sector #${stageIndex + 1}`,
     par: Math.min(3, Math.max(2, Math.round(cols * 0.65))),
-    balls: Math.min(8, cols + 2),
+    balls: Math.min(6, cols + 1),
     wind: Math.round(windMag * 10) / 10,
-    tip: 'Aim low at the Cryo Core for maximum chain bonus!',
+    tip: 'Aim into the wind and time the moving shield!',
     blocks
   };
 }
@@ -350,6 +409,8 @@ function hydrateBlock(def, idx) {
     points: mat.points,
     explosive: Boolean(mat.explosive),
     gold: Boolean(mat.gold),
+    obstacle: Boolean(mat.obstacle),
+    patrol: def.patrol ? { ...def.patrol } : null,
     exploded: false,
     vx: 0,
     vy: 0,
@@ -374,11 +435,17 @@ export function createSnowballGame({ mode = 'campaign', dateKey = '' } = {}) {
     dailyStages,
     stageIndex: 0,
     stageName: '',
+    seriesIndex: 0,
+    seriesName: '',
+    seriesSlot: 0,
+    seriesStars: [],
+    seriesRetries: 0,
+    lastSeriesBonus: 0,
     par: 1,
     wind: 0,
     tip: '',
-    snowballsLeft: 4,
-    totalBallsAtStart: 4,
+    snowballsLeft: 3,
+    totalBallsAtStart: 3,
     throwsUsedThisStage: 0,
     totalThrows: 0,
     score: 0,
@@ -393,7 +460,7 @@ export function createSnowballGame({ mode = 'campaign', dateKey = '' } = {}) {
     particles: [],
     shockwaves: [],
     popups: [],
-    phase: 'aiming', // 'aiming' | 'stage_clear' | 'stage_fail' | 'daily_complete'
+    phase: 'aiming', // 'aiming' | 'stage_clear' | 'stage_fail' | 'series_complete' | 'daily_complete'
     settleTimer: 0,
     clearDelay: 0,
     slowMoTimer: 0,
@@ -406,6 +473,17 @@ export function createSnowballGame({ mode = 'campaign', dateKey = '' } = {}) {
   return state;
 }
 
+export function startSeries(state, seriesIndex = 0) {
+  const safeSeries = Math.max(0, Math.floor(Number(seriesIndex) || 0));
+  state.seriesIndex = safeSeries;
+  state.score = 0;
+  state.seriesStars = [];
+  state.seriesRetries = 0;
+  state.lastSeriesBonus = 0;
+  state.totalThrows = 0;
+  return loadStage(state, safeSeries * SERIES_SIZE);
+}
+
 export function loadStage(state, stageIdx) {
   let def;
   if (state.mode === 'daily' && Array.isArray(state.dailyStages)) {
@@ -415,8 +493,12 @@ export function loadStage(state, stageIdx) {
   } else {
     def = buildProceduralStage(stageIdx);
   }
+  const info = getSeriesInfo(stageIdx);
   state.stageIndex = stageIdx;
   state.stageName = def.name;
+  state.seriesIndex = state.mode === 'daily' ? 0 : info.index;
+  state.seriesName = state.mode === 'daily' ? 'Daily Series' : info.name;
+  state.seriesSlot = state.mode === 'daily' ? stageIdx : stageIdx % SERIES_SIZE;
   state.par = def.par;
   state.wind = def.wind || 0;
   state.tip = def.tip || '';
@@ -443,14 +525,14 @@ export function loadStage(state, stageIdx) {
   return state;
 }
 
-export function computeThrowVelocity(aimX, aimY, aimZ = 8.4, power = 1, wind = 0) {
+export function computeThrowVelocity(aimX, aimY, aimZ = 8.4, power = 1) {
   const clampedPower = Math.max(0.75, Math.min(1.45, Number(power) || 1));
   const flightTime = DEFAULT_FLIGHT_TIME / clampedPower;
   const dx = aimX - THROW_ORIGIN.x;
   const dy = aimY - THROW_ORIGIN.y;
   const dz = aimZ - THROW_ORIGIN.z;
   return {
-    vx: dx / flightTime - 0.5 * wind * flightTime * 0.45,
+    vx: dx / flightTime,
     vy: (dy + 0.5 * GRAVITY * flightTime * flightTime) / flightTime,
     vz: dz / flightTime,
     flightTime
@@ -496,13 +578,18 @@ function isOnPedestal(b) {
   );
 }
 
+function getSeriesScoreMult(state) {
+  return state.mode === 'daily' ? 1.25 : getSeriesInfo(state.stageIndex).multiplier;
+}
+
 function isSupported(b, allBlocks) {
+  if (b.obstacle) return true;
   const bottom = b.y - b.h * 0.5;
   if (bottom <= 0.08 && isOnPedestal(b)) return true;
 
   for (let i = 0; i < allBlocks.length; i += 1) {
     const o = allBlocks[i];
-    if (o.id === b.id || o.down || o.exploded) continue;
+    if (o.id === b.id || o.down || o.exploded || o.obstacle) continue;
     const oTop = o.y + o.h * 0.5;
     if (Math.abs(bottom - oTop) > 0.22) continue;
     const overlapX = Math.min(b.x + b.w * 0.48, o.x + o.w * 0.48) - Math.max(b.x - b.w * 0.48, o.x - o.w * 0.48);
@@ -562,26 +649,26 @@ function triggerCryoBlast(state, src, events) {
 
   state.chainCount += 1;
   state.chainTimer = 1.6;
-  const pts = src.points * Math.min(5, Math.max(1, state.chainCount));
+  const pts = Math.round(src.points * Math.min(5, Math.max(1, state.chainCount)) * getSeriesScoreMult(state));
   state.score += pts;
 
   for (let i = 0; i < state.blocks.length; i += 1) {
     const o = state.blocks[i];
-    if (o.id === src.id || o.exploded) continue;
+    if (o.id === src.id || o.exploded || o.obstacle) continue;
     const dx = o.x - src.x;
     const dy = o.y - src.y + 0.35;
     const dz = o.z - src.z;
     const dist = Math.hypot(dx, dy, dz);
     if (dist < CRYO_BLAST_RADIUS && dist > 0.001) {
       const falloff = 1 - dist / CRYO_BLAST_RADIUS;
-      const force = (13.5 * falloff + 4.5) / Math.sqrt(o.mass);
+      const force = (11.2 * falloff + 3.2) / Math.sqrt(o.mass);
       o.awake = true;
       o.hitFlash = 0.25;
       o.vx += (dx / dist) * force;
-      o.vy += Math.max(3.6, (dy / dist) * force + 2.8);
+      o.vy += Math.max(3.0, (dy / dist) * force + 2.1);
       o.vz += (dz / dist) * force;
-      o.avx += ((dz / dist) * 5.2 + (Math.random() - 0.5) * 2.4) * falloff;
-      o.avz -= ((dx / dist) * 5.2 + (Math.random() - 0.5) * 2.4) * falloff;
+      o.avx += ((dz / dist) * 4.6 + (Math.random() - 0.5) * 2.1) * falloff;
+      o.avz -= ((dx / dist) * 4.6 + (Math.random() - 0.5) * 2.1) * falloff;
       if (o.explosive && !o.exploded) {
         triggerCryoBlast(state, o, events);
       }
@@ -634,8 +721,24 @@ export function stepSnowballWorld(state, rawDt) {
     if (pop.life <= 0) state.popups.splice(i, 1);
   }
 
-  if (state.phase === 'stage_clear' || state.phase === 'stage_fail' || state.phase === 'daily_complete') {
+  if (
+    state.phase === 'stage_clear' ||
+    state.phase === 'stage_fail' ||
+    state.phase === 'series_complete' ||
+    state.phase === 'daily_complete'
+  ) {
     return events;
+  }
+
+  // 0. Update moving patrol shield obstacles
+  for (let i = 0; i < state.blocks.length; i += 1) {
+    const b = state.blocks[i];
+    if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
+    if (b.obstacle && b.patrol) {
+      const mid = (b.patrol.minX + b.patrol.maxX) * 0.5;
+      const amp = (b.patrol.maxX - b.patrol.minX) * 0.5;
+      b.x = mid + Math.sin(state.elapsedTime * b.patrol.speed + (b.patrol.phase || 0)) * amp;
+    }
   }
 
   // 1. Step active snowballs
@@ -645,7 +748,7 @@ export function stepSnowballWorld(state, rawDt) {
       state.snowballs.splice(i, 1);
       continue;
     }
-    ball.vx += state.wind * 0.45 * simDt;
+    ball.vx += state.wind * WIND_ACCEL_SCALE * simDt;
     ball.vy -= GRAVITY * simDt;
     ball.x += ball.vx * simDt;
     ball.y += ball.vy * simDt;
@@ -674,30 +777,46 @@ export function stepSnowballWorld(state, rawDt) {
       const dy = b.y - ball.y;
       const dz = b.z - ball.z;
       if (Math.abs(dx) <= hx && Math.abs(dy) <= hy && Math.abs(dz) <= hz) {
+        const speed = Math.hypot(ball.vx, ball.vy, ball.vz);
+
+        // Moving patrol shields cleanly deflect snowballs
+        if (b.obstacle) {
+          b.hitFlash = 0.24;
+          ball.vx *= 0.45;
+          ball.vy = Math.max(ball.vy * 0.4, 1.4);
+          ball.vz = -Math.abs(ball.vz) * 0.6;
+          ball.alive = false;
+          spawnParticles(state, ball.x, ball.y, ball.z, '#ff2e88', 10, 6.2);
+          spawnParticles(state, ball.x, ball.y, ball.z, '#ffffff', 6, 4.5);
+          pushPopup(state, b.x, b.y + b.h * 0.65, b.z, 'BLOCKED!', '#ff2e88');
+          events.push({ type: 'hit', mat: 'patrolShield', blocked: true, speed });
+          break;
+        }
+
         ball.hits += 1;
         b.awake = true;
         b.hitFlash = 0.22;
 
-        const speed = Math.hypot(ball.vx, ball.vy, ball.vz);
-        const impulseScale = (0.95 * ball.power) / b.mass;
+        const impulseScale = (0.78 * ball.power) / b.mass;
         b.vx += ball.vx * impulseScale;
-        b.vy += Math.max(1.8, ball.vy * impulseScale * 0.45 + 1.6);
-        b.vz += ball.vz * impulseScale * 1.15;
+        b.vy += Math.max(1.2, ball.vy * impulseScale * 0.35 + 1.0);
+        b.vz += ball.vz * impulseScale * 0.94;
 
         // Apply realistic torque based on impact offset from center
         const offX = ball.x - b.x;
         const offY = ball.y - b.y;
-        b.avx += (offY / Math.max(0.4, b.h)) * 6.5 * impulseScale;
-        b.avz -= (offX / Math.max(0.4, b.w)) * 6.2 * impulseScale;
-        b.avy += (offX * ball.vz * 0.22) / b.mass;
+        b.avx += (offY / Math.max(0.4, b.h)) * 5.6 * impulseScale;
+        b.avz -= (offX / Math.max(0.4, b.w)) * 5.4 * impulseScale;
+        b.avy += (offX * ball.vz * 0.2) / b.mass;
 
         // Snowball slows slightly and deflects so it can pierce light ice
-        const drag = b.mat === 'chrome' ? 0.22 : b.mat === 'ice' ? 0.62 : 0.45;
+        const drag = b.mat === 'chrome' ? 0.16 : b.mat === 'ice' ? 0.52 : b.mat === 'neonWood' ? 0.36 : 0.4;
         ball.vx *= drag;
         ball.vy = Math.max(ball.vy * drag, 0.8);
         ball.vz *= drag;
         if (b.mat === 'chrome') {
-          ball.vz = -Math.abs(ball.vz) * 0.55;
+          ball.vz = -Math.abs(ball.vz) * 0.62;
+          ball.alive = false;
         }
 
         const matInfo = BLOCK_MATERIALS[b.mat] || BLOCK_MATERIALS.ice;
@@ -708,8 +827,7 @@ export function stepSnowballWorld(state, rawDt) {
           triggerCryoBlast(state, b, events);
         }
 
-        // Only register one hard impulse per frame per block
-        if (speed < 4 || ball.hits >= 3) {
+        if (!ball.alive || speed < 4 || ball.hits >= 2) {
           ball.alive = false;
           spawnParticles(state, ball.x, ball.y, ball.z, '#ffffff', 8, 4.5);
           break;
@@ -725,7 +843,7 @@ export function stepSnowballWorld(state, rawDt) {
   // 2. Wake unsupported blocks
   for (let i = 0; i < state.blocks.length; i += 1) {
     const b = state.blocks[i];
-    if (b.exploded || b.awake) continue;
+    if (b.exploded || b.awake || b.obstacle) continue;
     if (!isSupported(b, state.blocks)) {
       b.awake = true;
     }
@@ -735,8 +853,7 @@ export function stepSnowballWorld(state, rawDt) {
   let anyBlockMoving = false;
   for (let i = 0; i < state.blocks.length; i += 1) {
     const b = state.blocks[i];
-    if (b.hitFlash > 0) b.hitFlash = Math.max(0, b.hitFlash - dt);
-    if (b.exploded || !b.awake) continue;
+    if (b.exploded || b.obstacle || !b.awake) continue;
 
     b.vy -= GRAVITY * simDt;
     b.x += b.vx * simDt;
@@ -767,12 +884,17 @@ export function stepSnowballWorld(state, rawDt) {
       b.avy *= 0.86;
       b.avz *= 0.86;
 
-      // Tip naturally when already leaning
-      if (Math.abs(b.rx) > 0.24 && Math.abs(b.rx) < 1.48) {
-        b.avx += Math.sign(b.rx) * 6.5 * simDt;
+      // Geometry-based tipping stability
+      const tipThreshold = Math.min(0.54, Math.max(0.28, Math.atan2(Math.min(b.w, b.d), b.h) * 0.62));
+      if (Math.abs(b.rx) > tipThreshold && Math.abs(b.rx) < 1.48) {
+        b.avx += Math.sign(b.rx) * 5.4 * simDt;
+      } else if (Math.abs(b.rx) < tipThreshold * 0.85 && Math.abs(b.avx) < 1.2) {
+        b.rx *= 0.93;
       }
-      if (Math.abs(b.rz) > 0.24 && Math.abs(b.rz) < 1.48) {
-        b.avz += Math.sign(b.rz) * 6.5 * simDt;
+      if (Math.abs(b.rz) > tipThreshold && Math.abs(b.rz) < 1.48) {
+        b.avz += Math.sign(b.rz) * 5.4 * simDt;
+      } else if (Math.abs(b.rz) < tipThreshold * 0.85 && Math.abs(b.avz) < 1.2) {
+        b.rz *= 0.93;
       }
     }
 
@@ -783,10 +905,10 @@ export function stepSnowballWorld(state, rawDt) {
   // 4. Block-to-block momentum transfer (domino chains & collapsing towers)
   for (let i = 0; i < state.blocks.length; i += 1) {
     const a = state.blocks[i];
-    if (a.exploded) continue;
+    if (a.exploded || a.obstacle) continue;
     for (let j = i + 1; j < state.blocks.length; j += 1) {
       const b = state.blocks[j];
-      if (b.exploded) continue;
+      if (b.exploded || b.obstacle) continue;
       if (!a.awake && !b.awake) continue;
 
       const ox = (a.w + b.w) * 0.5 - Math.abs(a.x - b.x);
@@ -841,19 +963,21 @@ export function stepSnowballWorld(state, rawDt) {
     }
   }
 
-  // 5. Check knockdowns
+  // 5. Check knockdowns (skip non-target patrol shields)
   let remaining = 0;
+  const seriesMult = getSeriesScoreMult(state);
   for (let i = 0; i < state.blocks.length; i += 1) {
     const b = state.blocks[i];
+    if (b.obstacle) continue;
     if (!b.down) {
       const tipped = (Math.abs(b.rx) > 1.02 || Math.abs(b.rz) > 1.02) && b.y <= b.h * 0.75 + 0.4;
-      const fallenOff = b.y < -0.35 || !isOnPedestal(b) && b.y < 0.25;
+      const fallenOff = b.y < -0.35 || (!isOnPedestal(b) && b.y < 0.25);
       if (tipped || fallenOff) {
         b.down = true;
         state.chainCount += 1;
         state.chainTimer = 1.6;
         const mult = Math.min(5, state.chainCount);
-        const pts = b.points * mult;
+        const pts = Math.round(b.points * mult * seriesMult);
         state.score += pts;
         const matInfo = BLOCK_MATERIALS[b.mat] || BLOCK_MATERIALS.ice;
         spawnParticles(state, b.x, Math.max(0.2, b.y), b.z, matInfo.edge, 8, 5.2);
@@ -884,20 +1008,42 @@ export function stepSnowballWorld(state, rawDt) {
       state.lastStageStars = stars;
       state.lastUnusedBonus = unusedBonus;
       state.score += unusedBonus;
+      state.seriesStars[state.seriesSlot] = stars;
       if (state.mode === 'daily') {
         state.dailyStars[state.stageIndex] = stars;
       }
-      if (state.mode === 'daily' && state.stageIndex >= state.dailyStages.length - 1) {
-        state.phase = 'daily_complete';
+      const isSeriesEnd =
+        state.mode === 'daily'
+          ? state.stageIndex >= state.dailyStages.length - 1
+          : state.seriesSlot >= SERIES_SIZE - 1;
+      if (isSeriesEnd) {
+        const totalSeriesStars = state.seriesStars.reduce((a, b) => a + (b || 0), 0);
+        const seriesBonus =
+          state.mode === 'daily'
+            ? 500 + (totalSeriesStars >= 9 ? 1000 : 0)
+            : 750 + state.seriesIndex * 250 + (state.seriesRetries === 0 ? 500 : 0) + (totalSeriesStars >= 9 ? 1000 : 0);
+        state.lastSeriesBonus = seriesBonus;
+        state.score += seriesBonus;
+        state.phase = state.mode === 'daily' ? 'daily_complete' : 'series_complete';
       } else {
+        state.lastSeriesBonus = 0;
         state.phase = 'stage_clear';
       }
-      events.push({ type: 'stageClear', stars, unusedBonus, score: state.score, throws: state.throwsUsedThisStage });
+      events.push({
+        type: 'stageClear',
+        stars,
+        unusedBonus,
+        seriesBonus: isSeriesEnd ? state.lastSeriesBonus : 0,
+        isSeriesEnd,
+        score: state.score,
+        throws: state.throwsUsedThisStage
+      });
     }
   } else if (state.snowballsLeft === 0 && state.snowballs.length === 0) {
     if (!anyBlockMoving) state.settleTimer += dt;
     else state.settleTimer = 0;
     if (state.settleTimer >= 1.1) {
+      state.seriesStars[state.seriesSlot] = 0;
       if (state.mode === 'daily') {
         state.dailyStars[state.stageIndex] = 0;
       }
@@ -910,11 +1056,19 @@ export function stepSnowballWorld(state, rawDt) {
 }
 
 export function buildSnowballShareText(state) {
-  const starStr = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
   if (state.mode === 'daily') {
     const grid = (state.dailyStars || []).map((s) => (s >= 3 ? '🟩' : s === 2 ? '🟨' : s === 1 ? '🟦' : '⬜')).join('');
     const totalStars = (state.dailyStars || []).reduce((a, b) => a + b, 0);
     return `❄️ Snowball Knockdown 3D Daily (${state.dateKey})\n${grid} ${totalStars}/9★ · ${state.score.toLocaleString()} pts\nhttps://www.thememes.net/games/snowball-knockdown?ref=daily`;
   }
-  return `❄️ Snowball Knockdown 3D — Stage ${state.stageIndex + 1} (${starStr(state.lastStageStars || 0)}) · ${state.score.toLocaleString()} pts\nhttps://www.thememes.net/games/snowball-knockdown?ref=score`;
+  const sStars = state.seriesStars || [];
+  const grid = [0, 1, 2]
+    .map((i) => {
+      const s = Number(sStars[i]) || 0;
+      return s >= 3 ? '🟩' : s === 2 ? '🟨' : s === 1 ? '🟦' : '⬜';
+    })
+    .join('');
+  const totalStars = sStars.reduce((a, b) => a + (Number(b) || 0), 0);
+  const seriesNum = (state.seriesIndex || 0) + 1;
+  return `❄️ Snowball Knockdown 3D — Series ${seriesNum} (${state.seriesName})\n${grid} ${totalStars}/9★ · ${state.score.toLocaleString()} pts\nhttps://www.thememes.net/games/snowball-knockdown?ref=score`;
 }

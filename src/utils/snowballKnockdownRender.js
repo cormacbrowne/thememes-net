@@ -12,6 +12,7 @@ import {
   PEDESTAL_Z_MAX,
   PEDESTAL_Z_MIN,
   THROW_ORIGIN,
+  WIND_ACCEL_SCALE,
   computeThrowVelocity
 } from './snowballKnockdownEngine.js';
 
@@ -269,9 +270,39 @@ function drawBlock(ctx, b, w, h, t, shakeX, shakeY) {
     ctx.stroke();
   }
 
-  // Iconic emblems for Cryo Core & Gold Target
+  // Neon patrol rail beneath moving shield obstacles
+  if (b.obstacle && b.patrol) {
+    const railL = projectPoint(b.patrol.minX, 0.03, b.z, w, h, shakeX, shakeY);
+    const railR = projectPoint(b.patrol.maxX, 0.03, b.z, w, h, shakeX, shakeY);
+    if (railL && railR) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 46, 136, 0.52)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(railL.x, railL.y);
+      ctx.lineTo(railR.x, railR.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#ff2e88';
+      ctx.beginPath();
+      ctx.arc(railL.x, railL.y, 4, 0, Math.PI * 2);
+      ctx.arc(railR.x, railR.y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Iconic emblems for Cryo Core, Gold Target & Patrol Shield
   const center = projectPoint(b.x, b.y, b.z - hd * 0.55, w, h, shakeX, shakeY);
-  if (center && (b.explosive || b.gold)) {
+  if (center && b.obstacle) {
+    const size = Math.max(10, Math.min(24, center.scale * Math.min(b.w, b.h) * 0.34));
+    ctx.font = `900 ${Math.round(size)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ff2e88';
+    ctx.fillText('⛔', center.x, center.y);
+  } else if (center && (b.explosive || b.gold)) {
     const size = Math.max(8, Math.min(26, center.scale * Math.min(b.w, b.h) * 0.42));
     ctx.font = `900 ${Math.round(size)}px sans-serif`;
     ctx.textAlign = 'center';
@@ -284,36 +315,50 @@ function drawBlock(ctx, b, w, h, t, shakeX, shakeY) {
 
 function drawAimArc(ctx, state, power, w, h, shakeX, shakeY) {
   if (state.phase !== 'aiming' || state.snowballsLeft <= 0) return;
-  const vel = computeThrowVelocity(state.aimX, state.aimY, state.aimZ, power, state.wind);
-  const steps = 16;
+  const vel = computeThrowVelocity(state.aimX, state.aimY, state.aimZ, power);
+  const steps = 14;
   const maxT = vel.flightTime || DEFAULT_FLIGHT_TIME;
+  const previewFrac = Math.abs(state.wind) > 0.1 || (state.seriesIndex || 0) >= 1 ? 0.58 : 0.78;
+  const chargeFrac = Math.max(0, Math.min(1, (power - 0.88) / (1.42 - 0.88)));
 
   ctx.save();
   for (let i = 1; i <= steps; i += 1) {
-    const f = (i / steps) * maxT;
-    const x = THROW_ORIGIN.x + vel.vx * f + 0.5 * state.wind * 0.45 * f * f;
+    const tFrac = i / steps;
+    const f = tFrac * maxT * previewFrac;
+    const x = THROW_ORIGIN.x + vel.vx * f + 0.5 * state.wind * WIND_ACCEL_SCALE * f * f;
     const y = THROW_ORIGIN.y + vel.vy * f - 0.5 * GRAVITY * f * f;
     const z = THROW_ORIGIN.z + vel.vz * f;
     const p = projectPoint(x, y, z, w, h, shakeX, shakeY);
     if (!p) continue;
-    const alpha = 0.25 + 0.65 * (i / steps);
-    const rad = Math.max(2.2, 6.5 - (i / steps) * 3.2);
-    ctx.fillStyle = power > 1.15 ? `rgba(255, 46, 136, ${alpha})` : `rgba(25, 240, 255, ${alpha})`;
+    const fadeOut = 1 - Math.max(0, (tFrac - 0.65) / 0.35);
+    const alpha = (0.28 + 0.62 * tFrac) * Math.max(0.08, fadeOut);
+    const rad = Math.max(2.0, 6.2 - tFrac * 3.0);
+    ctx.fillStyle = chargeFrac > 0.55 ? `rgba(255, 46, 136, ${alpha})` : `rgba(25, 240, 255, ${alpha})`;
     ctx.beginPath();
     ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Target reticle ring
+  // Target reticle ring + circular power charge gauge
   const tgt = projectPoint(state.aimX, state.aimY, state.aimZ, w, h, shakeX, shakeY);
   if (tgt) {
-    const rr = 14 + (power - 1) * 18;
-    ctx.strokeStyle = power > 1.15 ? '#ff2e88' : '#19f0ff';
-    ctx.lineWidth = 2.4;
+    const rr = 14 + chargeFrac * 9;
+    ctx.strokeStyle = chargeFrac > 0.55 ? '#ff2e88' : '#19f0ff';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.arc(tgt.x, tgt.y, rr, 0, Math.PI * 2);
     ctx.stroke();
 
+    if (chargeFrac > 0.04) {
+      ctx.strokeStyle = chargeFrac > 0.72 ? '#ffb800' : '#ff2e88';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(tgt.x, tgt.y, rr + 5, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * chargeFrac);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = chargeFrac > 0.55 ? '#ff2e88' : '#19f0ff';
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(tgt.x - rr - 6, tgt.y);
     ctx.lineTo(tgt.x - rr + 4, tgt.y);
@@ -368,15 +413,26 @@ function drawSnowball(ctx, ball, w, h, shakeX, shakeY) {
 export function renderSnowballScene(ctx, w, h, state, { power = 1, shakeX = 0, shakeY = 0, litePerf = false } = {}) {
   drawSkyAndPeaks(ctx, w, h, state.elapsedTime);
 
-  // Ambient falling snow
+  // Ambient falling snow slanted by real crosswind
   const snowCount = litePerf ? 12 : 34;
   ctx.fillStyle = 'rgba(226, 253, 255, 0.55)';
+  ctx.strokeStyle = 'rgba(226, 253, 255, 0.4)';
+  ctx.lineWidth = 1.2;
+  const windSlant = state.wind * 2.2;
   for (let i = 0; i < snowCount; i += 1) {
-    const sx = (i * 91.7 + state.elapsedTime * (14 + state.wind * 18)) % (w + 40) - 20;
+    const rawSx = (i * 91.7 + state.elapsedTime * (14 + state.wind * 26)) % (w + 40) - 20;
+    const sx = rawSx < 0 ? rawSx + w + 40 : rawSx;
     const sy = (i * 53.3 + state.elapsedTime * (34 + (i % 5) * 8)) % h;
-    ctx.beginPath();
-    ctx.arc(sx < 0 ? sx + w + 40 : sx, sy, 1.3 + (i % 3) * 0.7, 0, Math.PI * 2);
-    ctx.fill();
+    if (Math.abs(state.wind) > 1.2 && !litePerf) {
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx - windSlant, sy - 4);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.3 + (i % 3) * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   drawPedestal(ctx, w, h, shakeX, shakeY);
@@ -439,6 +495,30 @@ export function renderSnowballScene(ctx, w, h, state, { power = 1, shakeX = 0, s
     ctx.strokeText(pop.text, p.x, p.y);
     ctx.fillStyle = pop.color;
     ctx.fillText(pop.text, p.x, p.y);
+    ctx.restore();
+  }
+
+  // On-canvas wind banner pill when crosswind is active
+  if (Math.abs(state.wind) > 0.1) {
+    const label = state.wind > 0 ? `WIND → ${state.wind.toFixed(1)}` : `← ${Math.abs(state.wind).toFixed(1)} WIND`;
+    const pillW = 112;
+    const pillH = 26;
+    const px = 10;
+    const py = 10;
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 6, 15, 0.78)';
+    ctx.strokeStyle = 'rgba(255, 46, 136, 0.78)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect?.(px, py, pillW, pillH, 13);
+    if (!ctx.roundRect) ctx.rect(px, py, pillW, pillH);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ff7eb6';
+    ctx.font = '800 12px Oxanium, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, px + pillW * 0.5, py + pillH * 0.5);
     ctx.restore();
   }
 }

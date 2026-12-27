@@ -123,11 +123,11 @@
   flex: 1 1 auto;
 }
 
-.tm-snow-stage-btn {
+.tm-snow-series-btn {
   flex: 0 0 auto;
-  min-width: 40px;
-  height: 36px;
-  padding: 2px 6px;
+  min-width: 78px;
+  height: 40px;
+  padding: 4px 10px;
   border-radius: var(--tm-radius-btn);
   border: 1px solid var(--tm-night-3);
   background: var(--tm-night-1);
@@ -136,28 +136,28 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 2px;
   cursor: pointer;
-  line-height: 1;
+  line-height: 1.05;
 }
 
-.tm-snow-stage-btn:hover:not(:disabled) {
+.tm-snow-series-btn:hover:not(:disabled) {
   border-color: var(--tm-cyan);
   color: var(--tm-text);
 }
 
-.tm-snow-stage-btn.is-active {
+.tm-snow-series-btn.is-active {
   border-color: var(--tm-cyan);
   background: color-mix(in srgb, var(--tm-cyan) 18%, var(--tm-night-1));
   color: var(--tm-cyan-hot);
   box-shadow: var(--tm-glow-cyan);
 }
 
-.tm-snow-stage-btn.is-cleared .tm-snow-stage-stars {
+.tm-snow-series-btn.is-cleared .tm-snow-stage-stars {
   color: var(--tm-amber);
 }
 
-.tm-snow-stage-btn.is-locked {
+.tm-snow-series-btn.is-locked {
   opacity: 0.48;
   cursor: not-allowed;
 }
@@ -166,12 +166,41 @@
   font-family: var(--tm-font-display);
   font-size: var(--tm-text-xs);
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .tm-snow-stage-stars {
-  font-size: 9px;
-  letter-spacing: -0.04em;
+  font-size: var(--tm-fs-xs);
   color: var(--tm-text-dim);
+  white-space: nowrap;
+}
+
+.tm-snow-series-pips {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tm-snow-series-pip {
+  padding: 3px 9px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-0);
+  color: var(--tm-text-dim);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-fs-xs);
+  font-weight: 800;
+}
+
+.tm-snow-series-pip.is-done {
+  border-color: color-mix(in srgb, var(--tm-amber) 50%, transparent);
+  color: var(--tm-amber);
+}
+
+.tm-snow-series-breakdown {
+  font-size: var(--tm-fs-xs);
+  color: var(--tm-cyan);
 }
 
 .tm-snow-canvas {

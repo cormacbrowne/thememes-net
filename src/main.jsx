@@ -11,27 +11,16 @@ import { initAnalytics } from './lib/analytics'
 import { trackReturnVisitOnce } from './utils/analytics.js'
 
 // Task 33.5, 33.11 & 33.15: moderator queue, legal pages, and daily caption Hall of Fame lazy-loaded.
-// eslint-disable-next-line react-refresh/only-export-components
 const ModerationPage = lazyWithRetry(() => import('./components/ModerationPage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const PulseReportPage = lazyWithRetry(() => import('./components/PulseReportPage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const AdminBattlesPage = lazyWithRetry(() => import('./components/AdminBattlesPage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const AdminHousePage = lazyWithRetry(() => import('./components/AdminHousePage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const AdminSocialKitPage = lazyWithRetry(() => import('./components/AdminSocialKitPage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const LegalInfoPage = lazyWithRetry(() => import('./components/LegalInfoPage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const HallOfFamePage = lazyWithRetry(() => import('./components/HallOfFamePage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const YearInMemesPage = lazyWithRetry(() => import('./components/YearInMemesPage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const ChristmasMemesPage = lazyWithRetry(() => import('./components/ChristmasMemesPage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const XmasCardsPage = lazyWithRetry(() => import('./components/XmasCardsPage.jsx'))
-// eslint-disable-next-line react-refresh/only-export-components
 const TimeCapsulePage = lazyWithRetry(() => import('./components/TimeCapsule2026.jsx'))
 // Card links (/c/<code>) carry the card text, so analytics only ever sees /c/:id.
 // Card ids and Dyno Duel share links (?car=) never reach analytics.

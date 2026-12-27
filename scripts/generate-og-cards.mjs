@@ -64,6 +64,36 @@ const CARD_THEMES = {
     pills: [`${ARCADE_GAME_COUNT} CABINET GAMES`, 'DAILY MEME GAMES', 'INSTANT PLAY'],
     scene: 'arcade-hub'
   },
+  '/games/snowball-knockdown': {
+    accent: '#19f0ff',
+    accent2: '#ff2e88',
+    gold: '#ffb800',
+    badge: 'NEW 3D PHYSICS ARCADE // 12+ STAGES',
+    headline: 'SNOWBALL\nKNOCKDOWN 3D',
+    sub: 'Topple glowing neon-ice structures in as few throws as possible. Cryo Core blasts & Daily 3-Stage run.',
+    pills: ['3D PHYSICS', 'CRYO BLASTS', 'DAILY CHALLENGE'],
+    scene: 'snowball'
+  },
+  '/games/neon-stack-drop': {
+    accent: '#ff2e88',
+    accent2: '#19f0ff',
+    gold: '#ffb800',
+    badge: 'NEW 3D ISOMETRIC STACKER // 1-TAP PLAY',
+    headline: 'NEON STACK\nDROP 3D',
+    sub: 'Slice overhanging neon slabs, chain Perfect drops for combo multipliers & grow your tower back up.',
+    pills: ['1-TAP TIMING', 'PERFECT COMBOS', 'DAILY SEED'],
+    scene: 'stackdrop'
+  },
+  '/games/1000-card-game': {
+    accent: '#ffb800',
+    accent2: '#19f0ff',
+    gold: '#ff2e88',
+    badge: 'POLISH TYSIĄC // 2–4 PLAYERS ONLINE',
+    headline: '1000 CARD\nGAME ONLINE',
+    sub: 'Bid the musik, call Ace-King-Queen marriages & race to 1,000 vs smart AI or friends via invite link.',
+    pills: ['2–4 PLAYERS', 'HINT COACH', 'FREE ROOMS'],
+    scene: 'thousand'
+  },
   '/games/neon-bingo': {
     accent: '#22c55e',
     accent2: '#ff2a85',
@@ -327,6 +357,62 @@ function esc(str = '') {
 
 function renderScene(scene, cfg) {
   switch (scene) {
+    case 'snowball':
+      return `
+        <div class="stage og-snow-stage">
+          <div class="og-snow-pedestal"></div>
+          <div class="og-snow-tower">
+            <div class="og-ice-row top">
+              <div class="og-ice-blk gold">★</div>
+            </div>
+            <div class="og-ice-row mid">
+              <div class="og-ice-blk pink"></div>
+              <div class="og-ice-blk cryo">❄</div>
+              <div class="og-ice-blk pink"></div>
+            </div>
+            <div class="og-ice-row base">
+              <div class="og-ice-blk ice"></div>
+              <div class="og-ice-blk ice"></div>
+              <div class="og-ice-blk ice"></div>
+              <div class="og-ice-blk ice"></div>
+            </div>
+          </div>
+          <svg class="og-snow-arc" viewBox="0 0 440 360" fill="none" aria-hidden="true">
+            <path d="M 48 310 Q 175 68 258 175" stroke="#19f0ff" stroke-width="4" stroke-dasharray="10 10" stroke-linecap="round"/>
+            <circle cx="52" cy="306" r="24" fill="#ffffff" stroke="#19f0ff" stroke-width="4"/>
+            <circle cx="258" cy="175" r="34" stroke="#ffb800" stroke-width="3" opacity="0.7"/>
+          </svg>
+        </div>
+      `;
+
+    case 'stackdrop':
+      return `
+        <div class="stage og-stack-stage">
+          <div class="og-stack-ring"></div>
+          <div class="og-stack-col">
+            <div class="og-slab s6"></div>
+            <div class="og-slab s5"></div>
+            <div class="og-slab s4"></div>
+            <div class="og-slab s3"></div>
+            <div class="og-slab s2"></div>
+            <div class="og-slab s1"></div>
+          </div>
+          <div class="og-stack-badge">PERFECT ×5</div>
+        </div>
+      `;
+
+    case 'thousand':
+      return `
+        <div class="stage og-tys-stage">
+          <div class="og-tys-fan">
+            <div class="og-tys-card c1"><span>Q</span><b>♥</b><small>100</small></div>
+            <div class="og-tys-card c2"><span>K</span><b>♥</b><small>MARRIAGE</small></div>
+            <div class="og-tys-card c3"><span>A</span><b>♠</b><small>TRUMP</small></div>
+          </div>
+          <div class="og-tys-pill">RACE TO 1000</div>
+        </div>
+      `;
+
     case 'hero':
       return `
         <div class="stage hero-stage">
@@ -1175,6 +1261,88 @@ function buildHtml({ badge, headline, sub, pills, accent, accent2, gold, scene }
   }
   .hub-cab span { font-size: 56px; }
   .hub-cab strong { font-size: 22px; color: #facc15; }
+
+  /* Snowball Knockdown 3D */
+  .og-snow-stage {
+    position: relative; width: 440px; height: 380px; border-radius: 22px;
+    border: 3px solid #19f0ff;
+    background: radial-gradient(circle at 60% 25%, #182352, #07060f 78%);
+    display: flex; align-items: flex-end; justify-content: center; overflow: hidden;
+    box-shadow: 0 22px 50px rgba(0,0,0,0.75);
+  }
+  .og-snow-pedestal {
+    position: absolute; bottom: 24px; left: 48px; right: 48px; height: 34px;
+    background: linear-gradient(180deg, #19f0ff, #0b3440); border-radius: 10px;
+    box-shadow: 0 0 28px rgba(25,240,255,0.45);
+  }
+  .og-snow-tower {
+    position: relative; z-index: 2; margin-bottom: 56px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .og-ice-row { display: flex; gap: 8px; }
+  .og-ice-blk {
+    border-radius: 8px; display: grid; place-items: center; font-weight: 900; font-size: 26px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), 0 8px 18px rgba(0,0,0,0.45);
+  }
+  .og-ice-blk.ice { width: 52px; height: 74px; background: linear-gradient(160deg, #a5f3fc, #0891b2); border: 2px solid #22d3ee; }
+  .og-ice-blk.pink { width: 56px; height: 68px; background: linear-gradient(160deg, #f9a8d4, #be185d); border: 2px solid #ff2e88; }
+  .og-ice-blk.cryo { width: 62px; height: 68px; background: linear-gradient(160deg, #ecfeff, #19f0ff); border: 2px solid #fff; color: #0b3440; box-shadow: 0 0 26px #19f0ff; }
+  .og-ice-blk.gold { width: 66px; height: 66px; background: linear-gradient(160deg, #fef08a, #b45309); border: 2px solid #ffb800; color: #07060f; box-shadow: 0 0 24px #ffb800; }
+  .og-snow-arc { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; }
+
+  /* Neon Stack Drop */
+  .og-stack-stage {
+    position: relative; width: 440px; height: 380px; border-radius: 22px;
+    border: 3px solid #ff2e88;
+    background: radial-gradient(circle at 50% 25%, #2b1348, #07060f 80%);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    box-shadow: 0 22px 50px rgba(0,0,0,0.75);
+  }
+  .og-stack-col { position: relative; width: 240px; height: 270px; margin-top: 40px; }
+  .og-slab {
+    position: absolute; left: 50%; transform: translateX(-50%) skewX(-24deg);
+    height: 34px; border-radius: 6px; border: 2px solid rgba(255,255,255,0.65);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.5);
+  }
+  .og-slab.s1 { bottom: 0; width: 220px; background: linear-gradient(90deg, #19f0ff, #0891b2); }
+  .og-slab.s2 { bottom: 36px; width: 204px; background: linear-gradient(90deg, #38bdf8, #4f46e5); }
+  .og-slab.s3 { bottom: 72px; width: 188px; background: linear-gradient(90deg, #a855f7, #7e22ce); }
+  .og-slab.s4 { bottom: 108px; width: 174px; background: linear-gradient(90deg, #ff2e88, #be185d); }
+  .og-slab.s5 { bottom: 144px; width: 174px; background: linear-gradient(90deg, #fb7185, #e11d48); box-shadow: 0 0 24px #ff2e88; }
+  .og-slab.s6 { bottom: 200px; left: 56%; width: 174px; background: linear-gradient(90deg, #fde047, #ffb800); box-shadow: 0 0 24px #ffb800; }
+  .og-stack-ring {
+    position: absolute; top: 132px; width: 260px; height: 48px; border-radius: 50%;
+    border: 3px solid #19f0ff; box-shadow: 0 0 24px #19f0ff; opacity: 0.7;
+  }
+  .og-stack-badge {
+    position: absolute; top: 20px; right: 22px; padding: 8px 16px; border-radius: 999px;
+    border: 2px solid #ffb800; background: #110d22; color: #ffb800; font-weight: 900; font-size: 16px; letter-spacing: 0.08em;
+  }
+
+  /* 1000 Card Game */
+  .og-tys-stage {
+    position: relative; width: 440px; height: 380px; border-radius: 22px;
+    border: 3px solid #ffb800;
+    background: radial-gradient(circle at 50% 40%, #10382a, #07060f 82%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+    box-shadow: 0 22px 50px rgba(0,0,0,0.75);
+  }
+  .og-tys-fan { display: flex; align-items: center; justify-content: center; height: 220px; }
+  .og-tys-card {
+    width: 118px; height: 172px; border-radius: 14px; background: #f8fafc;
+    border: 3px solid #110d22; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 12px 8px; box-shadow: 0 18px 34px rgba(0,0,0,0.65); font-weight: 900;
+  }
+  .og-tys-card span { font-size: 32px; align-self: flex-start; line-height: 1; }
+  .og-tys-card b { font-size: 54px; line-height: 1; }
+  .og-tys-card small { font-size: 12px; letter-spacing: 0.06em; color: #334155; }
+  .og-tys-card.c1 { color: #e11d48; transform: rotate(-16deg) translateX(6px) translateY(14px); }
+  .og-tys-card.c2 { color: #e11d48; transform: rotate(-1deg) translateY(-6px); z-index: 2; border-color: #ffb800; box-shadow: 0 0 24px rgba(255,184,0,0.6); }
+  .og-tys-card.c3 { color: #0f172a; transform: rotate(15deg) translateX(-6px) translateY(14px); }
+  .og-tys-card.c3 span, .og-tys-card.c3 small { align-self: flex-end; }
+  .og-tys-pill {
+    padding: 10px 22px; border-radius: 999px; border: 2px solid #ffb800;
+    background: #110d22; color: #ffb800; font-size: 20px; font-weight: 900; letter-spacing: 0.1em;
+  }
 </style>
 </head>
 <body>
@@ -1218,7 +1386,46 @@ async function launchBrowser() {
   throw new Error('No Chromium, Chrome, or Edge browser executable available for Playwright.');
 }
 
+async function compressPngUnder150Kb(outPath) {
+  const MAX_BYTES = 148 * 1024;
+  if (fs.statSync(outPath).size <= MAX_BYTES) return;
+  const { initializeImageMagick, ImageMagick, MagickFormat, QuantizeSettings } = await import(
+    '@imagemagick/magick-wasm'
+  );
+  const wasmPath = path.join(ROOT_DIR, 'node_modules', '@imagemagick', 'magick-wasm', 'dist', 'x86', 'magick.wasm');
+  await initializeImageMagick(fs.readFileSync(wasmPath));
+  const raw = fs.readFileSync(outPath);
+  for (const colors of [192, 128, 96, 64]) {
+    let buf = null;
+    ImageMagick.read(raw, (img) => {
+      const qs = new QuantizeSettings();
+      qs.colors = colors;
+      qs.dither = true;
+      img.quantize(qs);
+      img.write(MagickFormat.Png8, (data) => {
+        buf = Buffer.from(data);
+      });
+    });
+    if (buf && buf.length <= MAX_BYTES) {
+      fs.writeFileSync(outPath, buf);
+      return;
+    }
+    if (buf) fs.writeFileSync(outPath, buf);
+  }
+}
+
 async function run() {
+  const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+  const onlySet = onlyArg
+    ? new Set(
+        onlyArg
+          .slice('--only='.length)
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      )
+    : null;
+
   fs.mkdirSync(OG_DIR, { recursive: true });
   const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
@@ -1230,14 +1437,17 @@ async function run() {
       if (!cfg) continue; // Routes sharing games.png / og-card.png do not have a per-route card
       const slug = getOgImageSlugForRoutePath(route.path);
       if (!slug) continue; // public/og-card.png is generated by scripts/generate-brand-assets.mjs
+      if (onlySet && !onlySet.has(slug)) continue;
       const outPath = path.join(OG_DIR, `${slug}.png`);
       const html = buildHtml(cfg, route.path === '/' ? 'https://www.thememes.net' : `thememes.net${route.path}`);
       await page.setContent(html, { waitUntil: 'load' });
-      // Screenshots are ~450 KB. Compress to a 256-colour PNG before committing (sharp:
-      // .png({ palette: true, effort: 10 })); tests/unit/seoWave2.unit.mjs enforces 150 KB.
       await page.screenshot({ path: outPath, type: 'png' });
+      if (onlySet) {
+        await compressPngUnder150Kb(outPath);
+      }
+      const kb = (fs.statSync(outPath).size / 1024).toFixed(1);
       generatedCount += 1;
-      console.log(`Generated ${path.relative(ROOT_DIR, outPath)}`);
+      console.log(`Generated ${path.relative(ROOT_DIR, outPath)} (${kb} KB)`);
     }
   } finally {
     await browser.close();

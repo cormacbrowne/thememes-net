@@ -22,8 +22,42 @@
 }
 
 .tm-prank-search {
-  max-width: 560px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  max-width: 720px;
   margin-bottom: 16px;
+}
+
+.tm-prank-search > :first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.tm-prank-random-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--tm-radius-btn);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 62%, transparent);
+  background: color-mix(in srgb, var(--tm-cyan) 14%, var(--tm-night-1));
+  color: var(--tm-cyan-hot);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-sm);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tm-prank-random-btn:hover,
+.tm-prank-random-btn:focus-visible {
+  border-color: var(--tm-pink);
+  background: color-mix(in srgb, var(--tm-pink) 18%, var(--tm-night-1));
+  color: var(--tm-text);
 }
 
 .tm-prank-grid {
@@ -331,4 +365,51 @@
   .tm-prank-card-body strong {
     font-size: 13.5px;
   }
+}
+
+.tm-prank-also-try {
+  margin-top: var(--tm-space-8);
+}
+
+.tm-prank-also-try h2 {
+  font-size: var(--tm-text-xl);
+  margin: 0 0 var(--tm-space-3);
+  color: var(--tm-cyan);
+}
+
+.tm-prank-also-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--tm-space-3);
+}
+
+.tm-prank-also-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+  padding: var(--tm-space-3) var(--tm-space-4);
+  border-radius: var(--tm-radius-card);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-1);
+  color: var(--tm-text);
+  text-decoration: none;
+  transition: transform var(--tm-dur-fast) var(--tm-ease-out), border-color var(--tm-dur-fast) var(--tm-ease-out);
+}
+
+.tm-prank-also-card:hover,
+.tm-prank-also-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--tm-cyan);
+}
+
+.tm-prank-also-card strong {
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-base);
+  color: var(--tm-text);
+}
+
+.tm-prank-also-card span {
+  font-size: var(--tm-text-sm);
+  color: var(--tm-text-dim);
+  line-height: 1.4;
 }

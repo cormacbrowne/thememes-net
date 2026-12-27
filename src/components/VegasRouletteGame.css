@@ -991,3 +991,15 @@
   color: var(--tm-amber-hot);
   text-shadow: 0 0 10px var(--tm-amber);
 }
+
+.tm-roul-rebet-spin-btn {
+  border-color: color-mix(in srgb, var(--tm-amber) 72%, transparent);
+  background: color-mix(in srgb, var(--tm-amber) 16%, var(--tm-night-1));
+  color: var(--tm-amber-hot);
+}
+
+.tm-roul-rebet-spin-btn:hover:not(:disabled) {
+  border-color: var(--tm-pink);
+  background: color-mix(in srgb, var(--tm-pink) 22%, var(--tm-night-1));
+  color: var(--tm-text);
+}

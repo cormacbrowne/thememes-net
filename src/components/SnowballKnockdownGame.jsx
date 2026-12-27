@@ -16,6 +16,7 @@ import { renderSnowballScene, screenToAimCoords } from '../utils/snowballKnockdo
 import './SnowballKnockdownGame.css';
 
 const BEST_SCORE_KEY = 'tm_snowball_best_v1';
+const PROGRESS_KEY = 'tm_snowball_progress_v1';
 
 function loadBestScore() {
   try {
@@ -31,6 +32,41 @@ function saveBestScore(val) {
     if (clean > loadBestScore()) localStorage.setItem(BEST_SCORE_KEY, String(clean));
   } catch {
     // ignore storage errors
+  }
+}
+
+function loadProgress() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}');
+    const unlockedStage = Math.max(
+      0,
+      Math.min(STAGE_COUNT - 1, Math.floor(Number(raw?.unlockedStage) || 0))
+    );
+    const starsByStage =
+      raw?.starsByStage && typeof raw.starsByStage === 'object' ? { ...raw.starsByStage } : {};
+    return { unlockedStage, starsByStage };
+  } catch {
+    return { unlockedStage: 0, starsByStage: {} };
+  }
+}
+
+function saveStageProgress(stageIdx, stars) {
+  try {
+    const prev = loadProgress();
+    const idx = Math.max(0, Math.floor(Number(stageIdx) || 0));
+    const clampedStars = Math.max(1, Math.min(3, Math.floor(Number(stars) || 0)));
+    const prevStars = Number(prev.starsByStage[idx]) || 0;
+    const next = {
+      unlockedStage: Math.max(prev.unlockedStage, Math.min(STAGE_COUNT - 1, idx + 1)),
+      starsByStage: {
+        ...prev.starsByStage,
+        [idx]: Math.max(prevStars, clampedStars)
+      }
+    };
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return loadProgress();
   }
 }
 
@@ -53,6 +89,7 @@ export default function SnowballKnockdownGame({
   const [mode, setMode] = useState('campaign');
   const [paused, setPaused] = useState(false);
   const [bestScore, setBestScore] = useState(() => loadBestScore());
+  const [progress, setProgress] = useState(() => loadProgress());
   const [copiedShare, setCopiedShare] = useState(false);
   const [hud, setHud] = useState(() => {
     const g = createSnowballGame({ mode: 'campaign', dateKey: getLocalDateKey() });
@@ -122,6 +159,23 @@ export default function SnowballKnockdownGame({
     onRunRestart?.('snowball');
     syncHud();
   }, [onRunRestart, syncHud]);
+
+  const handleSelectStage = useCallback(
+    (stageIdx) => {
+      const g = gameRef.current;
+      if (!g || mode !== 'campaign') return;
+      if (stageIdx < 0 || stageIdx >= STAGE_COUNT || stageIdx > progress.unlockedStage) return;
+      sfx.playToggle?.();
+      haptic('tap');
+      g.stageStartScore = g.score;
+      loadStage(g, stageIdx);
+      pausedRef.current = false;
+      setPaused(false);
+      onRunRestart?.('snowball');
+      syncHud();
+    },
+    [mode, onRunRestart, progress.unlockedStage, syncHud]
+  );
 
   const handleNextStage = useCallback(() => {
     const g = gameRef.current;
@@ -235,6 +289,9 @@ export default function SnowballKnockdownGame({
               haptic('big');
               saveBestScore(g.score);
               setBestScore(loadBestScore());
+              if (ev.type === 'stageClear' && g.mode === 'campaign') {
+                setProgress(saveStageProgress(g.stageIndex, ev.stars));
+              }
               if (ev.score > 0 && g.mode === 'campaign') {
                 onRecordHighScore?.('snowball', ev.score);
               }
@@ -364,6 +421,10 @@ export default function SnowballKnockdownGame({
   };
 
   const starsText = (n) => '★'.repeat(n) + '☆'.repeat(Math.max(0, 3 - n));
+  const totalCampaignStars = Object.values(progress.starsByStage).reduce(
+    (sum, s) => sum + (Number(s) || 0),
+    0
+  );
 
   return (
     <GameShell
@@ -439,6 +500,41 @@ export default function SnowballKnockdownGame({
             <span className="tm-snow-stat is-dim">Best {bestScore.toLocaleString()}</span>
           </div>
         </div>
+
+        {mode === 'campaign' && (
+          <div className="tm-snow-stages" role="group" aria-label="Campaign stage selector">
+            <span className="tm-snow-stars-total" title="Total campaign stars earned">
+              {totalCampaignStars}/{STAGE_COUNT * 3} ★
+            </span>
+            <div className="tm-snow-stages-scroll">
+              {Array.from({ length: STAGE_COUNT }, (_, idx) => {
+                const earned = Number(progress.starsByStage[idx]) || 0;
+                const locked = idx > progress.unlockedStage;
+                const active = hud.stageIndex === idx;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={locked}
+                    aria-current={active ? 'step' : undefined}
+                    aria-label={
+                      locked
+                        ? `Stage ${idx + 1} locked`
+                        : `Stage ${idx + 1}${earned > 0 ? `, ${earned} of 3 stars` : ''}`
+                    }
+                    className={`tm-snow-stage-btn ${active ? 'is-active' : ''} ${earned > 0 ? 'is-cleared' : ''} ${locked ? 'is-locked' : ''}`}
+                    onClick={() => handleSelectStage(idx)}
+                  >
+                    <span className="tm-snow-stage-num">{idx + 1}</span>
+                    <span className="tm-snow-stage-stars" aria-hidden="true">
+                      {locked ? '🔒' : earned > 0 ? '★'.repeat(earned) : '·'}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="tm-snow-stage">
           <canvas

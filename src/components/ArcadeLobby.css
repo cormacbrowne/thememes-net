@@ -546,6 +546,12 @@
   color: var(--tm-pink-hot);
 }
 
+.tm-lobby-badge-mp {
+  background: color-mix(in srgb, var(--tm-cyan) 16%, var(--tm-night-0));
+  border-color: color-mix(in srgb, var(--tm-cyan) 70%, transparent);
+  color: var(--tm-cyan-hot);
+}
+
 .tm-lobby-card-body {
   display: flex;
   flex-direction: column;

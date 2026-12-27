@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import { Dices } from 'lucide-react';
 import { BOSS_SCREENS_CATALOG } from '../data/arcadeGamesCatalog';
-import { PRANK_DISGUISE_TO_PATH } from '../data/seoRoutes';
+import { ARCADE_GAME_COUNT, PRANK_DISGUISE_TO_PATH } from '../data/seoRoutes';
 import { toSearchTerms, itemMatchesSearch } from '../utils/catalogSearch';
 import CatalogSearchBox, { CatalogSearchEmpty } from './CatalogSearchBox';
 import './PrankScreensPage.css';
@@ -108,6 +109,20 @@ export default function PrankScreensPage({ onOpen }) {
           ariaLabel="Search prank screens"
           testId="prank-page-search"
         />
+        <button
+          type="button"
+          className="tm-prank-random-btn"
+          data-testid="prank-random-btn"
+          onClick={() => {
+            if (!BOSS_SCREENS_CATALOG.length) return;
+            const pick =
+              BOSS_SCREENS_CATALOG[Math.floor(Math.random() * BOSS_SCREENS_CATALOG.length)];
+            onOpen?.(pick.id);
+          }}
+        >
+          <Dices size={16} aria-hidden="true" />
+          <span>Random Prank</span>
+        </button>
       </div>
 
       {terms.length > 0 && pranks.length === 0 && (
@@ -160,6 +175,28 @@ export default function PrankScreensPage({ onOpen }) {
           They are our own designs made for fun, not real system screens, and THE MEMES.net is not affiliated with any
           operating system, phone or app maker. Only prank people who will laugh about it afterwards.
         </p>
+      </section>
+
+      <section className="tm-prank-also-try" aria-label="More on THE MEMES.net">
+        <h2>More on THE MEMES.net</h2>
+        <div className="tm-prank-also-grid">
+          <a className="tm-prank-also-card" href="/games/snowball-knockdown">
+            <strong>❄️ Snowball Knockdown 3D</strong>
+            <span>Topple neon-ice structures in as few throws as possible</span>
+          </a>
+          <a className="tm-prank-also-card" href="/games">
+            <strong>🕹️ {ARCADE_GAME_COUNT} Free Arcade Games</strong>
+            <span>Retro skill cabinets, daily meme puzzles &amp; multiplayer rooms</span>
+          </a>
+          <a className="tm-prank-also-card" href="/meme-generator">
+            <strong>🎨 Free Meme &amp; GIF Maker</strong>
+            <span>Caption images or animated GIFs in seconds — no sign-up</span>
+          </a>
+          <a className="tm-prank-also-card" href="/meme-soundboard">
+            <strong>🎹 16-Pad Meme Soundboard</strong>
+            <span>Vine Boom, airhorn, clown honk &amp; instant comedy SFX</span>
+          </a>
+        </div>
       </section>
     </div>
   );

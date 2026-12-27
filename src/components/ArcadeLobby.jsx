@@ -14,7 +14,8 @@ import {
   EyeOff,
   Play,
   ArrowUpDown,
-  Dices
+  Dices,
+  Users
 } from 'lucide-react';
 import { sfx } from '../utils/soundEngine';
 import { formatMoney } from '../utils/tokenEconomy';
@@ -38,6 +39,7 @@ import {
   getFavoriteArcadeGameIds,
   toggleFavoriteArcadeGameId
 } from '../data/arcadeGamesCatalog';
+import { MP_GAMES } from '../utils/multiplayer/mpGames';
 import { CASINO_DISCLAIMER } from '../config/featureFlags';
 import {
   loadUserGameRatings,
@@ -62,6 +64,13 @@ const GROUP_ICONS = {
   sim: TrendingUp,
   casino: Coins
 };
+
+const MP_BY_GAME_ID = Object.values(MP_GAMES).reduce((acc, g) => {
+  if (g?.viewMode) {
+    acc[g.viewMode] = { minPlayers: g.minPlayers, maxPlayers: g.maxPlayers };
+  }
+  return acc;
+}, {});
 
 export default function ArcadeLobby({
   tokens = 0,
@@ -167,6 +176,11 @@ export default function ArcadeLobby({
     [ratingsSummary]
   );
 
+  const multiplayerCount = useMemo(
+    () => ARCADE_GAMES_CATALOG.filter((g) => Boolean(MP_BY_GAME_ID[g.id])).length,
+    []
+  );
+
   const visibleGroups = useMemo(() => {
     // Search looks across every game, whatever filter pill is active.
     if (isSearching) {
@@ -190,6 +204,23 @@ export default function ArcadeLobby({
       );
       return favGames.length > 0
         ? [{ id: 'favs', label: 'Favourites', desc: 'Your pinned cabinets (sorted by rating)', games: favGames }]
+        : [];
+    }
+
+    if (activeFilter === 'multiplayer') {
+      const mpGames = sortGamesByRating(
+        ARCADE_GAMES_CATALOG.filter((g) => Boolean(MP_BY_GAME_ID[g.id])),
+        ratingsSummary
+      );
+      return mpGames.length > 0
+        ? [
+            {
+              id: 'multiplayer',
+              label: 'Play with Friends (Online Rooms)',
+              desc: 'Share a room link to play together on any phone or laptop',
+              games: mpGames
+            }
+          ]
         : [];
     }
 
@@ -420,6 +451,19 @@ export default function ArcadeLobby({
             <Heart size={14} aria-hidden="true" />
             <span>Favourites ({favoriteIds.length})</span>
           </button>
+          {multiplayerCount > 0 && (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeFilter === 'multiplayer'}
+              data-testid="lobby-filter-multiplayer"
+              className={`tm-lobby-filter-pill ${activeFilter === 'multiplayer' ? 'active' : ''}`}
+              onClick={() => setActiveFilter('multiplayer')}
+            >
+              <Users size={14} aria-hidden="true" />
+              <span>Multiplayer ({multiplayerCount})</span>
+            </button>
+          )}
           {ARCADE_LOBBY_GROUPS.map((grp) => {
             const GroupIcon = GROUP_ICONS[grp.id] || Gamepad2;
             return (
@@ -475,6 +519,7 @@ export default function ArcadeLobby({
                 key={`recent-${game.id}`}
                 game={game}
                 ratingInfo={ratingsSummary[game.id]}
+                mpInfo={MP_BY_GAME_ID[game.id] || null}
                 isFav={favSet.has(game.id)}
                 copied={copiedId === game.id}
                 onPlay={handlePlay}
@@ -517,6 +562,7 @@ export default function ArcadeLobby({
                     key={game.id}
                     game={game}
                     ratingInfo={ratingsSummary[game.id]}
+                    mpInfo={MP_BY_GAME_ID[game.id] || null}
                     isFav={favSet.has(game.id)}
                     copied={copiedId === game.id}
                     onPlay={handlePlay}
@@ -622,11 +668,12 @@ export default function ArcadeLobby({
   );
 }
 
-function CabinetCard({ game, ratingInfo, isFav, copied, onPlay, onToggleFav, onRate, onShare }) {
+function CabinetCard({ game, ratingInfo, mpInfo = null, isFav, copied, onPlay, onToggleFav, onRate, onShare }) {
   const avgStars = ratingInfo?.avgStars || 0;
   const ratingCount = ratingInfo?.count || 0;
   const userStars = ratingInfo?.userStars || 0;
   const activeStars = userStars || Math.round(avgStars);
+  const badgeDuplicatesMp = Boolean(mpInfo && game.badge && /\bplayers?\b/i.test(game.badge));
 
   return (
     <article className="tm-lobby-card" style={{ '--card-accent': game.accent }}>
@@ -662,7 +709,15 @@ function CabinetCard({ game, ratingInfo, isFav, copied, onPlay, onToggleFav, onR
           </span>
           <div className="tm-lobby-card-badges">
             {game.isNew && <span className="tm-lobby-badge tm-lobby-badge-new">NEW</span>}
-            {game.badge && game.badge !== 'NEW' && (
+            {mpInfo && (
+              <span
+                className="tm-lobby-badge tm-lobby-badge-mp"
+                title={`Online room for ${mpInfo.minPlayers === mpInfo.maxPlayers ? `${mpInfo.minPlayers} players` : `${mpInfo.minPlayers}–${mpInfo.maxPlayers} players`}`}
+              >
+                👥 {mpInfo.minPlayers === mpInfo.maxPlayers ? `${mpInfo.minPlayers}P` : `${mpInfo.minPlayers}–${mpInfo.maxPlayers}`}
+              </span>
+            )}
+            {game.badge && game.badge !== 'NEW' && !badgeDuplicatesMp && (
               <span className="tm-lobby-badge">{game.badge}</span>
             )}
           </div>

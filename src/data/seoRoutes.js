@@ -247,7 +247,6 @@ const ALL_SEO_ROUTES = [
       'Throw snowballs in 3D perspective to topple neon-ice structures in as few shots as possible. 12+ hand-crafted stages, Cryo Core chain blasts, crosswinds and a Daily 3-Stage Challenge.',
     h1: 'Snowball Knockdown 3D — Physics Structure Throwing Game',
     kicker: '60fps 3D Physics Arcade // Touch, Mouse & Keyboard',
-    ogImage: 'https://www.thememes.net/og/games.png',
     changefreq: 'daily',
     priority: '0.92',
     viewMode: 'snowball',
@@ -260,7 +259,6 @@ const ALL_SEO_ROUTES = [
       'Tap to drop gliding 3D neon slabs, slice off overhangs and chain Perfect drops to expand your tower back up. Endless mode and a Daily Seed challenge in your browser.',
     h1: 'Neon Stack Drop — 3D Isometric Tower Stacking Game',
     kicker: '60fps 3D Timing Arcade // 1-Tap Touch & Keyboard',
-    ogImage: 'https://www.thememes.net/og/games.png',
     changefreq: 'daily',
     priority: '0.92',
     viewMode: 'stackdrop',
@@ -533,7 +531,6 @@ const ALL_SEO_ROUTES = [
     priority: '0.85',
     viewMode: 'thousand',
     category: 'all',
-    ogImage: 'https://www.thememes.net/og/games.png',
   },
   {
     path: '/games/roulette',

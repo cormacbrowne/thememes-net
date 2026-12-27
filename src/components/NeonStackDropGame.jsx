@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RotateCcw, Share2, Trophy, Check } from 'lucide-react';
+import { RotateCcw, Share2, Trophy, Check, Pause, Play } from 'lucide-react';
 import GameShell from './GameShell';
 import { sfx } from '../utils/soundEngine';
 import { haptic, isJuiceDisabled, punch } from '../utils/juice';
@@ -15,6 +15,7 @@ import {
 import './NeonStackDropGame.css';
 
 const BEST_KEY = 'tm_stackdrop_best_v1';
+const BEST_FLOOR_KEY = 'tm_stackdrop_best_floor_v1';
 
 function loadBest() {
   try {
@@ -28,6 +29,23 @@ function saveBest(score) {
   try {
     const s = Math.floor(Number(score) || 0);
     if (s > loadBest()) localStorage.setItem(BEST_KEY, String(s));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function loadBestFloor() {
+  try {
+    return Math.max(0, Number(localStorage.getItem(BEST_FLOOR_KEY)) || 0);
+  } catch {
+    return 0;
+  }
+}
+
+function saveBestFloor(floors) {
+  try {
+    const f = Math.floor(Number(floors) || 0);
+    if (f > loadBestFloor()) localStorage.setItem(BEST_FLOOR_KEY, String(f));
   } catch {
     // ignore storage errors
   }
@@ -109,9 +127,12 @@ export default function NeonStackDropGame({
   const gameRef = useRef(null);
   const scoreRef = useRef(null);
   const shakeRef = useRef(0);
+  const pausedRef = useRef(false);
 
   const [mode, setMode] = useState('endless');
+  const [paused, setPaused] = useState(false);
   const [bestScore, setBestScore] = useState(() => loadBest());
+  const [bestFloor, setBestFloor] = useState(() => loadBestFloor());
   const [copiedShare, setCopiedShare] = useState(false);
   const [hud, setHud] = useState(() => {
     const g = createStackDropGame({ mode: 'endless', dateKey: getLocalDateKey() });
@@ -142,6 +163,8 @@ export default function NeonStackDropGame({
       haptic('tap');
       const g = createStackDropGame({ mode: nextMode, dateKey: getLocalDateKey() });
       gameRef.current = g;
+      pausedRef.current = false;
+      setPaused(false);
       setMode(nextMode);
       onRunRestart?.('stackdrop');
       syncHud();
@@ -149,15 +172,25 @@ export default function NeonStackDropGame({
     [mode, onRunRestart, syncHud]
   );
 
+  const handleTogglePause = useCallback(() => {
+    const g = gameRef.current;
+    if (!g || g.phase !== 'playing') return;
+    pausedRef.current = !pausedRef.current;
+    setPaused(pausedRef.current);
+    sfx.playToggle?.();
+  }, []);
+
   const handleDrop = useCallback(() => {
     const g = gameRef.current;
-    if (!g) return;
+    if (!g || pausedRef.current) return;
     if (g.phase === 'gameover') {
       resetRun(mode);
       return;
     }
     if (g.phase === 'ready') {
       startStackDropGame(g);
+      pausedRef.current = false;
+      setPaused(false);
       sfx.playToggle?.();
       haptic('tap');
       syncHud();
@@ -169,10 +202,18 @@ export default function NeonStackDropGame({
       sfx.playPop?.(Math.min(4, res.streak));
       haptic(res.grew ? 'big' : res.streak >= 3 ? 'win' : 'double');
       if (scoreRef.current) punch(scoreRef.current);
+      if (g.floors > loadBestFloor()) {
+        saveBestFloor(g.floors);
+        setBestFloor(loadBestFloor());
+      }
       syncHud();
     } else if (res.type === 'cut') {
       sfx.playPop?.(0);
       haptic('tap');
+      if (g.floors > loadBestFloor()) {
+        saveBestFloor(g.floors);
+        setBestFloor(loadBestFloor());
+      }
       syncHud();
     } else if (res.type === 'miss') {
       sfx.playToggle?.();
@@ -180,6 +221,8 @@ export default function NeonStackDropGame({
       shakeRef.current = 10;
       saveBest(g.score);
       setBestScore(loadBest());
+      saveBestFloor(g.floors);
+      setBestFloor(loadBestFloor());
       if (g.score > 0) onRecordHighScore?.('stackdrop', g.score);
       syncHud();
     }
@@ -222,13 +265,21 @@ export default function NeonStackDropGame({
     resize();
     window.addEventListener('resize', resize);
 
+    const onVisibility = () => {
+      if (document.hidden && gameRef.current?.phase === 'playing') {
+        pausedRef.current = true;
+        setPaused(true);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     const frame = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
       const g = gameRef.current;
       if (g) {
-        if (!document.hidden) stepStackWorld(g, dt);
+        if (!document.hidden && !pausedRef.current) stepStackWorld(g, dt);
 
         const rect = canvas.getBoundingClientRect();
         const w = rect.width || 560;
@@ -327,6 +378,7 @@ export default function NeonStackDropGame({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
@@ -335,7 +387,10 @@ export default function NeonStackDropGame({
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown') {
+      if (e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        handleTogglePause();
+      } else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown') {
         e.preventDefault();
         handleDrop();
       } else if (e.key === 'r' || e.key === 'R') {
@@ -345,7 +400,7 @@ export default function NeonStackDropGame({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleDrop, mode, resetRun]);
+  }, [handleDrop, handleTogglePause, mode, resetRun]);
 
   return (
     <GameShell
@@ -402,11 +457,17 @@ export default function NeonStackDropGame({
 
           <div className="tm-stack-stats">
             <span className="tm-stack-stat is-cyan">Floor {hud.floors}</span>
-            {hud.streak > 0 && <span className="tm-stack-stat is-pink">🔥 {hud.streak}x Perfect</span>}
+            {hud.streak > 0 && (
+              <span className="tm-stack-stat is-pink" title="Hit 5 Perfects in a row to grow the slab back up">
+                🔥 {hud.streak}x Perfect · {hud.streak % 5 || 5}/5 Grow
+              </span>
+            )}
             <span ref={scoreRef} className="tm-stack-stat is-amber">
               {hud.score.toLocaleString()} pts
             </span>
-            <span className="tm-stack-stat is-dim">Best {bestScore.toLocaleString()}</span>
+            <span className="tm-stack-stat is-dim">
+              Best {bestScore.toLocaleString()}{bestFloor > 0 ? ` · Floor ${bestFloor}` : ''}
+            </span>
           </div>
         </div>
 
@@ -428,6 +489,42 @@ export default function NeonStackDropGame({
             {hud.floors}
           </div>
 
+          {hud.phase === 'playing' && (
+            <div className="tm-stack-corner-actions">
+              <button
+                type="button"
+                className="tm-stack-icon-btn"
+                onClick={handleTogglePause}
+                aria-label={paused ? 'Resume' : 'Pause'}
+                title={paused ? 'Resume (P)' : 'Pause (P)'}
+              >
+                {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+              </button>
+            </div>
+          )}
+
+          {paused && hud.phase === 'playing' && (
+            <div className="tm-stack-overlay">
+              <div className="tm-stack-card">
+                <h2>Paused</h2>
+                <p>Floor {hud.floors} · {hud.score.toLocaleString()} pts</p>
+                <div className="tm-stack-card-actions">
+                  <button
+                    type="button"
+                    className="tm-btn tm-btn-primary"
+                    onClick={() => {
+                      pausedRef.current = false;
+                      setPaused(false);
+                      sfx.playToggle?.();
+                    }}
+                  >
+                    Resume
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {hud.phase === 'ready' && (
             <div className="tm-stack-ready">
               <button type="button" className="tm-btn tm-btn-primary" onClick={handleDrop}>
@@ -441,7 +538,8 @@ export default function NeonStackDropGame({
               <div className="tm-stack-card">
                 <h2>Tower Toppled!</h2>
                 <p>
-                  Reached <strong>Floor {hud.floors}</strong> · Best Streak{' '}
+                  Reached <strong>Floor {hud.floors}</strong> · Best Floor{' '}
+                  <strong>{Math.max(bestFloor, hud.floors)}</strong> · Best Streak{' '}
                   <strong>{hud.bestStreak}x</strong>
                 </p>
                 <p className="tm-stack-final-score">{hud.score.toLocaleString()} pts</p>

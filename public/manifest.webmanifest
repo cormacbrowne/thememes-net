@@ -1,11 +1,41 @@
 {
   "name": "THE MEMES.net — Cyber-Arcade Meme Arena",
   "short_name": "THE MEMES",
-  "description": "Make, share, and battle viral memes with crazy funny sound packs, free arcade games, and daily XP loot rewards.",
+  "description": "Make memes and animated GIFs in seconds, play 30 free 80s arcade games, daily meme puzzles, soundboard SFX and fullscreen prank screens.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#07060f",
   "theme_color": "#07060f",
+  "shortcuts": [
+    {
+      "name": "Make a Meme",
+      "short_name": "Meme Maker",
+      "description": "Create or remix an image or GIF meme",
+      "url": "/meme-generator",
+      "icons": [{ "src": "/favicon-192.png?v=3", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Snowball Knockdown 3D",
+      "short_name": "Snowball 3D",
+      "description": "Topple 3D neon-ice structures in as few throws as possible",
+      "url": "/games/snowball-knockdown",
+      "icons": [{ "src": "/favicon-192.png?v=3", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Daily Guess the Meme",
+      "short_name": "Daily Quiz",
+      "description": "Name 5 pixelated memes and keep your streak alive",
+      "url": "/games/guess-the-meme",
+      "icons": [{ "src": "/favicon-192.png?v=3", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Prank Screens",
+      "short_name": "Pranks",
+      "description": "Launch harmless fullscreen fake updates and cracked glass pranks",
+      "url": "/prank-screens",
+      "icons": [{ "src": "/favicon-192.png?v=3", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "icons": [
     {
       "src": "/favicon-48.png?v=3",

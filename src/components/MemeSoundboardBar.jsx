@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SOUND_PACKS, SOUNDBOARD_PADS } from '../utils/soundEngine';
 import { getActiveSeasonalSkin } from '../config/seasonal';
 import {
@@ -41,11 +41,43 @@ export default function MemeSoundboardBar({
     });
   };
 
-  const handlePadClick = (pad, e) => {
-    setActivePadId(pad.id);
-    if (onPlayPad) onPlayPad(pad, e);
-    setTimeout(() => setActivePadId(null), 220);
-  };
+  const handlePadClick = useCallback(
+    (pad, e) => {
+      setActivePadId(pad.id);
+      if (onPlayPad) onPlayPad(pad, e);
+      setTimeout(() => setActivePadId(null), 220);
+    },
+    [onPlayPad]
+  );
+
+  const visiblePads = useMemo(() => {
+    const search = typeof window !== 'undefined' ? window.location.search : '';
+    return SOUNDBOARD_PADS.filter((pad) => {
+      if (!pad.seasonal) return true;
+      // Festive pads only in their season (skin flag, ?season= preview, or 1-26 Dec).
+      return (
+        getActiveSeasonalSkin({ search }) === pad.seasonal ||
+        getActiveSeasonalSkin({ flag: 'auto', search }) === pad.seasonal
+      );
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!isExpanded || typeof window === 'undefined') return undefined;
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (!/^[0-9]$/.test(e.key)) return;
+      const idx = e.key === '0' ? 9 : Number(e.key) - 1;
+      const pad = visiblePads[idx];
+      if (!pad) return;
+      e.preventDefault();
+      handlePadClick(pad, e);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handlePadClick, isExpanded, visiblePads]);
 
   return (
     <section className="tm-soundboard-shell" aria-label="Crazy Meme Soundboard and Chaos Toys">
@@ -122,9 +154,9 @@ export default function MemeSoundboardBar({
             type="button"
             className="tm-chaos-btn tm-boss-key-btn"
             onClick={onToggleBossKey}
-            title="Panic Button! 6 Disguises: Excel, Terminal, Zoom, Enterprise AI, OS Update & BSOD (Shortcut: Shift+B)"
+            title="Panic Button! 9 Disguises: Excel, Terminal, Video Call, Enterprise AI, OS Update, BSOD, Cracked iPhone, Cracked iPad & Secret Santa (Shortcut: Shift+B)"
           >
-            💼 Boss Key (6 Tabs)
+            💼 Boss Key (9 Tabs)
           </button>
         </div>
       </div>
@@ -179,24 +211,22 @@ export default function MemeSoundboardBar({
                 🔇 Audio Muted — Tap to Unmute iPhone / iPad / Speaker SFX!
               </button>
             )}
-            {SOUNDBOARD_PADS.filter((pad) => {
-              if (!pad.seasonal) return true;
-              // Festive pads only in their season (skin flag, ?season= preview, or 1-26 Dec).
-              const search = typeof window !== 'undefined' ? window.location.search : '';
-              return (
-                getActiveSeasonalSkin({ search }) === pad.seasonal ||
-                getActiveSeasonalSkin({ flag: 'auto', search }) === pad.seasonal
-              );
-            }).map((pad) => (
+            {visiblePads.map((pad, idx) => (
               <button
                 key={pad.id}
                 type="button"
                 className={`tm-sound-pad ${activePadId === pad.id ? 'pressed' : ''}`}
                 style={{ '--pad-color': pad.color }}
                 onClick={(e) => handlePadClick(pad, e)}
+                title={idx < 10 ? `${pad.label} (Key ${idx === 9 ? '0' : idx + 1})` : pad.label}
               >
                 <span className="tm-sound-pad-emoji">{pad.emoji}</span>
                 <span className="tm-sound-pad-label">{pad.label}</span>
+                {idx < 10 && (
+                  <kbd className="tm-sound-pad-key" aria-hidden="true">
+                    {idx === 9 ? '0' : idx + 1}
+                  </kbd>
+                )}
               </button>
             ))}
           </div>

@@ -82,13 +82,96 @@
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  min-height: 280px;
-  max-height: 465px;
+  min-height: 270px;
+  max-height: 430px;
   border-radius: var(--tm-radius-lg);
   overflow: hidden;
   border: 2px solid color-mix(in srgb, var(--tm-cyan) 48%, transparent);
   background: var(--tm-night-0);
   box-shadow: var(--tm-shadow-card);
+}
+
+.tm-snow-stages {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.tm-snow-stars-total {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--tm-amber) 45%, transparent);
+  background: var(--tm-night-1);
+  color: var(--tm-amber);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tm-snow-stages-scroll {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.tm-snow-stage-btn {
+  flex: 0 0 auto;
+  min-width: 40px;
+  height: 36px;
+  padding: 2px 6px;
+  border-radius: var(--tm-radius-btn);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-1);
+  color: var(--tm-text-soft);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.tm-snow-stage-btn:hover:not(:disabled) {
+  border-color: var(--tm-cyan);
+  color: var(--tm-text);
+}
+
+.tm-snow-stage-btn.is-active {
+  border-color: var(--tm-cyan);
+  background: color-mix(in srgb, var(--tm-cyan) 18%, var(--tm-night-1));
+  color: var(--tm-cyan-hot);
+  box-shadow: var(--tm-glow-cyan);
+}
+
+.tm-snow-stage-btn.is-cleared .tm-snow-stage-stars {
+  color: var(--tm-amber);
+}
+
+.tm-snow-stage-btn.is-locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.tm-snow-stage-num {
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-xs);
+  font-weight: 800;
+}
+
+.tm-snow-stage-stars {
+  font-size: 9px;
+  letter-spacing: -0.04em;
+  color: var(--tm-text-dim);
 }
 
 .tm-snow-canvas {

@@ -106,6 +106,32 @@
   pointer-events: none;
 }
 
+.tm-stack-corner-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.tm-stack-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--tm-text-soft) 35%, transparent);
+  background: color-mix(in srgb, var(--tm-night-0) 76%, transparent);
+  color: var(--tm-text);
+  cursor: pointer;
+}
+
+.tm-stack-icon-btn:hover {
+  border-color: var(--tm-pink);
+  color: var(--tm-pink-hot);
+}
+
 .tm-stack-ready {
   position: absolute;
   inset: auto 0 24px 0;

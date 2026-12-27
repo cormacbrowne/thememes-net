@@ -977,6 +977,28 @@ export default function App() {
 
   useViewModeEffects({ router, theaterMeme, isAnyModalOpen });
 
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  useEffect(() => {
+    if (viewMode !== 'feed' || typeof window === 'undefined') return undefined;
+    let rafId = 0;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        setShowBackToTop((window.scrollY || 0) > 900);
+      });
+    };
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      setShowBackToTop((window.scrollY || 0) > 900);
+    });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [viewMode]);
+
   // T-045 / T-046: a meme hidden from the fullscreen view must not stay on screen,
   // but read the live theater meme from a ref so a late report never closes a different meme.
   const closeTheaterIfHidden = (target) => {
@@ -1963,6 +1985,24 @@ export default function App() {
 
       {/* PHASE 29.4: DISMISSIBLE MOBILE NOW-PLAYING PILL */}
       {!bossKeyActive && <MobileNowPlayingPill isGameLayout={isFixedArcadeGame} />}
+
+      {viewMode === 'feed' && showBackToTop && !isAnyModalOpen && (
+        <button
+          type="button"
+          className="tm-scroll-top-fab"
+          data-testid="scroll-top-fab"
+          aria-label="Back to top"
+          onClick={() => {
+            sfx.playToggle?.();
+            const reduced =
+              document.documentElement?.dataset?.reducedMotion === 'on' ||
+              window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo?.({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+          }}
+        >
+          ↑ Top
+        </button>
+      )}
 
       {/* PHASE 5 & 28.3: 5-BUTTON THUMB-FRIENDLY MOBILE BOTTOM ARCADE DOCK (Memes / Reels / +Create / Games / Profile) */}
       {!isFixedArcadeGame && (

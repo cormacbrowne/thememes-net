@@ -80,12 +80,21 @@ export default function GameFullscreenToggle({ active, floatEnter = true }) {
   }, [apply]);
 
   // The game top bar has its own "full screen" button; it asks us through a window event.
+  // GameShell's `F` shortcut dispatches `tm-game-fs-toggle` to enter or exit cleanly.
   useEffect(() => {
     if (!active) return undefined;
     const onAsk = () => enter();
+    const onToggle = () => {
+      if (document.documentElement.classList.contains(FS_CLASS)) exit();
+      else enter();
+    };
     window.addEventListener('tm-game-fs-enter', onAsk);
-    return () => window.removeEventListener('tm-game-fs-enter', onAsk);
-  }, [active, enter]);
+    window.addEventListener('tm-game-fs-toggle', onToggle);
+    return () => {
+      window.removeEventListener('tm-game-fs-enter', onAsk);
+      window.removeEventListener('tm-game-fs-toggle', onToggle);
+    };
+  }, [active, enter, exit]);
 
   // Leaving the game, or the browser leaving native fullscreen (Esc / swipe), ends the mode.
   useEffect(() => {

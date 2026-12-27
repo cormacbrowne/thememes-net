@@ -295,131 +295,163 @@ export default function VegasRouletteGame({
     [bestWin, onPayoutTokens, onRecordHighScore]
   );
 
-  const handleSpinWheel = () => {
-    if (spinning) return;
-    if (totalBetAmount <= 0) {
-      sfx.playClownHonk();
-      haptic('fail');
-      setStatusBanner('Place at least 1 chip before spinning.');
-      return;
-    }
-    haptic('thunk');
+  const handleSpinWheel = useCallback(
+    (betsOverride = null) => {
+      if (spinning) return;
+      const effectiveBets = betsOverride && typeof betsOverride === 'object' ? betsOverride : bets;
+      const effectiveTotal = Object.values(effectiveBets).reduce((sum, v) => sum + v, 0);
+      if (effectiveTotal <= 0) {
+        sfx.playClownHonk();
+        haptic('fail');
+        setStatusBanner('Place at least 1 chip before spinning.');
+        return;
+      }
+      if (betsOverride) {
+        setBets({ ...betsOverride });
+      }
+      haptic('thunk');
 
-    let stakedTotal = practiceMode ? 0 : totalBetAmount;
-    if (!practiceMode) {
-      const hasFreePerk = checkDailyPerk('roulette');
-      if (hasFreePerk && totalBetAmount <= 10) {
-        consumeDailyPerk('roulette');
-        stakedTotal = totalBetAmount;
-        sfx.playLevelUp();
-      } else {
-        if (tokens < totalBetAmount) {
-          sfx.playClownHonk();
-          setStatusBanner(
-            `Need ${formatMoney(totalBetAmount)}. Clear table or switch to Practice.`
-          );
-          return;
+      let stakedTotal = practiceMode ? 0 : effectiveTotal;
+      if (!practiceMode) {
+        const hasFreePerk = checkDailyPerk('roulette');
+        if (hasFreePerk && effectiveTotal <= 10) {
+          consumeDailyPerk('roulette');
+          stakedTotal = effectiveTotal;
+          sfx.playLevelUp();
+        } else {
+          if (tokens < effectiveTotal) {
+            sfx.playClownHonk();
+            setStatusBanner(
+              `Need ${formatMoney(effectiveTotal)}. Clear table or switch to Practice.`
+            );
+            return;
+          }
+          if (onSpendTokens) {
+            const ok = onSpendTokens(effectiveTotal, 'Neon Strike Roulette Spin');
+            if (!ok) return;
+          }
         }
-        if (onSpendTokens) {
-          const ok = onSpendTokens(totalBetAmount, 'Neon Strike Roulette Spin');
-          if (!ok) return;
+      }
+
+      setLastBets({ ...effectiveBets });
+      setLastWinInfo(null);
+      setWinningNum(null);
+      setLandingFlash(false);
+      setSpinning(true);
+      setEventBets({ ...effectiveBets });
+      setEventFocus(true);
+      wheelColRef.current?.closest('.tm-gs-body')?.scrollTo?.({ top: 0, behavior: 'auto' });
+      setSpinPhase('lightning');
+
+      // Focus the giant spinning wheel smoothly on iPhone / mobile
+      if (typeof window !== 'undefined' && window.innerWidth <= 860) {
+        try {
+          wheelColRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch {
+          // ignore smooth scroll error on older browsers
         }
       }
-    }
 
-    setLastBets({ ...bets });
-    setLastWinInfo(null);
-    setWinningNum(null);
-    setLandingFlash(false);
-    setSpinning(true);
-    setEventBets({ ...bets });
-    setEventFocus(true);
-    wheelColRef.current?.closest('.tm-gs-body')?.scrollTo?.({ top: 0, behavior: 'auto' });
-    setSpinPhase('lightning');
-
-    // Focus the giant spinning wheel smoothly on iPhone / mobile
-    if (typeof window !== 'undefined' && window.innerWidth <= 860) {
-      try {
-        wheelColRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } catch {
-        // ignore smooth scroll error on older browsers
+      // 1. Strike 3 Random Numbers with 80s Neon Lightning (50x, 100x, 150x)!
+      const multPool = [50, 75, 100, 150];
+      const newLightning = {};
+      const chosenSet = new Set();
+      while (chosenSet.size < 3) {
+        const n = Math.floor(Math.random() * 37);
+        if (!chosenSet.has(n)) {
+          chosenSet.add(n);
+          newLightning[n] = multPool[Math.floor(Math.random() * multPool.length)];
+        }
       }
-    }
+      setLightningMap(newLightning);
+      sfx.playLightningStrike();
+      setTimeout(() => sfx.playRouletteSpin(), 140);
 
-    // 1. Strike 3 Random Numbers with 80s Neon Lightning (50x, 100x, 150x)!
-    const multPool = [50, 75, 100, 150];
-    const newLightning = {};
-    const chosenSet = new Set();
-    while (chosenSet.size < 3) {
-      const n = Math.floor(Math.random() * 37);
-      if (!chosenSet.has(n)) {
-        chosenSet.add(n);
-        newLightning[n] = multPool[Math.floor(Math.random() * multPool.length)];
-      }
-    }
-    setLightningMap(newLightning);
-    sfx.playLightningStrike();
-    setTimeout(() => sfx.playRouletteSpin(), 140);
+      // 2. Pick fair random winning pocket index (0..36 in WHEEL_ORDER)
+      const winPocketIdx = Math.floor(Math.random() * WHEEL_ORDER.length);
+      const landedNum = WHEEL_ORDER[winPocketIdx];
 
-    // 2. Pick fair random winning pocket index (0..36 in WHEEL_ORDER)
-    const winPocketIdx = Math.floor(Math.random() * WHEEL_ORDER.length);
-    const landedNum = WHEEL_ORDER[winPocketIdx];
+      const lightningSummary = Object.entries(newLightning)
+        .map(([n, m]) => `#${n} ${m}×`)
+        .join(', ');
+      setStatusBanner(`⚡ Neon Strike hit ${lightningSummary}! Ball flying at warp speed!`);
 
-    const lightningSummary = Object.entries(newLightning)
-      .map(([n, m]) => `#${n} ${m}×`)
-      .join(', ');
-    setStatusBanner(`⚡ Neon Strike hit ${lightningSummary}! Ball flying at warp speed!`);
-
-    // 3. Configure 60fps Canvas Ball Physics Trajectory
-    const st = animStateRef.current;
-    const nowMs = performance.now();
-    st.wheelSpeed = 0.052;
-    st.ballActive = true;
-    st.lockedInPocket = false;
-    st.ballRadius = 117;
-    st.ballTrail = [];
-    st.ballAngle = st.wheelAngle + Math.PI * 0.7;
-    st.ballSpeed = -0.22; // Fast dramatic orbit opposite to wheel rotation
-    st.targetPocketIdx = winPocketIdx;
-    st.lightningNums = newLightning;
-    st.lastPocketTick = -1;
-    st.spinStartMs = nowMs;
-    st.spinDurationMs = 3250;
-    st.lightningFlashUntil = nowMs + 750;
-
-    setTimeout(() => setSpinPhase((p) => (p === 'lightning' ? 'spinning' : p)), 550);
-    setTimeout(() => setSpinPhase((p) => (p === 'spinning' ? 'dropping' : p)), 2050);
-
-    const activeBetsSnapshot = { ...bets };
-    const isFreeSnapshot = practiceMode;
-
-    // Settle cleanly in winning pocket (~3.25 seconds)
-    setTimeout(() => {
-      const pocketSlice = (Math.PI * 2) / WHEEL_ORDER.length;
-      st.lockedInPocket = true;
-      st.ballRadius = 77;
-      st.wheelSpeed = 0.009;
+      // 3. Configure 60fps Canvas Ball Physics Trajectory
+      const st = animStateRef.current;
+      const nowMs = performance.now();
+      st.wheelSpeed = 0.052;
+      st.ballActive = true;
+      st.lockedInPocket = false;
+      st.ballRadius = 117;
       st.ballTrail = [];
-      // Spawn twin neon celebration shockwaves & sparks at winning pocket
-      const winAng = st.wheelAngle + (winPocketIdx + 0.5) * pocketSlice;
-      const wx = 140 + Math.cos(winAng) * 77;
-      const wy = 140 + Math.sin(winAng) * 77;
-      st.shockwaves.push({ x: wx, y: wy, r: 8, maxR: 64, life: 28, maxLife: 28 });
-      st.shockwaves.push({ x: 140, y: 140, r: 24, maxR: 132, life: 26, maxLife: 26 });
-      for (let i = 0; i < 22; i++) {
-        const a = (Math.PI * 2 * i) / 22;
-        st.sparks.push({
-          x: wx,
-          y: wy,
-          vx: Math.cos(a) * (2.4 + Math.random() * 3.1),
-          vy: Math.sin(a) * (2.4 + Math.random() * 3.1),
-          col: i % 3 === 0 ? '#facc15' : i % 3 === 1 ? '#00f3ff' : '#ec4899',
-          life: 24
-        });
+      st.ballAngle = st.wheelAngle + Math.PI * 0.7;
+      st.ballSpeed = -0.22; // Fast dramatic orbit opposite to wheel rotation
+      st.targetPocketIdx = winPocketIdx;
+      st.lightningNums = newLightning;
+      st.lastPocketTick = -1;
+      st.spinStartMs = nowMs;
+      st.spinDurationMs = 3250;
+      st.lightningFlashUntil = nowMs + 750;
+
+      setTimeout(() => setSpinPhase((p) => (p === 'lightning' ? 'spinning' : p)), 550);
+      setTimeout(() => setSpinPhase((p) => (p === 'spinning' ? 'dropping' : p)), 2050);
+
+      const activeBetsSnapshot = { ...effectiveBets };
+      const isFreeSnapshot = practiceMode;
+
+      // Settle cleanly in winning pocket (~3.25 seconds)
+      setTimeout(() => {
+        const pocketSlice = (Math.PI * 2) / WHEEL_ORDER.length;
+        st.lockedInPocket = true;
+        st.ballRadius = 77;
+        st.wheelSpeed = 0.009;
+        st.ballTrail = [];
+        // Spawn twin neon celebration shockwaves & sparks at winning pocket
+        const winAng = st.wheelAngle + (winPocketIdx + 0.5) * pocketSlice;
+        const wx = 140 + Math.cos(winAng) * 77;
+        const wy = 140 + Math.sin(winAng) * 77;
+        st.shockwaves.push({ x: wx, y: wy, r: 8, maxR: 64, life: 28, maxLife: 28 });
+        st.shockwaves.push({ x: 140, y: 140, r: 24, maxR: 132, life: 26, maxLife: 26 });
+        for (let i = 0; i < 22; i++) {
+          const a = (Math.PI * 2 * i) / 22;
+          st.sparks.push({
+            x: wx,
+            y: wy,
+            vx: Math.cos(a) * (2.4 + Math.random() * 3.1),
+            vy: Math.sin(a) * (2.4 + Math.random() * 3.1),
+            col: i % 3 === 0 ? '#facc15' : i % 3 === 1 ? '#00f3ff' : '#ec4899',
+            life: 24
+          });
+        }
+        resolveSpinOutcome(landedNum, activeBetsSnapshot, newLightning, isFreeSnapshot, stakedTotal);
+      }, 3250);
+    },
+    [bets, onSpendTokens, practiceMode, resolveSpinOutcome, spinning, tokens]
+  );
+
+  const handleRebetAndSpin = useCallback(() => {
+    if (spinning || !lastBets) return;
+    handleSpinWheel({ ...lastBets });
+  }, [handleSpinWheel, lastBets, spinning]);
+
+  // Keyboard shortcut: Space spins current bets, or rebets & spins last bets.
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code !== 'Space' || e.repeat || spinning) return;
+      if (totalBetAmount > 0) {
+        e.preventDefault();
+        handleSpinWheel();
+      } else if (lastBets) {
+        e.preventDefault();
+        handleRebetAndSpin();
       }
-      resolveSpinOutcome(landedNum, activeBetsSnapshot, newLightning, isFreeSnapshot, stakedTotal);
-    }, 3250);
-  };
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleRebetAndSpin, handleSpinWheel, lastBets, spinning, totalBetAmount]);
 
   // 60fps Canvas Renderer for the 80s Neon Cyber-Roulette Wheel
   useEffect(() => {
@@ -846,7 +878,7 @@ export default function VegasRouletteGame({
               type="button"
               className="tm-roul-spin-btn"
               disabled={spinning || totalBetAmount <= 0}
-              onClick={handleSpinWheel}
+              onClick={() => handleSpinWheel()}
             >
               {spinning
                 ? '🎡 WHEEL SPINNING...'
@@ -942,15 +974,26 @@ export default function VegasRouletteGame({
                   ⚡ 5 Strike Picks
                 </button>
                 {lastBets && (
-                  <button
-                    type="button"
-                    data-rebet="true"
-                    className="tm-roul-preset-btn"
-                    disabled={spinning}
-                    onClick={() => handlePresetBet('rebet')}
-                  >
-                    ↺ Rebet
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      data-rebet="true"
+                      className="tm-roul-preset-btn"
+                      disabled={spinning}
+                      onClick={() => handlePresetBet('rebet')}
+                    >
+                      ↺ Rebet
+                    </button>
+                    <button
+                      type="button"
+                      data-testid="roulette-rebet-spin"
+                      className="tm-roul-preset-btn tm-roul-rebet-spin-btn"
+                      disabled={spinning}
+                      onClick={handleRebetAndSpin}
+                    >
+                      ⚡ Rebet &amp; Spin
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
@@ -1125,13 +1168,23 @@ export default function VegasRouletteGame({
               >
                 ↺ Rebet
               </button>
+              {lastBets && (
+                <button
+                  type="button"
+                  className="tm-roul-preset-btn tm-roul-rebet-spin-btn"
+                  disabled={spinning}
+                  onClick={handleRebetAndSpin}
+                >
+                  ⚡ Rebet &amp; Spin
+                </button>
+              )}
             </div>
           </div>
           <button
             type="button"
             className="tm-roul-spin-btn"
             disabled={spinning || totalBetAmount <= 0}
-            onClick={handleSpinWheel}
+            onClick={() => handleSpinWheel()}
           >
             {spinning
               ? '🎡 SPINNING...'

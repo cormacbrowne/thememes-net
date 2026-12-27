@@ -130,7 +130,7 @@ export default function GameShell({
       } else if (e.key === '?' && howToPlay.length > 0) {
         setHowToOpen((v) => !v);
       } else if ((e.key === 'f' || e.key === 'F') && !e.repeat) {
-        window.dispatchEvent(new Event('tm-game-fs-enter'));
+        window.dispatchEvent(new Event('tm-game-fs-toggle'));
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -340,7 +340,9 @@ export default function GameShell({
       {!embedded && resolvedGameId && <GameUpNextStrip currentGameId={resolvedGameId} />}
 
       <p className="tm-gs-compliance">
-        Tokens are free, just for fun, can&apos;t be bought or cashed out.
+        {showWallet
+          ? "MemeDollarz (M$) are free, just for fun, can't be bought or cashed out."
+          : 'Free to play in your browser — no download or account needed.'}
       </p>
     </section>
   );

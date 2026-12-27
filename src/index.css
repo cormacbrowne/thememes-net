@@ -1943,6 +1943,59 @@ html {
   box-shadow: 0 0 18px var(--pad-color, var(--tm-amber));
 }
 
+.tm-sound-pad-key {
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: var(--tm-radius-chip);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-0);
+  color: var(--tm-text-dim);
+  font-family: var(--tm-font-display);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (max-width: 860px) {
+  .tm-sound-pad-key {
+    display: none;
+  }
+}
+
+.tm-scroll-top-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: var(--tm-z-dock);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 62%, transparent);
+  background: color-mix(in srgb, var(--tm-night-1) 92%, transparent);
+  color: var(--tm-cyan-hot);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-text-sm);
+  font-weight: 800;
+  box-shadow: var(--tm-shadow-2), var(--tm-glow-cyan);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform var(--tm-dur-fast) var(--tm-ease-out), border-color var(--tm-dur-fast) var(--tm-ease-out);
+}
+
+.tm-scroll-top-fab:hover,
+.tm-scroll-top-fab:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--tm-pink);
+  color: var(--tm-text);
+}
+
+@media (max-width: 860px) {
+  .tm-scroll-top-fab {
+    right: 12px;
+    bottom: calc(76px + var(--tm-safe-bottom));
+  }
+}
+
 .tm-ios-unlock-pill {
   grid-column: 1 / -1;
   background: rgba(239, 68, 68, 0.18);

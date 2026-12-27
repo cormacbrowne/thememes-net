@@ -1203,7 +1203,7 @@ test.describe('Phase 33.5 ReportSheet & Moderation Queue layout', () => {
       page.on('pageerror', (err) => pageErrors.push(err.message));
 
       await page.setViewportSize(vp);
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
       const reportBtn = page.locator('button[aria-label*="Report" i]').first();
       await expect(reportBtn).toBeVisible({ timeout: 15000 });
@@ -3481,6 +3481,14 @@ test.describe('T-046 home, Reels and report fixes', () => {
     await page.locator('header').getByRole('button', { name: /Back/i }).first().click();
     await expect(today).toBeVisible();
     await expect(page).toHaveURL(/:\d+\/$/);
+
+    // The saved filter must not follow you back to Today.
+    await page.locator('.tm-extras-hud-btn').click();
+    await page.getByRole('button', { name: /saved/i }).first().click();
+    await expect(page).toHaveURL(/\/browse$/);
+    await expect(browse).toBeVisible();
+    for (let i = 0; i < 4 && new URL(page.url()).pathname !== '/'; i += 1) await page.goBack();
+    await expect(today).toBeVisible();
 
     // Topic page -> All goes straight to /browse, without passing through Today.
     await page.goto('/memes/dank', { waitUntil: 'domcontentloaded' });

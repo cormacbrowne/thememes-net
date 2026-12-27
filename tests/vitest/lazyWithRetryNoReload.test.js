@@ -1,5 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import lazyWithRetry from '../../src/utils/lazyWithRetry.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Each test is a fresh page: the module remembers when a reload is already underway.
+let lazyWithRetry;
+const freshPage = async () => {
+  vi.resetModules();
+  lazyWithRetry = (await import('../../src/utils/lazyWithRetry.js')).default;
+};
+beforeEach(freshPage);
 
 const chunkError = () => new TypeError('Failed to fetch dynamically imported module: /assets/x.js');
 
@@ -73,10 +80,23 @@ describe('lazyWithRetry reload guard (no reload loop)', () => {
     failing().preload();
     await vi.waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
 
+    await freshPage();
     // "After the reload": another chunk loads fine, then the broken one fails again.
     await lazyWithRetry(() => Promise.resolve({ default: () => null })).preload();
     await expect(failing().preload()).rejects.toThrow(/dynamically imported/);
     expect(replace).toHaveBeenCalledTimes(1);
+  });
+
+  it('two chunks failing together share one reload and neither shows an error', async () => {
+    const { replace } = stubStatefulBrowser();
+    const settled = vi.fn();
+    for (let i = 0; i < 2; i++) {
+      lazyWithRetry(() => Promise.reject(chunkError())).preload().then(settled, settled);
+    }
+    await vi.waitFor(() => expect(replace).toHaveBeenCalledTimes(1));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(settled).not.toHaveBeenCalled();
   });
 
   it('allows one more reload once the cooldown has passed', async () => {

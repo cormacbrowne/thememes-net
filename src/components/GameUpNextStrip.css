@@ -67,3 +67,22 @@
 html.tm-game-fs .tm-upnext {
   display: none;
 }
+
+/* These six cabinets lay their stage out as a flex row, so the strip landed beside the cabinet and
+   crushed it on phones. Stack it underneath and let the cabinet give up the strip's height. */
+:is(.tm-bj-stage, .tm-pusher-arena, .tm-crush2-stage, .tm-stocks-stage, .tm-pin2-stage, .tm-bandit-stage):has(> .tm-upnext) {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+:is(.tm-bj-stage, .tm-pusher-arena, .tm-crush2-stage, .tm-stocks-stage, .tm-pin2-stage) > :has(+ .tm-upnext) {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+:is(.tm-bj-stage, .tm-pusher-arena, .tm-crush2-stage, .tm-stocks-stage, .tm-pin2-stage, .tm-bandit-stage) > .tm-upnext {
+  width: 100%;
+  max-width: 1080px;
+  box-sizing: border-box;
+}

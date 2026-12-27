@@ -1,44 +1,45 @@
 import './utils/installStorageGuard.js'
-import { StrictMode, Suspense, lazy } from 'react'
+import { StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import './index.css'
 import App from './App.jsx'
 import RootErrorBoundary from './components/RootErrorBoundary.jsx'
+import lazyWithRetry from './utils/lazyWithRetry.js'
 import { initAnalytics } from './lib/analytics'
 import { trackReturnVisitOnce } from './utils/analytics.js'
 
 // Task 33.5, 33.11 & 33.15: moderator queue, legal pages, and daily caption Hall of Fame lazy-loaded.
 // eslint-disable-next-line react-refresh/only-export-components
-const ModerationPage = lazy(() => import('./components/ModerationPage.jsx'))
+const ModerationPage = lazyWithRetry(() => import('./components/ModerationPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const PulseReportPage = lazy(() => import('./components/PulseReportPage.jsx'))
+const PulseReportPage = lazyWithRetry(() => import('./components/PulseReportPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const AdminBattlesPage = lazy(() => import('./components/AdminBattlesPage.jsx'))
+const AdminBattlesPage = lazyWithRetry(() => import('./components/AdminBattlesPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const AdminHousePage = lazy(() => import('./components/AdminHousePage.jsx'))
+const AdminHousePage = lazyWithRetry(() => import('./components/AdminHousePage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const AdminSocialKitPage = lazy(() => import('./components/AdminSocialKitPage.jsx'))
+const AdminSocialKitPage = lazyWithRetry(() => import('./components/AdminSocialKitPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const LegalInfoPage = lazy(() => import('./components/LegalInfoPage.jsx'))
+const LegalInfoPage = lazyWithRetry(() => import('./components/LegalInfoPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const HallOfFamePage = lazy(() => import('./components/HallOfFamePage.jsx'))
+const HallOfFamePage = lazyWithRetry(() => import('./components/HallOfFamePage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const YearInMemesPage = lazy(() => import('./components/YearInMemesPage.jsx'))
+const YearInMemesPage = lazyWithRetry(() => import('./components/YearInMemesPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const ChristmasMemesPage = lazy(() => import('./components/ChristmasMemesPage.jsx'))
+const ChristmasMemesPage = lazyWithRetry(() => import('./components/ChristmasMemesPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const XmasCardsPage = lazy(() => import('./components/XmasCardsPage.jsx'))
+const XmasCardsPage = lazyWithRetry(() => import('./components/XmasCardsPage.jsx'))
 // eslint-disable-next-line react-refresh/only-export-components
-const TimeCapsulePage = lazy(() => import('./components/TimeCapsule2026.jsx'))
+const TimeCapsulePage = lazyWithRetry(() => import('./components/TimeCapsule2026.jsx'))
 // Card links (/c/<code>) carry the card text, so analytics only ever sees /c/:id.
 // Card ids and Dyno Duel share links (?car=) never reach analytics.
 const redactCardUrl = (e) => ({
   ...e,
   url: e.url.replace(/^(https?:\/\/[^/]+)?\/c\/[^?#]*/, '$1/c/:id').replace(/([?&])car=[^&#]*/, '$1car=:shared'),
 })
-const UiKitPage = import.meta.env.DEV ? lazy(() => import('./components/UiKitPage.jsx')) : null
+const UiKitPage = import.meta.env.DEV ? lazyWithRetry(() => import('./components/UiKitPage.jsx')) : null
 const pathname = typeof window !== 'undefined' ? window.location.pathname : '/'
 // Owner-friendly aliases: /admin, /administrator, /moderator, /moderation, /administrator/moderator …
 const isModerationRoute =

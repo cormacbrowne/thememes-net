@@ -1300,3 +1300,10 @@ html.tm-game-fs .tm-bj-stage {
 .tm-bj-player-hands-grid.split-mode > * {
   min-width: 0;
 }
+
+/* Phones: the felt needs this height, or the bottom of the player's cards is clipped mid-hand. */
+@media (max-width: 860px) {
+  .tm-bj-stage > .tm-upnext {
+    display: none;
+  }
+}

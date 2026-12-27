@@ -6,6 +6,10 @@ const CHUNK_RELOAD_KEY = 'tm_chunk_reload_v1';
 // reloaded the page ~50 times in 20s instead of reaching the Reboot Cabinet screen.
 export const CHUNK_RELOAD_COOLDOWN_MS = 5 * 60 * 1000;
 
+// Set once this page has asked for its reload. location.replace() is not instant, so other chunks
+// that fail in the meantime must wait for it too, not see the guard and flash an error screen.
+let reloadUnderway = false;
+
 function reloadGuardActive(now) {
   const stamp = Number(window.sessionStorage?.getItem(CHUNK_RELOAD_KEY));
   return Number.isFinite(stamp) && stamp > 0 && now - stamp < CHUNK_RELOAD_COOLDOWN_MS;
@@ -18,6 +22,7 @@ export function isChunkLoadError(err) {
     /Failed to fetch dynamically imported module/i.test(msg) ||
     /Importing a module script failed/i.test(msg) ||
     /error loading dynamically imported module/i.test(msg) ||
+    /Unable to preload CSS/i.test(msg) ||
     /Loading chunk [\w-]+ failed/i.test(msg)
   );
 }
@@ -39,6 +44,7 @@ export default function lazyWithRetry(importer, exportPicker = null, { reloadOnF
         return exportPicker ? exportPicker(modRetry) : modRetry;
       } catch (secondErr) {
         if (reloadOnFail && typeof window !== 'undefined' && isChunkLoadError(secondErr)) {
+          if (reloadUnderway) return new Promise(() => {});
           try {
             const now = Date.now();
             if (!reloadGuardActive(now)) {
@@ -48,6 +54,7 @@ export default function lazyWithRetry(importer, exportPicker = null, { reloadOnF
               const url = new URL(window.location.href);
               url.searchParams.set('_cb', String(now));
               window.location.replace(url.toString());
+              reloadUnderway = true;
               return new Promise(() => {});
             }
           } catch {

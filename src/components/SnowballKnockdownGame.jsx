@@ -291,9 +291,11 @@ export default function SnowballKnockdownGame({
               setBestScore(loadBestScore());
               if (ev.type === 'stageClear' && g.mode === 'campaign') {
                 setProgress(saveStageProgress(g.stageIndex, ev.stars));
-              }
-              if (ev.score > 0 && g.mode === 'campaign') {
-                onRecordHighScore?.('snowball', ev.score);
+                if (g.stageIndex === STAGE_COUNT - 1 && ev.score > 0) {
+                  onRecordHighScore?.('snowball', ev.score);
+                }
+              } else if (g.phase === 'daily_complete' && g.score > 0) {
+                onRecordHighScore?.('snowball', g.score);
               }
               syncHud();
             } else if (ev.type === 'stageFail') {
@@ -343,6 +345,7 @@ export default function SnowballKnockdownGame({
   // Keyboard controls
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -619,6 +622,16 @@ export default function SnowballKnockdownGame({
                   <button type="button" className="tm-btn" onClick={handleRestartStage}>
                     Replay
                   </button>
+                  {mode === 'campaign' && hud.score > 0 && onRecordHighScore && (
+                    <button
+                      type="button"
+                      className="tm-btn"
+                      onClick={() => onRecordHighScore('snowball', hud.score)}
+                    >
+                      <Trophy size={15} aria-hidden="true" />
+                      <span>Save Score</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -638,6 +651,11 @@ export default function SnowballKnockdownGame({
                         const g = gameRef.current;
                         if (g && g.stageIndex >= g.dailyStages.length - 1) {
                           g.phase = 'daily_complete';
+                          if (g.score > 0) {
+                            saveBestScore(g.score);
+                            setBestScore(loadBestScore());
+                            onRecordHighScore?.('snowball', g.score);
+                          }
                           syncHud();
                         } else {
                           handleNextStage();

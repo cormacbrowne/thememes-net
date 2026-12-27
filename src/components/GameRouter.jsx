@@ -1375,7 +1375,6 @@ export default function GameRouter({
             onClose={() => setInitialsPrompt(null)}
             onSubmitted={() => {
               setDeferredSave(null);
-              void startGameSession(initialsPrompt.gameId);
             }}
             onOpenLeaderboard={(gId) => {
               setInitialsPrompt(null);

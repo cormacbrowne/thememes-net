@@ -122,6 +122,7 @@ export default function GameShell({
   useEffect(() => {
     if (embedded || typeof window === 'undefined') return undefined;
     const onKeyDown = (e) => {
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;

@@ -49,3 +49,18 @@ test('20261117000003_game_ratings migration enforces RLS and safe RPC grants', (
   assert.match(sql, /stars between 1 and 5/i);
   assert.match(sql, /grant execute on function public\.get_game_ratings\(\) to anon, authenticated/i);
 });
+
+test('20261227063000 migration allows rating all 30 ARCADE_GAMES_CATALOG ids', () => {
+  const sql = fs.readFileSync(
+    path.resolve('supabase/migrations/20261227063000_snowball_stackdrop_leaderboards_and_ratings.sql'),
+    'utf8'
+  );
+  const checkBlock = sql.match(/ADD CONSTRAINT game_ratings_game_id_check CHECK[\s\S]*?\)\s*\);/i)?.[0] || '';
+  const fnBlock = sql.match(/CREATE OR REPLACE FUNCTION public\.rate_game[\s\S]*?\$function\$;/i)?.[0] || '';
+
+  assert.ok(ARCADE_GAMES_CATALOG.length >= 30, 'expected all 30 catalog games');
+  for (const game of ARCADE_GAMES_CATALOG) {
+    assert.match(checkBlock, new RegExp(`'${game.id}'::text`), `game_ratings check missing "${game.id}"`);
+    assert.match(fnBlock, new RegExp(`'${game.id}'`), `rate_game allowlist missing "${game.id}"`);
+  }
+});

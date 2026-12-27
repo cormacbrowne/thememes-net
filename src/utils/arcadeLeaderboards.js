@@ -15,8 +15,8 @@ export const LEADERBOARD_PERIODS = [
 ];
 
 export const ARCADE_SCORE_LIMITS = {
-  snowball: { baseScore: 6000, perSec: 800, hardMax: 250000 },
-  stackdrop: { baseScore: 4000, perSec: 600, hardMax: 250000 },
+  snowball: { baseScore: 10000, perSec: 1200, hardMax: 250000 },
+  stackdrop: { baseScore: 6000, perSec: 1500, hardMax: 250000 },
   invaders: { baseScore: 6000, perSec: 1500, hardMax: 500000 },
   serpent: { baseScore: 4000, perSec: 900, hardMax: 250000 },
   blaster: { baseScore: 5000, perSec: 1200, hardMax: 400000 },
@@ -232,6 +232,9 @@ export async function submitArcadeScore({
       return { ok: false, error: error.message || 'submit_failed' };
     }
     if (!data?.ok) {
+      if (data?.error === 'invalid_session' || data?.error === 'session_already_used') {
+        activeSessions.delete(gameId);
+      }
       return { ok: false, error: data?.error || 'submit_rejected', ...data };
     }
 

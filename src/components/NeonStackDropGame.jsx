@@ -16,6 +16,7 @@ import './NeonStackDropGame.css';
 
 const BEST_KEY = 'tm_stackdrop_best_v1';
 const BEST_FLOOR_KEY = 'tm_stackdrop_best_floor_v1';
+const GAME_OVER_LOCK_MS = 650;
 
 function loadBest() {
   try {
@@ -128,6 +129,7 @@ export default function NeonStackDropGame({
   const scoreRef = useRef(null);
   const shakeRef = useRef(0);
   const pausedRef = useRef(false);
+  const gameOverAtRef = useRef(0);
 
   const [mode, setMode] = useState('endless');
   const [paused, setPaused] = useState(false);
@@ -184,6 +186,7 @@ export default function NeonStackDropGame({
     const g = gameRef.current;
     if (!g || pausedRef.current) return;
     if (g.phase === 'gameover') {
+      if (performance.now() - gameOverAtRef.current < GAME_OVER_LOCK_MS) return;
       resetRun(mode);
       return;
     }
@@ -216,6 +219,7 @@ export default function NeonStackDropGame({
       }
       syncHud();
     } else if (res.type === 'miss') {
+      gameOverAtRef.current = performance.now();
       sfx.playToggle?.();
       haptic('fail');
       shakeRef.current = 10;
@@ -384,6 +388,7 @@ export default function NeonStackDropGame({
 
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -475,6 +480,7 @@ export default function NeonStackDropGame({
           className="tm-stack-stage"
           onPointerDown={(e) => {
             if (e.target.closest('button')) return;
+            if (gameRef.current?.phase === 'gameover') return;
             e.preventDefault();
             handleDrop();
           }}
@@ -552,6 +558,16 @@ export default function NeonStackDropGame({
                     {copiedShare ? <Check size={15} /> : <Share2 size={15} />}
                     <span>{copiedShare ? 'Copied!' : 'Share'}</span>
                   </button>
+                  {onOpenLeaderboard && (
+                    <button
+                      type="button"
+                      className="tm-btn"
+                      onClick={() => onOpenLeaderboard('stackdrop')}
+                    >
+                      <Trophy size={15} aria-hidden="true" />
+                      <span>Top 10</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

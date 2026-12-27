@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '../utils/soundEngine';
 import {
   ARCADE_INITIALS_ALPHABET,
@@ -16,6 +16,8 @@ const SUBMIT_ERRORS = {
   score_implausible: '⏱️ Score exceeded the per-second cabinet limit for this run duration.',
   session_already_used: '🎟️ That game session score was already logged.',
   invalid_session: '🎟️ Session expired — start a fresh round to record your next score.',
+  session_required: '🎟️ Session expired — tap Submit again to start a fresh ticket.',
+  unknown_game: '🕹️ This cabinet is still warming up on the leaderboard server. Try again shortly!',
   sign_in_required: '🔑 Could not start a player session. Please retry or sign in.',
   suspended: '🚫 This account cannot post cabinet scores right now.'
 };
@@ -35,6 +37,11 @@ export default function ArcadeInitialsModal({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedResult, setSubmittedResult] = useState(null);
+  const sessionIdRef = useRef(sessionId);
+
+  useEffect(() => {
+    sessionIdRef.current = sessionId;
+  }, [sessionId]);
 
   const gameMeta = useMemo(
     () => LEADERBOARD_GAMES.find((g) => g.id === gameId) || LEADERBOARD_GAMES[0],
@@ -69,7 +76,7 @@ export default function ArcadeInitialsModal({
     setSubmitting(true);
     setSubmitError('');
     const res = await submitArcadeScore({
-      sessionId,
+      sessionId: sessionIdRef.current,
       gameId,
       score,
       initials
@@ -78,6 +85,13 @@ export default function ArcadeInitialsModal({
 
     if (!res?.ok) {
       sfx.playClownHonk?.();
+      if (
+        res?.error === 'invalid_session' ||
+        res?.error === 'session_already_used' ||
+        res?.error === 'session_required'
+      ) {
+        sessionIdRef.current = null;
+      }
       setSubmitError(SUBMIT_ERRORS[res?.error] || '📡 Could not submit score right now.');
       return;
     }
@@ -85,11 +99,12 @@ export default function ArcadeInitialsModal({
     sfx.playRareWinFanfare?.({ rareTheme: 'arcade-fireworks' });
     setSubmittedResult(res);
     onSubmitted?.(res);
-  }, [gameId, initials, onSubmitted, score, sessionId, submittedResult, submitting]);
+  }, [gameId, initials, onSubmitted, score, submittedResult, submitting]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
       e.stopPropagation();
+      e.stopImmediatePropagation?.();
       if (e.key === 'Tab') return;
       if (submittedResult) {
         if (e.key === 'Escape') {

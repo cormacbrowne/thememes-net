@@ -1,10 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   ARCADE_SCORE_LIMITS,
   BLOCKED_INITIALS,
   EMPTY_LEADERBOARD_COPY,
   LEADERBOARD_FOR_FUN_COPY,
+  LEADERBOARD_GAMES,
   fetchGameLeaderboard,
+  getActiveGameSession,
   isAllowedInitials,
   isLeaderboardGame,
   maxPlausibleScoreForElapsed,
@@ -117,5 +121,85 @@ describe('Task 33.14 Global Arcade Leaderboards & Initials', () => {
     );
     expect(EMPTY_LEADERBOARD_COPY).toBe('No scores yet. Be the first name on the cabinet.');
     expect(LEADERBOARD_FOR_FUN_COPY.toLowerCase()).toContain('for fun');
+  });
+
+  it('keeps latest leaderboard migration in parity with ARCADE_SCORE_LIMITS and LEADERBOARD_GAMES', () => {
+    const sql = fs.readFileSync(
+      path.resolve('supabase/migrations/20261227063000_snowball_stackdrop_leaderboards_and_ratings.sql'),
+      'utf8'
+    );
+    const checkBlock = sql.match(/ADD CONSTRAINT scores_game_check CHECK[\s\S]*?\)\s*\);/i)?.[0] || '';
+    const limitsBlock = sql.match(/CREATE OR REPLACE FUNCTION public\.arcade_game_limits[\s\S]*?\$function\$;/i)?.[0] || '';
+
+    const allIds = new Set([...Object.keys(ARCADE_SCORE_LIMITS), ...LEADERBOARD_GAMES.map((g) => g.id)]);
+    expect(allIds.has('snowball')).toBe(true);
+    expect(allIds.has('stackdrop')).toBe(true);
+
+    for (const id of allIds) {
+      expect(checkBlock).toContain(`'${id}'::text`);
+      expect(limitsBlock).toContain(`('${id}',`);
+    }
+  });
+
+  it('clears cached session on invalid_session or session_already_used so retry fetches a fresh session', async () => {
+    let startCount = 0;
+    let submitCount = 0;
+    const mockClient = {
+      auth: {
+        getSession: vi.fn(async () => ({
+          data: { session: { user: { id: 'u-2' }, access_token: 'jwt-2' } }
+        }))
+      },
+      rpc: vi.fn(async (fn, args) => {
+        if (fn === 'start_game_session') {
+          startCount += 1;
+          return { data: { ok: true, session_id: `sess-${startCount}`, game: args.p_game }, error: null };
+        }
+        if (fn === 'submit_arcade_score') {
+          submitCount += 1;
+          if (submitCount === 1) {
+            return { data: { ok: false, error: 'session_already_used' }, error: null };
+          }
+          return {
+            data: {
+              ok: true,
+              id: 'score-retry',
+              game: args.p_game,
+              score: args.p_score,
+              initials: args.p_initials,
+              rank_today: 1,
+              rank_all_time: 1
+            },
+            error: null
+          };
+        }
+        return { data: null, error: { message: 'unknown rpc' } };
+      })
+    };
+
+    const started = await startGameSession('stackdrop', mockClient);
+    expect(started.ok).toBe(true);
+    expect(getActiveGameSession('stackdrop')?.sessionId).toBe('sess-1');
+
+    const first = await submitArcadeScore({
+      sessionId: 'sess-1',
+      gameId: 'stackdrop',
+      score: 1500,
+      initials: 'NEO',
+      client: mockClient
+    });
+    expect(first.ok).toBe(false);
+    expect(first.error).toBe('session_already_used');
+    expect(getActiveGameSession('stackdrop')).toBe(null);
+
+    const retry = await submitArcadeScore({
+      sessionId: null,
+      gameId: 'stackdrop',
+      score: 1500,
+      initials: 'NEO',
+      client: mockClient
+    });
+    expect(retry.ok).toBe(true);
+    expect(startCount).toBeGreaterThanOrEqual(2);
   });
 });

@@ -437,6 +437,7 @@ export default function VegasRouletteGame({
   // Keyboard shortcut: Space spins current bets, or rebets & spins last bets.
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
       const tag = e.target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;

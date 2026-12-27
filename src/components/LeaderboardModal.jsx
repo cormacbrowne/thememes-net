@@ -13,6 +13,17 @@ import {
 import './LeaderboardModal.css';
 
 const LOCAL_SCORE_KEYS = {
+  snowball: 'tm_snowball_best_v1',
+  stackdrop: 'tm_stackdrop_best_v1',
+  invaders: 'tm_invaders_highscore_v1',
+  serpent: 'thememes_serpent_best_v1',
+  blaster: 'thememes_blaster_best_v1',
+  sunset: 'thememes_sunset_best_v1',
+  void: 'thememes_void_best_v1',
+  riders: 'tm_grid_riders_best_v1',
+  crossing: 'tm_crossing_best_v1',
+  defense: 'tm_meme_defense_best_v1',
+  ghostlap: 'tm_ghostlap_best_v1',
   pinball: 'tm_pinball_highscore',
   crush: 'tm_crush_highscore',
   pusher: 'tm_pusher_highscore',

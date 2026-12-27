@@ -219,7 +219,12 @@ function ScoreSheet({ state, meIdx, onClose }) {
  * meIdx: your seat (-1 = watching). onAction(type, data) sends a move.
  */
 export default function ThousandTable({ state, meIdx, onAction, now = 0, showHints = true, footer = null }) {
-  const me = meIdx >= 0 ? state.seats[meIdx] : null;
+  const seatMe = meIdx >= 0 ? state.seats[meIdx] : null;
+  // In rooms the public table masks hands as nulls; until my sealed hand arrives, show what I have.
+  const me = useMemo(
+    () => (seatMe && seatMe.hand.includes(null) ? { ...seatMe, hand: seatMe.hand.filter(Boolean) } : seatMe),
+    [seatMe]
+  );
   const [selected, setSelected] = useState([]);
   const [bidPick, setBidPick] = useState(null);
   const [contractPick, setContractPick] = useState(null);

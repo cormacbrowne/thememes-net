@@ -9,13 +9,33 @@ import {
   pokerRecover
 } from './mpPokerEngine';
 
-import { MP_21, twentyOneStart, twentyOneReduce, twentyOneTick, twentyOneSyncPlayers } from './mpTwentyOneEngine';
+import {
+  MP_21,
+  twentyOneStart,
+  twentyOneReduce,
+  twentyOneTick,
+  twentyOneSyncPlayers,
+  twentyOneRedact,
+  twentyOneMergeSecret,
+  twentyOneRecover
+} from './mpTwentyOneEngine';
 import { MP_SERPENT, serpentStart, serpentReduce, serpentTick, serpentSyncPlayers } from './mpSerpentEngine';
 import { MP_WRECKERS, wreckersStart, wreckersReduce, wreckersTick, wreckersSyncPlayers } from './mpWreckersEngine';
-import { T1000, thousandStart, thousandReduce, thousandTick, thousandSyncPlayers } from '../thousand/thousandEngine';
+import {
+  T1000,
+  thousandStart,
+  thousandReduce,
+  thousandTick,
+  thousandSyncPlayers,
+  thousandRedact,
+  thousandMergeSecret,
+  thousandRecover
+} from '../thousand/thousandEngine';
 
 // Hole cards and the deck never go out in the clear (see useGameRoom `privacy`).
 const POKER_PRIVACY = Object.freeze({ redact: pokerRedact, merge: pokerMergeSecret, recover: pokerRecover });
+const TWENTY_ONE_PRIVACY = Object.freeze({ redact: twentyOneRedact, merge: twentyOneMergeSecret, recover: twentyOneRecover });
+const THOUSAND_PRIVACY = Object.freeze({ redact: thousandRedact, merge: thousandMergeSecret, recover: thousandRecover });
 
 const THOUSAND_BOTS = [
   { name: 'Robo Rita', avatar: '🤖' },
@@ -75,7 +95,8 @@ export const MP_GAMES = {
     start: twentyOneStart,
     reduce: twentyOneReduce,
     tick: twentyOneTick,
-    sync: twentyOneSyncPlayers
+    sync: twentyOneSyncPlayers,
+    privacy: TWENTY_ONE_PRIVACY
   },
   serpent: {
     id: 'serpent',
@@ -133,7 +154,8 @@ export const MP_GAMES = {
     start: thousandRoomStart,
     reduce: thousandReduce,
     tick: thousandTick,
-    sync: thousandSyncPlayers
+    sync: thousandSyncPlayers,
+    privacy: THOUSAND_PRIVACY
   }
 };
 

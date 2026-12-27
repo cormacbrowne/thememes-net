@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import BattleLinkChip from './BattleLinkChip';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { ARCADE_ECONOMY_RULES, formatMoney, validateStakedGamePayout } from '../utils/tokenEconomy';
 import { checkDailyPerk, consumeDailyPerk } from '../utils/memeFeedBridge';
 import { triggerWinCelebration } from '../utils/winCelebration';
 import { Wallet } from './ui/Money';
 import PlayWithFriendsButton from './multiplayer/PlayWithFriendsButton';
+import GameUpNextStrip from './GameUpNextStrip';
 import './VegasBlackjackGame.css';
 
 // ==========================================
@@ -597,6 +599,7 @@ export default function VegasBlackjackGame({
   // Deal a brand new hand
   const handleDealHand = () => {
     if (phase === 'playing' || phase === 'dealer') return;
+    haptic('tap');
 
     const sideCost = sideBetOn ? 5 : 0;
     const totalCost = practiceMode ? 0 : betAmount + sideCost;
@@ -1238,6 +1241,7 @@ export default function VegasBlackjackGame({
           )}
         </div>
       </div>
+      <GameUpNextStrip currentGameId="blackjack" />
     </section>
   );
 }

@@ -9,6 +9,26 @@
   margin: 0;
 }
 
+.tm-featured-game-tile {
+  border-color: color-mix(in srgb, var(--tm-cyan) 58%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tm-cyan) 16%, var(--tm-night-1)),
+    color-mix(in srgb, var(--tm-pink) 10%, var(--tm-night-1)) 65%,
+    var(--tm-night-0)
+  );
+}
+
+.tm-featured-badge {
+  color: var(--tm-cyan);
+}
+
+.tm-featured-cta {
+  border-color: var(--tm-cyan);
+  color: var(--tm-cyan);
+  background: color-mix(in srgb, var(--tm-cyan) 14%, var(--tm-night-0));
+}
+
 @media (min-width: 1024px) {
   /* Inside the desktop left rail, stack the battle card vertically for compact proportions */
   .tm-daily-hub .tm-battle-hero {

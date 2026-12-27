@@ -3,6 +3,7 @@ import GameShell from './GameShell';
 import ThousandTable from './thousand/ThousandTable';
 import { WinConfetti } from './thousand/ThousandFx';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { pulse } from '../utils/analytics';
 import { thousandStart, thousandReduce, thousandTick } from '../utils/thousand/thousandEngine';
 import './thousand/ThousandGame.css';
@@ -85,8 +86,13 @@ export default function ThousandGame({ soundOn, onToggleSound, onBackToFeed, onP
           writeJson(STATS_KEY, next);
           return next;
         });
-        if (won) sfx.playLevelUp?.();
-        else sfx.playSadTrombone?.();
+        if (won) {
+          sfx.playLevelUp?.();
+          haptic('big');
+        } else {
+          sfx.playSadTrombone?.();
+          haptic('fail');
+        }
         pulse('game_end', { game: 'thousand', result: won ? 'win' : 'loss' });
       }
       return;
@@ -124,6 +130,7 @@ export default function ThousandGame({ soundOn, onToggleSound, onBackToFeed, onP
 
   const onAction = useCallback((type, data) => {
     const t = Date.now();
+    haptic(type === 'play' ? 'tap' : 'tick');
     setState((cur) => (cur ? thousandReduce(cur, { from: ME, type, data }, t) || cur : cur));
   }, []);
 

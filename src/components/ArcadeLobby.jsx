@@ -13,7 +13,8 @@ import {
   Coins,
   EyeOff,
   Play,
-  ArrowUpDown
+  ArrowUpDown,
+  Dices
 } from 'lucide-react';
 import { sfx } from '../utils/soundEngine';
 import { formatMoney } from '../utils/tokenEconomy';
@@ -87,7 +88,7 @@ export default function ArcadeLobby({
     }
   });
   const [activeFilter, setActiveFilter] = useState('all');
-  const [sortMode, setSortMode] = useState('top-rated'); // 'top-rated' | 'grouped'
+  const [sortMode, setSortMode] = useState('grouped'); // 'grouped' | 'top-rated'
   const [searchQuery, setSearchQuery] = useState('');
   const searchTerms = useMemo(() => toSearchTerms(searchQuery), [searchQuery]);
   const isSearching = searchTerms.length > 0;
@@ -348,6 +349,52 @@ export default function ArcadeLobby({
           ariaLabel="Search prank screens"
           testId="lobby-prank-search"
         />
+      )}
+
+      {realm === 'games' && !isSearching && (
+        <div className="tm-lobby-spotlight" aria-label="Featured new 3D games">
+          <div className="tm-lobby-spotlight-cards">
+            <button
+              type="button"
+              className="tm-lobby-spot-card is-cyan"
+              onClick={() => handlePlay('snowball')}
+            >
+              <GameIcon id="snowball" size={34} />
+              <span className="tm-lobby-spot-copy">
+                <small>NEW 3D PHYSICS</small>
+                <strong>Snowball Knockdown 3D</strong>
+                <span>12+ stages · Cryo Core blasts</span>
+              </span>
+              <span className="tm-lobby-spot-cta">Play →</span>
+            </button>
+            <button
+              type="button"
+              className="tm-lobby-spot-card is-pink"
+              onClick={() => handlePlay('stackdrop')}
+            >
+              <GameIcon id="stackdrop" size={34} />
+              <span className="tm-lobby-spot-copy">
+                <small>NEW 3D TIMING</small>
+                <strong>Neon Stack Drop</strong>
+                <span>1-tap stacker · Perfect combos</span>
+              </span>
+              <span className="tm-lobby-spot-cta">Play →</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            className="tm-lobby-surprise-btn"
+            onClick={() => {
+              const pool = ARCADE_GAMES_CATALOG.filter((g) => g.group !== CASINO_GROUP_ID);
+              if (pool.length === 0) return;
+              const pick = pool[Math.floor(Math.random() * pool.length)];
+              handlePlay(pick.id);
+            }}
+          >
+            <Dices size={18} aria-hidden="true" />
+            <span>Surprise Me</span>
+          </button>
+        </div>
       )}
 
       {realm === 'games' && !isSearching && (

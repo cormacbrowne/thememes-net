@@ -22,6 +22,30 @@ export const ARCADE_LOBBY_GROUPS = [
 export const ARCADE_GAMES_CATALOG = [
   // Skill
   {
+    id: 'snowball',
+    group: 'skill',
+    icon: '❄️',
+    label: 'Snowball Knockdown 3D',
+    pitch: 'Throw snowballs in 3D to topple neon-ice structures in as few shots as possible. 12+ stages & Daily Run.',
+    badge: '3D Physics',
+    isNew: true,
+    accent: '#19f0ff',
+    path: '/games/snowball-knockdown',
+    keywords: 'snowball 3d physics throw knock down cans winter tower structure'
+  },
+  {
+    id: 'stackdrop',
+    group: 'skill',
+    icon: '🧱',
+    label: 'Neon Stack Drop',
+    pitch: '1-tap 3D isometric tower stacker: slice overhangs, chain Perfect drops and grow your slab back up.',
+    badge: '3D Timing',
+    isNew: true,
+    accent: '#ff2e88',
+    path: '/games/neon-stack-drop',
+    keywords: 'stack tower blocks 3d timing drop one tap isometric'
+  },
+  {
     id: 'thousand',
     group: 'skill',
     icon: '🃏',

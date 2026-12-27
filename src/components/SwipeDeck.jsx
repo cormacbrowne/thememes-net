@@ -1,5 +1,8 @@
 import { REMIX_ENABLED } from '../config/featureFlags';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import GameShell from './GameShell';
+import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import MemeMedia from './MemeMedia';
 import { getMemeRarityTier, formatMemeUploadDate } from '../data/starterMemes';
 import './SwipeDeck.css';
@@ -19,6 +22,36 @@ export default function SwipeDeck({
   const [isDragging, setIsDragging] = useState(false);
   const [sessionSwipes, setSessionSwipes] = useState(0);
   const dragStartRef = useRef(null);
+
+  useEffect(() => {
+    if (!filteredMemes?.length) return undefined;
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        sfx.playPop?.(2);
+        haptic('tap');
+        setSessionSwipes((s) => s + 1);
+        onTriggerSwipe('right', e);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        sfx.playToggle?.();
+        haptic('tick');
+        setSessionSwipes((s) => s + 1);
+        onTriggerSwipe('left', e);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        sfx.playPop?.(4);
+        haptic('double');
+        setSessionSwipes((s) => s + 1);
+        onTriggerSwipe('up', e);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [filteredMemes, onTriggerSwipe]);
 
   if (!filteredMemes || filteredMemes.length === 0) {
     return (
@@ -98,6 +131,20 @@ export default function SwipeDeck({
     : undefined;
 
   return (
+    <GameShell
+      gameId="swipe"
+      title="Speed Swipe"
+      eyebrow="Fast Meme Rating"
+      sharePath="/games/speed-swipe"
+      showWallet={false}
+      fitToScreen={false}
+      onBack={onBackToFeed}
+      howToPlay={[
+        'Swipe right (or press →) to upvote a meme.',
+        'Swipe up (or press ↑) to drop a 2x Super upvote.',
+        'Swipe left (or press ←) to skip to the next meme.'
+      ]}
+    >
     <section className="tm-arena">
       <div className="tm-swipe-hud">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -235,5 +282,6 @@ export default function SwipeDeck({
         </div>
       </div>
     </section>
+    </GameShell>
   );
 }

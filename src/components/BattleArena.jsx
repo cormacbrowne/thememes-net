@@ -1,3 +1,7 @@
+import { useEffect } from 'react';
+import GameShell from './GameShell';
+import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import MemeMedia from './MemeMedia';
 import { getMemeRarityTier, formatMemeUploadDate } from '../data/starterMemes';
 import { checkDailyPerk } from '../utils/memeFeedBridge';
@@ -16,6 +20,32 @@ export default function BattleArena({
   onOpenTheater,
   onOpenBlankStudio
 }) {
+  useEffect(() => {
+    if (!memes || memes.length < 2 || !battlePair?.length) return undefined;
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === '1' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        sfx.playPop?.(2);
+        haptic('tap');
+        onBattlePick(battlePair[0], 0, e);
+      } else if (e.key === '2' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        sfx.playPop?.(2);
+        haptic('tap');
+        onBattlePick(battlePair[1], 1, e);
+      } else if (e.key === 's' || e.key === 'S') {
+        e.preventDefault();
+        sfx.playToggle?.();
+        onSkipMatchup();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [battlePair, memes, onBattlePick, onSkipMatchup]);
+
   if (!memes || memes.length < 2) {
     return (
       <section style={{ padding: '40px 20px', textAlign: 'center' }}>
@@ -45,6 +75,20 @@ export default function BattleArena({
   }
 
   return (
+    <GameShell
+      gameId="battle"
+      title="1v1 Meme Arena"
+      eyebrow="King of the Hill"
+      sharePath="/games/meme-battle-arena"
+      showWallet={false}
+      fitToScreen={false}
+      onBack={onBackToFeed}
+      howToPlay={[
+        'Tap the funnier meme (or press 1 / ← and 2 / →) to keep it on the throne.',
+        'Press S or tap Next Matchup to skip to a fresh pair.',
+        'See how closely your picks match the real community upvote totals!'
+      ]}
+    >
     <section>
       <div style={{ textAlign: 'center', marginTop: '10px', padding: '0 16px' }}>
         <div
@@ -165,5 +209,6 @@ export default function BattleArena({
         })}
       </div>
     </section>
+    </GameShell>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { haptic } from '../utils/juice';
 import { track } from '../utils/analytics';
 import { STUDIO_TEMPLATES } from '../data/starterMemes';
 import { sfx } from '../utils/soundEngine';
@@ -251,11 +252,13 @@ export default function GuessTheMemeGame({
         multiplier: clarityStep <= 2 ? 4 : 2,
         tier: clarityStep <= 2 ? 'big' : 'win'
       });
+      haptic(clarityStep <= 2 ? 'big' : 'win');
       recordRoundComplete({ won: true, stepUsed: clarityStep, points: pts, emoji });
       return;
     }
 
     sfx.playClownHonk?.();
+    haptic('fail');
     const nextWrong = [...wrongIds, tpl.id];
     setWrongIds(nextWrong);
     if (nextWrong.length >= 3) {

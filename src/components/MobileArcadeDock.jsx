@@ -13,6 +13,10 @@ export default function MobileArcadeDock({
 }) {
   const isSideGameActive = [
     'lobby',
+    'snowball',
+    'stackdrop',
+    'dyno',
+    'forehead',
     'invaders',
     'serpent',
     'blaster',

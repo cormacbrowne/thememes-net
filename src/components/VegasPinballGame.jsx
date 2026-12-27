@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { ARCADE_ECONOMY_RULES, formatMoney, validateStakedGamePayout } from '../utils/tokenEconomy';
 import { checkDailyPerk, consumeDailyPerk } from '../utils/memeFeedBridge';
 import { triggerWinCelebration } from '../utils/winCelebration';
+import GameUpNextStrip from './GameUpNextStrip';
 import './VegasPinballGame.css';
 
 // ==========================================
@@ -614,10 +616,16 @@ export default function VegasPinballGame({
     if (isDown && isPausedRef.current) return;
     if (st.tiltTicks > 0 && isDown) return;
     if (side === 'left') {
-      if (isDown && !st.leftDown) sfx.playFlipperClick();
+      if (isDown && !st.leftDown) {
+        sfx.playFlipperClick();
+        haptic('tap');
+      }
       st.leftDown = isDown;
     } else {
-      if (isDown && !st.rightDown) sfx.playFlipperClick();
+      if (isDown && !st.rightDown) {
+        sfx.playFlipperClick();
+        haptic('tap');
+      }
       st.rightDown = isDown;
     }
   }, []);
@@ -2865,6 +2873,7 @@ export default function VegasPinballGame({
           </button>
         </div>
       </div>
+      <GameUpNextStrip currentGameId="pinball" />
     </section>
   );
 }

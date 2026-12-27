@@ -21,6 +21,10 @@ import { recordLocalMemeView } from '../utils/notifications';
 import { isJuiceDisabled } from '../utils/juice';
 
 const FIXED_ARCADE_GAMES = [
+  'snowball',
+  'stackdrop',
+  'dyno',
+  'forehead',
   'blackjack',
   'poker',
   'thousand',

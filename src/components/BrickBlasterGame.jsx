@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import GameShell from './GameShell';
 import ResumeCountdown from './ui/ResumeCountdown';
 import { sfx } from '../utils/soundEngine';
+import { haptic, shake } from '../utils/juice';
 import {
   BLASTER_WIDTH,
   BLASTER_HEIGHT,
@@ -452,10 +453,30 @@ export default function BrickBlasterGame({
         stepBrickBlasterState(st, inp, dt);
         for (let e = 0; e < st.sfxEvents.length; e += 1) {
           const ev = st.sfxEvents[e];
-          if (ev === 'paddle' || ev === 'brickHit') sfx.playPop?.(1);
-          else if (ev === 'brickBreak' || ev === 'laser') sfx.playPop?.(2);
-          else if (ev === 'powerup' || ev === 'levelClear') sfx.playJackpot?.();
-          else if (ev === 'lifeLost' || ev === 'gameOver') sfx.playStockBell?.(false);
+          if (ev === 'paddle') {
+            sfx.playPop?.(1);
+            haptic('tap');
+          } else if (ev === 'brickHit') {
+            sfx.playPop?.(1);
+            haptic('thunk');
+          } else if (ev === 'brickBreak') {
+            sfx.playPop?.(2);
+            haptic('tick');
+          } else if (ev === 'laser') {
+            sfx.playPop?.(2);
+            haptic('tick');
+          } else if (ev === 'powerup') {
+            sfx.playJackpot?.();
+            haptic('double');
+          } else if (ev === 'levelClear') {
+            sfx.playJackpot?.();
+            haptic('big');
+            if (canvasRef.current) shake(canvasRef.current, { px: 6, ms: 220 });
+          } else if (ev === 'lifeLost' || ev === 'gameOver') {
+            sfx.playStockBell?.(false);
+            haptic('fail');
+            if (canvasRef.current) shake(canvasRef.current, { px: 8, ms: 260 });
+          }
         }
 
         if (st.status === 'gameover' && !recordedGameOverRef.current) {

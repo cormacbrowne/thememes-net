@@ -53,6 +53,15 @@ export const SEO_ROUTE_FAQ = {
     { q: 'Does the meme soundboard work on iPhone with silent mode on?', a: 'Yes. Every sound is synthesized live with Web Audio and unlocks cleanly on iOS Safari after your first tap, with zero slow MP3 downloads.' },
     { q: 'Is the soundboard free to use?', a: 'Yes. Tap any pad instantly in your browser on phone, tablet or desktop — no download, app or account required.' }
   ],
+  ['/games/snowball-knockdown']: [
+    { q: 'How do you play Snowball Knockdown 3D?', a: 'Drag or tap on the 3D structure to aim your snowball arc, hold slightly for extra power, and release to throw. Knock all blocks off or flat onto the pedestal using as few snowballs as possible.' },
+    { q: 'What do the glowing Cryo Cores do?', a: 'Hitting a Cryo Core triggers a radial frost explosion that launches nearby blocks outward in a chain reaction — ideal for clearing stages in one shot.' },
+    { q: 'Is there a Daily Challenge?', a: 'Yes. Switch to Daily 3-Stage mode to play the same three seeded structures as everyone else today and share your star rating.' }
+  ],
+  ['/games/neon-stack-drop']: [
+    { q: 'How do you keep your tower wide in Neon Stack Drop?', a: 'Drop slabs right on top of the previous slab for a PERFECT drop with zero overhang slicing. Five Perfect drops in a row expand your slab slightly back up.' },
+    { q: 'Does Neon Stack Drop work with one thumb on mobile?', a: 'Yes. Tap anywhere on the screen to drop the slab instantly, with zero lag and full portrait support.' }
+  ],
   ['/games/guess-the-meme']: [
     { q: 'How does Guess the Meme Daily work?', a: 'Each daily puzzle gives you five classic pixelated meme formats. Pick from four choices while the image is still blurry for up to 100 points per round, or sharpen the image for extra clues.' },
     { q: 'Can I share my daily score and keep a streak?', a: 'Yes. Finishing all five memes saves your daily streak on your device and unlocks a spoiler-free emoji score grid to share with friends.' },

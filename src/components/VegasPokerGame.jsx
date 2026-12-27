@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { ARCADE_ECONOMY_RULES, formatMoney, validateStakedGamePayout } from '../utils/tokenEconomy';
 import { triggerWinCelebration } from '../utils/winCelebration';
 import {
@@ -237,6 +238,7 @@ export default function VegasPokerGame({
     }
 
     if (verifiedPayout > stakedRef) {
+      haptic('big');
       triggerWinCelebration({
         amount: verifiedPayout,
         unit: 'M$',

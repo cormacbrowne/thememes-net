@@ -278,11 +278,25 @@ export default function SeoDiscoveryFooter({
                 🐍 Neon Serpent
               </a>
               <a
+                href="/games/neon-stack-drop"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('stackdrop'))}
+              >
+                🧱 Neon Stack Drop
+              </a>
+              <a
                 href="/games/neon-wreckers"
                 className="tm-seo-link"
                 onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('wreckers'))}
               >
                 💥 Neon Wreckers &apos;86 (3D Combat)
+              </a>
+              <a
+                href="/games/snowball-knockdown"
+                className="tm-seo-link"
+                onClick={(e) => handleSpaLinkClick(e, () => onSelectViewMode('snowball'))}
+              >
+                ❄️ Snowball Knockdown 3D
               </a>
               <a
                 href="/games/sunset-sprint"

@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { ARCADE_ECONOMY_RULES, formatMoney } from '../utils/tokenEconomy';
 import { getCategoryActivity, getRecentMemeHeadlines } from '../utils/memeFeedBridge';
 import { triggerWinCelebration } from '../utils/winCelebration';
 import { Money, Wallet } from './ui/Money';
+import GameUpNextStrip from './GameUpNextStrip';
 import './MemeStockMarketGame.css';
 
 // ==========================================
@@ -523,6 +525,7 @@ export default function MemeStockMarketGame({
     }
 
     sfx.playCoinInsert();
+    haptic('tap');
     setPortfolio((prev) => {
       const oldPos = prev[activeCompany.ticker] || { shares: 0, totalCostTokens: 0 };
       return {
@@ -551,6 +554,7 @@ export default function MemeStockMarketGame({
     const tradeProfit = proceedsTokens - proportionalCostBasis;
 
     sfx.playStockBell(tradeProfit >= 0);
+    haptic(tradeProfit > 0 ? 'win' : 'tap');
 
     setPortfolio((prev) => {
       const oldPos = prev[activeCompany.ticker] || { shares: 0, totalCostTokens: 0 };
@@ -1258,6 +1262,7 @@ export default function MemeStockMarketGame({
           </div>
         </div>
       </div>
+      <GameUpNextStrip currentGameId="stocks" />
     </section>
   );
 }

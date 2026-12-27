@@ -15,6 +15,7 @@ import {
   turboSecondsRemaining
 } from '../utils/memeCrushTurbo';
 import { Wallet } from './ui/Money';
+import GameUpNextStrip from './GameUpNextStrip';
 import './MemeCrushGame.css';
 
 // TURBO and Disco Fever can both fire in one cascade: one jackpot at most every 400ms.
@@ -1882,6 +1883,7 @@ export default function MemeCrushGame({
           </div>
         </footer>
       </div>
+      <GameUpNextStrip currentGameId="crush" />
     </section>
   );
 }

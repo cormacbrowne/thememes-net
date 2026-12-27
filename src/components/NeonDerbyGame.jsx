@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { ARCADE_ECONOMY_RULES, formatMoney, validateStakedGamePayout } from '../utils/tokenEconomy';
 import { triggerWinCelebration } from '../utils/winCelebration';
 import { speakUtteranceChain, getEnglishVoices, pickPreferredVoice } from '../utils/aiSpeech';
@@ -161,6 +162,7 @@ export default function NeonDerbyGame({
 
   const startRace = (explicitTickets = ticketBets) => {
     if (phase === 'racing' || phase === 'photo') return;
+    haptic('thunk');
 
     const currentTickets = explicitTickets.length > 0
       ? explicitTickets

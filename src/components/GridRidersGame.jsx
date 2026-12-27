@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import GameShell from './GameShell';
 import ResumeCountdown from './ui/ResumeCountdown';
 import { sfx } from '../utils/soundEngine';
+import { haptic, shake } from '../utils/juice';
 import {
   RIDERS_GRID_SIZE,
   RIDERS_CELL_PX,
@@ -463,10 +464,19 @@ export default function GridRidersGame({
       if (st) {
         const { events } = stepGridRidersState(st, dt);
         for (const ev of events) {
-          if (ev.type === 'pickup') sfx.playCoinDrop?.();
-          else if (ev.type === 'round_win') sfx.playBonus?.();
-          else if (ev.type === 'crash') sfx.playHit?.();
-          else if (ev.type === 'gameover') {
+          if (ev.type === 'pickup') {
+            sfx.playCoinDrop?.();
+            haptic('double');
+          } else if (ev.type === 'round_win') {
+            sfx.playBonus?.();
+            haptic('win');
+            if (canvasRef.current) shake(canvasRef.current, { px: 5, ms: 180 });
+          } else if (ev.type === 'crash') {
+            sfx.playHit?.();
+            haptic('fail');
+            if (canvasRef.current) shake(canvasRef.current, { px: 8, ms: 240 });
+          } else if (ev.type === 'gameover') {
+            haptic('big');
             recordRunIfNeeded(st);
           }
         }

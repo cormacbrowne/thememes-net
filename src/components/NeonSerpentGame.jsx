@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import GameShell from './GameShell';
 import ResumeCountdown from './ui/ResumeCountdown';
 import { sfx } from '../utils/soundEngine';
+import { haptic, shake } from '../utils/juice';
 import {
   SERPENT_CANVAS_SIZE,
   SERPENT_CELL_PX,
@@ -451,10 +452,20 @@ export default function NeonSerpentGame({
         stepSerpentState(st, dt);
         for (let e = 0; e < st.sfxEvents.length; e += 1) {
           const ev = st.sfxEvents[e];
-          if (ev === 'eat') sfx.playPop?.(2);
-          else if (ev === 'shrink') sfx.playPop?.(1);
-          else if (ev === 'crown') sfx.playJackpot?.();
-          else if (ev === 'gameOver') sfx.playStockBell?.(false);
+          if (ev === 'eat') {
+            sfx.playPop?.(2);
+            haptic('tap');
+          } else if (ev === 'shrink') {
+            sfx.playPop?.(1);
+            haptic('double');
+          } else if (ev === 'crown') {
+            sfx.playJackpot?.();
+            haptic('win');
+          } else if (ev === 'gameOver') {
+            sfx.playStockBell?.(false);
+            haptic('fail');
+            if (canvasRef.current) shake(canvasRef.current, { px: 7, ms: 240 });
+          }
         }
 
         if (st.status === 'gameover' && !recordedGameOverRef.current) {

@@ -1,4 +1,4 @@
-import { Maximize2, Gamepad2, Trophy, Share2, Check, SlidersHorizontal } from 'lucide-react';
+import { Maximize2, Gamepad2, Trophy, Share2, Check, SlidersHorizontal, Dices } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, Suspense } from 'react';
 import { sfx } from '../utils/soundEngine';
 import { formatMoney } from '../utils/tokenEconomy';
@@ -26,27 +26,34 @@ import { generateRoomCode, readRoomFromSearch } from '../utils/multiplayer/roomC
 import { MP_GAMES, getMpGameForViewMode } from '../utils/multiplayer/mpGames';
 
 const QUICK_ARCADE_PILLS = [
+  { id: 'snowball', label: 'Snowball' },
+  { id: 'stackdrop', label: 'Stack Drop' },
   { id: 'invaders', label: 'Invaders' },
   { id: 'serpent', label: 'Serpent' },
   { id: 'blaster', label: 'Blaster' },
   { id: 'sunset', label: 'Sunset' },
   { id: 'void', label: 'Vector' },
   { id: 'riders', label: 'Riders' },
+  { id: 'ghostlap', label: 'Ghost Lap' },
+  { id: 'defense', label: 'Defense' },
+  { id: 'crossing', label: 'Crossing' },
   { id: 'wreckers', label: 'Wreckers' },
   { id: 'pinball', label: 'Pinball' },
   { id: 'crush', label: 'Crush' },
+  { id: 'dyno', label: 'Dyno' },
+  { id: 'forehead', label: 'Forehead' },
+  { id: 'thousand', label: '1000' },
+  { id: 'guess', label: 'Guess' },
+  { id: 'hilow', label: 'Hi/Lo' },
   { id: 'slots', label: 'Slots' },
   { id: 'blackjack', label: "21's" },
   { id: 'poker', label: 'Poker' },
-  { id: 'thousand', label: '1000' },
   { id: 'roulette', label: 'Roulette' },
   { id: 'bingo', label: "Bingo '86" },
   { id: 'pusher', label: 'Dozer' },
   { id: 'stocks', label: 'Stocks' },
   { id: 'derby', label: 'Derby' },
-  { id: 'guess', label: 'Guess' },
-  { id: 'eightball', label: 'Oracle Ball' },
-  { id: 'hilow', label: 'Hi/Lo' }
+  { id: 'eightball', label: 'Oracle Ball' }
 ];
 
 const ArcadeInitialsModal = lazyWithRetry(() => import('./ArcadeInitialsModal'));
@@ -75,6 +82,8 @@ const SwipeDeck = lazyWithRetry(() => import('./SwipeDeck'));
 const BattleArena = lazyWithRetry(() => import('./BattleArena'));
 import ArcadeLobby from './arcadeLobbyLazy';
 import { SITE_URL, nativeSharePayload } from '../utils/shareText.js';
+const SnowballKnockdownGame = lazyWithRetry(() => import('./SnowballKnockdownGame'));
+const NeonStackDropGame = lazyWithRetry(() => import('./NeonStackDropGame'));
 const NeonBingoGame = lazyWithRetry(() => import('./NeonBingoGame'));
 const MemeCrushGame = lazyWithRetry(() => import('./MemeCrushGame'));
 const MemeInvadersGame = lazyWithRetry(() => import('./MemeInvadersGame'));
@@ -243,6 +252,23 @@ export function FixedArcadeTopBar({
       </nav>
 
       <div className="tm-fixed-bar-right">
+        <button
+          type="button"
+          className="tm-fixed-icon-btn"
+          onClick={() => {
+            const pool = QUICK_ARCADE_PILLS.map((p) => p.id).filter(
+              (id) => id !== viewMode && !isCasinoGame(id)
+            );
+            if (pool.length === 0) return;
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            sfx.playPop?.(2);
+            setViewMode(pick);
+          }}
+          aria-label="Play a random arcade game"
+          title="Surprise Me: random skill or meme game"
+        >
+          <Dices size={15} aria-hidden="true" />
+        </button>
         {isLeaderboardGame(viewMode) && onOpenCabinetLeaderboard && (
           <button
             type="button"
@@ -504,6 +530,19 @@ export default function GameRouter({
     },
     [rawPayoutGameTokens, viewMode]
   );
+
+  useEffect(() => {
+    const onSelectGame = (e) => {
+      const nextId = e?.detail?.gameId;
+      if (typeof nextId === 'string' && nextId && setViewMode) {
+        closeAllModals?.();
+        setViewMode(nextId);
+        window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('tm-select-game', onSelectGame);
+    return () => window.removeEventListener('tm-select-game', onSelectGame);
+  }, [closeAllModals, setViewMode]);
 
   useEffect(() => {
     if (isLeaderboardGame(viewMode)) {
@@ -990,9 +1029,63 @@ export default function GameRouter({
         </Suspense>
       )}
 
+      {viewMode === 'snowball' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <SnowballKnockdownGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onRecordHighScore={handleRecordHighScore}
+            onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('snowball')}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
+      {viewMode === 'stackdrop' && (
+        <Suspense fallback={<MemeSkeletonGrid count={3} />}>
+          <NeonStackDropGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onRecordHighScore={handleRecordHighScore}
+            onRunRestart={handleRunRestart}
+            onOpenLeaderboard={() => onOpenCabinetLeaderboard?.('stackdrop')}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
+        </Suspense>
+      )}
+
       {viewMode === 'dyno' && (
         <Suspense fallback={<MemeSkeletonGrid count={3} />}>
-          <DynoDuelGame />
+          <DynoDuelGame
+            soundOn={soundOn}
+            onToggleSound={() => {
+              const nextState = !soundOn;
+              sfx.enabled = nextState;
+              setSoundOn(nextState);
+              if (nextState) sfx.playToggle();
+            }}
+            onBackToFeed={() => {
+              sfx.playToggle();
+              setViewMode('feed');
+            }}
+          />
         </Suspense>
       )}
 
@@ -1326,7 +1419,7 @@ export default function GameRouter({
           }}
           onOpenGames={() => {
             sfx.playToggle();
-            setViewMode('pusher');
+            setViewMode('lobby');
           }}
           onClaimGoldenMeme={handleClaimGoldenMeme}
           litePerfMode={litePerfMode}

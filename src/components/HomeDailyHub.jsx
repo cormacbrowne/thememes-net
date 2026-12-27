@@ -12,7 +12,7 @@ import './HomeDailyHub.css';
  * 2. Yesterday's winner strip (link to results & /hall-of-fame)
  * 3. Daily Guess the Meme tile (showing streak / solved count if played)
  */
-export default function HomeDailyHub({ onOpenBattle, onOpenGuess, onAcceptBounty, onClaimBountyPrize }) {
+export default function HomeDailyHub({ onOpenBattle, onOpenGuess, onOpenGame, onAcceptBounty, onClaimBountyPrize }) {
   const [battleState, setBattleState] = useState(null);
   const [guessInfo] = useState(() => {
     const today = getLocalDateKey();
@@ -46,6 +46,27 @@ export default function HomeDailyHub({ onOpenBattle, onOpenGuess, onAcceptBounty
         hideInlineWinner
         onOpenBattle={onOpenBattle}
       />
+
+      {/* Featured 3D Game Spotlight — instant 1-tap hook for first-time visitors */}
+      <button
+        type="button"
+        className="tm-daily-guess-tile tm-featured-game-tile"
+        data-testid="home-featured-game-tile"
+        onClick={() => (onOpenGame ? onOpenGame('snowball') : window.location.assign('/games/snowball-knockdown'))}
+      >
+        <div className="tm-daily-guess-left">
+          <span className="tm-daily-guess-badge tm-featured-badge">❄️ NEW 3D GAME · SNOWBALL KNOCKDOWN</span>
+          <strong className="tm-daily-guess-title">
+            Knock down 3D neon towers in as few throws as possible
+          </strong>
+          <span className="tm-daily-guess-sub">
+            12+ stages · Cryo Core chain blasts · Daily 3-Stage Challenge
+          </span>
+        </div>
+        <span className="tm-btn tm-daily-guess-cta tm-featured-cta">
+          Play 3D →
+        </span>
+      </button>
 
       <WeeklyBountyCard onAcceptBounty={onAcceptBounty} onClaimPrize={onClaimBountyPrize} />
 

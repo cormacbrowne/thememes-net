@@ -1,0 +1,69 @@
+.tm-upnext {
+  display: flex;
+  align-items: center;
+  gap: var(--tm-space-2);
+  padding: 6px 8px;
+  margin-top: 6px;
+  border-radius: var(--tm-radius-md);
+  border: 1px solid var(--tm-night-3);
+  background: color-mix(in srgb, var(--tm-night-1) 88%, transparent);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.tm-upnext::-webkit-scrollbar {
+  display: none;
+}
+
+.tm-upnext-label {
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-fs-2xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tm-text-dim);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tm-upnext-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.tm-upnext-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-2);
+  color: var(--tm-text-soft);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tm-upnext-btn:hover {
+  border-color: var(--tm-cyan);
+  color: var(--tm-text);
+}
+
+.tm-upnext-btn.is-random {
+  border-color: color-mix(in srgb, var(--tm-pink) 50%, transparent);
+  color: var(--tm-pink);
+  margin-left: auto;
+}
+
+html.tm-game-fs .tm-upnext {
+  display: none;
+}

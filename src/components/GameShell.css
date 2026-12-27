@@ -117,6 +117,15 @@
   color: #86efac;
 }
 
+.tm-gs-howto-close {
+  border-color: var(--tm-pink);
+  background: color-mix(in srgb, var(--tm-pink) 28%, var(--tm-night-1));
+  color: var(--tm-text);
+  min-height: 38px;
+  padding: 6px 12px;
+  font-weight: 900;
+}
+
 .tm-gs-wallet {
   position: relative;
   display: inline-flex;

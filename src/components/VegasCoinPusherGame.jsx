@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { formatMoney } from '../utils/tokenEconomy';
 import { triggerWinCelebration } from '../utils/winCelebration';
+import GameUpNextStrip from './GameUpNextStrip';
 import './VegasCoinPusherGame.css';
 
 // ==========================================
@@ -437,6 +439,7 @@ export default function VegasCoinPusherGame({
       if (!isFreeShower && now - s.lastDropAt < 130) return;
 
       if (!isFreeShower) {
+        haptic('tap');
         if (freePlay) {
           if (practiceCoins <= 0) {
             setPracticeCoins(50);
@@ -1645,6 +1648,7 @@ export default function VegasCoinPusherGame({
           />
         </div>
       </div>
+      <GameUpNextStrip currentGameId="pusher" />
     </section>
   );
 }

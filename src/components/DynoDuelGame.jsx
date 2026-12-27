@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import GameShell from './GameShell';
+import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { DYNO_SILHOUETTES, DYNO_STARTER_CARDS, DYNO_STATS } from '../data/dynoDuelCards.js';
 import {
   DYNO_STAT_BUDGET,
@@ -77,7 +80,7 @@ function readIncomingCar() {
   return pendingIncoming;
 }
 
-export default function DynoDuelGame() {
+export default function DynoDuelGame({ onBackToFeed, soundOn = true, onToggleSound } = {}) {
   const [tab, setTab] = useState('duel'); // 'duel' | 'builder'
   const [incoming, setIncomingState] = useState(readIncomingCar);
   // Where keyboard focus goes once the share panel closes (its buttons disappear).
@@ -116,6 +119,16 @@ export default function DynoDuelGame() {
     if (match.winner) return;
     const next = playDynoRound(match, statKey);
     setMatch(next);
+    if (next.lastRound?.outcome === 'player') {
+      sfx.playPop?.(3);
+      haptic(next.winner === 'player' ? 'big' : 'win');
+    } else if (next.lastRound?.outcome === 'bot') {
+      sfx.playPop?.(0);
+      haptic('fail');
+    } else {
+      sfx.playToggle?.();
+      haptic('double');
+    }
     if (next.winner === 'player') setWins((w) => w + 1);
   };
 
@@ -240,6 +253,22 @@ export default function DynoDuelGame() {
   const last = match.lastRound;
 
   return (
+    <GameShell
+      gameId="dyno"
+      title="Neon Dyno Duel"
+      eyebrow="Car Stat Card Battle"
+      sharePath="/games/dyno-duel"
+      showWallet={false}
+      onBack={onBackToFeed}
+      soundOn={soundOn}
+      onToggleSound={onToggleSound}
+      howToPlay={[
+        'Pick one of the 5 stats on your car when it is your turn — higher value wins both cards!',
+        'Ties go into the pot and are claimed by the winner of the next round.',
+        'Every car totals 100 points across Boost, Grip, Drift, Neon and Chaos.',
+        'Build custom rides in the Garage Builder tab and share the link with friends.'
+      ]}
+    >
     <div className="tm-dyno-page" data-testid="dyno-duel-game">
       <main className="tm-dyno-shell">
         <div className="tm-dyno-topbar">
@@ -270,7 +299,7 @@ export default function DynoDuelGame() {
 
         <header className="tm-dyno-hero">
           <div>
-            <h1 ref={titleRef} tabIndex={-1}>Neon Dyno Duel</h1>
+            <h2 ref={titleRef} tabIndex={-1}>Neon Dyno Duel</h2>
             <p>Solo fictional car stat clashes against CPU Rival. Every car balances to 100 dyno points.</p>
           </div>
           <button type="button" className="tm-dyno-btn" onClick={() => handleNewMatch()}>
@@ -561,5 +590,6 @@ export default function DynoDuelGame() {
         )}
       </main>
     </div>
+    </GameShell>
   );
 }

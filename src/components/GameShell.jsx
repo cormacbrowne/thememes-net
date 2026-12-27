@@ -6,10 +6,13 @@ import { pulse } from '../utils/analytics';
 import { RadioToggleButton } from './MemesRadio';
 import { Wallet } from './ui/Money';
 import PlayWithFriendsButton from './multiplayer/PlayWithFriendsButton';
+import GameUpNextStrip from './GameUpNextStrip';
+import { ARCADE_GAMES_CATALOG } from '../data/arcadeGamesCatalog';
 import './GameShell.css';
 import { canonicalShareUrl, nativeSharePayload } from '../utils/shareText.js';
 
 export default function GameShell({
+  gameId = '',
   title,
   eyebrow = '',
   titleBadge = null,
@@ -95,10 +98,44 @@ export default function GameShell({
   const deltaSeqRef = useRef(0);
 
   const effectiveSoundOn = soundOnProp !== undefined ? soundOnProp : localSoundOn;
+  const resolvedGameId =
+    gameId || (sharePath ? ARCADE_GAMES_CATALOG.find((g) => g.path === sharePath)?.id || '' : '');
 
   useEffect(() => {
     return subscribeSettings((next) => setLocalSoundOn(Boolean(next.sfxOn)));
   }, []);
+
+  const handleToggleSoundRef = useRef(null);
+  useEffect(() => {
+    handleToggleSoundRef.current = () => {
+      if (onToggleSoundProp) {
+        onToggleSoundProp();
+        return;
+      }
+      const nextOn = !getSettings().sfxOn;
+      updateSettings({ sfxOn: nextOn });
+      if (nextOn) sfx.playToggle();
+    };
+  }, [onToggleSoundProp]);
+
+  // Universal keyboard shortcuts across all GameShell games: M mute, ? help, F fullscreen.
+  useEffect(() => {
+    if (embedded || typeof window === 'undefined') return undefined;
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'm' || e.key === 'M') {
+        handleToggleSoundRef.current?.();
+      } else if (e.key === '?' && howToPlay.length > 0) {
+        setHowToOpen((v) => !v);
+      } else if ((e.key === 'f' || e.key === 'F') && !e.repeat) {
+        window.dispatchEvent(new Event('tm-game-fs-enter'));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [embedded, howToPlay.length]);
 
   useEffect(() => {
     if (typeof tokens !== 'number' || !Number.isFinite(tokens)) return undefined;
@@ -270,15 +307,7 @@ export default function GameShell({
             <span>How to play</span>
             <button
               type="button"
-              className="tm-gs-btn"
-              style={{
-                borderColor: 'rgba(255, 77, 166, 0.9)',
-                background: 'rgba(255, 42, 133, 0.28)',
-                color: '#fff',
-                minHeight: '38px',
-                padding: '6px 12px',
-                fontWeight: 900
-              }}
+              className="tm-gs-btn tm-gs-howto-close"
               onClick={() => setHowToOpen(false)}
               aria-label="Close instructions"
             >
@@ -307,6 +336,8 @@ export default function GameShell({
       </div>
 
       {footer}
+
+      {!embedded && resolvedGameId && <GameUpNextStrip currentGameId={resolvedGameId} />}
 
       <p className="tm-gs-compliance">
         Tokens are free, just for fun, can&apos;t be bought or cashed out.

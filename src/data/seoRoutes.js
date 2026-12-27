@@ -63,7 +63,11 @@ export const MODE_ALIASES = {
   crossing: 'crossing',
   'meme-crossing': 'crossing',
   wreckers: 'wreckers',
-  'neon-wreckers': 'wreckers'
+  'neon-wreckers': 'wreckers',
+  snowball: 'snowball',
+  'snowball-knockdown': 'snowball',
+  stackdrop: 'stackdrop',
+  'neon-stack-drop': 'stackdrop'
 };
 
 export const CATEGORY_SLUG_TO_ID = {
@@ -97,6 +101,8 @@ export const GAME_VIEW_MODE_TO_PATH = {
   defense: '/games/meme-defense',
   crossing: '/games/meme-crossing',
   wreckers: '/games/neon-wreckers',
+  snowball: '/games/snowball-knockdown',
+  stackdrop: '/games/neon-stack-drop',
   bingo: '/games/neon-bingo',
   pusher: '/games/coin-pusher',
   pinball: '/games/pinball',
@@ -116,7 +122,7 @@ export const GAME_VIEW_MODE_TO_PATH = {
 };
 
 /** Game views whose own screen draws no <h1> (the rest get theirs from GameShell or ArcadeLobby). */
-const GAMES_WITHOUT_OWN_H1 = new Set(['pusher', 'pinball', 'slots', 'blackjack', 'crush', 'stocks', 'swipe', 'battle']);
+const GAMES_WITHOUT_OWN_H1 = new Set(['pusher', 'pinball', 'slots', 'blackjack', 'crush', 'stocks']);
 
 /**
  * Screen-reader <h1> a game page still needs, or '' when the page already shows one.
@@ -232,6 +238,32 @@ const ALL_SEO_ROUTES = [
     changefreq: 'daily',
     priority: '0.95',
     viewMode: 'pusher',
+    category: 'all',
+  },
+  {
+    path: '/games/snowball-knockdown',
+    title: 'Snowball Knockdown 3D — Physics Throwing Game | THE MEMES.net',
+    description:
+      'Throw snowballs in 3D perspective to topple neon-ice structures in as few shots as possible. 12+ hand-crafted stages, Cryo Core chain blasts, crosswinds and a Daily 3-Stage Challenge.',
+    h1: 'Snowball Knockdown 3D — Physics Structure Throwing Game',
+    kicker: '60fps 3D Physics Arcade // Touch, Mouse & Keyboard',
+    ogImage: 'https://www.thememes.net/og/games.png',
+    changefreq: 'daily',
+    priority: '0.92',
+    viewMode: 'snowball',
+    category: 'all',
+  },
+  {
+    path: '/games/neon-stack-drop',
+    title: 'Neon Stack Drop — 3D Tower Stacking Game | THE MEMES.net',
+    description:
+      'Tap to drop gliding 3D neon slabs, slice off overhangs and chain Perfect drops to expand your tower back up. Endless mode and a Daily Seed challenge in your browser.',
+    h1: 'Neon Stack Drop — 3D Isometric Tower Stacking Game',
+    kicker: '60fps 3D Timing Arcade // 1-Tap Touch & Keyboard',
+    ogImage: 'https://www.thememes.net/og/games.png',
+    changefreq: 'daily',
+    priority: '0.92',
+    viewMode: 'stackdrop',
     category: 'all',
   },
   {

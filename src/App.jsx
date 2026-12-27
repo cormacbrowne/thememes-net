@@ -1305,6 +1305,12 @@ export default function App() {
                 setViewMode('guess');
                 window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
               }}
+              onOpenGame={(gameId) => {
+                sfx.playToggle?.();
+                closeAllModals();
+                setViewMode(gameId);
+                window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
+              }}
             />
           </div>
 
@@ -1658,7 +1664,7 @@ export default function App() {
                     className="tm-btn"
                     onClick={() => {
                       sfx.playToggle();
-                      setViewMode('pusher');
+                      setViewMode('lobby');
                     }}
                   >
                     🕹️ Play Arcade Games

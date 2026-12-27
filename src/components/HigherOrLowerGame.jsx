@@ -2,6 +2,7 @@ import { useState, useMemo, useRef } from 'react';
 import { isSeedMeme } from '../data/starterMemes';
 import { track } from '../utils/analytics';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { triggerWinCelebration } from '../utils/winCelebration';
 import GameShell from './GameShell';
 import './HigherOrLowerGame.css';
@@ -119,6 +120,7 @@ export default function HigherOrLowerGame({
         tier: nextStreak >= 5 || isNewBest ? 'big' : 'win'
       });
 
+      haptic(nextStreak >= 5 || isNewBest ? 'big' : 'win');
       clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = setTimeout(() => {
         const nextRight = pickRandomIndex(pool, [rightIdx, leftIdx]);
@@ -128,6 +130,7 @@ export default function HigherOrLowerGame({
       }, 900);
     } else {
       sfx.playClownHonk?.();
+      haptic('fail');
       clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = setTimeout(() => {
         setGameOver(true);

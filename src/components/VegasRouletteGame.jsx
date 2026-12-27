@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { ARCADE_ECONOMY_RULES, formatMoney, validateStakedGamePayout } from '../utils/tokenEconomy';
 import { checkDailyPerk, consumeDailyPerk } from '../utils/memeFeedBridge';
 import { triggerWinCelebration } from '../utils/winCelebration';
@@ -298,9 +299,11 @@ export default function VegasRouletteGame({
     if (spinning) return;
     if (totalBetAmount <= 0) {
       sfx.playClownHonk();
+      haptic('fail');
       setStatusBanner('Place at least 1 chip before spinning.');
       return;
     }
+    haptic('thunk');
 
     let stakedTotal = practiceMode ? 0 : totalBetAmount;
     if (!practiceMode) {

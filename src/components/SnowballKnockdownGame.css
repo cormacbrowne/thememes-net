@@ -1,0 +1,225 @@
+.tm-snow-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-2);
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.tm-snow-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--tm-space-2);
+}
+
+.tm-snow-modes {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.tm-snow-pill {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-1);
+  color: var(--tm-text-dim);
+  font-size: var(--tm-fs-xs);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.tm-snow-pill.is-active {
+  border-color: var(--tm-cyan);
+  color: var(--tm-cyan);
+  background: color-mix(in srgb, var(--tm-cyan) 14%, var(--tm-night-1));
+}
+
+.tm-snow-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tm-snow-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid var(--tm-night-3);
+  background: var(--tm-night-1);
+  color: var(--tm-text);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-fs-xs);
+  font-weight: 800;
+}
+
+.tm-snow-stat.is-cyan {
+  color: var(--tm-cyan);
+  border-color: color-mix(in srgb, var(--tm-cyan) 42%, transparent);
+}
+
+.tm-snow-stat.is-amber {
+  color: var(--tm-amber);
+  border-color: color-mix(in srgb, var(--tm-amber) 45%, transparent);
+}
+
+.tm-snow-stat.is-warn {
+  color: var(--tm-pink);
+  border-color: color-mix(in srgb, var(--tm-pink) 42%, transparent);
+}
+
+.tm-snow-stat.is-dim {
+  color: var(--tm-text-dim);
+}
+
+.tm-snow-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 280px;
+  max-height: 465px;
+  border-radius: var(--tm-radius-lg);
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--tm-cyan) 48%, transparent);
+  background: var(--tm-night-0);
+  box-shadow: var(--tm-shadow-card);
+}
+
+.tm-snow-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.tm-snow-ammo-bar {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--tm-radius-pill);
+  border: 1px solid color-mix(in srgb, var(--tm-cyan) 38%, transparent);
+  background: color-mix(in srgb, var(--tm-night-0) 78%, transparent);
+  pointer-events: none;
+}
+
+.tm-snow-ammo-label,
+.tm-snow-left-count {
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-fs-xs);
+  font-weight: 800;
+  color: var(--tm-text-soft);
+}
+
+.tm-snow-orbs {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.tm-snow-orb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--tm-cyan);
+  background: var(--tm-text);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--tm-cyan) 75%, transparent);
+}
+
+.tm-snow-orb.is-spent {
+  opacity: 0.22;
+  background: transparent;
+  box-shadow: none;
+}
+
+.tm-snow-corner-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.tm-snow-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tm-text-soft) 35%, transparent);
+  background: color-mix(in srgb, var(--tm-night-0) 76%, transparent);
+  color: var(--tm-text);
+  cursor: pointer;
+}
+
+.tm-snow-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tm-night-0) 68%, transparent);
+  padding: var(--tm-space-3);
+}
+
+.tm-snow-card {
+  width: min(360px, 100%);
+  padding: var(--tm-space-4);
+  border-radius: var(--tm-radius-lg);
+  border: 1px solid var(--tm-cyan);
+  background: var(--tm-night-1);
+  text-align: center;
+  display: grid;
+  gap: var(--tm-space-2);
+  box-shadow: var(--tm-shadow-modal);
+}
+
+.tm-snow-card h2 {
+  margin: 0;
+  font-family: var(--tm-font-title);
+  font-size: var(--tm-fs-lg);
+  color: var(--tm-text);
+}
+
+.tm-snow-card p {
+  margin: 0;
+  font-size: var(--tm-fs-sm);
+  color: var(--tm-text-soft);
+}
+
+.tm-snow-stars {
+  font-size: var(--tm-fs-2xl);
+  letter-spacing: 0.14em;
+  color: var(--tm-amber);
+}
+
+.tm-snow-card-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--tm-space-2);
+  margin-top: var(--tm-space-1);
+}
+
+.tm-snow-tip {
+  margin: 0;
+  text-align: center;
+  font-size: var(--tm-fs-xs);
+  color: var(--tm-text-dim);
+}
+
+@media (max-width: 640px) {
+  .tm-snow-stage {
+    aspect-ratio: 4 / 4.2;
+    min-height: 310px;
+  }
+}

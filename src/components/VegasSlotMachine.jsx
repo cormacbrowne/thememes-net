@@ -11,6 +11,7 @@ import { triggerWinCelebration } from '../utils/winCelebration';
 import { haptic, hitStop, shake, punch, slowMo } from '../utils/juice';
 import { burst, coinsTo } from './ui/JuiceLayer';
 import { Money, Wallet } from './ui/Money';
+import GameUpNextStrip from './GameUpNextStrip';
 import Reel from './slots/Reel';
 import { createMachineReelController, nudgeCabinetOnStop } from './slots/reelMotion';
 import {
@@ -2896,6 +2897,7 @@ export default function VegasSlotMachine({
           </div>
         </div>
       </div>
+      {!embedded && <GameUpNextStrip currentGameId="slots" />}
     </section>
   );
 }

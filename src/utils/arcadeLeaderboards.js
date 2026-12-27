@@ -15,6 +15,8 @@ export const LEADERBOARD_PERIODS = [
 ];
 
 export const ARCADE_SCORE_LIMITS = {
+  snowball: { baseScore: 6000, perSec: 800, hardMax: 250000 },
+  stackdrop: { baseScore: 4000, perSec: 600, hardMax: 250000 },
   invaders: { baseScore: 6000, perSec: 1500, hardMax: 500000 },
   serpent: { baseScore: 4000, perSec: 900, hardMax: 250000 },
   blaster: { baseScore: 5000, perSec: 1200, hardMax: 400000 },
@@ -38,6 +40,8 @@ export const ARCADE_SCORE_LIMITS = {
 };
 
 export const LEADERBOARD_GAMES = [
+  { id: 'snowball', label: 'Snowball Knockdown 3D', icon: '❄️', unit: 'pts', accent: '#19f0ff' },
+  { id: 'stackdrop', label: 'Neon Stack Drop', icon: '🧱', unit: 'pts', accent: '#ff2e88' },
   { id: 'invaders', label: "Meme Invaders '86", icon: '👾', unit: 'pts', accent: '#00f3ff' },
   { id: 'serpent', label: 'Neon Serpent', icon: '🐍', unit: 'pts', accent: '#4ade80' },
   { id: 'blaster', label: 'Brick Blaster', icon: '🧱', unit: 'pts', accent: '#f472b6' },

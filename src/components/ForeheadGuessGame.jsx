@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import GameShell from './GameShell';
 import { sfx } from '../utils/soundEngine';
+import { haptic } from '../utils/juice';
 import { FOREHEAD_DECKS } from '../data/foreheadDecks';
 import {
   ROUND_DURATION_SEC,
@@ -32,8 +34,13 @@ export default function ForeheadGuessGame({ onBack, soundOn = true, onToggleSoun
 
   const handleAnswer = useCallback(
     (outcome) => {
-      if (outcome === 'correct') sfx.playJackpot?.();
-      else sfx.playPop?.(1);
+      if (outcome === 'correct') {
+        sfx.playJackpot?.();
+        haptic('win');
+      } else {
+        sfx.playPop?.(1);
+        haptic('tap');
+      }
       triggerFlash(outcome);
       setRound((prev) => recordCardOutcome(prev, outcome));
     },
@@ -85,7 +92,10 @@ export default function ForeheadGuessGame({ onBack, soundOn = true, onToggleSoun
   // End-of-round bell: a side effect, so it lives here rather than inside the state updater.
   const prevPhaseRef = useRef(phase);
   useEffect(() => {
-    if (prevPhaseRef.current === 'playing' && phase === 'summary') sfx.playStockBell?.(true);
+    if (prevPhaseRef.current === 'playing' && phase === 'summary') {
+      sfx.playStockBell?.(true);
+      haptic('big');
+    }
     prevPhaseRef.current = phase;
   }, [phase]);
 
@@ -94,6 +104,24 @@ export default function ForeheadGuessGame({ onBack, soundOn = true, onToggleSoun
   useEffect(() => {
     handleAnswerRef.current = handleAnswer;
   }, [handleAnswer]);
+
+  // Keyboard shortcuts during play: Space / ArrowRight = Got It, ArrowLeft / Backspace = Pass.
+  useEffect(() => {
+    if (phase !== 'playing') return undefined;
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        handleAnswerRef.current?.('correct');
+      } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+        e.preventDefault();
+        handleAnswerRef.current?.('pass');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [phase]);
 
   // DeviceOrientation tilt listener while round is active
   useEffect(() => {
@@ -124,6 +152,21 @@ export default function ForeheadGuessGame({ onBack, soundOn = true, onToggleSoun
   const timerPct = round ? Math.max(0, Math.min(100, (round.timeLeft / ROUND_DURATION_SEC) * 100)) : 100;
 
   return (
+    <GameShell
+      gameId="forehead"
+      title="Forehead Flash"
+      eyebrow="60s Party Guesser"
+      sharePath="/games/forehead-flash"
+      showWallet={false}
+      onBack={onBack}
+      soundOn={soundOn}
+      onToggleSound={onToggleSound}
+      howToPlay={[
+        'Pick one of 5 original decks and hold the phone to your forehead facing your friends.',
+        'Friends shout clues! Tilt down (or press → / Space) for Got It, tilt up (or press ←) to Pass.',
+        'Get as many cards as you can in 60 seconds and review your recap at the end.'
+      ]}
+    >
     <div className="tm-fh-wrap" data-testid="forehead-flash-game">
       <div className="tm-fh-topbar">
         {onBack && (
@@ -245,5 +288,6 @@ export default function ForeheadGuessGame({ onBack, soundOn = true, onToggleSoun
         </div>
       )}
     </div>
+    </GameShell>
   );
 }

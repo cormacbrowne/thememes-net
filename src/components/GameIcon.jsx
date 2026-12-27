@@ -23,6 +23,8 @@ const NEON_PALETTES = {
   defense: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' },
   crossing: { main: '#39ff88', sec: '#ff2e88', hot: '#e2fdff' },
   wreckers: { main: '#ff2e88', sec: '#ffb800', hot: '#ffd9ea' },
+  snowball: { main: '#19f0ff', sec: '#ff2e88', hot: '#e2fdff' },
+  stackdrop: { main: '#ff2e88', sec: '#19f0ff', hot: '#ffd9ea' },
   pinball: { main: '#8a3dff', sec: '#19f0ff', hot: '#efe2ff' },
   crush: { main: '#ff2e88', sec: '#ffb800', hot: '#ffd9ea' },
   guess: { main: '#3dff9a', sec: '#ffb800', hot: '#d9ffec' },
@@ -56,6 +58,27 @@ function TubePath({ d, color, hot = '#ffffff', width = 2.4 }) {
 
 function renderGameGlyph(id, p) {
   switch (id) {
+    case 'snowball':
+      // 3D stacked ice blocks + incoming glowing snowball arc
+      return (
+        <>
+          <TubePath d="M22 31 L38 31 L38 39 L22 39 Z M25 22 L35 22 L35 31 L25 31 Z" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M27 14 L33 14 L33 22 L27 22 Z" color={p.sec} hot="#ffd9ea" width={1.9} />
+          <TubePath d="M12 19 A4 4 0 1 1 11.9 19 Z" color={p.hot} hot="#ffffff" width={2.2} />
+          <TubePath d="M6 27 Q11 20 18 20" color={p.sec} hot="#ffd9ea" width={1.6} />
+        </>
+      );
+
+    case 'stackdrop':
+      // Isometric stacked neon slabs
+      return (
+        <>
+          <TubePath d="M24 27 L38 33 L24 39 L10 33 Z" color={p.sec} hot="#e2fdff" width={2} />
+          <TubePath d="M24 19 L36 24 L24 29 L12 24 Z" color={p.main} hot={p.hot} width={2} />
+          <TubePath d="M24 10 L34 14.5 L24 19 L14 14.5 Z" color={p.sec} hot="#e2fdff" width={2.1} />
+        </>
+      );
+
     case 'bingo':
       // Bingo cage sphere + 90-ball sparkle & number ring
       return (

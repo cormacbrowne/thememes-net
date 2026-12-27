@@ -64,7 +64,14 @@ export default function TimeCapsule2026() {
 
   const textCheck = validateCapsuleText({ top, bottom, tag });
 
+  // One download per tap: a double tap must not save two files (QA).
+  const sealBusyRef = useRef(false);
   const handleSealAndDownload = async () => {
+    if (sealBusyRef.current) return;
+    sealBusyRef.current = true;
+    window.setTimeout(() => {
+      sealBusyRef.current = false;
+    }, 1200);
     setError('');
     setStatus('');
     if (!textCheck.ok) {

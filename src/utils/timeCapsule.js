@@ -6,6 +6,8 @@ import { checkTexts } from '../../supabase/functions/_shared/textFilter.js';
 
 export const CAPSULE_MAX_W = 1080;
 export const CAPSULE_MAX_H = 1350;
+export const CAPSULE_MIN_FRAME = 640;
+export const CAPSULE_CAPTION_LINES = 3;
 export const CAPSULE_OPEN_DATE = '2027-12-31';
 export const CAPSULE_STAMP_SITE = 'www.thememes.net';
 export const CAPSULE_LIMITS = Object.freeze({ top: 70, bottom: 70 });
@@ -75,11 +77,17 @@ export function renderTimeCapsuleCanvas(
   const srcW = image?.naturalWidth || image?.width || 900;
   const srcH = image?.naturalHeight || image?.height || 1000;
   const mediaBox = fitCapsuleDimensions(srcW, srcH, CAPSULE_MAX_W - 80, CAPSULE_MAX_H - 220);
+  // Frame never smaller than CAPSULE_MIN_FRAME on either side: very tall or wide photos are
+  // letterboxed inside it, so captions, the seal and the thememes.net stamp always fit (QA).
+  const frame = {
+    width: Math.max(CAPSULE_MIN_FRAME, mediaBox.width),
+    height: Math.max(CAPSULE_MIN_FRAME, mediaBox.height)
+  };
 
   const pad = 40;
   const footerH = 140;
-  const W = mediaBox.width + pad * 2;
-  const H = mediaBox.height + pad + footerH;
+  const W = frame.width + pad * 2;
+  const H = frame.height + pad + footerH;
   canvas.width = W;
   canvas.height = H;
 
@@ -102,28 +110,36 @@ export function renderTimeCapsuleCanvas(
   const imgX = pad;
   const imgY = pad;
   if (image) {
-    ctx.drawImage(image, imgX, imgY, mediaBox.width, mediaBox.height);
+    ctx.fillStyle = '#0b0a18';
+    ctx.fillRect(imgX, imgY, frame.width, frame.height);
+    ctx.drawImage(
+      image,
+      imgX + Math.round((frame.width - mediaBox.width) / 2),
+      imgY + Math.round((frame.height - mediaBox.height) / 2),
+      mediaBox.width,
+      mediaBox.height
+    );
   } else {
     ctx.fillStyle = '#0b0a18';
-    ctx.fillRect(imgX, imgY, mediaBox.width, mediaBox.height);
+    ctx.fillRect(imgX, imgY, frame.width, frame.height);
     ctx.strokeStyle = 'rgba(25, 240, 255, 0.2)';
     ctx.lineWidth = 2;
-    for (let x = imgX + 48; x < imgX + mediaBox.width; x += 48) {
+    for (let x = imgX + 48; x < imgX + frame.width; x += 48) {
       ctx.beginPath();
       ctx.moveTo(x, imgY);
-      ctx.lineTo(x, imgY + mediaBox.height);
+      ctx.lineTo(x, imgY + frame.height);
       ctx.stroke();
     }
-    for (let y = imgY + 48; y < imgY + mediaBox.height; y += 48) {
+    for (let y = imgY + 48; y < imgY + frame.height; y += 48) {
       ctx.beginPath();
       ctx.moveTo(imgX, y);
-      ctx.lineTo(imgX + mediaBox.width, y);
+      ctx.lineTo(imgX + frame.width, y);
       ctx.stroke();
     }
   }
 
   // Meme captions
-  const fontSize = Math.max(36, Math.round(mediaBox.width * 0.068));
+  const fontSize = Math.max(36, Math.round(frame.width * 0.068));
   ctx.font = `900 ${fontSize}px Anton, Impact, 'Arial Black', sans-serif`;
   ctx.textAlign = 'center';
   ctx.lineJoin = 'round';
@@ -132,7 +148,7 @@ export function renderTimeCapsuleCanvas(
   ctx.fillStyle = '#f4f1ff';
 
   if (top.trim()) {
-    const lines = wrapLines(ctx, top, mediaBox.width - 48, 3);
+    const lines = wrapLines(ctx, top, frame.width - 48, CAPSULE_CAPTION_LINES);
     lines.forEach((line, i) => {
       const y = imgY + 28 + fontSize * (i + 1);
       ctx.strokeText(line, W / 2, y);
@@ -141,9 +157,9 @@ export function renderTimeCapsuleCanvas(
   }
 
   if (bottom.trim()) {
-    const lines = wrapLines(ctx, bottom, mediaBox.width - 48, 3);
+    const lines = wrapLines(ctx, bottom, frame.width - 48, CAPSULE_CAPTION_LINES);
     lines.forEach((line, i) => {
-      const y = imgY + mediaBox.height - 96 - fontSize * (lines.length - 1 - i);
+      const y = imgY + frame.height - 96 - fontSize * (lines.length - 1 - i);
       ctx.strokeText(line, W / 2, y);
       ctx.fillText(line, W / 2, y);
     });
@@ -152,7 +168,7 @@ export function renderTimeCapsuleCanvas(
   // Neon cryo-seal stamp on bottom-right of media (clear of bottom caption)
   const { sealLine, siteLine, tagLine } = buildCapsuleStampLines({ tag, openDate });
   ctx.save();
-  ctx.translate(imgX + mediaBox.width - 165, imgY + mediaBox.height - 42);
+  ctx.translate(imgX + frame.width - 165, imgY + frame.height - 42);
   ctx.rotate(-0.07);
   ctx.fillStyle = 'rgba(17, 13, 34, 0.9)';
   ctx.strokeStyle = '#ff2e88';
@@ -166,7 +182,7 @@ export function renderTimeCapsuleCanvas(
   ctx.restore();
 
   // Footer stamp with tag & thememes.net mark
-  const footY = imgY + mediaBox.height + 44;
+  const footY = imgY + frame.height + 44;
   ctx.textAlign = 'center';
   if (tagLine) {
     ctx.font = '700 28px Oxanium, Outfit, sans-serif';

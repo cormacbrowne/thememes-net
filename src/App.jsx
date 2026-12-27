@@ -12,7 +12,7 @@ import {
   ARCADE_RATE_LIMITS,
   formatWindowCountdown
 } from './data/starterMemes';
-import { ARCADE_ECONOMY_RULES, formatMoney } from './utils/tokenEconomy';
+import { ARCADE_ECONOMY_RULES, XP_REACTOR_TOAST, formatMoney } from './utils/tokenEconomy';
 import { useTokenEconomy } from './hooks/useTokenEconomy';
 import { useAuth } from './hooks/useAuth';
 import { useFeed } from './hooks/useFeed';
@@ -1129,8 +1129,9 @@ export default function App() {
         </div>
       )}
 
-      {/* GOBLIN / KONAMI FORTUNE TOAST BANNER */}
-      {goblinFortuneToast && !isToday && (
+      {/* GOBLIN / KONAMI FORTUNE TOAST BANNER. Also carries errors, so on Today only the XP message is
+          held back (it covered the caption someone had just entered). */}
+      {goblinFortuneToast && !(isToday && goblinFortuneToast.startsWith(XP_REACTOR_TOAST)) && (
         <div className="tm-goblin-toast" onClick={() => setGoblinFortuneToast('')}>
           <span>{goblinFortuneToast}</span>
         </div>

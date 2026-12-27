@@ -23,6 +23,7 @@ import {
   loadDailyCentzEarned,
   saveDailyCentzEarned,
   evaluateTokenAward,
+  XP_REACTOR_TOAST,
   formatMoney,
   hasActionBeenRewarded,
   validateStakedGamePayout,
@@ -736,7 +737,7 @@ export function useTokenEconomy({ spawnParticles, setGoblinFortuneToast, refillA
       );
 
       setGoblinFortuneToast(
-        `⚡ XP-TO-MEMEDOLLARZ REACTOR: Converted ${xpConsumed} XP → ${formatMoney(evalRes.awardedTokens, { sign: true })}! (Your Lv.${currentRank.level} Rank XP stays intact!)`
+        `${XP_REACTOR_TOAST} Converted ${xpConsumed} XP → ${formatMoney(evalRes.awardedTokens, { sign: true })}! (Your Lv.${currentRank.level} Rank XP stays intact!)`
       );
       setTimeout(() => setGoblinFortuneToast(''), 4800);
 

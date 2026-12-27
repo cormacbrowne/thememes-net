@@ -826,10 +826,10 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/games', { waitUntil: 'domcontentloaded' });
 
     // Open Rewards Vault modal & verify prominent Close button >= 44px
-    await page.getByRole('button', { name: /Open MemeDollarz Wallet/i }).first().click();
+    await page.locator('.tm-lobby').getByRole('button', { name: /M\$/ }).first().click();
     const closeBtn = page.locator('.tm-modal-sticky-header button', { hasText: /Close/i }).first();
     await expect(closeBtn).toBeVisible();
     const box = await closeBtn.boundingBox();
@@ -1332,7 +1332,7 @@ test.describe('Phase 33.7 Rate Limits & Arcade Cooldown Copy', () => {
               id: '00000000-0000-4000-8000-000000000999',
               title: 'Rate Limit Check Meme',
               category: 'dank',
-              image_url: '/og/seed-dank-01.png',
+              image_url: '/seed/seed-dank-01.webp',
               author_name: 'NeonOtter_337',
               score: 5,
               reactions: { '🔥': 1, '💀': 0, '😂': 0, '🗿': 0 },
@@ -1421,6 +1421,12 @@ test.describe('Phase 33.7 Rate Limits & Arcade Cooldown Copy', () => {
         /Cool your jets, speed racer\. Try again in 9 sec\./i,
         { timeout: 5000 }
       );
+
+      // The same refusal must show when a meme is opened from the Today page (T-077).
+      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.locator('.tm-today-meme').first().click();
+      await page.locator('[class*="tm-theater"] button', { hasText: '▲' }).first().click();
+      await expect(page.locator('.tm-goblin-toast')).toContainText(/Cool your jets, speed racer/i, { timeout: 5000 });
 
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth

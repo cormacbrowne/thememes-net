@@ -39,6 +39,9 @@ export const MEMEDOLLARZ_RULES = Object.freeze({
   storedOnServer: false
 });
 
+/** Start of the automatic XP conversion message, so the Today page can hold back that one message. */
+export const XP_REACTOR_TOAST = '⚡ XP-TO-MEMEDOLLARZ REACTOR:';
+
 export const ARCADE_ECONOMY_RULES = {
   STARTER_WELCOME_TOKENS: 200, // 7 Dec 2026: was 20 (about 6 blackjack hands); 200 lets a new player enjoy the casino for a while
   STARTER_FIRST_PLAY_BONUS: 10,

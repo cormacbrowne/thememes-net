@@ -763,7 +763,7 @@ export default function ArcadeAiAssistant({
 
   if (!isOpen) {
     // Progressive reveal: hide FAB on first visit until unlocked (and never show during games/reels)
-    if (viewMode !== 'feed' || !fabUnlocked) {
+    if (viewMode !== 'browse' || !fabUnlocked) {
       return null;
     }
     return (

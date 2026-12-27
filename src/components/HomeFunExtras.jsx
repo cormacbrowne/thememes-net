@@ -31,7 +31,7 @@ export default function HomeFunExtras({
         <span>Instant chaos tools</span>
       </div>
       <div className="tm-fun-extras-grid">
-        {EXTRA_TILES.map((tile) => (
+        {EXTRA_TILES.filter((tile) => handlers[tile.id]).map((tile) => (
           <button
             key={tile.id}
             type="button"

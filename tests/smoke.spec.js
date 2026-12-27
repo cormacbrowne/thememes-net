@@ -161,7 +161,7 @@ test.describe('Phase 30 iPhone UX, Joystick, Roulette & Classic Meme Maker', () 
     await page.evaluate(() => window.scrollTo(0, 3200));
     await page.waitForTimeout(150);
 
-    await page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: /Games/i }).click();
+    await page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: /Play/i }).click();
     await page.waitForSelector('.tm-lobby');
     await page.waitForTimeout(200);
 
@@ -333,7 +333,7 @@ test.describe('Phase 30B Simple Quick Upload, GIF Burn-In, Viral Share & JSON-LD
   test('QuickUploadBar lets users upload an image, add Top/Bottom text, and Download without templates', async ({
     page
   }) => {
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/browse', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.tm-quick-upload-shell');
 
     // No template button on QuickUploadBar and no Trending Formats clutter above feed
@@ -451,7 +451,7 @@ test.describe('Phase 30B Simple Quick Upload, GIF Burn-In, Viral Share & JSON-LD
       }
     });
 
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/browse', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.tm-card.tm-holo-card');
 
     // The "Remixes" feed tab was removed; remixing now starts from a card or the theatre view.
@@ -623,7 +623,7 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
     const pageErrors = [];
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/games/higher-or-lower', { waitUntil: 'domcontentloaded' });
     const radioBtn = page.locator('button.tm-radio-toggle').first();
     await expect(radioBtn).toBeVisible();
     await radioBtn.click();
@@ -879,7 +879,7 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
 
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'Make THE MEMES.net an iPhone App' }).click();
+    await page.locator('footer').getByRole('button', { name: /iPhone App Guide/i }).click();
     const iphoneModal = page.locator('.tm-iphone-modal');
     await expect(iphoneModal).toBeVisible();
     await expect(iphoneModal).toContainText(/Add to Home Screen/i);
@@ -887,7 +887,7 @@ test.describe('Las Vegas Slot Arcade & Mobile Audio Recovery', () => {
     await expect(iphoneModal).toBeHidden();
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/games', { waitUntil: 'domcontentloaded' });
     const overflowHome = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth
     );
@@ -1274,12 +1274,12 @@ test.describe('Phase 33.6 Honest Accounts & Magic Link', () => {
       const purgedUser = await page.evaluate(() => localStorage.getItem('tm_user'));
       expect(purgedUser).toBeNull();
 
-      // Open AuthModal using desktop Sign In button or mobile bottom dock Profile button
+      // Open AuthModal using desktop Sign In button or the phone account button in the top bar
       const desktopSignIn = page.locator('.tm-auth-cta');
       if (await desktopSignIn.isVisible()) {
         await desktopSignIn.click();
       } else {
-        const mobileProfileBtn = page.locator('.tm-dock-btn', { hasText: 'Profile' });
+        const mobileProfileBtn = page.getByTestId('nav-account');
         await expect(mobileProfileBtn).toBeVisible({ timeout: 5000 });
         await mobileProfileBtn.click();
       }
@@ -1398,7 +1398,7 @@ test.describe('Phase 33.7 Rate Limits & Arcade Cooldown Copy', () => {
       });
 
       await page.setViewportSize(vp);
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
       const firstCard = page.locator('.tm-card').first();
       await expect(firstCard).toBeVisible({ timeout: 15000 });
@@ -1585,7 +1585,7 @@ test.describe('Phase 33.8 Tamper-Resistant Votes, Reactions, Comments & Notifica
       });
 
       await page.setViewportSize(vp);
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
       const firstCard = page.locator('.tm-card').first();
       await expect(firstCard).toBeVisible({ timeout: 15000 });
@@ -1663,7 +1663,7 @@ test.describe('Phase 33.9 Video Paused & GIF Limits', () => {
       page.on('pageerror', (e) => pageErrors.push(e.message));
 
       await page.setViewportSize(vp);
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
       const uploadShell = page.locator('.tm-quick-upload-shell');
       if (vp.width < 861) {
@@ -1782,7 +1782,7 @@ test.describe('Phase 33.10 Tight CSP & Own-Storage Media', () => {
       });
 
       await page.setViewportSize(vp);
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
       await expect(page.locator('.tm-card').first()).toBeVisible({ timeout: 15000 });
       await expect(
@@ -1863,7 +1863,7 @@ test.describe('Phase 33.11 Legal, Takedowns & Settings Account Deletion', () => 
       expect(takedownPayload?.p_kind).toBe('photo_of_me');
 
       // Check home page footer links, House Rules agreement on upload, and Settings account delete button
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
       const footer = page.locator('.tm-seo-footer');
       await expect(footer).toBeVisible({ timeout: 15000 });
@@ -2320,7 +2320,7 @@ test.describe('Phase 33.15 Real Daily Caption Battle & Hall of Fame', () => {
         });
       });
 
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
       // 1. 24h Caption King frame renders on winning creator's feed cards (and not on others)
       const kingCard = page.locator('.tm-card.tm-frame-caption-king');
@@ -2461,7 +2461,7 @@ test.describe('Phase 33.16 Infinite Cursor Feed, SQL View Tabs, Lazy Comments & 
         });
       });
 
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
       const feedGrid = page.getByTestId('meme-feed-grid');
       await expect(feedGrid).toBeVisible({ timeout: 15000 });
@@ -2883,7 +2883,7 @@ test.describe('Phase 33.18 Real "people here now" & truthful 1h upvote signals',
       });
 
       await page.setViewportSize(vp);
-      await page.goto('/', { waitUntil: 'domcontentloaded' });
+      await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
       // 1. Existing rule: live presence pill stays hidden when fewer than 2 real peers are online
       await expect(page.getByText('Live Signal Hot Meme')).toBeVisible({ timeout: 15000 });
@@ -3387,7 +3387,7 @@ test.describe('T-046 home, Reels and report fixes', () => {
       });
     });
 
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/games', { waitUntil: 'domcontentloaded' });
     const bountyBtn = page.getByTestId('weekly-bounty-accept');
     await expect(bountyBtn).toBeVisible({ timeout: 15000 });
     await bountyBtn.click();
@@ -3400,6 +3400,101 @@ test.describe('T-046 home, Reels and report fixes', () => {
     await page.waitForTimeout(400);
     await expect(forge).toBeVisible();
     expect(pageErrors).toEqual([]);
+  });
+
+  test('a visitor enters the battle from the home page without opening a window', async ({ page }) => {
+    let entry = null;
+    const json = (route, body) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+        body: JSON.stringify(body)
+      });
+    await page.route('**/rest/v1/rpc/get_battle_state*', (route) =>
+      json(route, {
+        ok: true,
+        battle: {
+          id: '00000000-0000-4000-8000-00000000b077',
+          title: '3AM Cat Check',
+          image_url: '/seed/battle-3am-cat.webp',
+          ends_at: new Date(Date.now() + 8 * 3600 * 1000).toISOString()
+        },
+        entries: [],
+        entry_count: 0,
+        human_entry_count: 0,
+        my_votes: [],
+        my_skips: [],
+        my_entry: entry,
+        previous: null
+      })
+    );
+    await page.route('**/auth/v1/signup*', (route) =>
+      json(route, {
+        access_token: 'x.y.z',
+        refresh_token: 'r',
+        expires_in: 3600,
+        token_type: 'bearer',
+        user: { id: '00000000-0000-4000-8000-000000000009', is_anonymous: true }
+      })
+    );
+    await page.route('**/functions/v1/submit-caption-entry*', (route) => {
+      if (route.request().method() === 'OPTIONS') return json(route, {});
+      const sent = route.request().postDataJSON();
+      entry = { id: '00000000-0000-4000-8000-000000000050', top_text: sent.topText, bottom_text: '', status: 'approved' };
+      return json(route, { ok: true, status: 'approved' });
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('Be the first to enter')).toHaveCount(0);
+    await expect(page.getByTestId('home-yesterday-winner')).toHaveCount(0);
+    await page.getByTestId('battle-hero-input').fill('When the wifi drops');
+    await page.getByTestId('battle-hero-enter').click();
+    await expect(page.getByTestId('battle-hero-challenge')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.tm-battle-hero-media')).toContainText(/when the wifi drops/i);
+
+    await page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: 'Browse' }).click();
+    await expect(page).toHaveURL(/\/browse$/);
+    await expect(page.getByTestId('browse-layout')).toBeVisible();
+  });
+
+  test('Back works between Today, Browse, topics and saved memes', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const nav = page.getByRole('navigation', { name: 'Main' }).first();
+    const topic = (name) => page.locator('.tm-home-feed .tm-tab', { hasText: name }).first();
+    const today = page.getByTestId('home-daily-hub');
+    const browse = page.getByTestId('browse-layout');
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await nav.getByText('Browse').click();
+    await expect(page).toHaveURL(/\/browse$/);
+    await topic('Dank').click();
+    await expect(page).toHaveURL(/\/memes\/dank$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/browse$/);
+    await expect(browse).toBeVisible();
+
+    // The Back pill leaves a topic in one press.
+    await topic('Dank').click();
+    await expect(page).toHaveURL(/\/memes\/dank$/);
+    await page.locator('header').getByRole('button', { name: /Back/i }).first().click();
+    await expect(today).toBeVisible();
+    await expect(page).toHaveURL(/:\d+\/$/);
+
+    // Topic page -> All goes straight to /browse, without passing through Today.
+    await page.goto('/memes/dank', { waitUntil: 'domcontentloaded' });
+    await expect(browse).toBeVisible();
+    await topic('All').click();
+    await expect(page).toHaveURL(/\/browse$/);
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      window.__paths = [];
+      window.addEventListener('popstate', () => window.__paths.push(window.location.pathname));
+    });
+    for (let i = 0; i < 3 && !/dank$/.test(new URL(page.url()).pathname); i += 1) await page.goBack();
+    expect(await page.evaluate(() => window.__paths)).not.toContain('/');
+    await expect(page).toHaveURL(/\/memes\/dank$/);
   });
 
   test('battle image at 390 is at least 340x300 with no empty strip or horizontal overflow', async ({
@@ -3452,7 +3547,7 @@ test.describe('T-046 home, Reels and report fixes', () => {
 
   test('DO NOT PRESS button appears on timer, X dismisses it for the session', async ({ page }) => {
     await page.clock.install();
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/browse', { waitUntil: 'domcontentloaded' });
     await page.clock.runFor(500);
 
     const visitBtn = page.getByTestId('chaos-visit-btn');
@@ -3484,7 +3579,7 @@ test.describe('T-046 home, Reels and report fixes', () => {
   test('DO NOT PRESS button does not appear while a modal is open', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.clock.install();
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/browse', { waitUntil: 'domcontentloaded' });
     await page.clock.runFor(500);
 
     await page.locator('.tm-auth-cta').click();
@@ -3501,7 +3596,7 @@ test.describe('T-046 home, Reels and report fixes', () => {
       localStorage.setItem('tm_lite_perf_v1', 'true');
     });
     await page.clock.install();
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/browse', { waitUntil: 'domcontentloaded' });
     await page.clock.runFor(500);
 
     for (let i = 0; i < 9; i += 1) {
@@ -3614,7 +3709,7 @@ test.describe('T-046 home, Reels and report fixes', () => {
 
   test('Tab stays inside the report sheet, and focus returns to opener on close', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
     const reportBtn = page.locator('button[aria-label*="Report" i]').first();
     await expect(reportBtn).toBeVisible({ timeout: 15000 });
@@ -3696,7 +3791,7 @@ test.describe('T-046 home, Reels and report fixes', () => {
     });
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.goto('/browse', { waitUntil: 'domcontentloaded' });
 
     const alphaTitle = page.locator('.mc-title', { hasText: 'Meme Alpha To Report' }).first();
     await expect(alphaTitle).toBeVisible({ timeout: 15000 });

@@ -1808,7 +1808,7 @@ export function useFeed({
   }, [memes]);
 
   useEffect(() => {
-    if (viewMode !== 'feed' || (visibleCount >= filteredMemes.length && !hasMoreServer)) return;
+    if (!['feed', 'browse'].includes(viewMode) || (visibleCount >= filteredMemes.length && !hasMoreServer)) return;
     const sentinel = loadMoreSentinelRef.current;
     if (!sentinel || typeof IntersectionObserver === 'undefined') return;
 

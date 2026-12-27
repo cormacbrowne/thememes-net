@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, Plus, ShieldCheck } from 'lucide-react';
+import { Menu, Plus, ShieldCheck, User } from 'lucide-react';
 import { ARCADE_ECONOMY_RULES, formatMoney } from '../utils/tokenEconomy';
 import { ARCADE_GAMES_CATALOG } from '../data/arcadeGamesCatalog';
 import { formatLivePresenceLabel } from '../utils/liveSignals';
-import { RadioToggleButton } from './MemesRadio';
 import { Wallet } from './ui/Money';
 import NeonSign from './NeonSign';
 
@@ -22,6 +21,8 @@ export default function NavbarHud({
   reactorFlash = false,
   onExchangeXpForTokens,
   viewMode = 'feed',
+  isToday = false,
+  showWallet = true,
   onSelectViewMode,
   onOpenBlankStudio,
   onOpenRewards,
@@ -34,11 +35,11 @@ export default function NavbarHud({
   onResetFeed,
   canGoBack,
   onNavigateBack,
-  onOpenExtras,
-  onOpenInstallModal
+  onOpenExtras
 }) {
   const reactorReadyTokens = xpConversionState ? xpConversionState.readyTokens : 0;
   const activeGame = ARCADE_GAMES_CATALOG.find((g) => g.id === viewMode);
+  const browseActive = !isToday && ['feed', 'browse', 'reels'].includes(viewMode);
   const [scrollHidden, setScrollHidden] = useState(false);
   const lastScrollYRef = useRef(0);
 
@@ -121,64 +122,47 @@ export default function NavbarHud({
           </div>
         </div>
 
-        {/* DESKTOP PRIMARY MODE SWITCHER: Home / Reels / Games */}
+        {/* The four tabs: Today / Browse / Create / Play (phones get them in the bottom dock) */}
         {onSelectViewMode && (
-          <nav className="tm-nav-primary-modes tm-hide-mobile" aria-label="Primary Views">
+          <nav className="tm-nav-primary-modes tm-hide-mobile" aria-label="Main">
             <button
               type="button"
-              className={`ui-tube ui-tube--cyan ui-tube-box tm-nav-mode-pill ${viewMode === 'feed' ? 'active' : 'ui-tube-box--off'}`}
+              className={`ui-tube ui-tube--cyan ui-tube-box tm-nav-mode-pill ${isToday ? 'active' : 'ui-tube-box--off'}`}
+              aria-current={isToday ? 'page' : undefined}
               onClick={() => (onResetFeed ? onResetFeed() : onSelectViewMode('feed'))}
-              title="Back to Home Page (Memes + Arcade Portal)"
             >
-              Home
+              Today
             </button>
             <button
               type="button"
-              className={`ui-tube ui-tube--cyan ui-tube-box tm-nav-mode-pill ${viewMode === 'reels' ? 'active' : 'ui-tube-box--off'}`}
-              onClick={() => onSelectViewMode('reels')}
+              className={`ui-tube ui-tube--cyan ui-tube-box tm-nav-mode-pill ${browseActive ? 'active' : 'ui-tube-box--off'}`}
+              aria-current={browseActive ? 'page' : undefined}
+              onClick={() => onSelectViewMode('browse')}
             >
-              Reels
+              Browse
             </button>
-
+            <button
+              type="button"
+              className="ui-tube ui-tube--pink ui-tube-box ui-tube-box--off tm-nav-create-btn"
+              onClick={onOpenBlankStudio}
+              title="Make a meme"
+            >
+              <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+              <span>Create</span>
+            </button>
             <button
               type="button"
               className={`ui-tube ui-tube--cyan ui-tube-box tm-nav-mode-pill ${viewMode === 'lobby' || activeGame ? 'active' : 'ui-tube-box--off'}`}
+              aria-current={viewMode === 'lobby' || activeGame ? 'page' : undefined}
               onClick={() => onSelectViewMode('lobby')}
               title="Open Cyber-Arcade Lobby"
             >
-              {activeGame ? activeGame.label : 'Games'}
-            </button>
-            <button
-              type="button"
-              className={`ui-tube ui-tube--cyan ui-tube-box tm-nav-mode-pill tm-nav-extra-pill ${viewMode === 'templates' ? 'active' : 'ui-tube-box--off'}`}
-              onClick={() => onSelectViewMode('templates')}
-              title="Free meme templates"
-            >
-              Templates
-            </button>
-            <button
-              type="button"
-              className={`ui-tube ui-tube--cyan ui-tube-box tm-nav-mode-pill tm-nav-extra-pill ${viewMode === 'pranks' ? 'active' : 'ui-tube-box--off'}`}
-              onClick={() => onSelectViewMode('pranks')}
-              title="Fullscreen prank screens"
-            >
-              Pranks
+              Play
             </button>
           </nav>
         )}
 
         <div className="tm-hud">
-          {/* 1. +CREATE PRIMARY BUTTON (Desktop — unlit on home page so hero Make a meme leads) */}
-          <button
-            type="button"
-            className={`ui-tube ui-tube--pink ui-tube-box ${viewMode === 'feed' ? 'ui-tube-box--off' : 'ui-tube-box--solid'} tm-nav-create-btn tm-hide-mobile`}
-            onClick={onOpenBlankStudio}
-            title="Create or Remix a Meme in the Studio"
-          >
-            <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
-            <span>Create</span>
-          </button>
-
           {/* 1.9 DAILY STREAK PILL */}
           {(user || streakDays > 0) && (
             <button
@@ -194,51 +178,35 @@ export default function NavbarHud({
             </button>
           )}
 
-          {/* 2. UNIFIED MEMEDOLLARZ & MEMECENTZ WALLET PILL */}
-          <Wallet
-            tokens={tokens}
-            centz={memeCentz}
-            size="sm"
-            className={`tm-token-wallet-pill ${reactorFlash ? 'tm-wallet-mint-flash' : ''}`}
-            onClick={(e) => {
-              if (reactorReadyTokens > 0 && onExchangeXpForTokens) {
-                onExchangeXpForTokens(e);
-              } else if (onOpenRewards) {
-                onOpenRewards();
+          {/* 2. MEMEDOLLARZ WALLET: only once there is something earned to show */}
+          {showWallet && (
+            <Wallet
+              tokens={tokens}
+              centz={memeCentz}
+              size="sm"
+              className={`tm-token-wallet-pill ${reactorFlash ? 'tm-wallet-mint-flash' : ''}`}
+              onClick={(e) => {
+                if (reactorReadyTokens > 0 && onExchangeXpForTokens) {
+                  onExchangeXpForTokens(e);
+                } else if (onOpenRewards) {
+                  onOpenRewards();
+                }
+              }}
+              ariaLabel={`Open MemeDollarz Wallet — ${formatMoney(tokens, { centz: memeCentz, zero: 'balance' })}`}
+              title={
+                reactorReadyTokens > 0
+                  ? `Tap to mint +${formatMoney(reactorReadyTokens)} MemeDollarz from your XP Reactor!`
+                  : `MemeDollarz Wallet & Vault: ${formatMoney(tokens, { centz: memeCentz, zero: 'balance' })} (Lv.${currentRank?.level || 1} • Max ${formatMoney(ARCADE_ECONOMY_RULES.MAX_DAILY_EARNED_TOKENS)}/day)`
               }
-            }}
-            ariaLabel={`Open MemeDollarz Wallet — ${formatMoney(tokens, { centz: memeCentz, zero: 'balance' })}`}
-            title={
-              reactorReadyTokens > 0
-                ? `Tap to mint +${formatMoney(reactorReadyTokens)} MemeDollarz from your XP Reactor!`
-                : `MemeDollarz Wallet & Vault: ${formatMoney(tokens, { centz: memeCentz, zero: 'balance' })} (Lv.${currentRank?.level || 1} • Max ${formatMoney(ARCADE_ECONOMY_RULES.MAX_DAILY_EARNED_TOKENS)}/day)`
-            }
-            badge={
-              ((user && unclaimedRewardsCount > 0) || reactorReadyTokens > 0) && (
-                <span className="tm-reward-alert-dot">
-                  {reactorReadyTokens > 0 ? `+${formatMoney(reactorReadyTokens)}` : unclaimedRewardsCount}
-                </span>
-              )
-            }
-          />
-
-          {/* 2.2 INSTALL AS IPHONE APP SHORTCUT (Desktop / Tablet) */}
-          {onOpenInstallModal && (
-            <button
-              type="button"
-              className="ui-tube-box ui-tube-box--off tm-nav-compact-btn tm-hide-mobile"
-              onClick={onOpenInstallModal}
-              title="Make THE MEMES.net an iPhone / Mobile App"
-              aria-label="Make THE MEMES.net an iPhone App"
-            >
-              App
-            </button>
+              badge={
+                ((user && unclaimedRewardsCount > 0) || reactorReadyTokens > 0) && (
+                  <span className="tm-reward-alert-dot">
+                    {reactorReadyTokens > 0 ? `+${formatMoney(reactorReadyTokens)}` : unclaimedRewardsCount}
+                  </span>
+                )
+              }
+            />
           )}
-
-          {/* 2.5 THE MEMES FM COMPACT RADIO & EQUALISER CLUSTER (Desktop) */}
-          <div className="tm-hide-mobile tm-nav-radio-cluster">
-            <RadioToggleButton />
-          </div>
 
           {/* 3. UNIFIED EXTRAS DRAWER ("More" on phones) */}
           {onOpenExtras && (
@@ -254,7 +222,17 @@ export default function NavbarHud({
             </button>
           )}
 
-          {/* 4. PROFILE / JOIN BUTTON (Desktop; Mobile uses bottom dock Profile tab) */}
+          {/* 4. PROFILE / JOIN BUTTON (icon on phones, full button on desktop) */}
+          <button
+            type="button"
+            className="ui-tube-box ui-tube-box--off tm-nav-account-btn tm-show-mobile-only"
+            onClick={() => (user ? onOpenProfile(user.username) : onOpenAuthModal())}
+            aria-label={user ? 'Your profile' : 'Sign in'}
+            data-testid="nav-account"
+          >
+            <User size={18} strokeWidth={2.1} aria-hidden="true" />
+            {unreadNotificationsCount > 0 && <span className="tm-dock-notif-dot" />}
+          </button>
           {user ? (
             <div className="tm-hide-mobile" style={{ display: 'inline-flex', gap: '4px' }}>
               {(user.role === 'moderator' || user.role === 'admin') && (

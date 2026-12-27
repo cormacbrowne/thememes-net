@@ -91,7 +91,7 @@ for (const vp of VIEWPORTS) {
 
       // Navigate to lobby via joystick button (dock <=820px, navbar >820px)
       if (vp.width <= 820) {
-        const dockBtn = page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: 'Games' });
+        const dockBtn = page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: 'Play' });
         await dockBtn.click();
       } else {
         const navBtn = page.locator('.tm-nav-mode-pill[title="Open Cyber-Arcade Lobby"]');
@@ -130,7 +130,7 @@ for (const vp of VIEWPORTS) {
           await expect(lobbyBtn).toBeVisible();
           await lobbyBtn.click();
         } else if (vp.width <= 820) {
-          const dockGamesBtn = page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: 'Games' });
+          const dockGamesBtn = page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: 'Play' });
           await expect(dockGamesBtn).toBeVisible();
           await dockGamesBtn.click();
         } else {
@@ -169,7 +169,7 @@ for (const vp of VIEWPORTS) {
       await page.goBack();
       await page.waitForTimeout(300);
       if (vp.width <= 820) {
-        await page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: 'Games' }).click();
+        await page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: 'Play' }).click();
       } else {
         await page.locator('.tm-nav-mode-pill[title="Open Cyber-Arcade Lobby"]').click();
       }

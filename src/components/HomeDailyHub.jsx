@@ -1,156 +1,132 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import BattleHeroCard from './BattleHeroCard';
-import WeeklyBountyCard from './WeeklyBountyCard';
+import CaptionedImage from './CaptionedImage';
+import HouseBadge from './HouseBadge';
 import { fetchBattleState, entryCaption } from '../utils/dailyCaptionBattle';
-import { getLocalDateKey, getPuzzleNumber, loadGuessState } from '../utils/guessTheMeme';
-import { isCardSeason, isNewYearCardSeason } from '../utils/cardSeason';
+import { AI_BATTLE_IMAGE_LABEL, isAiBattleImage, memeUsesAiPicture } from '../utils/battleImages';
+import { isHouseItem } from '../utils/house';
+import { pickHomeBest } from '../utils/homeBest';
 import './HomeDailyHub.css';
 
 /**
- * Plan 2.7 — Top daily hub on mobile & left rail on desktop:
- * 1. Today's Caption Battle hero card
- * 2. Yesterday's winner strip (link to results & /hall-of-fame)
- * 3. Daily Guess the Meme tile (showing streak / solved count if played)
+ * The Today page. One job: caption today's picture and beat your friends.
+ * Promise → today's battle → yesterday's winner → best memes → Make your own / Play.
  */
-export default function HomeDailyHub({ onOpenBattle, onOpenGuess, onOpenGame, onAcceptBounty, onClaimBountyPrize }) {
+export default function HomeDailyHub({
+  memes = [],
+  isLoadingFeed = false,
+  battleWindowOpen = false,
+  onOpenBattle,
+  onOpenMeme,
+  onBrowse,
+  onCreate,
+  onPlay,
+  onActivityRecorded
+}) {
   const [battleState, setBattleState] = useState(null);
-  const [guessInfo] = useState(() => {
-    const today = getLocalDateKey();
-    const state = loadGuessState(today);
-    const doneToday = Array.isArray(state.dailyResults) && state.dailyResults.length >= 5;
-    const solvedToday = doneToday ? state.dailyResults.filter((r) => r?.won).length : 0;
-    return {
-      puzzleNumber: getPuzzleNumber(today),
-      streak: state.streak || 0,
-      doneToday,
-      solvedToday
-    };
-  });
 
+  // Loads on arrival, and again when the battle window closes (people enter, edit and vote in there).
   useEffect(() => {
+    if (battleWindowOpen) return undefined;
     let alive = true;
     fetchBattleState().then((res) => {
-      if (alive) setBattleState(res);
+      if (alive) setBattleState((prev) => (res?.ok || !prev ? res : prev));
     });
     return () => {
       alive = false;
     };
+  }, [battleWindowOpen]);
+
+  const refresh = useCallback(async () => {
+    const res = await fetchBattleState();
+    if (res?.ok) setBattleState(res);
+    return res;
   }, []);
 
-  const winner = battleState?.previous?.top?.[0] || null;
+  const previous = battleState?.previous || null;
+  const winner = previous?.top?.[0] || null;
+  const best = useMemo(() => pickHomeBest(memes), [memes]);
 
   return (
     <div className="tm-daily-hub" data-testid="home-daily-hub">
+      <p className="tm-today-promise">
+        One picture. Your best line. <strong>Can you beat your friends?</strong>
+      </p>
+
       <BattleHeroCard
         battleState={battleState}
-        hideInlineWinner
+        onRefresh={refresh}
         onOpenBattle={onOpenBattle}
+        onActivityRecorded={onActivityRecorded}
       />
 
-      {/* Featured 3D Game Spotlight — instant 1-tap hook for first-time visitors */}
-      <button
-        type="button"
-        className="tm-daily-guess-tile tm-featured-game-tile"
-        data-testid="home-featured-game-tile"
-        onClick={() => (onOpenGame ? onOpenGame('snowball') : window.location.assign('/games/snowball-knockdown'))}
-      >
-        <div className="tm-daily-guess-left">
-          <span className="tm-daily-guess-badge tm-featured-badge">❄️ NEW 3D GAME · SNOWBALL KNOCKDOWN</span>
-          <strong className="tm-daily-guess-title">
-            Knock down 3D neon towers in as few throws as possible
-          </strong>
-          <span className="tm-daily-guess-sub">
-            12+ stages · Cryo Core chain blasts · Daily 3-Stage Challenge
-          </span>
-        </div>
-        <span className="tm-btn tm-daily-guess-cta tm-featured-cta">
-          Play 3D →
-        </span>
-      </button>
-
-      <WeeklyBountyCard onAcceptBounty={onAcceptBounty} onClaimPrize={onClaimBountyPrize} />
-
-      {/* Yesterday's winner strip */}
-      <div className="tm-yesterday-strip" data-testid="home-yesterday-winner">
-        {winner ? (
-          <button
-            type="button"
-            className="tm-yesterday-main"
-            onClick={() => onOpenBattle?.('results')}
-          >
-            <span className="tm-yesterday-kicker">👑 YESTERDAY’S WINNER</span>
-            <span className="tm-yesterday-quote">
-              <strong>@{winner.author_name}</strong> “{entryCaption(winner)}”
+      {winner && previous.image_url && (
+        <section className="tm-today-section" aria-labelledby="tm-today-winner" data-testid="home-yesterday-winner">
+          <div className="tm-today-head">
+            <h2 id="tm-today-winner">Yesterday’s winner</h2>
+            <a href="/hall-of-fame">Hall of Fame</a>
+          </div>
+          <button type="button" className="tm-today-winner" onClick={() => onOpenBattle?.('results')}>
+            <CaptionedImage
+              src={previous.image_url}
+              top={winner.top_text || ''}
+              bottom={winner.bottom_text || ''}
+              alt={`Yesterday’s winning caption: ${entryCaption(winner)}`}
+            />
+            <span className="tm-today-winner-by">
+              👑 @{winner.author_name}
+              {isAiBattleImage(previous.image_url) && <small>{AI_BATTLE_IMAGE_LABEL}</small>}
             </span>
           </button>
-        ) : (
-          <button
-            type="button"
-            className="tm-yesterday-main"
-            onClick={() => onOpenBattle?.('results')}
-          >
-            <span className="tm-yesterday-kicker">👑 YESTERDAY’S WINNER</span>
-            <span className="tm-yesterday-quote">
-              Battle crowns are awarded daily at 9:00 UK time
-            </span>
-          </button>
-        )}
-        <a href="/hall-of-fame" className="tm-yesterday-hof-link">
-          Hall of Fame →
-        </a>
-      </div>
+        </section>
+      )}
 
-      {/* Daily Guess the Meme tile */}
-      <button
-        type="button"
-        className="tm-daily-guess-tile"
-        data-testid="home-daily-guess-tile"
-        onClick={onOpenGuess}
-      >
-        <div className="tm-daily-guess-left">
-          <span className="tm-daily-guess-badge">🎯 DAILY GUESS THE MEME · #{guessInfo.puzzleNumber}</span>
-          <strong className="tm-daily-guess-title">
-            {guessInfo.doneToday
-              ? `Today solved: ${guessInfo.solvedToday}/5`
-              : 'Name 5 pixelated memes — 3 lives, clearer each miss'}
-          </strong>
-          <span className="tm-daily-guess-sub">
-            {guessInfo.streak > 0
-              ? `🔥 Your streak: ${guessInfo.streak} day${guessInfo.streak === 1 ? '' : 's'}`
-              : 'Build a daily streak & share your score grid'}
-          </span>
-        </div>
-        <span className="tm-btn tm-daily-guess-cta">
-          {guessInfo.doneToday ? 'View →' : 'Play →'}
-        </span>
-      </button>
-      {/* T-057: Seasonal card tile (Christmas Dec 1–25, 2027 New Year's Dec 26–Jan 7) */}
-      {isCardSeason() && (() => {
-        const ny = isNewYearCardSeason();
-        return (
-          <a
-            href="/cards/christmas"
-            className="tm-daily-guess-tile tm-xmas-card-tile"
-            data-testid="home-xmas-card-tile"
-            aria-label={ny ? 'Make a 2027 New Year meme card' : 'Make a meme Christmas card'}
-          >
-            <div className="tm-daily-guess-left">
-              <span className="tm-daily-guess-badge">
-                {ny ? '🎆 2027 NEW YEAR’S CARDS' : '🎄 MEME CHRISTMAS CARDS'}
-              </span>
-              <strong className="tm-daily-guess-title">
-                {ny ? 'Make a funny 2027 New Year card & send the link' : 'Make a funny card and send the link'}
-              </strong>
-              <span className="tm-daily-guess-sub">
-                {ny
-                  ? 'Pick a 2027 picture, add neon stickers & your joke, send on WhatsApp'
-                  : 'Pick a picture, write the joke, send it on WhatsApp'}
-              </span>
-            </div>
-            <span className="tm-btn tm-daily-guess-cta tm-xmas-card-cta">Make one →</span>
-          </a>
-        );
-      })()}
+      {!isLoadingFeed && best.items.length > 0 && (
+        <section className="tm-today-section" aria-labelledby="tm-today-best" data-testid="home-best">
+          <div className="tm-today-head">
+            <h2 id="tm-today-best">{best.title}</h2>
+            <button type="button" onClick={onBrowse}>
+              Browse all
+            </button>
+          </div>
+          <div className="tm-today-grid">
+            {best.items.map((meme) => {
+              const isVideo = meme.media_type === 'video';
+              const src = isVideo ? meme.poster_url : meme.image_url;
+              return (
+                <button key={meme.id} type="button" className="tm-today-meme" onClick={() => onOpenMeme?.(meme)}>
+                  <span className="tm-today-meme-media">
+                    {src ? <img src={src} alt="" loading="lazy" decoding="async" /> : null}
+                    {isVideo && (
+                      <span className="tm-today-meme-play" aria-hidden="true">
+                        ▶
+                      </span>
+                    )}
+                  </span>
+                  <span className="tm-today-meme-copy">
+                    <strong>{meme.title || 'Untitled meme'}</strong>
+                    <small>
+                      @{meme.author_name} {isHouseItem(meme) && <HouseBadge />}
+                      {memeUsesAiPicture(meme) && <span> · {AI_BATTLE_IMAGE_LABEL}</span>}
+                    </small>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <nav className="tm-today-links" aria-label="More to do">
+        <button type="button" onClick={onCreate} data-testid="home-make-your-own">
+          <strong>Make your own</strong>
+          <span>Your photo or a template</span>
+        </button>
+        <button type="button" onClick={onPlay} data-testid="home-play">
+          <strong>Play</strong>
+          <span>Quick meme games</span>
+        </button>
+      </nav>
     </div>
   );
 }

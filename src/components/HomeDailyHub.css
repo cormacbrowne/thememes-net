@@ -1,200 +1,209 @@
-/* Plan 2.7 — Daily hub (Today's Caption Battle + Yesterday's Winner strip + Daily Guess tile) */
+/* The Today page: one column, the meme is the brightest thing on it. */
 .tm-daily-hub {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tm-space-5, 24px);
+  max-width: 1040px;
+  margin: 0 auto;
   min-width: 0;
 }
 
 .tm-daily-hub .tm-battle-hero {
   margin: 0;
+  max-width: none;
 }
 
-.tm-featured-game-tile {
-  border-color: color-mix(in srgb, var(--tm-cyan) 58%, transparent);
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--tm-cyan) 16%, var(--tm-night-1)),
-    color-mix(in srgb, var(--tm-pink) 10%, var(--tm-night-1)) 65%,
-    var(--tm-night-0)
-  );
-}
-
-.tm-featured-badge {
-  color: var(--tm-cyan);
-}
-
-.tm-featured-cta {
-  border-color: var(--tm-cyan);
-  color: var(--tm-cyan);
-  background: color-mix(in srgb, var(--tm-cyan) 14%, var(--tm-night-0));
-}
-
-@media (min-width: 1024px) {
-  /* Inside the desktop left rail, stack the battle card vertically for compact proportions */
-  .tm-daily-hub .tm-battle-hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tm-daily-hub .tm-battle-hero-media {
-    aspect-ratio: 4 / 3;
-  }
-}
-
-/* T-037: on phones the daily cards swipe sideways (battle first, the next card peeks in),
-   so the meme feed starts near the first screen instead of at about 1,190px. */
-@media (max-width: 860px) {
-  .tm-daily-hub {
-    display: flex;
-    align-items: flex-start;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
-  }
-  .tm-daily-hub::-webkit-scrollbar {
-    display: none;
-  }
-  .tm-daily-hub > * {
-    flex: 0 0 88%;
-    min-width: 0;
-    scroll-snap-align: start;
-  }
-  .tm-daily-hub > .tm-battle-hero {
-    flex: 0 0 94%;
-  }
-}
-
-.tm-yesterday-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 184, 0, 0.35);
-  background: rgba(255, 184, 0, 0.08);
-  min-width: 0;
-}
-
-.tm-yesterday-main {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0;
-  border: none;
-  background: transparent;
+.tm-today-promise {
+  margin: 0;
+  text-align: center;
   color: var(--tm-text);
-  text-align: left;
-  display: grid;
-  gap: 2px;
-  cursor: pointer;
-}
-
-.tm-yesterday-kicker {
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  color: var(--tm-amber);
-}
-
-.tm-yesterday-quote {
-  font-size: 13px;
-  color: var(--tm-text-soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.tm-yesterday-quote strong {
-  color: var(--tm-cyan);
-}
-
-.tm-yesterday-hof-link {
-  flex-shrink: 0;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 184, 0, 0.4);
-  background: rgba(7, 6, 15, 0.55);
-  color: var(--tm-amber-hot);
-  font-size: 12px;
-  font-weight: 800;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-}
-
-.tm-daily-guess-tile {
-  width: 100%;
-  min-height: 76px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  border: 1px solid rgba(25, 240, 255, 0.35);
-  background: linear-gradient(135deg, rgba(25, 240, 255, 0.1), rgba(155, 92, 255, 0.1) 60%, rgba(7, 6, 15, 0.85));
-  color: var(--tm-text);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.tm-daily-guess-tile:hover {
-  border-color: var(--tm-cyan);
-}
-
-.tm-daily-guess-left {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.tm-daily-guess-badge {
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  color: var(--tm-cyan);
-}
-
-.tm-daily-guess-title {
-  font-size: var(--tm-text-base);
-  color: var(--tm-text);
+  font-size: clamp(17px, 4.6vw, 26px);
+  font-weight: 700;
   line-height: 1.25;
 }
 
-.tm-daily-guess-sub {
-  font-size: var(--tm-text-xs);
-  color: var(--tm-text-dim);
+.tm-today-promise strong {
+  color: var(--tm-cyan-hot);
 }
 
-.tm-daily-guess-cta {
-  flex-shrink: 0;
+@media (max-width: 860px) {
+  .tm-daily-hub {
+    gap: var(--tm-space-3);
+  }
+}
+
+.tm-today-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tm-space-2);
+}
+
+.tm-today-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tm-space-3);
+}
+
+.tm-today-head h2 {
+  margin: 0;
+  font-size: var(--tm-text-lg);
+  color: var(--tm-text);
+}
+
+.tm-today-head a,
+.tm-today-head button {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
-  padding: 0 var(--tm-space-3);
-  border: 1px solid var(--tm-cyan);
-  background: color-mix(in srgb, var(--tm-cyan) 10%, var(--tm-night-1));
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--tm-cyan-hot);
+  font: inherit;
+  font-size: var(--tm-text-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tm-today-winner {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--tm-night-3);
+  border-radius: var(--tm-radius-card);
+  background: var(--tm-night-1);
+  color: var(--tm-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tm-today-winner .tm-captioned-image {
+  aspect-ratio: 540 / 480;
+}
+
+.tm-today-winner-by {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--tm-space-2);
+  padding: var(--tm-space-3);
+  font-size: var(--tm-text-base);
+  font-weight: 700;
+}
+
+.tm-today-winner-by small {
+  color: var(--tm-text-dim);
+  font-size: var(--tm-text-xs);
+  font-weight: 500;
+}
+
+.tm-today-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tm-space-3);
+}
+
+@media (min-width: 720px) {
+  .tm-today-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tm-today-meme {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--tm-night-3);
+  border-radius: var(--tm-radius-card);
+  background: var(--tm-night-1);
+  color: var(--tm-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tm-today-meme-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--tm-night-0);
+}
+
+.tm-today-meme-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tm-today-meme-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 34px;
+  text-shadow: 0 1px 8px #000;
+}
+
+.tm-today-meme-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--tm-space-2) var(--tm-space-3);
+}
+
+.tm-today-meme-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--tm-text-sm);
 }
 
-/* T-057: Christmas card tile (pink, the cards page colour; amber stays for money) */
-.tm-xmas-card-tile {
-  border-color: color-mix(in srgb, var(--tm-pink) 45%, transparent);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--tm-pink) 14%, transparent), color-mix(in srgb, var(--tm-uv) 10%, transparent) 60%, color-mix(in srgb, var(--tm-night-0) 85%, transparent));
-  text-decoration: none;
+.tm-today-meme-copy small {
+  color: var(--tm-text-dim);
+  font-size: var(--tm-text-xs);
+  overflow-wrap: anywhere;
 }
 
-.tm-xmas-card-tile:hover {
-  border-color: var(--tm-pink);
+.tm-today-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tm-space-3);
 }
 
-.tm-xmas-card-tile .tm-daily-guess-badge {
-  color: var(--tm-pink);
-}
-
-.tm-xmas-card-cta {
-  border: 1px solid var(--tm-pink);
+.tm-today-links button {
+  display: grid;
+  gap: 2px;
+  min-height: 64px;
+  padding: var(--tm-space-3);
+  border: 1px solid var(--tm-night-3);
+  border-radius: var(--tm-radius-card);
   background: var(--tm-night-1);
   color: var(--tm-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tm-today-links span {
+  color: var(--tm-text-dim);
+  font-size: var(--tm-text-sm);
+}
+
+.tm-daily-hub button:not(.tm-btn-primary):hover {
+  border-color: var(--tm-cyan);
+}
+
+.tm-daily-hub button:focus-visible,
+.tm-daily-hub a:focus-visible {
+  outline: 2px solid var(--tm-cyan);
+  outline-offset: 2px;
 }

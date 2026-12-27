@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import BattleCountdown from './BattleCountdown';
+import CaptionedImage from './CaptionedImage';
 import HouseBadge from './HouseBadge';
 import { supabase } from '../supabaseClient';
 import {
   castBattleVote,
   entriesToVoteOn,
   entryCaption,
-  fetchBattleState
+  fetchBattleState,
+  submitBattleEntry
 } from '../utils/dailyCaptionBattle';
 import { AI_BATTLE_IMAGE_LABEL, isAiBattleImage } from '../utils/battleImages';
-import { track } from '../utils/analytics';
+import { track, trackFeatureUseOnce } from '../utils/analytics';
+import { shareBattle } from '../utils/battleShare';
 import {
   battleActivityLine,
   comeBackLine,
@@ -23,13 +26,20 @@ import './BattleHeroCard.css';
 const REVEALED_THIS_VISIT = new Set();
 
 /**
- * Plan 2.1 / 2.7 / W2-1 — "Today's Caption Battle" hero card for the homepage:
- * image, countdown, entry count, 1-tap inline caption voting with instant feedback,
- * clear Vote & Enter buttons, and yesterday's winner.
+ * "Today's Caption Battle" on the Today page: type a caption straight onto the picture (no sign-up),
+ * see it at once, vote on others with one tap, then send a challenge link.
  */
-export default function BattleHeroCard({ battleState = null, hideInlineWinner = false, onOpenBattle }) {
-  const [fetchedState, setFetchedState] = useState(null);
+export default function BattleHeroCard({ battleState = null, onRefresh, onOpenBattle, onActivityRecorded }) {
+  const [draft, setDraft] = useState('');
+  const [entering, setEntering] = useState(false);
+  const [entryMsg, setEntryMsg] = useState(null); // { type: 'ok'|'error', text: string }
   const [localState, setLocalState] = useState(null);
+  // Fresh data from the page (e.g. after the battle window closes) replaces what we kept locally.
+  const [seenBattleState, setSeenBattleState] = useState(battleState);
+  if (battleState !== seenBattleState) {
+    setSeenBattleState(battleState);
+    setLocalState(null);
+  }
   const [seed, setSeed] = useState('anon');
   const [busy, setBusy] = useState(false);
   const [votedIds, setVotedIds] = useState(() => new Set());
@@ -46,20 +56,8 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
     };
   }, []);
 
-  useEffect(() => {
-    if (battleState) return undefined;
-    let alive = true;
-    fetchBattleState().then((res) => {
-      if (alive) setFetchedState(res);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [battleState]);
-
-  const state = localState || battleState || fetchedState;
+  const state = localState || battleState;
   const battle = state?.battle;
-  const winner = state?.previous?.top?.[0] || null;
   // T-050: "did my pick win yesterday?" (device-only). Marked seen as soon as it shows,
   // so it won't come back next visit; REVEALED_THIS_VISIT keeps it up for this visit
   // even when the battle state refreshes.
@@ -97,7 +95,56 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
       .slice(0, 2);
   }, [approvedEntries, state?.showTotals]);
 
-  if (state && !battle && !winner) return null;
+  if (state && !battle) {
+    return (
+      <section className="tm-battle-hero tm-battle-hero-none" aria-label="Today's Caption Battle" data-testid="battle-hero">
+        <p>
+          {state.ok
+            ? 'No battle is live right now. The next picture arrives at 9:00 UK time.'
+            : 'Today’s picture didn’t load. Check your connection and try again.'}
+        </p>
+        {!state.ok && (
+          <button type="button" className="tm-btn" onClick={() => onRefresh?.()}>
+            Try again
+          </button>
+        )}
+      </section>
+    );
+  }
+
+  const myEntry = state?.myEntry || null;
+  const captionMax = state?.captionMax || 120;
+
+  const handleEnter = async (e) => {
+    e.preventDefault();
+    if (entering || !battle || !draft.trim()) return;
+    setEntering(true);
+    setEntryMsg(null);
+    const res = await submitBattleEntry({ battleId: battle.id, topText: draft, bottomText: '', captionMax });
+    if (!res.ok) {
+      setEntering(false);
+      setEntryMsg({ type: 'error', text: res.message || 'Could not submit your caption.' });
+      return;
+    }
+    onActivityRecorded?.('battle_entry');
+    const refreshed = await fetchBattleState();
+    const entry = refreshed?.myEntry || { top_text: draft.trim(), bottom_text: '', status: res.status };
+    setLocalState({ ...(refreshed?.ok ? refreshed : state), myEntry: entry });
+    setEntering(false);
+    setEntryMsg({
+      type: 'ok',
+      text:
+        res.status === 'pending'
+          ? 'Saved! A moderator will check it before others can see it.'
+          : 'You’re in! Now challenge your friends to beat it.'
+    });
+  };
+
+  const handleChallenge = async () => {
+    const { result, url } = await shareBattle(battle);
+    if (result === 'copied') setEntryMsg({ type: 'ok', text: 'Challenge link copied. Paste it in your group chat.' });
+    if (result === 'manual') setEntryMsg({ type: 'ok', text: url });
+  };
 
   const handleQuickVote = async (entry, funny) => {
     if (!entry || busy) return;
@@ -154,19 +201,16 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
     <section className="tm-battle-hero" aria-label="Today's Caption Battle" data-testid="battle-hero">
       <div className="tm-battle-hero-media">
         {battle ? (
-          <img
+          <CaptionedImage
             src={battle.image_url}
+            top={myEntry ? myEntry.top_text || '' : draft.trim()}
+            bottom={myEntry?.bottom_text || ''}
             alt={`Today's caption battle: ${battle.title}`}
-            width="540"
-            height="480"
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
+            priority
           />
         ) : (
           <div className="tm-battle-hero-skeleton" aria-hidden="true" />
         )}
-        <span className="tm-battle-hero-badge">⚔️ TODAY’S CAPTION BATTLE</span>
         {isAiBattleImage(battle?.image_url) && <span className="tm-battle-hero-ai">{AI_BATTLE_IMAGE_LABEL}</span>}
       </div>
       <div className="tm-battle-hero-body">
@@ -191,17 +235,65 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
           </div>
         )}
         <h2 className="tm-battle-hero-title">{battle ? battle.title : 'Loading today’s battle…'}</h2>
-        {battle?.theme && <span className="tm-battle-hero-theme">🏷️ {battle.theme}</span>}
         <div className="tm-battle-hero-stats">
           {battle && <BattleCountdown endsAt={battle.ends_at} prefix="⏳ Closes in " className="tm-battle-hero-stat" />}
-          {battle && (
+          {battle && state.humanEntryCount > 0 && (
             <span className="tm-battle-hero-stat" data-testid="battle-hero-entries">
-              {state.humanEntryCount > 0
-                ? `✍️ ${battleActivityLine(state)}`
-                : '✍️ Be the first to enter'}
+              {battleActivityLine(state)}
             </span>
           )}
         </div>
+
+        {battle && !myEntry && (
+          <form className="tm-battle-hero-form" onSubmit={handleEnter}>
+            <input
+              className="tm-input tm-battle-hero-input"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onFocus={() => trackFeatureUseOnce('home caption box')}
+              placeholder="Type your caption…"
+              aria-label="Your caption for today's picture"
+              maxLength={captionMax}
+              enterKeyHint="send"
+              autoComplete="off"
+              data-testid="battle-hero-input"
+            />
+            <button
+              type="submit"
+              className="tm-btn tm-btn-primary tm-battle-hero-submit"
+              disabled={entering || !draft.trim()}
+              data-testid="battle-hero-enter"
+            >
+              {entering ? 'Checking…' : 'Enter'}
+            </button>
+            <p className="tm-battle-hero-fine">
+              No sign-up. One entry each. You can edit until the battle closes, but that resets its votes. Most Funny votes
+              wins; top 3 get a badge and play-money M$. By entering you agree to the{' '}
+              <a href="/rules">House Rules and battle rules</a>.
+            </p>
+          </form>
+        )}
+
+        {battle && myEntry && (
+          <div className="tm-battle-hero-mine" data-testid="battle-hero-mine">
+            <button type="button" className="tm-btn tm-btn-primary tm-battle-hero-cta" onClick={handleChallenge} data-testid="battle-hero-challenge">
+              Challenge your friends
+            </button>
+            <button type="button" className="tm-btn tm-battle-hero-secondary tm-battle-hero-cta" onClick={() => onOpenBattle?.('enter')}>
+              Edit my caption
+            </button>
+          </div>
+        )}
+
+        {entryMsg && (
+          <div
+            className={`tm-battle-hero-feedback ${entryMsg.type === 'error' ? 'is-error' : ''}`}
+            role="status"
+            data-testid="battle-hero-entry-msg"
+          >
+            <span>{entryMsg.text}</span>
+          </div>
+        )}
 
         {battle?.house_pick && (
           <p className="tm-battle-hero-judge" data-testid="battle-hero-house-pick">
@@ -220,7 +312,7 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
         {battle && featuredEntry && (
           <div className="tm-battle-hero-quickvote" data-testid="battle-hero-quickvote">
             <div className="tm-battle-hero-quickvote-head">
-              <span className="tm-battle-hero-quickvote-kicker">1-TAP VOTE · NO SIGN-IN NEEDED</span>
+              <span className="tm-battle-hero-quickvote-kicker">Funny or not?</span>
               <span className="tm-battle-hero-quickvote-left">{voteQueue.length} to rate</span>
             </div>
             <p className="tm-battle-hero-quickvote-caption">
@@ -232,7 +324,7 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
             <div className="tm-battle-hero-quickvote-btns">
               <button
                 type="button"
-                className="tm-btn tm-btn-primary tm-battle-hero-qbtn"
+                className="tm-btn tm-battle-hero-secondary tm-battle-hero-qbtn"
                 disabled={busy}
                 aria-pressed={myVoteSet.has(String(featuredEntry.id))}
                 onClick={() => handleQuickVote(featuredEntry, true)}
@@ -283,33 +375,14 @@ export default function BattleHeroCard({ battleState = null, hideInlineWinner = 
           </div>
         )}
 
-        <div className="tm-battle-hero-actions">
-          {battle && approvedEntries.length > 0 && (
-            <button
-              type="button"
-              className={`tm-btn ${featuredEntry ? 'tm-battle-hero-secondary' : 'tm-btn-primary'} tm-battle-hero-cta`}
-              onClick={() => onOpenBattle?.('vote')}
-              data-testid="battle-hero-vote"
-            >
-              {voteQueue.length > 0
-                ? `😂 All captions (${voteQueue.length})`
-                : `🏆 Standings (${approvedEntries.length})`}
-            </button>
-          )}
+        {battle && approvedEntries.length > 0 && (
           <button
             type="button"
-            className={`tm-btn ${!battle || approvedEntries.length === 0 ? 'tm-btn-primary' : 'tm-battle-hero-secondary'} tm-battle-hero-cta`}
-            disabled={!battle}
-            onClick={() => onOpenBattle?.('enter')}
-            data-testid="battle-hero-enter"
+            className="tm-btn tm-battle-hero-secondary tm-battle-hero-cta"
+            onClick={() => onOpenBattle?.('vote')}
+            data-testid="battle-hero-vote"
           >
-            {state?.myEntry ? '✏️ Edit my caption' : '⚔️ Enter a caption'}
-          </button>
-        </div>
-
-        {!hideInlineWinner && winner && (
-          <button type="button" className="tm-battle-hero-winner" onClick={() => onOpenBattle?.('results')}>
-            👑 Yesterday’s winner: <strong>@{winner.author_name}</strong> “{entryCaption(winner)}” →
+            See all captions ({approvedEntries.length})
           </button>
         )}
       </div>

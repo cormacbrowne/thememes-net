@@ -72,6 +72,10 @@ const MP_BY_GAME_ID = Object.values(MP_GAMES).reduce((acc, g) => {
   return acc;
 }, {});
 
+const FEATURED_MEME_GAMES = ['guess', 'hilow', 'battle']
+  .map((id) => ARCADE_GAMES_CATALOG.find((g) => g.id === id))
+  .filter(Boolean);
+
 export default function ArcadeLobby({
   tokens = 0,
   memeCentz = 0,
@@ -322,7 +326,7 @@ export default function ArcadeLobby({
               }}
             >
               <ArrowLeft size={15} aria-hidden="true" />
-              <span>Feed</span>
+              <span>Today</span>
             </button>
           )}
         </div>
@@ -383,34 +387,22 @@ export default function ArcadeLobby({
       )}
 
       {realm === 'games' && !isSearching && (
-        <div className="tm-lobby-spotlight" aria-label="Featured new 3D games">
+        <div className="tm-lobby-spotlight" aria-label="Featured meme games">
           <div className="tm-lobby-spotlight-cards">
-            <button
-              type="button"
-              className="tm-lobby-spot-card is-cyan"
-              onClick={() => handlePlay('snowball')}
-            >
-              <GameIcon id="snowball" size={34} />
-              <span className="tm-lobby-spot-copy">
-                <small>NEW 3D PHYSICS</small>
-                <strong>Snowball Knockdown 3D</strong>
-                <span>12+ stages · Cryo Core blasts</span>
-              </span>
-              <span className="tm-lobby-spot-cta">Play →</span>
-            </button>
-            <button
-              type="button"
-              className="tm-lobby-spot-card is-pink"
-              onClick={() => handlePlay('stackdrop')}
-            >
-              <GameIcon id="stackdrop" size={34} />
-              <span className="tm-lobby-spot-copy">
-                <small>NEW 3D TIMING</small>
-                <strong>Neon Stack Drop</strong>
-                <span>1-tap stacker · Perfect combos</span>
-              </span>
-              <span className="tm-lobby-spot-cta">Play →</span>
-            </button>
+            {FEATURED_MEME_GAMES.map((game, i) => (
+              <button
+                key={game.id}
+                type="button"
+                className={`tm-lobby-spot-card ${i === 1 ? 'is-pink' : 'is-cyan'}`}
+                onClick={() => handlePlay(game.id)}
+              >
+                <GameIcon id={game.id} size={34} />
+                <span className="tm-lobby-spot-copy">
+                  <strong>{game.label}</strong>
+                  <span>{game.pitch}</span>
+                </span>
+              </button>
+            ))}
           </div>
           <button
             type="button"

@@ -20,8 +20,8 @@ test('New Year 2027 card copy & theme activate from Dec 26 through Jan 7', () =>
   assert.equal(isNewYearCardSeason(new Date(2027, 0, 8)), false);
 });
 
-test('home hub links the tile to the cards page, gated by the season', () => {
-  const hub = readFileSync(new URL('../../src/components/HomeDailyHub.jsx', import.meta.url), 'utf8');
+test('Play tab links the tile to the cards page, gated by the season', () => {
+  const hub = readFileSync(new URL('../../src/components/PlayExtras.jsx', import.meta.url), 'utf8');
   assert.match(hub, /isCardSeason\(\) && \(/);
-  assert.match(hub, /href="\/cards\/christmas"[^>]*data-testid="home-xmas-card-tile"/);
+  assert.match(hub, /href="\/cards\/christmas"[^>]*data-testid="play-card-tile"/);
 });

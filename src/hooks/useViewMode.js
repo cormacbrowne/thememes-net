@@ -95,9 +95,12 @@ export function useViewMode() {
 
   const [category, setCategory] = useState(initialRoute.category);
   const [viewMode, setViewModeRaw] = useState(initialRoute.viewMode);
-  const setViewMode = useCallback((requestedMode) => {
+  // instant: skip the view transition when category/search/saved change in the same step. The transition
+  // applies the mode late, and Today would render (and push '/') in between.
+  const setViewMode = useCallback((requestedMode, { instant = false } = {}) => {
     const nextMode = casinoSafeViewMode(requestedMode);
     if (
+      !instant &&
       typeof document !== 'undefined' &&
       typeof document.startViewTransition === 'function' &&
       !isJuiceDisabled()
@@ -327,11 +330,11 @@ export function useViewMode() {
       setForgeIntent(null);
     } else if (theaterMemeId) {
       handleCloseTheater();
-    } else if (viewMode !== 'feed') {
-      setViewMode('feed');
-    } else if (category !== 'all' || searchQuery.trim() !== '') {
+    } else if (viewMode !== 'feed' || category !== 'all' || searchQuery.trim() !== '' || showSavedOnly) {
       setCategory('all');
       setSearchQuery('');
+      setShowSavedOnly(false);
+      setViewMode('feed', { instant: true });
     }
   }, [
     bossKeyActive,
@@ -352,7 +355,8 @@ export function useViewMode() {
     setViewMode,
     viewMode,
     category,
-    searchQuery
+    searchQuery,
+    showSavedOnly
   ]);
 
   return {
@@ -470,6 +474,7 @@ export function useViewModeEffects({ router, theaterMeme, isAnyModalOpen }) {
     setTemplateSlug,
     setViewMode,
     setSearchQuery,
+    setShowSavedOnly,
     setShowStudio,
     setForgeIntent,
     setExtrasDrawerOpen,
@@ -599,8 +604,9 @@ export function useViewModeEffects({ router, theaterMeme, isAnyModalOpen }) {
         setCategory(resolved.category);
         setCreatorHandle(resolved.creatorHandle || null);
         setTemplateSlug(resolved.templateSlug || null);
-        setViewMode(resolved.viewMode);
+        setViewMode(resolved.viewMode, { instant: true });
         setSearchQuery(resolved.searchQuery);
+        setShowSavedOnly(false);
         setShowStudio(resolved.showStudio);
         setForgeIntent(resolved.forgeIntent);
         setExtrasDrawerOpen(resolved.extrasDrawerOpen);
@@ -630,6 +636,7 @@ export function useViewModeEffects({ router, theaterMeme, isAnyModalOpen }) {
     setForgeIntent,
     setPrankDisguise,
     setSearchQuery,
+    setShowSavedOnly,
     setShowStudio,
     setSurpriseOpen,
     setTheaterMemeId,
@@ -748,7 +755,7 @@ export function useViewModeEffects({ router, theaterMeme, isAnyModalOpen }) {
   }, []);
 
   useEffect(() => {
-    if (viewMode !== 'feed' || typeof document === 'undefined') return undefined;
+    if (!['feed', 'browse'].includes(viewMode) || typeof document === 'undefined') return undefined;
     const stopTimer = pulseTimer('feed_depth');
     const seenIds = new Set();
     let observer = null;
@@ -784,6 +791,15 @@ export function useViewModeEffects({ router, theaterMeme, isAnyModalOpen }) {
       flushFeed();
     };
   }, [viewMode]);
+
+  // The four tabs (27 Dec 2026 plan): which ones people open, once each per visit.
+  // Shared memes and the meme maker open over the feed, so they don't count as a tab visit.
+  const onTodayPage = viewMode === 'feed' && category === 'all' && !searchQuery;
+  useEffect(() => {
+    if (theaterMemeId || showStudio) return;
+    const tab = onTodayPage ? 'today' : { feed: 'browse', browse: 'browse', reels: 'browse', lobby: 'play' }[viewMode];
+    if (tab) trackFeatureUseOnce(`tab ${tab}`);
+  }, [viewMode, onTodayPage, theaterMemeId, showStudio]);
 
   useEffect(() => {
     if (showStudio) pulse('forge_open', { mode: forgeIntent?.mode || 'create' });

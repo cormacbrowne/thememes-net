@@ -1,14 +1,13 @@
-import { ArrowLeft, Clapperboard, Gamepad2, Home, Plus, User, X } from 'lucide-react';
+import { ArrowLeft, Gamepad2, LayoutGrid, Plus, Swords, X } from 'lucide-react';
 
 export default function MobileArcadeDock({
   viewMode,
   showStudio,
   showProfile,
+  isToday = false,
   isAnyModalOpen,
-  unreadNotificationsCount = 0,
   onSelectMode,
   onOpenBlankStudio,
-  onOpenProfile,
   onNavigateBack
 }) {
   const isSideGameActive = [
@@ -50,13 +49,12 @@ export default function MobileArcadeDock({
     onSelectMode(mode);
   };
 
-  const homeActive = viewMode === 'feed' && !isAnyModalOpen && !showProfile && !showStudio;
-  const reelsActive = viewMode === 'reels' && !isAnyModalOpen;
+  const homeActive = isToday && !isAnyModalOpen && !showProfile && !showStudio;
+  const browseActive = !isToday && ['feed', 'browse', 'reels'].includes(viewMode) && !isAnyModalOpen;
   const gamesActive = isSideGameActive && !isAnyModalOpen;
-  const profileActive = Boolean(showProfile);
 
   return (
-    <nav className="tm-mobile-dock" aria-label="Arcade Bottom Dock">
+    <nav className="tm-mobile-dock" aria-label="Main">
       {isAnyModalOpen ? (
         <button
           type="button"
@@ -73,26 +71,25 @@ export default function MobileArcadeDock({
           type="button"
           className={`ui-tube ui-tube--cyan tm-dock-btn ${homeActive ? 'active' : ''}`}
           onClick={() => handlePickMode('feed')}
-          aria-label="Home Memes Feed"
           aria-current={homeActive ? 'page' : undefined}
         >
           <span className="tm-dock-icon">
-            <Home size={20} strokeWidth={2.1} aria-hidden="true" />
+            <Swords size={20} strokeWidth={2.1} aria-hidden="true" />
           </span>
-          <span>Home</span>
+          <span>Today</span>
         </button>
       )}
 
       <button
         type="button"
-        className={`ui-tube ui-tube--cyan tm-dock-btn ${reelsActive ? 'active' : ''}`}
-        onClick={() => handlePickMode('reels')}
-        aria-current={reelsActive ? 'page' : undefined}
+        className={`ui-tube ui-tube--cyan tm-dock-btn ${browseActive ? 'active' : ''}`}
+        onClick={() => handlePickMode('browse')}
+        aria-current={browseActive ? 'page' : undefined}
       >
         <span className="tm-dock-icon">
-          <Clapperboard size={20} strokeWidth={2.1} aria-hidden="true" />
+          <LayoutGrid size={20} strokeWidth={2.1} aria-hidden="true" />
         </span>
-        <span>Reels</span>
+        <span>Browse</span>
       </button>
 
       <button
@@ -121,22 +118,7 @@ export default function MobileArcadeDock({
         <span className="tm-dock-icon">
           <Gamepad2 size={20} strokeWidth={2.1} aria-hidden="true" />
         </span>
-        <span>Games</span>
-      </button>
-
-      <button
-        type="button"
-        className={`ui-tube ui-tube--cyan tm-dock-btn ${profileActive ? 'active' : ''}`}
-        onClick={() => {
-          if (onOpenProfile) onOpenProfile();
-        }}
-        aria-current={profileActive ? 'page' : undefined}
-      >
-        <span className="tm-dock-icon">
-          <User size={20} strokeWidth={2.1} aria-hidden="true" />
-          {unreadNotificationsCount > 0 && <span className="tm-dock-notif-dot" />}
-        </span>
-        <span>Profile</span>
+        <span>Play</span>
       </button>
     </nav>
   );

@@ -377,7 +377,7 @@ export default function DankPetWidget({
     }
   };
 
-  const isFeedMode = viewMode === 'feed';
+  const isFeedMode = viewMode === 'browse';
 
   if (!visit && minimized && !showPayphone && !activeEvent) {
     if (!isFeedMode || (typeof window !== 'undefined' && window.innerWidth <= 1024)) {

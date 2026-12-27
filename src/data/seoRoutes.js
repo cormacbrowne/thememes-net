@@ -203,6 +203,20 @@ const ALL_SEO_ROUTES = [
     openSoundboard: true,
   },
   {
+    path: '/browse',
+    title: 'Browse Funny Memes: Hot, New & Top | THE MEMES.net',
+    description:
+      'Every community meme in one place. Sort by hot, new or top, search, or pick a topic like dank, programming, gaming or wholesome.',
+    h1: 'Browse Funny Community Memes',
+    kicker: 'THE MEMES.net // Hot, New & Top Memes',
+    changefreq: 'daily',
+    priority: '0.8',
+    viewMode: 'browse',
+    category: 'all',
+    schemaType: 'CollectionPage',
+    ogImage: 'https://www.thememes.net/og-card.png',
+  },
+  {
     path: '/reels',
     title: 'Meme Reels — Fullscreen Funny Memes | THE MEMES.net',
     description:
@@ -1280,9 +1294,10 @@ export function getCanonicalPathForState({
   if (GAME_VIEW_MODE_TO_PATH[viewMode]) {
     return GAME_VIEW_MODE_TO_PATH[viewMode];
   }
-  if (viewMode === 'feed' && category && category !== 'all' && CATEGORY_ID_TO_SLUG[category]) {
+  if ((viewMode === 'feed' || viewMode === 'browse') && category && category !== 'all' && CATEGORY_ID_TO_SLUG[category]) {
     return `/memes/${CATEGORY_ID_TO_SLUG[category]}`;
   }
+  if (viewMode === 'browse') return '/browse';
   return '/';
 }
 

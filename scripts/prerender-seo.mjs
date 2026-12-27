@@ -193,10 +193,10 @@ function buildPrerenderMainHtml(route) {
         <h2 style="font-size:20px;margin:0 0 14px;color:#ffb800;">All 16 Built-In Meme Sound Effects</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">${padCards}</div>
       </section>`;
-  } else if (route.path === '/' || route.path === '/reels') {
-    // Reels: two from each category, so it isn't the home page's list again.
+  } else if (['/', '/browse', '/reels'].includes(route.path)) {
+    // Browse and Reels: two from each category, so neither is the home page's list again.
     const topPreviewMemes =
-      route.path === '/' ? STARTER_MEMES.slice(0, 4) : STARTER_MEMES.filter((_, i) => i % 8 === 4);
+      route.path === '/' ? STARTER_MEMES.slice(0, 4) : STARTER_MEMES.filter((_, i) => i % 8 === (route.path === '/browse' ? 2 : 4));
     const previewHtml = topPreviewMemes
       .map(
         (meme) => `
@@ -276,7 +276,7 @@ function homePortalHtml() {
         <!-- The app no longer has this portal. Keep the links for no-JS visitors only, so they never flash on load. -->
         <noscript>
         <nav class="tm-boot-doors" aria-label="Choose your world: Memes or Play">
-          <a class="tm-boot-door is-memes" href="/memes/dank"><span><span class="tm-boot-door-word">MEMES</span><span class="tm-boot-door-sub">Laugh · Make · Battle</span></span></a>
+          <a class="tm-boot-door is-memes" href="/browse"><span><span class="tm-boot-door-word">MEMES</span><span class="tm-boot-door-sub">Laugh · Make · Battle</span></span></a>
           <a class="tm-boot-door is-play" href="/games"><span><span class="tm-boot-door-word">PLAY</span><span class="tm-boot-door-sub">Arcade · Retro · Pranks</span></span></a>
         </nav>
         <nav class="tm-boot-chips" aria-label="Quick links">

@@ -1,0 +1,33 @@
+.tm-play-extras {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tm-space-4);
+  max-width: 1240px;
+  margin: var(--tm-space-4) auto 0;
+  padding: 0 14px;
+}
+
+.tm-play-card-tile {
+  display: grid;
+  gap: var(--tm-space-1);
+  padding: var(--tm-space-3) var(--tm-space-4);
+  border-radius: var(--tm-radius-card);
+  border: 1px solid color-mix(in srgb, var(--tm-pink) 45%, transparent);
+  background: var(--tm-night-1);
+  color: var(--tm-text);
+  text-decoration: none;
+}
+
+.tm-play-card-tile span {
+  color: var(--tm-text-soft);
+  font-size: var(--tm-text-sm);
+}
+
+.tm-play-card-tile:hover {
+  border-color: var(--tm-pink);
+}
+
+.tm-play-card-tile:focus-visible {
+  outline: 2px solid var(--tm-cyan);
+  outline-offset: 2px;
+}

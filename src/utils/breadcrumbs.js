@@ -9,6 +9,7 @@ const CRUMB_NAMES = {
   '/meme-generator': 'Meme Generator',
   '/gif-meme-maker': 'GIF Meme Maker',
   '/meme-soundboard': 'Meme Soundboard',
+  '/browse': 'Browse Memes',
   '/reels': 'Meme Reels',
   '/games': 'Games',
   '/prank-screens': 'Prank Screens',

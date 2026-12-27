@@ -20,7 +20,7 @@ import { recordBattlePick } from '../utils/battlePicks';
 import { triggerWinCelebration } from '../utils/winCelebration';
 import { AI_BATTLE_IMAGE_LABEL, isAiBattleImage } from '../utils/battleImages';
 import './DailyCaptionBattleModal.css';
-import { SITE_URL, nativeSharePayload } from '../utils/shareText.js';
+import { shareBattle } from '../utils/battleShare';
 
 // Plan 2.1 — Daily Caption Battle v2: Enter / Vote / Ranking / Results.
 const TABS = [
@@ -303,38 +303,9 @@ export default function DailyCaptionBattleModal({
   };
 
   const shareBattleLink = async (entryId = null, customText = '') => {
-    if (!battle?.id) return;
-    const path = entryId
-      ? `/battle/${encodeURIComponent(battle.id)}/e/${encodeURIComponent(entryId)}`
-      : `/battle/${encodeURIComponent(battle.id)}`;
-    const url = `${SITE_URL}${path}?ref=share`;
-    const title = battle.title ? `${battle.title} — Daily Caption Battle` : 'Daily Caption Battle | THE MEMES.net';
-    const text = customText || `⚔️ Caption battle: "${battle.title || 'Daily Caption Battle'}". Think you can out-caption me?`;
-    const recordShare = () =>
-      track('meme_shared', {
-        channel: 'battle_link',
-        battle: String(battle.id),
-        ...(entryId ? { entry: String(entryId) } : {})
-      });
-    try {
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.innerWidth <= 860) {
-        await navigator.share(nativeSharePayload({ title, text, url }));
-        recordShare();
-        return;
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') return;
-    }
-    try {
-      if (typeof navigator === 'undefined' || typeof navigator.clipboard?.writeText !== 'function') {
-        throw new Error('clipboard_unavailable');
-      }
-      await navigator.clipboard.writeText(url);
-      recordShare();
-      setMsg({ type: 'ok', text: entryId ? '🔗 Entry link copied!' : '🔗 Battle link copied!' });
-    } catch {
-      setMsg({ type: 'ok', text: url });
-    }
+    const { result, url } = await shareBattle(battle, { entryId, text: customText });
+    if (result === 'copied') setMsg({ type: 'ok', text: entryId ? '🔗 Entry link copied!' : '🔗 Battle link copied!' });
+    if (result === 'manual') setMsg({ type: 'ok', text: url });
   };
 
   const firstUnvotedId = voteQueue[0] ? String(voteQueue[0].id) : null;

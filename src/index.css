@@ -4754,7 +4754,8 @@ html:not(.tm-game-fs) .tm-gs-btn.tm-gs-radio {
   color: var(--tm-amber);
 }
 
-.tm-extras-hud-btn {
+.tm-extras-hud-btn,
+.tm-nav-account-btn {
   min-height: 36px;
   padding: 6px 12px;
   font-size: var(--tm-text-sm);
@@ -5380,10 +5381,15 @@ a.tm-btn {
   gap: 14px;
 }
 
-.tm-home-daily,
-.tm-home-feed,
-.tm-home-extras {
+.tm-home-feed {
   min-width: 0;
+}
+
+/* Hot / New / Top / More / Reels stay on one row on phones. */
+@media (max-width: 860px) {
+  .tm-home-feed .tm-tabs > .tm-tab > svg {
+    display: none;
+  }
 }
 
 .tm-featured-chips {
@@ -5428,25 +5434,6 @@ a.tm-btn {
 @media (min-width: 1024px) {
   .tm-home-layout {
     padding: 0 20px;
-    grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-
-  .tm-home-daily {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .tm-home-extras {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .tm-home-feed {
-    grid-column: 2;
-    grid-row: 1 / span 2;
   }
 
   .tm-home-feed .tm-controls {
@@ -5488,12 +5475,6 @@ a.tm-btn {
 .tm-quick-upload-cta:hover {
   border-color: var(--tm-cyan-hot);
   background: color-mix(in srgb, var(--tm-cyan) 20%, var(--tm-night-2));
-}
-
-@media (min-width: 1220px) {
-  .tm-home-layout {
-    grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
-  }
 }
 
 /* ==========================================

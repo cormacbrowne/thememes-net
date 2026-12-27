@@ -1,4 +1,4 @@
-import { Flame, Zap, Trophy, X, SlidersHorizontal } from 'lucide-react';
+import { Clapperboard, Flame, Zap, Trophy, X, SlidersHorizontal } from 'lucide-react';
 import GameFullscreenToggle from './components/GameFullscreenToggle';
 import { ARCADE_GAMES_CATALOG } from './data/arcadeGamesCatalog';
 import { useMemeCategories, HOMEPAGE_FEATURED_CATEGORY_IDS, HOMEPAGE_FEATURED_LABELS } from './data/memeCategories';
@@ -39,9 +39,7 @@ import { DELOREAN_ERAS, EIGHTIES_CARS } from './data/deloreanEras';
 import HomeDailyHub from './components/HomeDailyHub';
 import SeasonalOverlay from './components/SeasonalOverlay';
 import { getActiveSeasonalSkin } from './config/seasonal';
-import HomeFunExtras from './components/HomeFunExtras';
 import ChaosVisit from './components/ChaosVisit';
-import LazyCompanionRow from './components/LazyCompanionRow';
 import MemeSkeletonGrid from './components/MemeSkeletonGrid';
 import MobileArcadeDock from './components/MobileArcadeDock';
 import { MobileNowPlayingPill } from './components/MemesRadio';
@@ -59,6 +57,7 @@ import { useLivePresence } from './hooks/useLivePresence';
 
 const InsertCoinIntro = lazyWithRetry(() => import('./components/InsertCoinIntro'));
 const GameRouter = lazyWithRetry(() => import('./components/GameRouter'));
+const PlayExtras = lazyWithRetry(() => import('./components/PlayExtras'));
 const FixedArcadeTopBar = lazyWithRetry(
   () => import('./components/GameRouter'),
   (m) => ({ default: m.FixedArcadeTopBar })
@@ -99,10 +98,6 @@ const DeLoreanTimeWarpStage = lazyWithRetry(
   () => import('./components/DeLoreanTimeMachine'),
   (m) => ({ default: m.DeLoreanTimeWarpStage })
 );
-const DeLoreanDockBanner = lazyWithRetry(
-  () => import('./components/DeLoreanTimeMachine'),
-  (m) => ({ default: m.DeLoreanDockBanner })
-);
 const SeoDiscoveryFooter = lazyWithRetry(() => import('./components/SeoDiscoveryFooter'));
 
 const MODAL_SKELETON_FALLBACK = (
@@ -118,19 +113,6 @@ export default function App() {
   const router = useViewMode();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [desktopTopicsOpen, setDesktopTopicsOpen] = useState(false);
-  const [isWideDesktop, setIsWideDesktop] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia
-      ? window.matchMedia('(min-width: 1181px)').matches
-      : true
-  );
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const mq = window.matchMedia('(min-width: 1181px)');
-    const onChange = (e) => setIsWideDesktop(e.matches);
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
   const {
     category,
     setCategory,
@@ -200,6 +182,25 @@ export default function App() {
     closeAllModals,
     handleNavigateBack
   } = router;
+
+  // '/' is the Today page. Category pages, a search or saved memes on the same view show the feed.
+  const isToday = viewMode === 'feed' && category === 'all' && !searchQuery && !showSavedOnly;
+  const isFeedView = viewMode === 'browse' || (viewMode === 'feed' && !isToday);
+  // Clearing the last filter should leave people in the feed, not jump to Today.
+  const stayInFeed = () => {
+    if (viewMode === 'feed') setViewMode('browse', { instant: true });
+  };
+  const openTab = (mode) => {
+    sfx.playToggle?.();
+    closeAllModals();
+    if (mode === 'feed' || mode === 'browse') {
+      setCategory('all');
+      setSearchQuery('');
+      setShowSavedOnly(false);
+    }
+    setViewMode(mode, { instant: true });
+    window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
+  };
 
   // Standalone pages (e.g. /cards/christmas AI writer) link to /?auth=1 to open sign-in.
   useEffect(() => {
@@ -283,7 +284,7 @@ export default function App() {
   const economy = useTokenEconomy({
     spawnParticles,
     setGoblinFortuneToast,
-    refillAllowed: (viewMode === 'feed' || viewMode === 'lobby') && !showRewardsModal // never mid-game or mid-spin
+    refillAllowed: (viewMode === 'feed' || viewMode === 'browse' || viewMode === 'lobby') && !showRewardsModal // never mid-game or mid-spin
   });
   const {
     xp,
@@ -977,9 +978,12 @@ export default function App() {
 
   useViewModeEffects({ router, theaterMeme, isAnyModalOpen });
 
+  const earnedToday = Object.values(tokenLedger?.byCategory || {}).some((v) => Number(v) > 0);
+  const hasEarnedRewards = Boolean(user) || earnedToday || tokens > ARCADE_ECONOMY_RULES.STARTER_WELCOME_TOKENS;
+
   const [showBackToTop, setShowBackToTop] = useState(false);
   useEffect(() => {
-    if (viewMode !== 'feed' || typeof window === 'undefined') return undefined;
+    if (!['feed', 'browse'].includes(viewMode) || typeof window === 'undefined') return undefined;
     let rafId = 0;
     const onScroll = () => {
       if (rafId) return;
@@ -1126,7 +1130,7 @@ export default function App() {
       )}
 
       {/* GOBLIN / KONAMI FORTUNE TOAST BANNER */}
-      {goblinFortuneToast && (
+      {goblinFortuneToast && !isToday && (
         <div className="tm-goblin-toast" onClick={() => setGoblinFortuneToast('')}>
           <span>{goblinFortuneToast}</span>
         </div>
@@ -1228,19 +1232,10 @@ export default function App() {
             xpConversionState={xpConversionState}
             reactorFlash={reactorFlash}
             onExchangeXpForTokens={handleExchangeXpForTokens}
-            onOpenInstallModal={() => {
-              sfx.playToggle?.();
-              closeAllModals();
-              setShowInstallModal(true);
-            }}
             viewMode={viewMode}
-            onSelectViewMode={(mode) => {
-              sfx.playToggle();
-              closeAllModals();
-              if (mode === 'templates') openTemplatePage(null);
-              else setViewMode(mode);
-              window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
-            }}
+            isToday={isToday}
+            showWallet={hasEarnedRewards && viewMode !== 'lobby'}
+            onSelectViewMode={openTab}
             onOpenBlankStudio={() => {
               closeAllModals();
               handleOpenBlankStudio();
@@ -1284,9 +1279,10 @@ export default function App() {
 
               sfx.playToggle();
               closeAllModals();
-              setViewMode('feed');
+              setViewMode('feed', { instant: true });
               setCategory('all');
               setSearchQuery('');
+              setShowSavedOnly(false);
               window.scrollTo?.({ top: 0, behavior: 'smooth' });
             }}
             canGoBack={activeNavDepth > 0 || hasCanonicalSubpath}
@@ -1302,40 +1298,40 @@ export default function App() {
 
       <div id="tm-main-content" tabIndex={-1} style={{ outline: 'none', flexShrink: 0 }} />
 
-      {/* MODE 1: REDESIGNED HOMEPAGE (Battle & Daily Hub + Trending Feed + Fun Extras) */}
-      {viewMode === 'feed' && (
-        <div className="tm-home-layout" data-testid="home-layout">
+      {/* TODAY (/): one picture, one caption box, yesterday's winner, the best memes */}
+      {isToday && (
+        <main className="tm-home-layout" data-testid="home-layout">
           {/* One real <h1> per feed route after hydration (SEO review 29 Nov). */}
           <h1 className="sr-only">
             {SEO_ROUTES.find((r) => r.path === router.canonicalPath)?.h1 || 'Meme & GIF Maker + Funny Community Memes'}
           </h1>
-          <div className="tm-home-daily">
-            <HomeDailyHub
-              onAcceptBounty={(bounty) => {
-                closeAllModals();
-                handleAcceptBounty(bounty);
-              }}
-              onClaimBountyPrize={handleClaimBattlePrize}
-              onOpenBattle={(tab) => {
-                sfx.playToggle?.();
-                closeAllModals();
-                setBattleModalOpen(tab || 'enter');
-              }}
-              onOpenGuess={() => {
-                sfx.playToggle?.();
-                closeAllModals();
-                setViewMode('guess');
-                window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
-              }}
-              onOpenGame={(gameId) => {
-                sfx.playToggle?.();
-                closeAllModals();
-                setViewMode(gameId);
-                window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
-              }}
-            />
-          </div>
+          <HomeDailyHub
+            memes={filteredMemes}
+            battleWindowOpen={Boolean(battleModalOpen)}
+            isLoadingFeed={isLoadingFeed}
+            onOpenBattle={(tab) => {
+              sfx.playToggle?.();
+              closeAllModals();
+              setBattleModalOpen(tab || 'enter');
+            }}
+            onOpenMeme={handleOpenTheater}
+            onBrowse={() => openTab('browse')}
+            onPlay={() => openTab('lobby')}
+            onCreate={() => {
+              closeAllModals();
+              handleOpenBlankStudio();
+            }}
+            onActivityRecorded={recordMeaningfulActivity}
+          />
+        </main>
+      )}
 
+      {/* BROWSE (/browse, /memes/<topic>, search, saved): the full feed */}
+      {isFeedView && (
+        <div className="tm-home-layout" data-testid="browse-layout">
+          <h1 className="sr-only">
+            {SEO_ROUTES.find((r) => r.path === router.canonicalPath)?.h1 || 'Browse Funny Community Memes'}
+          </h1>
           <div className="tm-home-feed">
             {/* STREAMLINED FEED FILTER BAR */}
             <section
@@ -1405,6 +1401,10 @@ export default function App() {
                   </div>
                 )}
 
+                <button type="button" className="tm-tab" data-testid="browse-reels" onClick={() => openTab('reels')}>
+                  <Clapperboard size={15} aria-hidden="true" /> Reels
+                </button>
+
                 {/* T-037: search stays visible on phones (not tucked behind More). */}
                 <div className="tm-controls-right">
                   <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', flex: 1 }}>
@@ -1414,12 +1414,18 @@ export default function App() {
                       placeholder="Search memes..."
                       aria-label="Search memes"
                       value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onChange={(e) => {
+                        stayInFeed();
+                        setSearchQuery(e.target.value);
+                      }}
                     />
                     {searchQuery && (
                       <button
                         type="button"
-                        onClick={() => setSearchQuery('')}
+                        onClick={() => {
+                          stayInFeed();
+                          setSearchQuery('');
+                        }}
                         aria-label="Clear search"
                         style={{
                           position: 'absolute',
@@ -1444,6 +1450,7 @@ export default function App() {
                     data-testid="cat-chip-all"
                     className={`tm-tab ${category === 'all' && !showSavedOnly ? 'active' : ''}`}
                     onClick={() => {
+                      stayInFeed();
                       setShowSavedOnly(false);
                       setCategory('all');
                     }}
@@ -1502,7 +1509,10 @@ export default function App() {
                   <button
                     type="button"
                     className="tm-tab active"
-                    onClick={() => setShowSavedOnly(false)}
+                    onClick={() => {
+                      stayInFeed();
+                      setShowSavedOnly(false);
+                    }}
                     title="Click to return to all memes"
                   >
                     ⭐ Saved ({bookmarkedIds.length}) ✕
@@ -1582,6 +1592,7 @@ export default function App() {
                       type="button"
                       className="tm-btn"
                       onClick={() => {
+                        stayInFeed();
                         setShowSavedOnly(false);
                         setTopWindow('all');
                         setSortBy('hot');
@@ -1638,7 +1649,6 @@ export default function App() {
                   litePerfMode={litePerfMode}
                 />
               )}
-              inFeedCompanionCard={!isWideDesktop ? <LazyCompanionRow /> : null}
             />
           )}
 
@@ -1668,10 +1678,10 @@ export default function App() {
               <div className="tm-end-of-internet-card">
                 <div style={{ fontSize: '42px', marginBottom: '6px' }}>🫠</div>
                 <h3 style={{ margin: '0 0 6px', fontSize: '19px', fontWeight: 900, color: 'var(--tm-text)' }}>
-                  You&apos;ve reached the end of the internet
+                  That&apos;s every meme for now
                 </h3>
                 <p style={{ margin: '0 auto 14px', maxWidth: '460px', fontSize: '13px', color: 'var(--tm-text-dim)' }}>
-                  You scrolled every meme in this sector. Remix a format or drop into the 80s Neon Arcade!
+                  Add one of your own, or caption today&apos;s picture and see if people vote for it.
                 </p>
                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
                   <button
@@ -1684,12 +1694,9 @@ export default function App() {
                   <button
                     type="button"
                     className="tm-btn"
-                    onClick={() => {
-                      sfx.playToggle();
-                      setViewMode('lobby');
-                    }}
+                    onClick={() => openTab('feed')}
                   >
-                    🕹️ Play Arcade Games
+                    ⚔️ Today&apos;s caption battle
                   </button>
                   <button
                     type="button"
@@ -1702,52 +1709,6 @@ export default function App() {
               </div>
             </section>
           )}
-
-          {/* DELOREAN DMC-12 TIME MACHINE BANNER */}
-          <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 14px' }}>
-            <Suspense fallback={null}>
-            <DeLoreanDockBanner
-              activeEra={deloreanEra}
-              activeCarId={activeCarId}
-              onSelectCar={handleSelectEightiesCar}
-              onOpenModal={() => {
-                sfx.playToggle?.();
-                setDeloreanModalOpen(true);
-              }}
-              onQuickWarp={handleTriggerDeLoreanWarp}
-            />
-            </Suspense>
-          </div>
-          {isWideDesktop && <LazyCompanionRow collapsible />}
-          </div>
-
-          <div className="tm-home-extras">
-            <HomeFunExtras
-              onOpenPranks={() => {
-                sfx.playToggle();
-                closeAllModals();
-                setViewMode('pranks');
-                window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
-              }}
-              onOpenSoundboard={() => {
-                sfx.playToggle();
-                closeAllModals();
-                setExtrasFocus('soundboard');
-                setExtrasDrawerOpen(true);
-              }}
-              onOpenArcade={() => {
-                sfx.playToggle();
-                closeAllModals();
-                setViewMode('lobby');
-                window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
-              }}
-              onOpenRadio={() => {
-                sfx.playToggle();
-                closeAllModals();
-                setExtrasFocus(null);
-                setExtrasDrawerOpen(true);
-              }}
-            />
           </div>
         </div>
       )}
@@ -1899,6 +1860,31 @@ export default function App() {
         </Suspense>
       </ArcadeErrorBoundary>
 
+      {viewMode === 'lobby' && (
+        <Suspense fallback={null}>
+          <PlayExtras
+            onAcceptBounty={(bounty) => {
+              closeAllModals();
+              handleAcceptBounty(bounty);
+            }}
+            onClaimBountyPrize={handleClaimBattlePrize}
+            onOpenPranks={() => openTab('pranks')}
+            onOpenSoundboard={() => {
+              sfx.playToggle();
+              closeAllModals();
+              setExtrasFocus('soundboard');
+              setExtrasDrawerOpen(true);
+            }}
+            onOpenRadio={() => {
+              sfx.playToggle();
+              closeAllModals();
+              setExtrasFocus(null);
+              setExtrasDrawerOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
+
       {/* COMMUNITY MODERATION TOAST */}
       {moderationToast && (
         <div className="tm-moderation-toast">
@@ -1918,7 +1904,7 @@ export default function App() {
       {!bossKeyActive && payphoneModalOpen && (
         <Suspense fallback={null}>
           <DankPetWidget
-            viewMode={viewMode}
+            viewMode={isFeedView ? 'browse' : viewMode}
             unlocked={petUnlocked}
             externalPayphoneOpen={payphoneModalOpen}
             onToggleExternalPayphone={setPayphoneModalOpen}
@@ -1946,7 +1932,7 @@ export default function App() {
 
       {/* T-046: Occasional 20s "DO NOT PRESS" visit on feed (lazy-loads DankPetWidget only when visiting) */}
       <ChaosVisit
-        viewMode={viewMode}
+        viewMode={isFeedView ? 'browse' : viewMode}
         litePerfMode={litePerfMode}
         blocked={
           isAnyModalOpen ||
@@ -1986,7 +1972,7 @@ export default function App() {
       {/* PHASE 29.4: DISMISSIBLE MOBILE NOW-PLAYING PILL */}
       {!bossKeyActive && <MobileNowPlayingPill isGameLayout={isFixedArcadeGame} />}
 
-      {viewMode === 'feed' && showBackToTop && !isAnyModalOpen && (
+      {isFeedView && showBackToTop && !isAnyModalOpen && (
         <button
           type="button"
           className="tm-scroll-top-fab"
@@ -2004,20 +1990,15 @@ export default function App() {
         </button>
       )}
 
-      {/* PHASE 5 & 28.3: 5-BUTTON THUMB-FRIENDLY MOBILE BOTTOM ARCADE DOCK (Memes / Reels / +Create / Games / Profile) */}
+      {/* PHASE 5 & 28.3: MOBILE BOTTOM DOCK (Today / Browse / Create / Play) */}
       {!isFixedArcadeGame && (
         <MobileArcadeDock
           viewMode={viewMode}
           showStudio={showStudio}
           showProfile={Boolean(profileUsername || showAuthModal)}
           isAnyModalOpen={isAnyModalOpen}
-          unreadNotificationsCount={unreadNotificationsCount}
-          onSelectMode={(mode) => {
-            sfx.playToggle();
-            closeAllModals();
-            setViewMode(mode);
-            window.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
-          }}
+          isToday={isToday}
+          onSelectMode={openTab}
           onOpenBlankStudio={() => {
             sfx.playToggle();
             if (showStudio) {
@@ -2025,32 +2006,6 @@ export default function App() {
             } else {
               closeAllModals();
               handleOpenBlankStudio();
-            }
-          }}
-          onOpenLeaderboard={() => {
-            sfx.playToggle();
-            if (showLeaderboard) {
-              setShowLeaderboard(false);
-            } else {
-              closeAllModals();
-              setShowLeaderboard(true);
-            }
-          }}
-          onOpenExtras={() => {
-            sfx.playToggle();
-            setExtrasFocus(null);
-            setExtrasDrawerOpen(true);
-          }}
-          onOpenProfile={() => {
-            sfx.playToggle();
-            if (profileUsername) {
-              setProfileUsername(null);
-            } else if (user?.username) {
-              closeAllModals();
-              setProfileUsername(user.username);
-            } else {
-              closeAllModals();
-              setShowAuthModal(true);
             }
           }}
           onNavigateBack={handleNavigateBack}
@@ -2471,7 +2426,7 @@ export default function App() {
             savedOnly={showSavedOnly}
             savedIdsCount={bookmarkedIds.length}
             onToggleSavedFilter={() => {
-              setViewMode('feed');
+              setViewMode('browse', { instant: true });
               setShowSavedOnly((prev) => !prev);
             }}
             onOpenTimeCircuits={() => {
@@ -2558,7 +2513,7 @@ export default function App() {
             sfx.playToggle();
             closeAllModals();
             setCategory(cat);
-            setViewMode('feed');
+            setViewMode('browse', { instant: true });
             window.scrollTo?.({ top: 0, behavior: 'smooth' });
           }}
           onOpenBlankStudio={() => {

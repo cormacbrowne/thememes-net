@@ -59,7 +59,7 @@ test('canonicalShareUrl and ensureShareUrlInText guarantee a full https://www UR
 
 test('share and invite call sites use shareText helpers', () => {
   for (const file of [
-    'src/components/DailyCaptionBattleModal.jsx',
+    'src/utils/battleShare.js',
     'src/components/SeoDiscoveryFooter.jsx',
     'src/components/GameRouter.jsx',
     'src/components/BossKeyOverlay.jsx',

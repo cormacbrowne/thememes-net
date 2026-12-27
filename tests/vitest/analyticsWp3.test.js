@@ -352,8 +352,10 @@ describe('WP3 analytics accuracy', () => {
     const hilow = read('src/components/HigherOrLowerGame.jsx');
     expect(hilow).toContain('https://www.thememes.net/games/higher-or-lower?ref=score');
 
-    const battleModal = read('src/components/DailyCaptionBattleModal.jsx');
-    const shareBattleFn = battleModal.match(/const shareBattleLink = [\s\S]*?\n {2}\};/)?.[0] || '';
+    // Shared by the home battle card and the battle window.
+    const shareBattleFn = read('src/utils/battleShare.js');
+    expect(read('src/components/DailyCaptionBattleModal.jsx')).toContain('await shareBattle(battle');
+    expect(read('src/components/BattleHeroCard.jsx')).toContain('await shareBattle(battle)');
     expect(shareBattleFn.indexOf('await navigator.share')).toBeLessThan(shareBattleFn.indexOf('recordShare()'));
     expect(shareBattleFn).toContain('await navigator.clipboard.writeText(url)');
 

@@ -69,7 +69,7 @@ export default function ChaosVisit({
     typeof document !== 'undefined' ? isEditableElement(document.activeElement) : false
   );
 
-  const canRun = viewMode === 'feed' && !litePerfMode && !dismissed && !payphoneOpen;
+  const canRun = viewMode === 'browse' && !litePerfMode && !dismissed && !payphoneOpen;
   const baseSuppressed = !canRun || blocked || docHidden;
   const isSuppressed = baseSuppressed || inputFocused;
 

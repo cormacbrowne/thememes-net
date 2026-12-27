@@ -3447,7 +3447,7 @@ test.describe('T-046 home, Reels and report fixes', () => {
     await page.route('**/functions/v1/submit-caption-entry*', (route) => {
       if (route.request().method() === 'OPTIONS') return json(route, {});
       const sent = route.request().postDataJSON();
-      entry = { id: '00000000-0000-4000-8000-000000000050', top_text: sent.topText, bottom_text: '', status: 'approved' };
+      entry = { id: '00000000-0000-4000-8000-000000000050', top_text: sent.topText, bottom_text: sent.bottomText, status: 'approved' };
       return json(route, { ok: true, status: 'approved' });
     });
 
@@ -3455,10 +3455,19 @@ test.describe('T-046 home, Reels and report fixes', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('Be the first to enter')).toHaveCount(0);
     await expect(page.getByTestId('home-yesterday-winner')).toHaveCount(0);
+    const picture = page.locator('.tm-battle-hero-media');
+    await expect(page.getByTestId('battle-hero-ai-label')).toBeVisible();
     await page.getByTestId('battle-hero-input').fill('When the wifi drops');
+    // Next on the top line moves to the bottom line; it doesn't enter half a caption.
+    await page.getByTestId('battle-hero-input').press('Enter');
+    await expect(page.getByTestId('battle-hero-input-bottom')).toBeFocused();
+    await page.getByTestId('battle-hero-input-bottom').fill('Meet your family');
+    await expect(picture).toContainText(/when the wifi drops/i);
+    await expect(picture).toContainText(/meet your family/i);
     await page.getByTestId('battle-hero-enter').click();
     await expect(page.getByTestId('battle-hero-challenge')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('.tm-battle-hero-media')).toContainText(/when the wifi drops/i);
+    await expect(picture).toContainText(/when the wifi drops/i);
+    await expect(picture).toContainText(/meet your family/i);
 
     await page.locator('.tm-mobile-dock .tm-dock-btn', { hasText: 'Browse' }).click();
     await expect(page).toHaveURL(/\/browse$/);

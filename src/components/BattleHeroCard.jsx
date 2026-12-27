@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import BattleCountdown from './BattleCountdown';
 import CaptionedImage from './CaptionedImage';
 import HouseBadge from './HouseBadge';
@@ -30,7 +30,9 @@ const REVEALED_THIS_VISIT = new Set();
  * see it at once, vote on others with one tap, then send a challenge link.
  */
 export default function BattleHeroCard({ battleState = null, onRefresh, onOpenBattle, onActivityRecorded }) {
-  const [draft, setDraft] = useState('');
+  const [topText, setTopText] = useState('');
+  const [bottomText, setBottomText] = useState('');
+  const bottomInputRef = useRef(null);
   const [entering, setEntering] = useState(false);
   const [entryMsg, setEntryMsg] = useState(null); // { type: 'ok'|'error', text: string }
   const [localState, setLocalState] = useState(null);
@@ -114,13 +116,16 @@ export default function BattleHeroCard({ battleState = null, onRefresh, onOpenBa
 
   const myEntry = state?.myEntry || null;
   const captionMax = state?.captionMax || 120;
+  // Both lines share one limit, the same as in the full battle window.
+  const used = topText.trim().length + bottomText.trim().length;
+  const tooLong = used > captionMax;
 
   const handleEnter = async (e) => {
     e.preventDefault();
-    if (entering || !battle || !draft.trim()) return;
+    if (entering || !battle || !used || tooLong) return;
     setEntering(true);
     setEntryMsg(null);
-    const res = await submitBattleEntry({ battleId: battle.id, topText: draft, bottomText: '', captionMax });
+    const res = await submitBattleEntry({ battleId: battle.id, topText, bottomText, captionMax });
     if (!res.ok) {
       setEntering(false);
       setEntryMsg({ type: 'error', text: res.message || 'Could not submit your caption.' });
@@ -128,7 +133,7 @@ export default function BattleHeroCard({ battleState = null, onRefresh, onOpenBa
     }
     onActivityRecorded?.('battle_entry');
     const refreshed = await fetchBattleState();
-    const entry = refreshed?.myEntry || { top_text: draft.trim(), bottom_text: '', status: res.status };
+    const entry = refreshed?.myEntry || { top_text: topText.trim(), bottom_text: bottomText.trim(), status: res.status };
     setLocalState({ ...(refreshed?.ok ? refreshed : state), myEntry: entry });
     setEntering(false);
     setEntryMsg({
@@ -203,15 +208,14 @@ export default function BattleHeroCard({ battleState = null, onRefresh, onOpenBa
         {battle ? (
           <CaptionedImage
             src={battle.image_url}
-            top={myEntry ? myEntry.top_text || '' : draft.trim()}
-            bottom={myEntry?.bottom_text || ''}
+            top={myEntry ? myEntry.top_text || '' : topText.trim()}
+            bottom={myEntry ? myEntry.bottom_text || '' : bottomText.trim()}
             alt={`Today's caption battle: ${battle.title}`}
             priority
           />
         ) : (
           <div className="tm-battle-hero-skeleton" aria-hidden="true" />
         )}
-        {isAiBattleImage(battle?.image_url) && <span className="tm-battle-hero-ai">{AI_BATTLE_IMAGE_LABEL}</span>}
       </div>
       <div className="tm-battle-hero-body">
         {reveal && (
@@ -237,6 +241,12 @@ export default function BattleHeroCard({ battleState = null, onRefresh, onOpenBa
         <h2 className="tm-battle-hero-title">{battle ? battle.title : 'Loading today’s battle…'}</h2>
         <div className="tm-battle-hero-stats">
           {battle && <BattleCountdown endsAt={battle.ends_at} prefix="⏳ Closes in " className="tm-battle-hero-stat" />}
+          {/* Beside the picture, not on it, so it never covers the bottom line of a caption. */}
+          {isAiBattleImage(battle?.image_url) && (
+            <span className="tm-battle-hero-stat" data-testid="battle-hero-ai-label">
+              {AI_BATTLE_IMAGE_LABEL}
+            </span>
+          )}
           {battle && state.humanEntryCount > 0 && (
             <span className="tm-battle-hero-stat" data-testid="battle-hero-entries">
               {battleActivityLine(state)}
@@ -247,25 +257,49 @@ export default function BattleHeroCard({ battleState = null, onRefresh, onOpenBa
         {battle && !myEntry && (
           <form className="tm-battle-hero-form" onSubmit={handleEnter}>
             <input
-              className="tm-input tm-battle-hero-input"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              className="tm-input tm-battle-hero-input tm-battle-hero-input-top"
+              value={topText}
+              onChange={(e) => setTopText(e.target.value)}
               onFocus={() => trackFeatureUseOnce('home caption box')}
-              placeholder="Type your caption…"
-              aria-label="Your caption for today's picture"
+              onKeyDown={(e) => {
+                // The keyboard's Next key moves to the second line instead of entering half a caption.
+                if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                e.preventDefault();
+                bottomInputRef.current?.focus();
+              }}
+              placeholder="Top text"
+              aria-label="Top caption for today's picture"
+              maxLength={captionMax}
+              enterKeyHint="next"
+              autoComplete="off"
+              data-testid="battle-hero-input"
+            />
+            <input
+              ref={bottomInputRef}
+              className="tm-input tm-battle-hero-input"
+              value={bottomText}
+              onChange={(e) => setBottomText(e.target.value)}
+              onFocus={() => trackFeatureUseOnce('home caption box')}
+              placeholder="Bottom text (optional)"
+              aria-label="Bottom caption for today's picture (optional)"
               maxLength={captionMax}
               enterKeyHint="send"
               autoComplete="off"
-              data-testid="battle-hero-input"
+              data-testid="battle-hero-input-bottom"
             />
             <button
               type="submit"
               className="tm-btn tm-btn-primary tm-battle-hero-submit"
-              disabled={entering || !draft.trim()}
+              disabled={entering || !used || tooLong}
               data-testid="battle-hero-enter"
             >
               {entering ? 'Checking…' : 'Enter'}
             </button>
+            {tooLong && (
+              <p className="tm-battle-hero-over" role="status">
+                Too long: {used}/{captionMax} letters across both lines.
+              </p>
+            )}
             <p className="tm-battle-hero-fine">
               No sign-up. One entry each. You can edit until the battle closes, but that resets its votes. Most Funny votes
               wins; top 3 get a badge and play-money M$. By entering you agree to the{' '}
